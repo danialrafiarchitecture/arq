@@ -78,7 +78,7 @@ object ChartData {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){Box(Modifier.size(7.dp).background(primary,CircleShape));Text(currentLabel,fontSize=if(compact)10.sp else 12.sp)}
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){Canvas(Modifier.size(9.dp)){drawLine(prior,Offset(0f,size.height),Offset(size.width,0f),2.dp.toPx());drawLine(prior,Offset(0f,size.height/2),Offset(size.width/2,0f),1.dp.toPx())};Text(previousLabel,fontSize=if(compact)10.sp else 12.sp)}
-            Text(UiCopy.text("IDR"),fontSize=10.sp,color=foreground)
+            Text(UiCopy.key(R.string.ui_idr_afb71d2a),fontSize=10.sp,color=foreground)
         }
         if(!compact)Caption(if(hidden)"Amounts hidden"else "$currentLabel ${DisplayMoney.format(totals.first)} · $previousLabel ${DisplayMoney.format(totals.second)}")
     }

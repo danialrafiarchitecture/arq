@@ -1,18 +1,23 @@
-# ARQ-ONEPATCH-AIUX-01 — audited architecture
+# ARQ-ONEPATCH-AIUX-01 architecture
 
-Audit: 5 November 2026. Baseline commit 0ee3dbc. Integration branch integration/ARQ-ONEPATCH-AIUX-01.
+Baseline: commit 0ee3dbc, Room/SQLCipher schema 9, Kotlin/Compose modular monolith. Integration branch: integration/ARQ-ONEPATCH-AIUX-01. Existing entry points remain compatible; no destructive migration or signing/model replacement.
 
-Current application: Kotlin/Compose modular monolith; MainActivity routes string page IDs, LedgerViewModel owns application state. Financial storage is Room schema 9 encrypted with SQLCipher; migrations 1→9 are explicit. No destructive fallback is configured. LedgerViewModel and domain services perform financial writes; AgentTools reads snapshots and prepares AiProposal adapters. Reviewed transaction writes include linked fees and installments inside Room transactions, but durable versioned proposal confirmation and global idempotency are not yet established.
+## Current integration
 
-Runtime: LiteRT-LM Android 0.16.0; existing Gemma/Qwen assets and verification hashes remain unchanged. Voice has Android on-device SpeechRecognizer (API 31+) and Gemma audio transcription fallback. OCR uses bundled ML Kit; receipt imagery is temporary. Current UI still invokes some orchestration/database operations directly; separating these is part of the integration, not an achieved property.
+- Room schema 10: additive account icon/category identity columns plus encrypted SQL-backed sessions, messages, task context, versioned drafts, commit audit, merchant aliases and balance adjustment audit. Legacy name references remain valid. Canonical category keys do not depend on UI locale; renaming retains the key.
+- AgentInput separates source, raw user text and processing evidence. Voice transcription is editable before Send; image/OCR instructions are not chat bubbles.
+- HybridUnderstanding is conservative: known unambiguous simple capture may use a parser; pending corrections, financing, generic unknown categories and ambiguity use the model. Financial validation remains native.
+- SkillRegistry is a closed typed native dispatcher. Bundled SKILL.md metadata and task guides provide domain instructions; load_skill reads only those registered bundled guides. No arbitrary scripts, code, paths or external intents. The legacy prepare_transaction/prepare_bill/read_ledger contracts are retained. ProposalCompatibilityAdapter maps V1 into typed review proposals.
+- ReviewedWrite binds confirmed payloads, checks active persisted draft versions/content and commits transaction/fee/reward/installment writes atomically with a durable request log. Existing bill settlement uses its native occurrence and a deterministic payment ID.
+- ActiveTaskContext preserves last saved entry, last read arguments, response language and pending reference. SQL chat pruning cascades to chat children only; financial commit audit is independent.
+- Explicit reopen starts a new chat; configuration recreation preserves the open one. Only five nonempty sessions are retained. Encrypted old journals import once through a compatibility adapter.
+- Account reconciliation is a separate audited Balance adjustment entry. Opening balances are not silently overwritten. Account type/icon/name edits retain ID and check linked credit/goal constraints. Manual account actions do not depend on model success.
+- Shared amount composer, account/category selectors, contextual action menu, adaptive review and inline validation reduce per-page duplication. New compact transaction UX is under arqAgentV2Enabled (legacy agentUxV2 alias).
+- AndroidOfflineSpeechEngine separates partial/final text and optional confidence; on-device recognition is preferred, local model recording is the offline fallback. No network speech fallback.
+- Audited static copy uses Android resource keys with ID/EN parity; compatibility aliases/dynamic templates remain. App insights follow the app locale; direct chat follows the latest detected conversation language.
 
-Existing chat: encrypted AtomicFile journal, 24 messages, no session history. Transcription and receipt instructions currently enter displayed chat. Localization is an exact-copy dictionary with dynamic templates; deep screens and generated prose need further audit.
+## Remaining boundaries
 
-Target checkpoints:
-1. Reproducible baseline and anonymized feedback regression manifest.
-2. Five-session encrypted retention adapter, explicit open/close/resume lifecycle, visible/editable transcription and normalized modality boundaries.
-3. Typed skill contracts, pending-task slots, entity resolution and financial invariant regressions; reviewed/idempotent execution coordinator.
-4. Account reconciliation, compact manual input, locale keys and all-surface localization checks.
-5. Unit/integration/migration/UI tests; only then request USB QA authorization. One verified signed release candidate after all gates pass.
+This is not a completed release. Global idempotency for every legacy edit domain, complete localization of dynamic/deep states, multimodal/noise evaluation, actual model quality/performance, process-death recovery and all release gates still need work. No new model training has been claimed. Actual device QA requires user confirmation first.
 
-The blueprint's module layout is logical; existing entry points must remain compatible. Any unfinished replacement stays behind a feature flag. Native financial arithmetic remains authoritative. Preserve current minor-unit money semantics; do not reinterpret existing Long values as whole rupiah.
+Skill design follows progressive disclosure from skill-creator and the official AI Edge Gallery [skill format](https://github.com/google-ai-edge/gallery/blob/main/skills/README.md), implemented with ARQ native contracts rather than Gallery JavaScript execution.

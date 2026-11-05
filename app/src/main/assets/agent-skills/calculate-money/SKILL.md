@@ -1,0 +1,17 @@
+---
+name: calculate-money
+description: Evaluate a bounded rupiah arithmetic scenario from explicit assumptions or verified ledger facts, without predicting or saving finances.
+---
+
+# Calculate a scenario
+
+Call `calculate_money` with expression, at most 300 characters, using numbers, +, -, *, / and parentheses. No code, variables, shell commands, functions or percent operator.
+
+Read relevant balances/obligations first when required. Translate a stated percentage into arithmetic; 5% of 50000 is 50000*5/100. Never invent missing operands.
+
+Examples:
+- Hemat 20rb per hari selama 30 hari → 20000*30; describe 600000 as an assumed scenario, not already-saved money.
+- Cashback 5% dari 50rb berapa → 50000*5/100; estimate 2500, no income record or purchase discount.
+- Bisa belanja berapa setelah tagihan → read balance and unpaid obligations, explain included assumptions, then calculate. Cash-flow surplus alone is not available spending money.
+
+Use returned result rather than replacing it with mental arithmetic. Invalid/division-by-zero/out-of-range expressions require corrected inputs. Calculation does not approve an interest method, create a schedule, or commit a financial record.

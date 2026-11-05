@@ -43,7 +43,7 @@ import java.time.*
 
             0->{val total=accounts.filter {it.included && it.type!="Credit"}.sumOf {balances[it.id]?:it.opening}
 
-                Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.text("TOTAL BALANCE"),Modifier.weight(1f),fontSize=11.sp,letterSpacing=1.sp);IconButton(toggle,Modifier.size(32.dp)){Icon(if(hidden)ArqIcons.VisibilityOff else ArqIcons.Visibility,"Toggle balances",Modifier.size(21.dp))}}
+                Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_total_balance_b60b74b1),Modifier.weight(1f),fontSize=11.sp,letterSpacing=1.sp);IconButton(toggle,Modifier.size(32.dp)){Icon(if(hidden)ArqIcons.VisibilityOff else ArqIcons.Visibility,UiCopy.key(R.string.ui_toggle_balances_b6b26db9),Modifier.size(21.dp))}}
 
                 Text(money(total),Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).clickable {openAccounts()},fontSize=if(money(total).length>19)24.sp else 30.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
 
@@ -57,15 +57,15 @@ import java.time.*
 
             1,2->{val income=page==2;val comparison=remember(tx,today,income){ChartData.week(tx,today,income)}
 
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(UiCopy.text(if(income)"INCOME ANALYSIS" else "EXPENSE ANALYSIS"),fontSize=11.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.primary);Text(UiCopy.text("Mon–Sun"),fontSize=10.sp,lineHeight=14.sp)}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(UiCopy.text(if(income)"INCOME ANALYSIS" else "EXPENSE ANALYSIS"),fontSize=11.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.primary);Text(UiCopy.key(R.string.ui_mon_sun_39e79340),fontSize=10.sp,lineHeight=14.sp)}
 
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){Text(money(comparison.current.filterNotNull().sum()),Modifier.clickable {reports(if(income)"Income" else "Spending")},fontSize=20.sp,lineHeight=24.sp,fontWeight=FontWeight.Bold,maxLines=1);Text(UiCopy.text("Week to date"),fontSize=10.sp,lineHeight=14.sp)}
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){Text(money(comparison.current.filterNotNull().sum()),Modifier.clickable {reports(if(income)"Income" else "Spending")},fontSize=20.sp,lineHeight=24.sp,fontWeight=FontWeight.Bold,maxLines=1);Text(UiCopy.key(R.string.ui_week_to_date_b73cb06c),fontSize=10.sp,lineHeight=14.sp)}
 
                 ComparisonChart(comparison,currentLabel="This week",previousLabel="Last week",hidden=hidden,compact=true)
 
             }
 
-            else->{Text(UiCopy.text("LATEST TRANSACTIONS"),fontSize=11.sp,letterSpacing=1.sp);Text(UiCopy.text("Recently recorded"),fontSize=22.sp,fontWeight=FontWeight.Bold)
+            else->{Text(UiCopy.key(R.string.ui_latest_transactions_69ac3969),fontSize=11.sp,letterSpacing=1.sp);Text(UiCopy.key(R.string.ui_recently_recorded_ccc934c6),fontSize=22.sp,fontWeight=FontWeight.Bold)
 
                 val latest=remember(tx,today){tx.asSequence().filter {!it.deleted && it.date<=today.toString()}.take(3).toList()}
 
@@ -79,7 +79,7 @@ import java.time.*
 
                 }}
 
-                if(latest.isEmpty())Caption("Your recent transactions will appear here")
+                if(latest.isEmpty())Caption(R.string.ui_your_recent_transactions_will_appear_here_fd97b48a)
 
             }
 

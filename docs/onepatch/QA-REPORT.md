@@ -1,11 +1,17 @@
-# QA status
+# QA status — NOT RELEASE READY
 
-Baseline: debug assembly and JVM suite succeeded, 174 tests in existing reports, zero failures/errors. Baseline task output was up-to-date against the current source and cached dependencies.
+## Confirmed evidence
 
-No new behavior is verified yet. USB, real-model, ASR/noise, migration, localized UI, process recovery and signed release verification remain pending. Do not describe this patch as completed or verified until these gates are exercised.
+- Baseline: 174 JVM tests, zero failures/errors; debug assembly succeeded.
+- Integration before detailed-skill loader changes: 196 JVM tests, zero failures/errors. Includes synthetic financial cases, typed review validation, backup roundtrip, language/context recovery and static ID/EN resource parity. These are not real-model accuracy measurements.
+- API35 isolated local emulator: 6 tests passed in one run: reconciliation audit/idempotency, SQL five-session/task/draft retention, broad v9→10 migration, duplicate transaction confirmation/restart, chat explicit reopen/configuration recreation/compact UI locale switch, encrypted v5→10 migration/automation.
+- Earlier encrypted legacy journal import/retention test passed separately.
+- Skill-creator structural validation: shared contract plus eight guides passed. This checks metadata/scaffolding, not model behavior.
 
-Checkpoint 1: 180 JVM tests pass (zero failures). Production bill preparation/read regressions cover recurring day and full-month totals; explicit fee and payment-count constraints have synthetic expected values. Session retention core tests cover pruning, empty sessions and resumed draft identity.
+No USB device accessed. All ADB calls explicitly target emulator-5580; only com.ledgerai.personal.benchmark QA apps were installed. Disposable QA app data was reset only when the unreleased schema10 changed. No user ledger/model/signature was touched.
 
-Local read-only emulator emulator-5580 only: encrypted v5→v9 migration/automation test and encrypted legacy-journal→five-session retention test pass (2 tests). Initial migration test failed because its clock default advanced the projection horizon into December; fixture now supplies an explicit October reference date. Production projection behavior was not changed to satisfy that assertion.
+## Pending or incomplete
 
-No USB device has been accessed. The new session UI is still behind agentUxV2=false pending lifecycle/UI gates. Android on-device speech is preferred when available, transcription is editable before send, and receipt bubbles use a user-facing label; recognition accuracy and UI interaction remain unverified.
+Detailed-skill loader integration: JVM/build passed; a follow-up 4-test emulator run passed native guide allowlisting and affected chat/UI behavior. Complete fifty-event model regression evaluation, missing-media ground truth, noisy/normal ASR, real receipt capture, financial edit-domain idempotency, deep localization audit, low-memory/process death, actual CPU/GPU latency/thermals and tablet layouts are incomplete. S25 Edge/Tab S10 FE+ validation requires explicit device-stage confirmation. Offline model execution and signed release upgrade are unverified for this patch.
+
+No verified final APK exists yet. Current generated QA/debug APKs are development builds. Do not distribute them as a completed release or claim latency targets achieved.

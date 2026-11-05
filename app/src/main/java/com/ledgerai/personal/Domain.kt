@@ -74,6 +74,7 @@ object Finance {
             val delta = when {
                 (t.type=="Transfer" || t.type=="Savings" || t.type=="Savings withdrawal" || t.type=="Loan payment") && t.destination == account.id -> t.amount
                 t.account != account.id -> 0L
+                t.type=="Balance adjustment" -> if(t.method=="balance_adjustment_in")t.amount else -t.amount
                 t.type=="Income" || t.type=="Refund" || t.type=="Borrow" || t.type=="Collect" -> t.amount
                 else -> -t.amount
             }
@@ -90,7 +91,7 @@ object Finance {
             val destinationCredit=(t.type=="Transfer" || t.type=="Savings" || t.type=="Savings withdrawal" || t.type=="Loan payment") && t.destination in result
             if(destinationCredit)result[t.destination]=Math.addExact(result.getValue(t.destination),t.amount)
             if(t.account in result && !(destinationCredit && t.account==t.destination)) {
-                val delta=if(t.type=="Income" || t.type=="Refund" || t.type=="Borrow" || t.type=="Collect")t.amount else -t.amount
+                val delta=if(t.type=="Balance adjustment") {if(t.method=="balance_adjustment_in")t.amount else -t.amount} else if(t.type=="Income" || t.type=="Refund" || t.type=="Borrow" || t.type=="Collect")t.amount else -t.amount
                 result[t.account]=Math.addExact(result.getValue(t.account),delta)
             }
         }
@@ -197,7 +198,8 @@ object Finance {
         return Entry(type=type,amount=Money.parse(amountToken),account=(named.firstOrNull()?:accounts.firstOrNull())?.id ?: error("Create an account first"),destination=if(type=="Transfer") named.getOrNull(1)?.id.orEmpty() else "",merchant=description.ifBlank {if(type=="Transfer")"Account transfer" else "Transaction"},category=if(type=="Income") "Salary" else category(text,rules),date=LocalDate.now().minusDays(if(lower.contains("yesterday")) 1 else 0).toString(),method="natural_language",note="Original: $text")
     }
     fun validate(entry: Entry, accounts: List<Account>) {
-        require(entry.type in listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Loan payment","Borrow","Repay","Lend","Collect")) { "Unsupported transaction type" }
+        require(entry.type in listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Loan payment","Borrow","Repay","Lend","Collect","Balance adjustment")) { "Unsupported transaction type" }
+        if(entry.type=="Balance adjustment")require(entry.method in listOf("balance_adjustment_in","balance_adjustment_out")&&entry.destination.isBlank()) {"Invalid balance adjustment"}
         require(entry.transferFee in 0..Money.MAX && (entry.type in SavingsTransfers.movementTypes || entry.transferFee==0L)) {"Fees can only be attached to transfers"}
         require(entry.amount<=Money.MAX-entry.transferFee)
         require(entry.amount in 1..Money.MAX) { "Amount must be greater than zero" }

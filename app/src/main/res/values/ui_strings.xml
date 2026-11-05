@@ -1,0 +1,695 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_a_faster_way_to_enter_53800b09" formatted="false">A faster way to enter</string>
+    <string name="ui_a_fresh_start_9e3889fc" formatted="false">A fresh start</string>
+    <string name="ui_a_new_goal_52881f0c" formatted="false">A new goal</string>
+    <string name="ui_about_this_build_aaf9be61" formatted="false">About this build</string>
+    <string name="ui_about_this_build_f13d4dee" formatted="false">About this build</string>
+    <string name="ui_acceleration_ad0c2017" formatted="false">Acceleration</string>
+    <string name="ui_account_9a4a5c23" formatted="false">Account</string>
+    <string name="ui_account_column_1e0dd58d" formatted="false">Account column</string>
+    <string name="ui_account_icon_53a3accd" formatted="false">Account icon</string>
+    <string name="ui_account_name_26dceabe" formatted="false">Account name</string>
+    <string name="ui_accounts_5e68d764" formatted="false">Accounts</string>
+    <string name="ui_accounts_transactions_bills_budgets_and_goals_will_be_removed__b05e821e" formatted="false">Accounts, transactions, bills, budgets and goals will be removed. Export a backup first. This cannot be undone.</string>
+    <string name="ui_active_06d0a42c" formatted="false">Active</string>
+    <string name="ui_activity_and_upcoming_bills_07e6ee0d" formatted="false">Activity and upcoming bills</string>
+    <string name="ui_activity_e0738973" formatted="false">Activity</string>
+    <string name="ui_actual_balance_idr_41b2cb24" formatted="false">Actual balance · IDR</string>
+    <string name="ui_add_category_50f039e7" formatted="false">Add category</string>
+    <string name="ui_add_rule_f6becba1" formatted="false">Add rule</string>
+    <string name="ui_add_split_f3cec34c" formatted="false">Add split</string>
+    <string name="ui_add_to_calendar_d2a24a03" formatted="false">Add to calendar</string>
+    <string name="ui_add_transaction_86dd29fb" formatted="false">Add transaction</string>
+    <string name="ui_additional_instructions_fd9515cd" formatted="false">Additional instructions</string>
+    <string name="ui_adjust_81265c42" formatted="false">Adjust</string>
+    <string name="ui_adjust_budget_cd2434cd" formatted="false">Adjust budget</string>
+    <string name="ui_adjust_unpaid_installments_in_loans_e043155c" formatted="false">Adjust unpaid installments in Loans</string>
+    <string name="ui_adjustment_2082c034" formatted="false">Adjustment</string>
+    <string name="ui_adjustment_history_39055e3f" formatted="false">Adjustment history</string>
+    <string name="ui_admin_fee_922f94ea" formatted="false">Admin fee </string>
+    <string name="ui_admin_fee_idr_4720131c" formatted="false">Admin fee · IDR</string>
+    <string name="ui_ai_logs_feedback_63866577" formatted="false">AI logs &amp; feedback</string>
+    <string name="ui_ai_model_be7bb2d4" formatted="false">AI model</string>
+    <string name="ui_ai_offline_a36d93f1" formatted="false">AI • offline</string>
+    <string name="ui_all_6cac4502" formatted="false">All</string>
+    <string name="ui_all_accounts_4ff78486" formatted="false">All accounts</string>
+    <string name="ui_all_clear_add_a_bill_to_plan_what_s_next_96b6a6e3" formatted="false">All clear. Add a bill to plan what\'s next.</string>
+    <string name="ui_all_dates_cb0a508f" formatted="false">All dates</string>
+    <string name="ui_all_your_accounts_in_one_place_68354167" formatted="false">All your accounts in one place</string>
+    <string name="ui_allocate_only_cleared_money_you_have_94e9223a" formatted="false">Allocate only cleared money you have</string>
+    <string name="ui_allocation_month_450f9c80" formatted="false">Allocation month</string>
+    <string name="ui_allow_a_possible_duplicate_b204fc12" formatted="false">Allow a possible duplicate</string>
+    <string name="ui_allow_a_similar_name_e5b4508b" formatted="false">Allow a similar name</string>
+    <string name="ui_allow_camera_access_or_choose_gallery_c5802a72" formatted="false">Allow camera access or choose Gallery</string>
+    <string name="ui_already_paid_ddd83386" formatted="false">Already paid</string>
+    <string name="ui_amount_b132b75c" formatted="false">Amount</string>
+    <string name="ui_amount_display_b10bdf06" formatted="false">Amount display</string>
+    <string name="ui_amount_formatting_changes_display_only_never_stored_values_d2523d80" formatted="false">Amount formatting changes display only, never stored values.</string>
+    <string name="ui_amount_idr_65a33080" formatted="false">Amount · IDR</string>
+    <string name="ui_amount_idr_a68fbf3c" formatted="false">Amount · IDR</string>
+    <string name="ui_amount_must_be_greater_than_zero_f0e6b23f" formatted="false">Amount must be greater than zero</string>
+    <string name="ui_analysis_depth_49000524" formatted="false">Analysis depth</string>
+    <string name="ui_analyzing_your_finances_6e362c64" formatted="false">Analyzing your finances…</string>
+    <string name="ui_annual_savings_interest_a06f7d11" formatted="false">Annual savings interest · %</string>
+    <string name="ui_appearance_d58642e8" formatted="false">Appearance</string>
+    <string name="ui_apply_f5d5c12a" formatted="false">Apply</string>
+    <string name="ui_apply_to_final_payment_00d52220" formatted="false">Apply to final payment</string>
+    <string name="ui_apply_unpaid_schedule_06f98c95" formatted="false">Apply unpaid schedule</string>
+    <string name="ui_arq_d9b9171c" formatted="false">arq.</string>
+    <string name="ui_ask_arq_80323806" formatted="false">Ask arq.</string>
+    <string name="ui_ask_or_describe_a_transaction_d0f01a43" formatted="false">Ask or describe a transaction…</string>
+    <string name="ui_assign_every_rupiah_b5f081d0" formatted="false">Assign every rupiah</string>
+    <string name="ui_assigned_70ff934c" formatted="false">Assigned</string>
+    <string name="ui_assigned_idr_b142a9b7" formatted="false">Assigned · IDR</string>
+    <string name="ui_assistant_ca830286" formatted="false">Assistant</string>
+    <string name="ui_automatic_ai_analysis_fdca35d5" formatted="false">Automatic AI analysis</string>
+    <string name="ui_available_c33c4b7c" formatted="false">Available</string>
+    <string name="ui_back_06301ea1" formatted="false">Back</string>
+    <string name="ui_back_from_search_5741de6d" formatted="false">Back from search</string>
+    <string name="ui_backup_export_c05fa47e" formatted="false">Backup &amp; export</string>
+    <string name="ui_backup_password_minimum_10_characters_dd33cd3e" formatted="false">Backup password · minimum 10 characters</string>
+    <string name="ui_backup_restored_d4bd2dee" formatted="false">Backup restored</string>
+    <string name="ui_backup_verified_review_before_replacing_your_ledger_743f545c" formatted="false">Backup verified. Review before replacing your ledger.</string>
+    <string name="ui_bahasa_indonesia_76175977" formatted="false">Bahasa Indonesia</string>
+    <string name="ui_balance_changed_refresh_review_32a08691" formatted="false">Balance changed · refresh review</string>
+    <string name="ui_balance_reconciled_9b8525eb" formatted="false">Balance reconciled</string>
+    <string name="ui_balanced_growth_5b49793f" formatted="false">Balanced Growth</string>
+    <string name="ui_bank_67f7e48d" formatted="false">Bank</string>
+    <string name="ui_beri_tujuan_untuk_tabunganmu_88059caf" formatted="false">+  Beri tujuan untuk tabunganmu</string>
+    <string name="ui_bill_alerts_include_the_name_and_amount_after_unlocking_lock_s_114244a3" formatted="false">Bill alerts include the name and amount after unlocking. Lock-screen previews stay private. Android battery controls can delay delivery.</string>
+    <string name="ui_bill_alerts_one_day_before_and_on_the_due_date_six_hour_check__286de96e" formatted="false">Bill alerts one day before and on the due date; six-hour check-ins between 06:00 and 22:00</string>
+    <string name="ui_bill_e3b8ed79" formatted="false">Bill</string>
+    <string name="ui_bill_unavailable_804c4772" formatted="false">Bill unavailable</string>
+    <string name="ui_bill_updated_8349ac93" formatted="false">Bill updated</string>
+    <string name="ui_bills_bee8a019" formatted="false">Bills</string>
+    <string name="ui_bills_transaction_check_ins_db7a8201" formatted="false">Bills &amp; transaction check-ins</string>
+    <string name="ui_biometric_or_device_pin_locks_after_1_minute_away_16d338d0" formatted="false">Biometric or device PIN; locks after 1 minute away</string>
+    <string name="ui_borrow_a831c4eb" formatted="false">Borrow</string>
+    <string name="ui_budget_overview_d4c9f95a" formatted="false">BUDGET OVERVIEW</string>
+    <string name="ui_budget_remaining_a86b4bee" formatted="false">Budget remaining</string>
+    <string name="ui_budgets_track_gross_expenses_returned_money_does_not_increase__4e749ca8" formatted="false">Budgets track gross expenses. Returned money does not increase your budget allocation automatically.</string>
+    <string name="ui_business_freelance_ed203239" formatted="false">Business &amp; Freelance</string>
+    <string name="ui_calculations_stay_precise_f894b727" formatted="false">Calculations stay precise</string>
+    <string name="ui_calendar_662b9386" formatted="false">Calendar</string>
+    <string name="ui_cancel_f3a0284d" formatted="false">Cancel</string>
+    <string name="ui_cancel_unpaid_installments_7cd08979" formatted="false">Cancel unpaid installments?</string>
+    <string name="ui_cancel_unpaid_plan_8684e74a" formatted="false">Cancel unpaid plan</string>
+    <string name="ui_cannot_open_file_4f711c56" formatted="false">Cannot open file</string>
+    <string name="ui_cannot_write_this_file_9c801979" formatted="false">Cannot write this file</string>
+    <string name="ui_capture_2e0e9615" formatted="false">Capture</string>
+    <string name="ui_capture_cashback_4cb820ea" formatted="false">Capture &amp; cashback</string>
+    <string name="ui_capture_receipt_ae74ddd9" formatted="false">Capture receipt</string>
+    <string name="ui_carried_8901dab6" formatted="false">Carried</string>
+    <string name="ui_cash_d5867acd" formatted="false">Cash</string>
+    <string name="ui_cashback_6533695a" formatted="false">Cashback</string>
+    <string name="ui_cashback_received_d8dfe1ec" formatted="false">Cashback received</string>
+    <string name="ui_categories_6ba95bb5" formatted="false">Categories</string>
+    <string name="ui_category_ef14a663" formatted="false">Category</string>
+    <string name="ui_category_icon_3dd0494e" formatted="false">Category icon</string>
+    <string name="ui_category_name_08af9d19" formatted="false">Category name</string>
+    <string name="ui_category_splits_optional_923c35eb" formatted="false">Category splits (optional)</string>
+    <string name="ui_change_rate_or_payment_count_72ad09ba" formatted="false">Change rate or payment count</string>
+    <string name="ui_changes_apply_from_this_bill_onward_earlier_paid_amounts_stay__f4691edb" formatted="false">Changes apply from this bill onward. Earlier paid amounts stay unchanged.</string>
+    <string name="ui_charity_55f101a3" formatted="false">Charity</string>
+    <string name="ui_chat_and_drafts_are_encrypted_on_your_phone_jsonl_exports_cont_4ebe6c17" formatted="false">Chat and drafts are encrypted on your phone. JSONL exports contain conversation context for evaluation.</string>
+    <string name="ui_chat_could_not_be_saved_17f45f1e" formatted="false">Chat could not be saved</string>
+    <string name="ui_chat_history_4eb5e2b6" formatted="false">Chat history</string>
+    <string name="ui_chat_is_encrypted_on_your_phone_photos_and_audio_are_not_retai_32a528f7" formatted="false">Chat is encrypted on your phone. Photos and audio are not retained.</string>
+    <string name="ui_check_device_performance_8fc69f66" formatted="false">Check device performance</string>
+    <string name="ui_check_your_review_3dad957a" formatted="false">Check your review</string>
+    <string name="ui_choose_3d0e4d30" formatted="false">Choose</string>
+    <string name="ui_choose_a_different_destination_account_1ce5525d" formatted="false">Choose a different destination account</string>
+    <string name="ui_choose_a_loan_destination_and_a_non_credit_source_f5a1a014" formatted="false">Choose a loan destination and a non-credit source</string>
+    <string name="ui_choose_a_plan_8f55eca5" formatted="false">Choose a plan</string>
+    <string name="ui_choose_a_receipt_photo_or_banking_screenshot_bundled_ocr_works_4ea92468" formatted="false">Choose a receipt photo or banking screenshot. Bundled OCR works without a network connection.</string>
+    <string name="ui_choose_a_savings_account_2446a05e" formatted="false">Choose a savings account</string>
+    <string name="ui_choose_a_savings_destination_and_a_non_credit_source_05c9da20" formatted="false">Choose a savings destination and a non-credit source</string>
+    <string name="ui_choose_a_strong_password_for_portable_backups_keep_it_safe_arq_d50ac739" formatted="false">Choose a strong password for portable backups. Keep it safe: arq. cannot recover it.</string>
+    <string name="ui_choose_an_account_5800ba0a" formatted="false">Choose an account</string>
+    <string name="ui_choose_an_existing_category_dffa7af1" formatted="false">Choose an existing category</string>
+    <string name="ui_choose_date_342f5f4f" formatted="false">Choose date</string>
+    <string name="ui_choose_existing_split_categories_433a4881" formatted="false">Choose existing split categories</string>
+    <string name="ui_choose_image_346eea72" formatted="false">Choose image</string>
+    <string name="ui_choose_receipt_or_screenshot_b839547e" formatted="false">Choose receipt or screenshot</string>
+    <string name="ui_choose_where_its_transactions_budgets_bills_and_rules_should_g_c39a9c9f" formatted="false">Choose where its transactions, budgets, bills and rules should go. Financial records are preserved.</string>
+    <string name="ui_clear_ai_logs_2fa6f3f9" formatted="false">Clear AI logs?</string>
+    <string name="ui_clear_ai_logs_f7b715d8" formatted="false">Clear AI logs</string>
+    <string name="ui_clear_conversation_4d85e78d" formatted="false">Clear conversation</string>
+    <string name="ui_clear_recent_searches_e9e3b29d" formatted="false">Clear recent searches</string>
+    <string name="ui_clear_search_7e12aa8b" formatted="false">Clear search</string>
+    <string name="ui_close_69a5ee39" formatted="false">Close</string>
+    <string name="ui_close_ask_arq_a9c746ef" formatted="false">Close Ask arq.</string>
+    <string name="ui_close_camera_6a8adc94" formatted="false">Close camera</string>
+    <string name="ui_cloud_sync_and_automatic_calendar_synchronization_are_not_avai_7f24a8cd" formatted="false">Cloud sync and automatic calendar synchronization are not available.</string>
+    <string name="ui_collapse_28b06ad8" formatted="false">Collapse</string>
+    <string name="ui_collect_8488dab0" formatted="false">Collect</string>
+    <string name="ui_compared_with_last_month_5252357c" formatted="false">Compared with last month</string>
+    <string name="ui_confirm_adjustment_2bd38089" formatted="false">Confirm adjustment</string>
+    <string name="ui_confirm_deletion_6adcbfc2" formatted="false">Confirm deletion</string>
+    <string name="ui_confirm_payment_bd6ba5d6" formatted="false">Confirm payment</string>
+    <string name="ui_confirm_save_ad34bc82" formatted="false">Confirm &amp; save</string>
+    <string name="ui_context_space_85e9ec4b" formatted="false">Context space</string>
+    <string name="ui_continue_editing_061dbc3d" formatted="false">Continue editing</string>
+    <string name="ui_controls_dashboard_totals_67a4ce06" formatted="false">Controls dashboard totals</string>
+    <string name="ui_correct_answer_or_draft_optional_f4f22da0" formatted="false">Correct answer or draft (optional)</string>
+    <string name="ui_could_not_read_backup_05fb688c" formatted="false">Could not read backup</string>
+    <string name="ui_could_not_save_export_6938fb91" formatted="false">Could not save export</string>
+    <string name="ui_create_a_budget_84d142ad" formatted="false">Create a budget</string>
+    <string name="ui_create_a_merchant_rule_76e3858d" formatted="false">Create a merchant rule</string>
+    <string name="ui_create_account_7ea27285" formatted="false">Create account</string>
+    <string name="ui_create_bill_2d365094" formatted="false">Create bill</string>
+    <string name="ui_create_budget_5b9509db" formatted="false">Create budget</string>
+    <string name="ui_create_goal_9031102a" formatted="false">Create goal</string>
+    <string name="ui_create_installment_plan_f0ae4296" formatted="false">Create installment plan</string>
+    <string name="ui_create_my_first_account_429c5768" formatted="false">Create my first account</string>
+    <string name="ui_create_your_first_allocation_7abd03ac" formatted="false">Create your first allocation</string>
+    <string name="ui_credit_b19bbefd" formatted="false">Credit</string>
+    <string name="ui_credit_bills_1b98972a" formatted="false">Credit bills</string>
+    <string name="ui_credit_card_2627fec5" formatted="false">Credit card</string>
+    <string name="ui_credit_is_a_liability_never_an_asset_purchases_count_as_spendi_b221dd19" formatted="false">Credit is a liability, never an asset. Purchases count as spending once; principal repayments do not.</string>
+    <string name="ui_credit_purchase_the_expense_is_recorded_today_installments_bec_80376fc6" formatted="false">Credit purchase · the expense is recorded today; installments become bills on their due dates.</string>
+    <string name="ui_credit_spending_limit_idr_05705520" formatted="false">Credit / spending limit · IDR</string>
+    <string name="ui_csv_excel_pdf_08436ce1" formatted="false">CSV · Excel · PDF</string>
+    <string name="ui_csv_is_unencrypted_anyone_with_the_file_can_read_its_financial_0314b63b" formatted="false">CSV is unencrypted. Anyone with the file can read its financial information.</string>
+    <string name="ui_current_month_37189ed6" formatted="false">Current month</string>
+    <string name="ui_customize_your_experience_d83c5431" formatted="false">Customize your experience</string>
+    <string name="ui_daily_balance_interest_and_monthly_account_charges_36a6a090" formatted="false">Daily-balance interest and monthly account charges</string>
+    <string name="ui_dark_1412c145" formatted="false">Dark</string>
+    <string name="ui_data_stays_on_this_device_a4ce1da5" formatted="false">Data stays on this device</string>
+    <string name="ui_date_48d609ff" formatted="false">Date</string>
+    <string name="ui_delete_bill_reminder_68945207" formatted="false">Delete bill reminder?</string>
+    <string name="ui_delete_bill_reminder_fa9b791b" formatted="false">Delete bill reminder</string>
+    <string name="ui_delete_bill_schedule_93928dab" formatted="false">Delete bill schedule?</string>
+    <string name="ui_delete_chat_0bbd73ee" formatted="false">Delete chat</string>
+    <string name="ui_delete_entire_installment_plan_c4b75c79" formatted="false">Delete entire installment plan?</string>
+    <string name="ui_delete_entire_plan_e485864f" formatted="false">Delete entire plan</string>
+    <string name="ui_delete_f7083080" formatted="false">Delete</string>
+    <string name="ui_delete_merge_11ba9d51" formatted="false">Delete / merge</string>
+    <string name="ui_delete_reminder_eceecae7" formatted="false">Delete reminder</string>
+    <string name="ui_delete_this_bill_from_its_installment_plan_d2f4d177" formatted="false">Delete this bill from its installment plan</string>
+    <string name="ui_delete_this_transaction_62758352" formatted="false">Delete this transaction?</string>
+    <string name="ui_delete_through_installment_plan_048f37f4" formatted="false">Delete through installment plan</string>
+    <string name="ui_delete_transaction_af86a463" formatted="false">Delete transaction</string>
+    <string name="ui_deleting_this_purchase_also_deletes_its_installment_plan_and_a_07b8912a" formatted="false">Deleting this purchase also deletes its installment plan and all related bills and payments.</string>
+    <string name="ui_demo_data_can_only_load_into_an_empty_ledger_d19cb403" formatted="false">Demo data can only load into an empty ledger</string>
+    <string name="ui_describe_a_transaction_eb74c3bd" formatted="false">Describe a transaction</string>
+    <string name="ui_description_contains_e39ea702" formatted="false">Description contains</string>
+    <string name="ui_deselect_shown_f142908e" formatted="false">Deselect shown</string>
+    <string name="ui_details_9fddeb2c" formatted="false">Details</string>
+    <string name="ui_device_authentication_fc1661bf" formatted="false">Device authentication</string>
+    <string name="ui_discuss_insight_1c5487de" formatted="false">Discuss insight</string>
+    <string name="ui_distribute_across_remaining_payments_6d7ac943" formatted="false">Distribute across remaining payments</string>
+    <string name="ui_document_imports_9a6ca6fa" formatted="false">Document imports</string>
+    <string name="ui_donut_shares_show_positive_net_amounts_refunds_are_listed_sepa_55f31c26" formatted="false">Donut shares show positive net amounts; refunds are listed separately.</string>
+    <string name="ui_download_model_42c1c653" formatted="false">Download model</string>
+    <string name="ui_downloading_model_8778adc2" formatted="false">Downloading model…</string>
+    <string name="ui_draft_cancelled_fd83676f" formatted="false">Draft cancelled</string>
+    <string name="ui_draft_not_saved_c98d69fc" formatted="false">Draft · not saved</string>
+    <string name="ui_draft_ready_4ea33521" formatted="false">Draft ready</string>
+    <string name="ui_draft_updated_below_fe6c09ef" formatted="false">Draft updated below</string>
+    <string name="ui_due_date_316bb368" formatted="false">Due date</string>
+    <string name="ui_e_wallet_d5f38186" formatted="false">E-wallet</string>
+    <string name="ui_edit_a_payment_total_to_adjust_interest_or_change_its_individu_e3c571bd" formatted="false">Edit a payment total to adjust interest, or change its individual components. Paid history stays fixed.</string>
+    <string name="ui_edit_account_abd8452f" formatted="false">Edit account</string>
+    <string name="ui_edit_account_details_ac80bf9e" formatted="false">Edit account details</string>
+    <string name="ui_edit_bill_620f09fd" formatted="false">Edit bill</string>
+    <string name="ui_edit_category_176cf23a" formatted="false">Edit category</string>
+    <string name="ui_edit_d063e592" formatted="false">Edit</string>
+    <string name="ui_edit_payment_plan_85248246" formatted="false">Edit payment plan</string>
+    <string name="ui_edit_saved_schedule_67fc8d51" formatted="false">Edit saved schedule</string>
+    <string name="ui_edit_unpaid_amounts_or_the_monthly_rate_in_the_installment_pla_4ebd39d4" formatted="false">Edit unpaid amounts or the monthly rate in the installment plan. Deleting the plan removes all linked bills and transactions.</string>
+    <string name="ui_education_work_ed5298c5" formatted="false">Education &amp; Work</string>
+    <string name="ui_effective_from_9e474237" formatted="false">Effective from</string>
+    <string name="ui_encrypted_sqlcipher_database_android_keystore_protected_key_no_ccbdef1d" formatted="false">Encrypted SQLCipher database · Android Keystore protected key · No account · financial data stays local</string>
+    <string name="ui_english_05890701" formatted="false">English</string>
+    <string name="ui_enter_a_name_71b04d18" formatted="false">Enter a name</string>
+    <string name="ui_enter_an_amount_with_up_to_two_decimals_2f37cf6a" formatted="false">Enter an amount with up to two decimals</string>
+    <string name="ui_entertainment_8b3c5509" formatted="false">Entertainment</string>
+    <string name="ui_envelope_budgeting_is_active_transaction_history_is_kept_when__5dbe78ff" formatted="false">Envelope budgeting is active. Transaction history is kept when you switch.</string>
+    <string name="ui_erase_all_local_records_96088702" formatted="false">Erase all local records</string>
+    <string name="ui_erase_local_financial_records_c7e7769e" formatted="false">Erase local financial records?</string>
+    <string name="ui_erase_records_279ae8cb" formatted="false">Erase records</string>
+    <string name="ui_exact_duplicates_remain_blocked_6307c864" formatted="false">Exact duplicates remain blocked</string>
+    <string name="ui_example_contains_spotify_suggests_entertainment_d36005d9" formatted="false">Example: contains ‘spotify’ suggests Entertainment.</string>
+    <string name="ui_existing_category_allocations_and_transactions_stay_in_place_e_65a2c884" formatted="false">Existing category allocations and transactions stay in place. Envelope mode checks new allocations against current cleared funds; existing over-allocation is shown as a negative available-to-assign amount.</string>
+    <string name="ui_existing_plan_0b8b4847" formatted="false">Existing plan</string>
+    <string name="ui_expense_analysis_c5782745" formatted="false">Expense analysis</string>
+    <string name="ui_expense_analysis_c77ffbc8" formatted="false">EXPENSE ANALYSIS</string>
+    <string name="ui_expense_c722d944" formatted="false">Expense</string>
+    <string name="ui_experimental_model_check_benchmark_accuracy_before_making_it_y_ddd47f09" formatted="false">Experimental model. Check benchmark accuracy before making it your primary model.</string>
+    <string name="ui_explore_with_sample_data_48c6618f" formatted="false">Explore with sample data</string>
+    <string name="ui_export_62956629" formatted="false">Export</string>
+    <string name="ui_export_ai_logs_add52227" formatted="false">Export AI logs</string>
+    <string name="ui_export_private_calendar_reminders_ics_e4fab037" formatted="false">Export private calendar reminders (.ics)</string>
+    <string name="ui_export_saved_cb40adcd" formatted="false">Export saved</string>
+    <string name="ui_export_transactions_as_csv_f36d5c2e" formatted="false">Export transactions as CSV</string>
+    <string name="ui_extracted_text_review_required_16e02e22" formatted="false">Extracted text · review required</string>
+    <string name="ui_family_e543d219" formatted="false">Family</string>
+    <string name="ui_feedback_notes_1c2e8551" formatted="false">Feedback notes</string>
+    <string name="ui_fees_taxes_f4ab0585" formatted="false">Fees &amp; Taxes</string>
+    <string name="ui_fewer_details_62cdd02f" formatted="false">Fewer details</string>
+    <string name="ui_fill_recommended_values_805475b7" formatted="false">Fill recommended values</string>
+    <string name="ui_first_due_date_91dec736" formatted="false">First due date</string>
+    <string name="ui_first_installment_date_220a6b0f" formatted="false">First installment date</string>
+    <string name="ui_first_matching_user_rule_wins_then_built_in_keywords_rules_app_a4c65308" formatted="false">First matching user rule wins, then built-in keywords. Rules apply to natural-language and scan suggestions; your manual choices always win.</string>
+    <string name="ui_fixed_interest_2dc01124" formatted="false">Fixed interest</string>
+    <string name="ui_food_dining_ee9cd78a" formatted="false">Food &amp; Dining</string>
+    <string name="ui_format_groceries_75000_shopping_25000_split_amounts_must_equal_8cc8628e" formatted="false">Format: Groceries|75000;Shopping|25000. Split amounts must equal the total.</string>
+    <string name="ui_from_264642b6" formatted="false">From</string>
+    <string name="ui_from_receipt_to_record_2e470d07" formatted="false">From receipt to record</string>
+    <string name="ui_gallery_images_stay_in_your_gallery_camera_photos_are_temporar_b86bb7d4" formatted="false">Gallery images stay in your gallery. Camera photos are temporary and removed after processing.</string>
+    <string name="ui_give_every_category_room_1c0d78fe" formatted="false">Give every category room.</string>
+    <string name="ui_give_every_goal_room_9643417c" formatted="false">Give every goal room.</string>
+    <string name="ui_give_every_goal_room_de954bba" formatted="false">Give every goal room.</string>
+    <string name="ui_goal_136c41a3" formatted="false">Goal</string>
+    <string name="ui_goals_5c8521f2" formatted="false">GOALS</string>
+    <string name="ui_goals_a0674eb2" formatted="false">Goals</string>
+    <string name="ui_group_36ea8eeb" formatted="false">Group</string>
+    <string name="ui_grow_64704380" formatted="false">Grow</string>
+    <string name="ui_health_9799b6ab" formatted="false">Health</string>
+    <string name="ui_helpful_answer_4a54b597" formatted="false">Helpful answer</string>
+    <string name="ui_hide_amounts_12746bc9" formatted="false">Hide amounts</string>
+    <string name="ui_hide_overview_balances_b3d4b355" formatted="false">Hide overview balances</string>
+    <string name="ui_history_b8c98497" formatted="false">History</string>
+    <string name="ui_home_a549bf74" formatted="false">Home</string>
+    <string name="ui_home_utilities_32844e05" formatted="false">Home &amp; Utilities</string>
+    <string name="ui_how_a_rule_works_c559abac" formatted="false">How a rule works</string>
+    <string name="ui_how_is_my_spending_this_week_52c2aa19" formatted="false">How is my spending this week?</string>
+    <string name="ui_ics_includes_next_unpaid_occurrences_with_generic_titles_and_n_0ea776b8" formatted="false">ICS includes next unpaid occurrences with generic titles and no amounts. Your chosen calendar may sync exported reminders.</string>
+    <string name="ui_idr_afb71d2a" formatted="false">IDR</string>
+    <string name="ui_if_a_receipt_or_type_it_description_contains_your_word_arq_sug_c58d77fb" formatted="false">If a receipt or Type It description contains your word, arq. suggests the category you choose.</string>
+    <string name="ui_if_description_contains_1970c6ba" formatted="false">If description contains</string>
+    <string name="ui_import_603776ed" formatted="false">Import</string>
+    <string name="ui_import_a_csv_statement_0cac949f" formatted="false">Import a CSV statement</string>
+    <string name="ui_import_selected_records_c3197b07" formatted="false">Import selected records</string>
+    <string name="ui_import_verified_litertlm_model_20ce9ff7" formatted="false">Import verified .litertlm model</string>
+    <string name="ui_importing_model_f5edbc55" formatted="false">Importing model…</string>
+    <string name="ui_include_in_net_worth_f1259220" formatted="false">Include in net worth</string>
+    <string name="ui_income_521c21a9" formatted="false">Income</string>
+    <string name="ui_income_analysis_13528e0c" formatted="false">Income analysis</string>
+    <string name="ui_income_analysis_7a610256" formatted="false">INCOME ANALYSIS</string>
+    <string name="ui_income_spending_0df6185d" formatted="false">Income &amp; spending</string>
+    <string name="ui_income_trend_aeda4107" formatted="false">Income trend</string>
+    <string name="ui_insight_c347f0cd" formatted="false">Insight</string>
+    <string name="ui_insights_search_492231dc" formatted="false">Insights &amp; search</string>
+    <string name="ui_install_an_ai_model_to_start_8b92f9f3" formatted="false">Install an AI model to start</string>
+    <string name="ui_installment_bd08d7ae" formatted="false">Installment</string>
+    <string name="ui_installments_429aac03" formatted="false">Installments</string>
+    <string name="ui_interest_calculation_a78bb1b4" formatted="false">Interest calculation</string>
+    <string name="ui_interest_period_starts_7e7a3c8e" formatted="false">Interest period starts</string>
+    <string name="ui_interest_rewards_98d2c038" formatted="false">Interest &amp; Rewards</string>
+    <string name="ui_interest_sums_daily_closing_balance_annual_rate_365_366_in_lea_c744b082" formatted="false">Interest sums daily closing balance × annual rate ÷ 365 (366 in leap years), from the period start through the day before posting. Tax and fees are Fees &amp; Taxes. Missed postings catch up offline.</string>
+    <string name="ui_interest_tax_dea78c8f" formatted="false">Interest tax · %</string>
+    <string name="ui_investment_7b16b16e" formatted="false">Investment</string>
+    <string name="ui_just_put_it_into_words_b08fc87a" formatted="false">Just put it into words</string>
+    <string name="ui_keep_a1c8b839" formatted="false">Keep</string>
+    <string name="ui_keep_plan_32c14531" formatted="false">Keep plan</string>
+    <string name="ui_keep_plan_bb52375b" formatted="false">Keep plan</string>
+    <string name="ui_keep_records_08d9d187" formatted="false">Keep records</string>
+    <string name="ui_language_fcea3b53" formatted="false">Language</string>
+    <string name="ui_larger_context_uses_more_ram_for_conversation_tool_data_and_re_a804ead5" formatted="false">Larger context uses more RAM for conversation, tool data and responses.</string>
+    <string name="ui_last_month_e02002fa" formatted="false">Last month</string>
+    <string name="ui_latest_transactions_69ac3969" formatted="false">LATEST TRANSACTIONS</string>
+    <string name="ui_lend_62cc24f1" formatted="false">Lend</string>
+    <string name="ui_light_60d35d0b" formatted="false">Light</string>
+    <string name="ui_light_73448095" formatted="false">Light</string>
+    <string name="ui_linked_installment_595a2178" formatted="false">Linked installment</string>
+    <string name="ui_loan_overview_3e4051ca" formatted="false">LOAN OVERVIEW</string>
+    <string name="ui_loan_overview_506f1d0a" formatted="false">Loan overview</string>
+    <string name="ui_loan_payment_3dcd5bf1" formatted="false">Loan payment</string>
+    <string name="ui_loan_type_7392509f" formatted="false">Loan type</string>
+    <string name="ui_loans_0efc95ec" formatted="false">Loans</string>
+    <string name="ui_local_ai_d1c4d455" formatted="false">Local AI</string>
+    <string name="ui_lunch_at_bu_pur_25_5k_using_gopay_688315b9" formatted="false">Lunch at Bu Pur 25.5k using GoPay</string>
+    <string name="ui_make_sense_of_your_money_2f6cf9d9" formatted="false">Make sense of your money.</string>
+    <string name="ui_make_yourself_at_home_79bcffda" formatted="false">Make yourself at home</string>
+    <string name="ui_manage_0042662f" formatted="false">Manage</string>
+    <string name="ui_manually_adjusted_6154b6de" formatted="false">Manually adjusted</string>
+    <string name="ui_map_columns_d621d44a" formatted="false">Map columns</string>
+    <string name="ui_map_csv_columns_ec0de244" formatted="false">Map CSV columns</string>
+    <string name="ui_map_statement_columns_444a5132" formatted="false">Map statement columns</string>
+    <string name="ui_mask_balances_on_home_transactions_and_accounts_b689c618" formatted="false">Mask balances on Home, Transactions and Accounts</string>
+    <string name="ui_mask_balances_on_home_transactions_and_accounts_c7504d52" formatted="false">Mask balances on Home, Transactions and Accounts</string>
+    <string name="ui_matching_transactions_b22a0063" formatted="false">Matching transactions</string>
+    <string name="ui_medium_c558691b" formatted="false">Medium</string>
+    <string name="ui_medium_f449b032" formatted="false">Medium</string>
+    <string name="ui_mendalam_a5b0d57d" formatted="false">Mendalam</string>
+    <string name="ui_merchant_277f45b0" formatted="false">Merchant</string>
+    <string name="ui_merchant_rule_f2b49c15" formatted="false">Merchant rule</string>
+    <string name="ui_merchant_rules_7f1084ab" formatted="false">Merchant rules</string>
+    <string name="ui_model_not_installed_d9cf3aba" formatted="false">Model not installed</string>
+    <string name="ui_model_skills_82c80d08" formatted="false">Model &amp; skills</string>
+    <string name="ui_model_verification_failed_retry_3aead1d2" formatted="false">Model verification failed · retry</string>
+    <string name="ui_mon_sun_39e79340" formatted="false">Mon–Sun</string>
+    <string name="ui_monthly_6318a27f" formatted="false">Monthly</string>
+    <string name="ui_monthly_admin_fee_idr_9769aa2e" formatted="false">Monthly admin fee · IDR</string>
+    <string name="ui_monthly_budget_e72f52e4" formatted="false">Monthly Budget</string>
+    <string name="ui_monthly_budgets_9067ca93" formatted="false">Monthly Budgets</string>
+    <string name="ui_monthly_card_fee_idr_351fce13" formatted="false">Monthly card fee · IDR</string>
+    <string name="ui_monthly_cash_flow_a6e4d601" formatted="false">MONTHLY CASH FLOW</string>
+    <string name="ui_monthly_due_day_fd09f315" formatted="false">Monthly due day</string>
+    <string name="ui_monthly_flat_41a539f7" formatted="false">Monthly flat</string>
+    <string name="ui_monthly_flat_charges_the_original_principal_each_month_monthly_0c9d5535" formatted="false">Monthly flat charges the original principal each month. Monthly reducing uses the remaining principal. Review provider amounts and correct them in Loans.</string>
+    <string name="ui_monthly_flat_fbd77e3d" formatted="false">Monthly flat</string>
+    <string name="ui_monthly_interest_fees_9c235ba6" formatted="false">Monthly interest &amp; fees</string>
+    <string name="ui_monthly_rate_917d207f" formatted="false">Monthly rate · %</string>
+    <string name="ui_monthly_reducing_15e44a2f" formatted="false">Monthly reducing</string>
+    <string name="ui_monthly_reducing_98a0628b" formatted="false">Monthly reducing</string>
+    <string name="ui_months_2903e695" formatted="false">Months</string>
+    <string name="ui_more_a18c8e99" formatted="false">More</string>
+    <string name="ui_more_details_f0d525f1" formatted="false">More Details</string>
+    <string name="ui_move_allocation_f37a08c0" formatted="false">Move allocation</string>
+    <string name="ui_move_records_delete_category_a83850de" formatted="false">Move records &amp; delete category</string>
+    <string name="ui_move_to_fce64c13" formatted="false">Move to</string>
+    <string name="ui_moves_assigned_funds_between_categories_not_between_bank_accou_ee6ca795" formatted="false">Moves assigned funds between categories, not between bank accounts.</string>
+    <string name="ui_net_cash_flow_excludes_transfers_savings_movements_and_loan_pr_51468f88" formatted="false">Net cash flow excludes transfers, savings movements and loan principal.</string>
+    <string name="ui_net_worth_371d8d00" formatted="false">NET WORTH</string>
+    <string name="ui_never_miss_a_payment_e6f5ba1a" formatted="false">Never miss a payment</string>
+    <string name="ui_new_account_85866000" formatted="false">New account</string>
+    <string name="ui_new_amount_idr_fed83635" formatted="false">New amount · IDR</string>
+    <string name="ui_new_bill_854f0938" formatted="false">New bill</string>
+    <string name="ui_new_category_3ec72eb2" formatted="false">New category</string>
+    <string name="ui_next_bdef65ae" formatted="false">Next</string>
+    <string name="ui_next_month_c6a68e06" formatted="false">Next month</string>
+    <string name="ui_next_posting_date_f006819e" formatted="false">Next posting date</string>
+    <string name="ui_nice_job_7dfe1cae" formatted="false">Nice job!</string>
+    <string name="ui_no_account_financial_data_stays_local_486d6b74" formatted="false">No account · financial data stays local</string>
+    <string name="ui_no_accounts_yet_3e2a5b17" formatted="false">No accounts yet</string>
+    <string name="ui_no_active_or_paid_schedule_rows_remain_for_this_plan_fce517bb" formatted="false">No active or paid schedule rows remain for this plan.</string>
+    <string name="ui_no_balancing_entry_is_created_automatically_review_your_ledger_de0f9a0d" formatted="false">No balancing entry is created automatically. Review your ledger to resolve any difference.</string>
+    <string name="ui_no_budget_for_this_month_a9821209" formatted="false">No budget for this month</string>
+    <string name="ui_no_calendar_app_found_export_an_ics_file_from_settings_54a3d3c6" formatted="false">No calendar app found. Export an ICS file from Settings.</string>
+    <string name="ui_no_confidence_percentage_is_invented_the_total_is_a_heuristic__455dbf33" formatted="false">No confidence percentage is invented. The total is a heuristic suggestion; date defaults to today and must be checked.</string>
+    <string name="ui_no_data_yet_06fe2ba5" formatted="false">No data yet</string>
+    <string name="ui_no_export_data_7cbc7e4c" formatted="false">No export data</string>
+    <string name="ui_no_matching_records_edae9d99" formatted="false">No matching records</string>
+    <string name="ui_no_pending_cashback_5b7eb98e" formatted="false">No pending cashback</string>
+    <string name="ui_no_recorded_transactions_on_this_day_b39d7044" formatted="false">No recorded transactions on this day.</string>
+    <string name="ui_no_saved_chats_0ff15e2f" formatted="false">No saved chats</string>
+    <string name="ui_no_settled_loans_recently_6ab8b321" formatted="false">No settled loans recently</string>
+    <string name="ui_no_transactions_for_this_account_yet_81d6052f" formatted="false">No transactions for this account yet.</string>
+    <string name="ui_no_transactions_this_month_01d18219" formatted="false">No transactions this month</string>
+    <string name="ui_none_36d298fd" formatted="false">(none)</string>
+    <string name="ui_none_ccf1cdee" formatted="false">None</string>
+    <string name="ui_none_d9ee0231" formatted="false">( none )</string>
+    <string name="ui_notes_aacb9fb1" formatted="false">Notes</string>
+    <string name="ui_notes_splits_8aa6ce36" formatted="false">Notes &amp; splits</string>
+    <string name="ui_nothing_due_this_month_3716c54f" formatted="false">Nothing due this month</string>
+    <string name="ui_nothing_owed_nothing_pending_dc62def4" formatted="false">Nothing owed, nothing pending</string>
+    <string name="ui_notifications_are_disabled_in_android_settings_544e903b" formatted="false">Notifications are disabled in Android settings.</string>
+    <string name="ui_of_71159fde" formatted="false">of </string>
+    <string name="ui_offline_encrypted_yours_no_sign_up_required_04c554de" formatted="false">Offline. Encrypted. Yours.\nNo sign-up required.</string>
+    <string name="ui_offline_financial_assistant_idr_068d31b9" formatted="false">Offline financial assistant · IDR</string>
+    <string name="ui_ok_2b2821ec" formatted="false">OK</string>
+    <string name="ui_once_c2b3b8e1" formatted="false">Once</string>
+    <string name="ui_only_expenses_support_category_splits_2a2061e1" formatted="false">Only expenses support category splits</string>
+    <string name="ui_open_payment_plan_999c215b" formatted="false">Open payment plan</string>
+    <string name="ui_opening_balance_idr_3cac19f8" formatted="false">Opening balance · IDR</string>
+    <string name="ui_opening_your_encrypted_ledger_59232628" formatted="false">Opening your encrypted ledger…</string>
+    <string name="ui_other_38eb4804" formatted="false">Other</string>
+    <string name="ui_other_expense_6c7e5d6c" formatted="false">Other Expense</string>
+    <string name="ui_other_income_95558dc0" formatted="false">Other Income</string>
+    <string name="ui_outstanding_debt_idr_ad501ab3" formatted="false">Outstanding debt · IDR</string>
+    <string name="ui_overdue_5e8270a2" formatted="false">Overdue</string>
+    <string name="ui_paid_a756c5fe" formatted="false">Paid</string>
+    <string name="ui_paid_bill_868fe5cc" formatted="false">Paid bill</string>
+    <string name="ui_paid_history_is_fixed_recalculate_only_the_remaining_principal_45a57447" formatted="false">Paid history is fixed. Recalculate only the remaining principal.</string>
+    <string name="ui_paid_history_stays_remaining_principal_is_still_owed_and_can_b_e3f7c2f5" formatted="false">Paid history stays. Remaining principal is still owed and can be replanned. No cancellation fee is assumed.</string>
+    <string name="ui_paid_history_stays_unchanged_5dd649e2" formatted="false">Paid history stays unchanged</string>
+    <string name="ui_past_paid_bills_stay_unchanged_5aa10057" formatted="false">Past paid bills stay unchanged</string>
+    <string name="ui_pause_schedule_f70ebe03" formatted="false">Pause schedule</string>
+    <string name="ui_paused_efe7557e" formatted="false">Paused</string>
+    <string name="ui_pay_from_8da1cae8" formatted="false">Pay from</string>
+    <string name="ui_pay_in_installments_716326b7" formatted="false">Pay in installments</string>
+    <string name="ui_pay_installments_from_227cba28" formatted="false">Pay installments from</string>
+    <string name="ui_pay_the_full_statement_above_or_open_an_individual_payment_bel_92278b8a" formatted="false">Pay the full statement above, or open an individual payment below. Principal is never counted twice as spending.</string>
+    <string name="ui_paylater_30e1e30f" formatted="false">PayLater</string>
+    <string name="ui_payment_date_e034b9ea" formatted="false">Payment date</string>
+    <string name="ui_payment_due_day_1_31_685d4cd8" formatted="false">Payment due day · 1–31</string>
+    <string name="ui_payment_history_c8e5b037" formatted="false">Payment history</string>
+    <string name="ui_payment_plan_92d8abc3" formatted="false">Payment plan</string>
+    <string name="ui_payment_schedule_b0faa771" formatted="false">Payment schedule</string>
+    <string name="ui_pending_828759e7" formatted="false">Pending</string>
+    <string name="ui_pending_cashback_3d2e6326" formatted="false">Pending cashback</string>
+    <string name="ui_pending_cashback_a8844f57" formatted="false">Pending cashback · %</string>
+    <string name="ui_pending_dd54390d" formatted="false">pending</string>
+    <string name="ui_pending_rewards_9d2a77a7" formatted="false">Pending rewards</string>
+    <string name="ui_percentage_90f972c8" formatted="false">Percentage</string>
+    <string name="ui_personal_82c78498" formatted="false">Personal</string>
+    <string name="ui_personal_loan_a6134c97" formatted="false">Personal loan</string>
+    <string name="ui_pets_0586b00a" formatted="false">Pets</string>
+    <string name="ui_pick_a_date_1af7b271" formatted="false">Pick a date</string>
+    <string name="ui_plan_5e82a677" formatted="false">Plan</string>
+    <string name="ui_plan_a_payment_7e565d00" formatted="false">Plan a payment</string>
+    <string name="ui_plan_installments_e19a28ae" formatted="false">Plan installments</string>
+    <string name="ui_plan_remaining_principal_d0ff51bd" formatted="false">Plan remaining principal</string>
+    <string name="ui_plan_track_stay_on_target_55953030" formatted="false">Plan, track, stay on target</string>
+    <string name="ui_plan_what_s_next_e2389913" formatted="false">Plan what\'s next</string>
+    <string name="ui_please_check_this_entry_2542acae" formatted="false">Please check this entry</string>
+    <string name="ui_popular_searches_98746cb2" formatted="false">Popular searches</string>
+    <string name="ui_possible_duplicate_review_the_ledger_or_enable_allow_a_possibl_0a21daf9" formatted="false">Possible duplicate. Review the ledger or enable Allow a possible duplicate in details.</string>
+    <string name="ui_posted_74d1ad76" formatted="false">Posted</string>
+    <string name="ui_prepare_review_c47a0f34" formatted="false">Prepare review</string>
+    <string name="ui_prepare_reviews_207782c0" formatted="false">Prepare reviews</string>
+    <string name="ui_preview_import_9e373ca0" formatted="false">Preview import</string>
+    <string name="ui_previous_8abd1cfc" formatted="false">Previous</string>
+    <string name="ui_previous_month_f5aa9e69" formatted="false">Previous month</string>
+    <string name="ui_principal_only_record_interest_as_a_separate_expense_use_the_s_de064e1e" formatted="false">Principal only. Record interest as a separate expense. Use the same person name to link repayments.</string>
+    <string name="ui_principal_to_convert_idr_26688161" formatted="false">Principal to convert · IDR</string>
+    <string name="ui_privacy_security_14badf19" formatted="false">Privacy &amp; security</string>
+    <string name="ui_private_from_the_start_1f0b2cbc" formatted="false">Private from the start.</string>
+    <string name="ui_provider_6aa77fbe" formatted="false">Provider</string>
+    <string name="ui_provider_schedule_cd17ebcc" formatted="false">Provider schedule</string>
+    <string name="ui_purchases_follow_this_statement_cycle_due_dates_are_the_first__05e2b493" formatted="false">Purchases follow this statement cycle; due dates are the first configured day after closing.</string>
+    <string name="ui_put_your_transaction_into_words_1c866418" formatted="false">Put your transaction into words</string>
+    <string name="ui_quality_4fd192f0" formatted="false">Quality</string>
+    <string name="ui_ratings_and_log_notes_will_be_removed_chat_and_transactions_re_1e53193e" formatted="false">Ratings and log notes will be removed. Chat and transactions remain.</string>
+    <string name="ui_ready_offline_0bd27750" formatted="false">Ready · offline</string>
+    <string name="ui_reason_eb6f856c" formatted="false">Reason</string>
+    <string name="ui_receipt_photo_ebba685e" formatted="false">Receipt photo</string>
+    <string name="ui_received_date_c7ffef9c" formatted="false">Received date</string>
+    <string name="ui_received_into_9a8fdffd" formatted="false">Received into</string>
+    <string name="ui_recent_activity_9a71fbb2" formatted="false">Recent Activity</string>
+    <string name="ui_recent_searches_ea559735" formatted="false">Recent searches</string>
+    <string name="ui_recent_transactions_d5ce59d3" formatted="false">Recent transactions</string>
+    <string name="ui_recently_recorded_ccc934c6" formatted="false">Recently recorded</string>
+    <string name="ui_recognized_text_c72bc9c8" formatted="false">Recognized text</string>
+    <string name="ui_reconcile_a_bank_statement_choose_its_closing_date_and_enter_t_78fc873e" formatted="false">Reconcile a bank statement: choose its closing date and enter the balance shown on that statement. This compares records only; it does not schedule interest or change your money.</string>
+    <string name="ui_reconcile_balance_48e89610" formatted="false">Reconcile balance</string>
+    <string name="ui_record_installment_payment_451fc94d" formatted="false">Record installment payment</string>
+    <string name="ui_record_payment_1b53bbaf" formatted="false">Record payment</string>
+    <string name="ui_record_payment_878e43d6" formatted="false">Record payment?</string>
+    <string name="ui_record_repayment_263e5b27" formatted="false">Record repayment</string>
+    <string name="ui_record_saved_d48daf47" formatted="false">Record saved</string>
+    <string name="ui_record_statement_payment_10041ccf" formatted="false">Record statement payment?</string>
+    <string name="ui_record_summary_5248f806" formatted="false">Record summary</string>
+    <string name="ui_record_this_installment_92517604" formatted="false">Record this installment?</string>
+    <string name="ui_recorded_activity_scheduled_bills_4ab94e67" formatted="false">Recorded activity &amp; scheduled bills</string>
+    <string name="ui_recorded_balance_783829e0" formatted="false">Recorded balance</string>
+    <string name="ui_recorded_obligations_f59d30c7" formatted="false">Recorded obligations</string>
+    <string name="ui_reference_7fbdab62" formatted="false">Reference</string>
+    <string name="ui_refund_1d77651f" formatted="false">Refund</string>
+    <string name="ui_refunds_explicitly_reduce_category_spending_in_reports_budget__86878cab" formatted="false">Refunds explicitly reduce category spending in reports. Budget envelopes continue to track gross expenses. Use Income for an unlinked reimbursement.</string>
+    <string name="ui_remember_merchant_category_27a99d08" formatted="false">Remember merchant category</string>
+    <string name="ui_reminders_0a629a64" formatted="false">Reminders</string>
+    <string name="ui_remove_goal_0080f06e" formatted="false">Remove goal</string>
+    <string name="ui_remove_model_cancel_download_082eed9c" formatted="false">Remove model / cancel download</string>
+    <string name="ui_remove_rule_eee95327" formatted="false">Remove rule</string>
+    <string name="ui_remove_split_b9855193" formatted="false">Remove split</string>
+    <string name="ui_remove_this_account_s_unassigned_debt_bill_its_outstanding_bal_37ad7ec5" formatted="false">Remove this account\'s unassigned-debt bill. Its outstanding balance and financial history are preserved.</string>
+    <string name="ui_remove_this_month_s_allocation_ea6227cb" formatted="false">Remove this month\'s allocation</string>
+    <string name="ui_remove_this_schedule_and_its_unpaid_bills_paid_records_remain__8cd6e42b" formatted="false">Remove this schedule and its unpaid bills. Paid records remain in history.</string>
+    <string name="ui_renaming_updates_linked_transactions_budgets_bills_and_rules_t_de0e21c3" formatted="false">Renaming updates linked transactions, budgets, bills and rules. Their monetary amounts stay the same.</string>
+    <string name="ui_repay_f7feab28" formatted="false">Repay</string>
+    <string name="ui_repayment_preview_9b537636" formatted="false">Repayment preview</string>
+    <string name="ui_repeats_f221e3f5" formatted="false">Repeats</string>
+    <string name="ui_replace_restore_9e77be58" formatted="false">Replace &amp; restore</string>
+    <string name="ui_replace_your_current_ledger_0e3073b6" formatted="false">Replace your current ledger?</string>
+    <string name="ui_reset_to_calculated_8c140fba" formatted="false">Reset to calculated</string>
+    <string name="ui_restore_a_backup_648a67a5" formatted="false">Restore a backup</string>
+    <string name="ui_restore_an_existing_backup_0c0212d4" formatted="false">Restore an existing backup</string>
+    <string name="ui_resume_schedule_a4aa918a" formatted="false">Resume schedule</string>
+    <string name="ui_review_11cd067b" formatted="false">Review</string>
+    <string name="ui_review_a_receipt_or_statement_53df9757" formatted="false">Review a receipt or statement</string>
+    <string name="ui_review_adjust_monthly_amounts_0609e435" formatted="false">Review &amp; adjust monthly amounts</string>
+    <string name="ui_review_amounts_accounts_dates_and_categories_before_saving_not_61126e66" formatted="false">Review amounts, accounts, dates and categories before saving. Nothing is uploaded.</string>
+    <string name="ui_review_before_saving_8193aedb" formatted="false">Review before saving</string>
+    <string name="ui_review_bill_b0f9d59b" formatted="false">Review bill</string>
+    <string name="ui_review_bill_change_406422df" formatted="false">Review bill change</string>
+    <string name="ui_review_merchant_rule_6629020c" formatted="false">Review merchant rule</string>
+    <string name="ui_review_next_payment_1b6a16c0" formatted="false">Review next payment</string>
+    <string name="ui_review_payment_0d723368" formatted="false">Review payment</string>
+    <string name="ui_review_provider_schedule_3f0506b6" formatted="false">Review provider schedule</string>
+    <string name="ui_review_transaction_19305b0c" formatted="false">Review transaction</string>
+    <string name="ui_review_transaction_details_59ff5f60" formatted="false">Review transaction details</string>
+    <string name="ui_review_with_arq_7894bbf5" formatted="false">Review with arq.</string>
+    <string name="ui_reviewed_edits_05b63496" formatted="false">Reviewed edits</string>
+    <string name="ui_roll_remaining_money_forward_7a306853" formatted="false">Roll remaining money forward</string>
+    <string name="ui_rp_23d04d06" formatted="false">Rp</string>
+    <string name="ui_rules_apply_to_new_receipt_and_type_it_suggestions_they_do_not_b2da605f" formatted="false">Rules apply to new receipt and Type It suggestions. They do not rewrite existing transactions, move money, or override the category you select manually.</string>
+    <string name="ui_rules_categories_de8461ab" formatted="false">Rules &amp; categories</string>
+    <string name="ui_rules_f5687f73" formatted="false">Rules</string>
+    <string name="ui_salary_f0e07ad4" formatted="false">Salary</string>
+    <string name="ui_save_account_c32b492c" formatted="false">Save account</string>
+    <string name="ui_save_ai_settings_00d2dd56" formatted="false">Save AI settings</string>
+    <string name="ui_save_bill_11135eb2" formatted="false">Save bill</string>
+    <string name="ui_save_category_e6562574" formatted="false">Save category</string>
+    <string name="ui_save_e178f2a6" formatted="false">Save</string>
+    <string name="ui_save_encrypted_backup_27fc261f" formatted="false">Save encrypted backup</string>
+    <string name="ui_save_name_9caece41" formatted="false">Save name</string>
+    <string name="ui_save_notes_3f8f022e" formatted="false">Save notes</string>
+    <string name="ui_save_payment_account_63f022ad" formatted="false">Save payment account</string>
+    <string name="ui_save_payment_plan_d83ec038" formatted="false">Save payment plan</string>
+    <string name="ui_save_rule_f97b2405" formatted="false">Save rule</string>
+    <string name="ui_save_transaction_119b5146" formatted="false">Save transaction</string>
+    <string name="ui_save_transaction_installments_fc15a4cb" formatted="false">Save transaction &amp; installments</string>
+    <string name="ui_saved_b9cffa9b" formatted="false">Saved</string>
+    <string name="ui_saving_a68c08fc" formatted="false">Saving…</string>
+    <string name="ui_savings_5f9754ba" formatted="false">Savings</string>
+    <string name="ui_savings_account_cfd2a733" formatted="false">Savings account</string>
+    <string name="ui_savings_goal_e042e6b2" formatted="false">Savings goal</string>
+    <string name="ui_savings_goals_44a4e218" formatted="false">Savings Goals</string>
+    <string name="ui_savings_withdrawal_7601668b" formatted="false">Savings withdrawal</string>
+    <string name="ui_scan_receipt_13ea7e52" formatted="false">Scan receipt</string>
+    <string name="ui_scan_receipt_d6eb9adc" formatted="false">Scan receipt</string>
+    <string name="ui_schedule_c9dcedef" formatted="false">Schedule</string>
+    <string name="ui_search_transactions_5f98160e" formatted="false">Search transactions</string>
+    <string name="ui_seimbang_bfb0a66f" formatted="false">Seimbang</string>
+    <string name="ui_select_shown_9b683eb0" formatted="false">Select shown</string>
+    <string name="ui_send_11c7a905" formatted="false">Send</string>
+    <string name="ui_service_7917bc47" formatted="false">Service</string>
+    <string name="ui_service_provider_62181892" formatted="false">Service / provider</string>
+    <string name="ui_services_subscriptions_upcoming_payments_f2398c87" formatted="false">Services, subscriptions &amp; upcoming payments</string>
+    <string name="ui_set_the_term_interest_and_payment_account_here_40edf53f" formatted="false">Set the term, interest and payment account here</string>
+    <string name="ui_set_tone_and_explanation_style_reviews_and_financial_accuracy__0347a87a" formatted="false">Set tone and explanation style. Reviews and financial accuracy still apply.</string>
+    <string name="ui_set_up_a_screen_lock_in_android_settings_first_4e7ac675" formatted="false">Set up a screen lock in Android Settings first.</string>
+    <string name="ui_set_your_first_budget_649255e7" formatted="false">Set your first budget</string>
+    <string name="ui_settings_6a43beef" formatted="false">Settings</string>
+    <string name="ui_settled_dbf7ce7a" formatted="false">Settled</string>
+    <string name="ui_shopping_541a1c07" formatted="false">Shopping</string>
+    <string name="ui_show_amount_decimals_b5648f59" formatted="false">Show amount decimals</string>
+    <string name="ui_show_amounts_f2d86cd3" formatted="false">Show amounts</string>
+    <string name="ui_show_two_decimal_places_calculations_remain_precise_bed41658" formatted="false">Show two decimal places; calculations remain precise</string>
+    <string name="ui_showing_the_first_80_matches_refine_your_search_for_more_2d1d5d83" formatted="false">Showing the first 80 matches. Refine your search for more.</string>
+    <string name="ui_simple_category_limits_is_active_transaction_history_is_kept_w_a49bfb9b" formatted="false">Simple category limits is active. Transaction history is kept when you switch.</string>
+    <string name="ui_skip_1769bcb9" formatted="false">Skip</string>
+    <string name="ui_skip_this_occurrence_996f8765" formatted="false">Skip this occurrence</string>
+    <string name="ui_slow_down_893a56ba" formatted="false">Slow down!</string>
+    <string name="ui_small_steps_meaningful_progress_905cf545" formatted="false">Small steps. Meaningful progress.</string>
+    <string name="ui_specify_which_reward_has_arrived_e5a6ecff" formatted="false">Specify which reward has arrived.</string>
+    <string name="ui_spending_75c24b89" formatted="false">Spending</string>
+    <string name="ui_spending_trend_e780b538" formatted="false">Spending trend</string>
+    <string name="ui_splits_must_equal_the_transaction_total_65d1836a" formatted="false">Splits must equal the transaction total</string>
+    <string name="ui_start_benchmark_44d5c408" formatted="false">Start benchmark</string>
+    <string name="ui_start_with_a_bank_wallet_savings_or_credit_account_add_more_wh_ebed362f" formatted="false">Start with a bank, wallet, savings or credit account. Add more whenever you need.</string>
+    <string name="ui_start_with_today_s_cleared_balance_record_future_income_when_r_7a0ab23b" formatted="false">Start with today\'s cleared balance. Record future income when received.</string>
+    <string name="ui_starting_amount_idr_6babf89d" formatted="false">Starting amount · IDR</string>
+    <string name="ui_starting_amount_preserves_your_existing_progress_new_linked_sa_9c5f5a84" formatted="false">Starting amount preserves your existing progress. New linked savings contributions and withdrawals update it automatically.</string>
+    <string name="ui_statement_balance_idr_e906aafd" formatted="false">Statement balance · IDR</string>
+    <string name="ui_statement_date_yyyy_mm_dd_bdc52d2c" formatted="false">Statement date · YYYY-MM-DD</string>
+    <string name="ui_statement_day_1_31_804dd4ca" formatted="false">Statement day · 1–31</string>
+    <string name="ui_stop_4c65829a" formatted="false">Stop</string>
+    <string name="ui_subscription_plan_df3551bc" formatted="false">Subscription / plan</string>
+    <string name="ui_switch_budgeting_method_c2bfe9ef" formatted="false">Switch budgeting method?</string>
+    <string name="ui_switch_method_777fa52c" formatted="false">Switch method</string>
+    <string name="ui_system_0e986037" formatted="false">System</string>
+    <string name="ui_take_a_photo_9f572222" formatted="false">Take a photo</string>
+    <string name="ui_target_date_ed3b93eb" formatted="false">Target date</string>
+    <string name="ui_target_idr_4d49bf15" formatted="false">Target · IDR</string>
+    <string name="ui_teach_arq_your_categories_b0df9027" formatted="false">Teach arq. your categories</string>
+    <string name="ui_temperature_0_2_16e7bbb7" formatted="false">Temperature · 0–2</string>
+    <string name="ui_test_installed_models_with_sample_data_your_records_stay_uncha_ab4981e1" formatted="false">Test installed models with sample data. Your records stay unchanged.</string>
+    <string name="ui_the_balance_will_update_you_can_undo_from_transactions_15a29805" formatted="false">The balance will update. You can undo from Transactions.</string>
+    <string name="ui_the_existing_plan_remains_to_remove_it_and_its_linked_records__a82f17b2" formatted="false">The existing plan remains. To remove it and its linked records, open the plan in Loans.</string>
+    <string name="ui_the_first_matching_rule_suggests_a_category_for_receipts_and_t_590e5fe4" formatted="false">The first matching rule suggests a category for receipts and Type It. Manual choices always win.</string>
+    <string name="ui_the_whole_picture_acbe1f1e" formatted="false">The whole picture</string>
+    <string name="ui_thinking_5255b29b" formatted="false">Thinking</string>
+    <string name="ui_this_allocation_belongs_to_the_selected_month_rollover_carries_a5e85d6c" formatted="false">This allocation belongs to the selected month. Rollover carries its remaining balance, including overspending, into the next month. New monthly allocations add to that balance.</string>
+    <string name="ui_this_bill_belongs_to_an_installment_plan_deleting_that_plan_al_3939d240" formatted="false">This bill belongs to an installment plan. Deleting that plan also removes its purchase and related payments.</string>
+    <string name="ui_this_imported_reference_already_exists_d7ef67d0" formatted="false">This imported reference already exists</string>
+    <string name="ui_this_month_caeded5a" formatted="false">This month</string>
+    <string name="ui_this_month_s_bills_a19a3bd0" formatted="false">THIS MONTH\'S BILLS</string>
+    <string name="ui_this_record_was_removed_b74c2f73" formatted="false">This record was removed.</string>
+    <string name="ui_this_record_was_removed_refresh_your_request_7774059e" formatted="false">This record was removed. Refresh your request.</string>
+    <string name="ui_to_c484f65b" formatted="false">To</string>
+    <string name="ui_toggle_balances_b6b26db9" formatted="false">Toggle balances</string>
+    <string name="ui_top_k_1_100_074dafa5" formatted="false">Top K · 1–100</string>
+    <string name="ui_top_p_0_05_1_348529c0" formatted="false">Top P · 0.05–1</string>
+    <string name="ui_total_b0d12f3a" formatted="false">Total</string>
+    <string name="ui_total_balance_b60b74b1" formatted="false">TOTAL BALANCE</string>
+    <string name="ui_total_income_93ab8530" formatted="false">TOTAL INCOME</string>
+    <string name="ui_total_interest_for_entire_plan_idr_e7be051b" formatted="false">Total interest for entire plan · IDR</string>
+    <string name="ui_total_percentage_62617636" formatted="false">Total percentage</string>
+    <string name="ui_total_spending_698597c7" formatted="false">TOTAL SPENDING</string>
+    <string name="ui_track_731699ac" formatted="false">Track</string>
+    <string name="ui_track_and_pay_down_debt_b45f3c3f" formatted="false">Track and pay down debt</string>
+    <string name="ui_track_purchases_plan_monthly_budgets_and_grow_your_savings_goa_3930350b" formatted="false">Track purchases, plan monthly budgets, and grow your savings goals at your own pace.</string>
+    <string name="ui_track_your_money_day_by_day_222d2590" formatted="false">Track your money, day by day.</string>
+    <string name="ui_transaction_added_9b33fb09" formatted="false">Transaction added</string>
+    <string name="ui_transaction_date_75b44081" formatted="false">Transaction date</string>
+    <string name="ui_transaction_details_6b33142d" formatted="false">Transaction details</string>
+    <string name="ui_transaction_name_7e8a4e72" formatted="false">Transaction name</string>
+    <string name="ui_transaction_type_b45fd903" formatted="false">Transaction type</string>
+    <string name="ui_transaction_unavailable_e205a3de" formatted="false">Transaction unavailable</string>
+    <string name="ui_transactions_bb464462" formatted="false">Transactions</string>
+    <string name="ui_transfer_42d30909" formatted="false">Transfer</string>
+    <string name="ui_transport_a0d61f19" formatted="false">Transport</string>
+    <string name="ui_try_another_word_account_or_date_84ec2d56" formatted="false">Try another word, account or date.</string>
+    <string name="ui_try_spent_65k_on_lunch_using_bca_or_moved_500k_from_bca_to_gop_c363df04" formatted="false">Try “Spent 65k on lunch using BCA” or “Moved 500k from BCA to GoPay”.</string>
+    <string name="ui_turn_plans_into_progress_850d7481" formatted="false">Turn plans into progress</string>
+    <string name="ui_type_0150b119" formatted="false">Type</string>
+    <string name="ui_type_column_723a1b9b" formatted="false">Type column</string>
+    <string name="ui_type_it_a230dd3d" formatted="false">Type it</string>
+    <string name="ui_undo_last_deletion_9fe4c486" formatted="false">Undo last deletion</string>
+    <string name="ui_unhelpful_answer_6dc9eea2" formatted="false">Unhelpful answer</string>
+    <string name="ui_unlock_arq_b73eab12" formatted="false">Unlock arq.</string>
+    <string name="ui_unlock_your_ledger_8245bb2d" formatted="false">Unlock your ledger</string>
+    <string name="ui_unlock_your_private_ledger_to_pick_up_where_you_left_off_a82f5ca7" formatted="false">Unlock your private ledger to pick up\nwhere you left off.</string>
+    <string name="ui_unpaid_a4d0e916" formatted="false">Unpaid</string>
+    <string name="ui_unpaid_total_interest_idr_e7918332" formatted="false">Unpaid total interest · IDR</string>
+    <string name="ui_up_to_1_000_answers_16_mb_old_logs_are_removed_automatically_r_d5590aca" formatted="false">Up to 1,000 answers / 16 MB. Old logs are removed automatically; raw photos, audio and reasoning are not retained.</string>
+    <string name="ui_upcoming_bills_251ab5f4" formatted="false">Upcoming Bills</string>
+    <string name="ui_update_goal_fc1bfcc2" formatted="false">Update goal</string>
+    <string name="ui_use_a_specific_merchant_name_not_broad_words_such_as_shop_matc_ce4931e9" formatted="false">Use a specific merchant name, not broad words such as ‘shop’. Matching ignores capital letters. The first matching rule wins; rules below it are only tried if it does not match.</string>
+    <string name="ui_use_annual_percentage_bde8235f" formatted="false">Use annual percentage</string>
+    <string name="ui_use_bills_for_future_payments_e3fa8df7" formatted="false">Use Bills for future payments</string>
+    <string name="ui_use_category_f4604c5b" formatted="false">Use category</string>
+    <string name="ui_use_reconcile_balance_to_correct_an_existing_balance_b67f6830" formatted="false">Use Reconcile balance to correct an existing balance</string>
+    <string name="ui_use_your_fingerprint_or_device_screen_lock_your_financial_data_833d7f83" formatted="false">Use your fingerprint or device screen lock.\nYour financial data stays on this device.</string>
+    <string name="ui_use_yyyy_mm_dd_dates_and_review_transfer_destinations_separate_171a9fec" formatted="false">Use YYYY-MM-DD dates and review transfer destinations separately.</string>
+    <string name="ui_using_cpu_fallback_f12ec344" formatted="false">Using CPU fallback…</string>
+    <string name="ui_utilities_7e4b9fc7" formatted="false">Utilities</string>
+    <string name="ui_verifying_model_5ea44414" formatted="false">Verifying model…</string>
+    <string name="ui_view_all_7a218dcb" formatted="false">View all</string>
+    <string name="ui_view_eb22309a" formatted="false">View</string>
+    <string name="ui_week_to_date_b73cb06c" formatted="false">Week to date</string>
+    <string name="ui_weekly_5a2b23e8" formatted="false">Weekly</string>
+    <string name="ui_welcome_back_0d68c1aa" formatted="false">WELCOME BACK</string>
+    <string name="ui_what_are_you_saving_for_7ad39613" formatted="false">What are you saving for?</string>
+    <string name="ui_what_can_i_help_you_with_94a65e96" formatted="false">What can I\nhelp you with?</string>
+    <string name="ui_what_happened_today_b35d6a1b" formatted="false">What happened today?</string>
+    <string name="ui_what_needs_improvement_optional_ab6f78bc" formatted="false">What needs improvement? (optional)</string>
+    <string name="ui_what_s_next_for_you_ec07d70d" formatted="false">What\'s next for you?</string>
+    <string name="ui_which_bill_is_due_next_a9162dfc" formatted="false">Which bill is due next?</string>
+    <string name="ui_wi_fi_download_only_40b1ba66" formatted="false">Wi-Fi download only</string>
+    <string name="ui_withdraw_from_a_savings_account_e0f2f176" formatted="false">Withdraw from a savings account</string>
+    <string name="ui_worth_saving_for_929a6497" formatted="false">Worth saving for</string>
+    <string name="ui_yearly_e2e2c398" formatted="false">Yearly</string>
+    <string name="ui_you_de8d0449" formatted="false">You</string>
+    <string name="ui_you_have_to_stop_768425fe" formatted="false">You Have to Stop</string>
+    <string name="ui_your_budgeting_style_0389691c" formatted="false">Your budgeting style</string>
+    <string name="ui_your_ledger_stays_encrypted_on_this_device_enable_biometrics_a_df90baf3" formatted="false">Your ledger stays encrypted on this device. Enable biometrics and set reminders in Settings.</string>
+    <string name="ui_your_money_day_by_day_4740e4d9" formatted="false">Your money, day by day</string>
+    <string name="ui_your_money_together_0e855938" formatted="false">Your money, together.</string>
+    <string name="ui_your_money_together_f42ed6cd" formatted="false">Your money, together.</string>
+    <string name="ui_your_money_toolkit_cb679e8a" formatted="false">Your money toolkit.</string>
+    <string name="ui_your_money_toolkit_e94591bd" formatted="false">Your money toolkit</string>
+    <string name="ui_your_name_82075c47" formatted="false">Your name</string>
+    <string name="ui_your_private_ledger_a1d75634" formatted="false">YOUR PRIVATE LEDGER</string>
+    <string name="ui_your_private_ledger_c4ba93f6" formatted="false">Your private ledger</string>
+    <string name="ui_your_profile_4b99093f" formatted="false">Your profile</string>
+    <string name="ui_your_recent_transactions_will_appear_here_fd97b48a" formatted="false">Your recent transactions will appear here</string>
+    <string name="ui_your_repayments_clearly_planned_138ee2a1" formatted="false">Your repayments, clearly planned</string>
+    <string name="ui_your_searches_will_appear_here_a0cbda5c" formatted="false">Your searches will appear here.</string>
+</resources>

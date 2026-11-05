@@ -3716,7 +3716,7 @@
     "id": "Buat anggaran"
   },
   "Buat anggaran": {
-    "en": "Create a budget",
+    "en": "Create budget",
     "id": "Buat anggaran"
   },
   "Adjust budget": {
@@ -5058,5 +5058,253 @@
   "makan Bu Pur 25.5k gopay": {
     "id": "makan Bu Pur 25.5k gopay",
     "en": "Lunch at Bu Pur 25.5k using GoPay"
+  },
+  "Helpful answer": {
+    "en": "Helpful answer",
+    "id": "Jawaban membantu"
+  },
+  "Jawaban membantu": {
+    "en": "Helpful answer",
+    "id": "Jawaban membantu"
+  },
+  "Unhelpful answer": {
+    "en": "Unhelpful answer",
+    "id": "Jawaban kurang membantu"
+  },
+  "Jawaban kurang membantu": {
+    "en": "Unhelpful answer",
+    "id": "Jawaban kurang membantu"
+  },
+  "Ask arq.": {
+    "en": "Ask arq.",
+    "id": "Ask arq."
+  },
+  "Close Ask arq.": {
+    "en": "Close Ask arq.",
+    "id": "Tutup Ask arq."
+  },
+  "Tutup Ask arq.": {
+    "en": "Close Ask arq.",
+    "id": "Tutup Ask arq."
+  },
+  "Send": {
+    "en": "Send",
+    "id": "Kirim"
+  },
+  "Kirim": {
+    "en": "Send",
+    "id": "Kirim"
+  },
+  "Discuss insight": {
+    "en": "Discuss insight",
+    "id": "Bahas insight"
+  },
+  "Bahas insight": {
+    "en": "Discuss insight",
+    "id": "Bahas insight"
+  },
+  "arq.": {
+    "en": "arq.",
+    "id": "arq."
+  },
+  "Create budget": {
+    "en": "Create budget",
+    "id": "Buat anggaran"
+  },
+  "Bill unavailable": {
+    "en": "Bill unavailable",
+    "id": "Tagihan tidak tersedia"
+  },
+  "Tagihan tidak tersedia": {
+    "en": "Bill unavailable",
+    "id": "Tagihan tidak tersedia"
+  },
+  "Payment date": {
+    "en": "Payment date",
+    "id": "Tanggal pembayaran"
+  },
+  "Tanggal pembayaran": {
+    "en": "Payment date",
+    "id": "Tanggal pembayaran"
+  },
+  "Review payment": {
+    "en": "Review payment",
+    "id": "Tinjau pembayaran"
+  },
+  "Tinjau pembayaran": {
+    "en": "Review payment",
+    "id": "Tinjau pembayaran"
+  },
+  "Toggle balances": {
+    "en": "Toggle balances",
+    "id": "Samarkan nominal"
+  },
+  "Samarkan nominal": {
+    "en": "Toggle balances",
+    "id": "Samarkan nominal"
+  },
+  "Create bill": {
+    "en": "Create bill",
+    "id": "Buat tagihan"
+  },
+  "Buat tagihan": {
+    "en": "Create bill",
+    "id": "Buat tagihan"
+  },
+  "IDR": {
+    "en": "IDR",
+    "id": "IDR"
+  },
+  "Rp": {
+    "en": "Rp",
+    "id": "Rp"
+  },
+  "OK": {
+    "en": "OK",
+    "id": "OK"
+  },
+  "Account icon": {
+    "en": "Account icon",
+    "id": "Ikon akun"
+  },
+  "Ikon akun": {
+    "en": "Account icon",
+    "id": "Ikon akun"
+  },
+  "First installment date": {
+    "en": "First installment date",
+    "id": "Tanggal cicilan pertama"
+  },
+  "Tanggal cicilan pertama": {
+    "en": "First installment date",
+    "id": "Tanggal cicilan pertama"
+  },
+  "Close camera": {
+    "en": "Close camera",
+    "id": "Tutup kamera"
+  },
+  "Tutup kamera": {
+    "en": "Close camera",
+    "id": "Tutup kamera"
+  },
+  "Capture receipt": {
+    "en": "Capture receipt",
+    "id": "Ambil foto struk"
+  },
+  "Ambil foto struk": {
+    "en": "Capture receipt",
+    "id": "Ambil foto struk"
+  },
+  "Reconcile balance": {
+    "en": "Reconcile balance",
+    "id": "Cocokkan saldo"
+  },
+  "Cocokkan saldo": {
+    "en": "Reconcile balance",
+    "id": "Cocokkan saldo"
+  },
+  "Use Reconcile balance to correct an existing balance": {
+    "en": "Use Reconcile balance to correct an existing balance",
+    "id": "Gunakan Cocokkan saldo untuk koreksi saldo"
+  },
+  "Gunakan Cocokkan saldo untuk koreksi saldo": {
+    "en": "Use Reconcile balance to correct an existing balance",
+    "id": "Gunakan Cocokkan saldo untuk koreksi saldo"
+  },
+  "Actual balance · IDR": {
+    "en": "Actual balance · IDR",
+    "id": "Saldo sebenarnya · IDR"
+  },
+  "Saldo sebenarnya · IDR": {
+    "en": "Actual balance · IDR",
+    "id": "Saldo sebenarnya · IDR"
+  },
+  "Reason": {
+    "en": "Reason",
+    "id": "Alasan"
+  },
+  "Alasan": {
+    "en": "Reason",
+    "id": "Alasan"
+  },
+  "Adjustment history": {
+    "en": "Adjustment history",
+    "id": "Riwayat koreksi"
+  },
+  "Riwayat koreksi": {
+    "en": "Adjustment history",
+    "id": "Riwayat koreksi"
+  },
+  "Recorded balance": {
+    "en": "Recorded balance",
+    "id": "Saldo tercatat"
+  },
+  "Saldo tercatat": {
+    "en": "Recorded balance",
+    "id": "Saldo tercatat"
+  },
+  "Adjustment": {
+    "en": "Adjustment",
+    "id": "Koreksi"
+  },
+  "Koreksi": {
+    "en": "Adjustment",
+    "id": "Koreksi"
+  },
+  "Balance changed · refresh review": {
+    "en": "Balance changed · refresh review",
+    "id": "Saldo berubah · tinjau ulang"
+  },
+  "Saldo berubah · tinjau ulang": {
+    "en": "Balance changed · refresh review",
+    "id": "Saldo berubah · tinjau ulang"
+  },
+  "Balance reconciled": {
+    "en": "Balance reconciled",
+    "id": "Saldo dicocokkan"
+  },
+  "Saldo dicocokkan": {
+    "en": "Balance reconciled",
+    "id": "Saldo dicocokkan"
+  },
+  "Create goal": {
+    "en": "Create goal",
+    "id": "Buat tujuan"
+  },
+  "Buat tujuan": {
+    "en": "Create goal",
+    "id": "Buat tujuan"
+  },
+  "Previous month": {
+    "en": "Previous month",
+    "id": "Bulan sebelumnya"
+  },
+  "Bulan sebelumnya": {
+    "en": "Previous month",
+    "id": "Bulan sebelumnya"
+  },
+  "Next month": {
+    "en": "Next month",
+    "id": "Bulan berikutnya"
+  },
+  "Bulan berikutnya": {
+    "en": "Next month",
+    "id": "Bulan berikutnya"
+  },
+  "Confirm adjustment": {
+    "en": "Confirm adjustment",
+    "id": "Konfirmasi koreksi"
+  },
+  "Konfirmasi koreksi": {
+    "en": "Confirm adjustment",
+    "id": "Konfirmasi koreksi"
+  },
+  "Already paid": {
+    "en": "Already paid",
+    "id": "Sudah dibayar"
+  },
+  "Sudah dibayar": {
+    "en": "Already paid",
+    "id": "Sudah dibayar"
   }
 }

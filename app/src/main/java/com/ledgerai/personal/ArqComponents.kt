@@ -44,9 +44,9 @@ val HeroForeground:Color @Composable get()=if(MaterialTheme.colorScheme.backgrou
 
         Image(painterResource(R.drawable.arq_mark),"arq. logo",Modifier.size(36.dp))
 
-        Column(Modifier.weight(1f)){Text(UiCopy.text("arq."),fontSize=22.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1).sp);Text(UiCopy.text("Balanced Growth"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+        Column(Modifier.weight(1f)){Text(UiCopy.key(R.string.ui_arq_d9b9171c),fontSize=22.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1).sp);Text(UiCopy.key(R.string.ui_balanced_growth_5b49793f),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
 
-        IconButton(settings){Icon(ArqIcons.Settings,"Settings",Modifier.size(24.dp))}
+        IconButton(settings){Icon(ArqIcons.Settings,UiCopy.key(R.string.ui_settings_6a43beef),Modifier.size(24.dp))}
 
     }
 
@@ -92,7 +92,7 @@ val HeroForeground:Color @Composable get()=if(MaterialTheme.colorScheme.backgrou
 
         val state=rememberDatePickerState(initialSelectedDateMillis=date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
 
-        DatePickerDialog(onDismissRequest={open=false},confirmButton={TextButton({state.selectedDateMillis?.let {change(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString())};open=false}){Text(UiCopy.text("Choose date"))}},dismissButton={TextButton({open=false}){Text(UiCopy.text("Cancel"))}}){DatePicker(state)}
+        DatePickerDialog(onDismissRequest={open=false},confirmButton={TextButton({state.selectedDateMillis?.let {change(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString())};open=false}){Text(UiCopy.key(R.string.ui_choose_date_342f5f4f))}},dismissButton={TextButton({open=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}}){DatePicker(state)}
 
     }
 
@@ -146,7 +146,7 @@ val HeroForeground:Color @Composable get()=if(MaterialTheme.colorScheme.backgrou
 
 @Composable fun ArqMore(vm:LedgerViewModel,navigate:(String)->Unit) {
 
-    PageTitle("More","Your money toolkit.")
+    PageTitle(R.string.ui_more_a18c8e99,"Your money toolkit.")
 
     val items=listOf(Triple("Accounts","All your accounts in one place",ArqIcons.AccountBalanceWallet),Triple("Monthly Budgets","Plan, track, stay on target",ArqIcons.PieChart),Triple("Bills","Never miss a payment",ArqIcons.Description),Triple("Goals","Turn plans into progress",ArqIcons.TrackChanges),Triple("Loans","Track and pay down debt",ArqIcons.AccountBalance),Triple("Assistant","Put your transaction into words",ArqIcons.AutoAwesome),Triple("Settings","Customize your experience",ArqIcons.Settings))
 

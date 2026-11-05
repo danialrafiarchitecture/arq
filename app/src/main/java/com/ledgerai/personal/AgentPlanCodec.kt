@@ -28,6 +28,6 @@ object AgentPlanCodec {
         if(name.isNotBlank()&&action.isBlank())return ToolCall(name,args)
         val kind=mapOf("transaction_edit" to "transaction","transaction_delete" to "delete_transaction","bill_edit" to "bill","loan_edit" to "loan","budget" to "budget","goal" to "goal","rule" to "rule")[action]
         if(kind!=null){args["kind"]=kind;args["target"]=args["target"]?:args["merchant"].orEmpty();return ToolCall("change_record",args)}
-        return when(action){"transaction"->ToolCall("prepare_transaction",args);"bill_new"->{args["name"]=args["merchant"].orEmpty();ToolCall("prepare_bill",args)};else->null}
+        return when(action){"transaction"->ToolCall("prepare_transaction",args);"bill_settle"->ToolCall("prepare_bill_payment",args);"bill_new"->{args["name"]=args["merchant"].orEmpty();ToolCall("prepare_bill",args)};else->null}
     }
 }

@@ -16,6 +16,9 @@ private suspend fun remapCategory(db:LedgerDatabase,from:String,to:String) {
         val target=dao.currentBudgets().firstOrNull {it.id!=b.id && it.category==to && it.month==b.month}
         if(target==null)dao.put(b.copy(category=to)) else {dao.put(target.copy(amount=Math.addExact(target.amount,b.amount),adjustment=Math.addExact(target.adjustment,b.adjustment),rollover=target.rollover||b.rollover));dao.remove(b)}
     }
+    val targetKey=dao.currentCategories().firstOrNull {it.name==to}?.key
+    val sourceKey=dao.currentCategories().firstOrNull {it.name==from}?.key
+    if(targetKey!=null&&sourceKey!=null&&targetKey!=sourceKey)db.agentState().merchants().filter {it.categoryKey==sourceKey}.forEach {db.agentState().putMerchant(it.copy(categoryKey=targetKey))}
     db.openHelper.writableDatabase.execSQL("UPDATE allocations SET source=? WHERE source=?",arrayOf(to,from))
     db.openHelper.writableDatabase.execSQL("UPDATE allocations SET destination=? WHERE destination=?",arrayOf(to,from))
 }
@@ -24,7 +27,7 @@ fun LedgerViewModel.saveCategory(before:Category?,name:String,group:String,icon:
     db.withTransaction {
         val dao=db.ledger();require(dao.currentCategories().none {!it.archived && it.name!=before?.name && Taxonomy.normalized(it.name)==Taxonomy.normalized(target)}){"This category already exists"}
         if(before!=null && before.name!=target){remapCategory(db,before.name,target);dao.put(before.copy(archived=true,replacement=target))}
-        dao.put(Category(target,group,icon=icon.takeIf {it in CategoryIcons.choices}?:CategoryIcons.default(target)));Taxonomy.configure(dao.currentCategories())
+        dao.put(Category(target,group,key=before?.key?.takeIf {it.isNotBlank()}?:CategoryKey.legacy(target),icon=icon.takeIf {it in CategoryIcons.choices}?:CategoryIcons.default(target)));Taxonomy.configure(dao.currentCategories())
     };done()
 }
 fun LedgerViewModel.deleteCategory(category:Category,replacement:String,done:()->Unit)=run {

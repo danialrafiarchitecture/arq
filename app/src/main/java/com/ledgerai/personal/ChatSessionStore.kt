@@ -8,6 +8,10 @@ import java.io.File
 /** Independent encrypted chat storage. Pruning never touches financial tables. */
 object ChatSessionStore {
     private fun file(context:Context)=File(context.noBackupFilesDir,"ai-sessions-v2.bin")
+    @Synchronized fun clear(context:Context) {
+        AiChatJournal.save(context,emptyList())
+        AiChatJournal.writeEncrypted(file(context),"[]".toByteArray(Charsets.UTF_8))
+    }
     @Synchronized fun read(context:Context):List<ChatSession> {
         val target=file(context)
         if(!target.exists()) {

@@ -100,19 +100,19 @@ private class ReceiptCameraController(val context:Context,val failure:(String)->
     val scan=if(!reduced){val transition=rememberInfiniteTransition(label="receipt scan");transition.animateFloat(.15f,.85f,infiniteRepeatable(tween(2200,easing=LinearEasing),RepeatMode.Reverse),label="scan line").value}else .5f
     Dialog(onDismissRequest=dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
         Box(Modifier.fillMaxSize().background(Color.Black),contentAlignment=Alignment.Center) {
-            if(permitted)AndroidView(factory={TextureView(it).also {view->controller.texture=view;view.surfaceTextureListener=controller}},modifier=Modifier.fillMaxSize()) else Text(UiCopy.text("Allow camera access or choose Gallery"),color=Color.White)
+            if(permitted)AndroidView(factory={TextureView(it).also {view->controller.texture=view;view.surfaceTextureListener=controller}},modifier=Modifier.fillMaxSize()) else Text(UiCopy.key(R.string.ui_allow_camera_access_or_choose_gallery_c5802a72),color=Color.White)
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(bottom=28.dp).padding(horizontal=20.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){FilledIconButton(dismiss,shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Color(0xCC171717),contentColor=Color.White)){Icon(ArqIcons.ArrowBack,"Close camera")};FilledIconButton({flash=!flash;controller.flash(flash)},shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Color(0xCC171717),contentColor=if(flash)Lavender else Color.White)){Icon(ArqIcons.Flashlight,if(flash)"Matikan senter"else"Nyalakan senter")}}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){FilledIconButton(dismiss,shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Color(0xCC171717),contentColor=Color.White)){Icon(ArqIcons.ArrowBack,UiCopy.key(R.string.ui_close_camera_6a8adc94))};FilledIconButton({flash=!flash;controller.flash(flash)},shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Color(0xCC171717),contentColor=if(flash)Lavender else Color.White)){Icon(ArqIcons.Flashlight,if(flash)"Matikan senter"else"Nyalakan senter")}}
                 Spacer(Modifier.height(18.dp))
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=6.dp).border(1.dp,Lavender.copy(alpha=.6f),RoundedCornerShape(28.dp))) {
                     Box(Modifier.fillMaxWidth().fillMaxHeight(scan),contentAlignment=Alignment.BottomCenter){Box(Modifier.fillMaxWidth().height(18.dp).background(Brush.verticalGradient(listOf(Color.Transparent,Lavender.copy(alpha=.6f)))))}
                 }
                 Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black))).padding(top=18.dp,bottom=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     if(error.isNotEmpty())Text(UiCopy.text(error),color=Color.White)
-                    Text(UiCopy.text("Scan struk"),color=Color.White)
+                    Text(UiCopy.key(R.string.ui_scan_receipt_13ea7e52),color=Color.White)
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
-                        FilledIconButton({gallery.launch("image/*")},shape=CircleShape){Icon(ArqIcons.PhotoLibrary,"Choose image")}
-                        FilledIconButton(onClick={taking=true;controller.capture(captured)},enabled=permitted&&!taking,modifier=Modifier.size(72.dp),shape=CircleShape){Icon(ArqIcons.CameraAlt,"Capture receipt")}
+                        FilledIconButton({gallery.launch("image/*")},shape=CircleShape){Icon(ArqIcons.PhotoLibrary,UiCopy.key(R.string.ui_choose_image_346eea72))}
+                        FilledIconButton(onClick={taking=true;controller.capture(captured)},enabled=permitted&&!taking,modifier=Modifier.size(72.dp),shape=CircleShape){Icon(ArqIcons.CameraAlt,UiCopy.key(R.string.ui_capture_receipt_ae74ddd9))}
                         Spacer(Modifier.size(48.dp))
                     }
                 }

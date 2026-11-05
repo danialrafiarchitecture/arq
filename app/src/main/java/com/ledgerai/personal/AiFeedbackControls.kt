@@ -16,23 +16,23 @@ import java.time.LocalDate
     var editor by remember(record.id){mutableStateOf(false)}
     Row {
         IconToggleButton(rating==1,{vm.rateAiResponse(record,1)},modifier=Modifier.testTag("ai-feedback-up-${record.id}")) {
-            Icon(ArqIcons.ThumbUp,"Jawaban membantu",tint=if(rating==1)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(ArqIcons.ThumbUp,UiCopy.key(R.string.ui_helpful_answer_4a54b597),tint=if(rating==1)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconToggleButton(rating== -1,{vm.rateAiResponse(record,-1)},modifier=Modifier.testTag("ai-feedback-down-${record.id}")) {
-            Icon(ArqIcons.ThumbDown,"Jawaban kurang membantu",tint=if(rating== -1)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(ArqIcons.ThumbDown,UiCopy.key(R.string.ui_unhelpful_answer_6dc9eea2),tint=if(rating== -1)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if(rating!=0)TextButton({editor=true}){Text(UiCopy.text("Catatan"))}
+        if(rating!=0)TextButton({editor=true}){Text(UiCopy.key(R.string.ui_notes_aacb9fb1))}
     }
     if(editor) {
         val context=LocalContext.current
         var note by remember {mutableStateOf("")};var expected by remember {mutableStateOf("")};var loading by remember {mutableStateOf(true)};var saving by remember {mutableStateOf(false)}
         var error by remember {mutableStateOf("")}
         LaunchedEffect(record.id){try {withContext(Dispatchers.IO){AiFeedbackLog.record(context,record.id)}?.let {note=it.note;expected=it.expectedAnswer}}catch(e:Exception){error="Catatan lama belum bisa dibaca."}finally{loading=false}}
-        Form("Catatan feedback",{editor=false}) {
-            OutlinedTextField(note,{note=it.take(2000)},label={Text(UiCopy.text("Apa yang perlu diperbaiki? (opsional)"))},modifier=Modifier.fillMaxWidth(),maxLines=4,enabled=!loading&&!saving)
-            OutlinedTextField(expected,{expected=it.take(4000)},label={Text(UiCopy.text("Jawaban atau draft yang benar (opsional)"))},modifier=Modifier.fillMaxWidth(),maxLines=6,enabled=!loading&&!saving)
+        Form(R.string.ui_feedback_notes_1c2e8551,{editor=false}) {
+            OutlinedTextField(note,{note=it.take(2000)},label={Text(UiCopy.key(R.string.ui_what_needs_improvement_optional_ab6f78bc))},modifier=Modifier.fillMaxWidth(),maxLines=4,enabled=!loading&&!saving)
+            OutlinedTextField(expected,{expected=it.take(4000)},label={Text(UiCopy.key(R.string.ui_correct_answer_or_draft_optional_f4f22da0))},modifier=Modifier.fillMaxWidth(),maxLines=6,enabled=!loading&&!saving)
             if(error.isNotBlank())Caption(error)
-            Button({saving=true;vm.annotateAiResponse(record,note,expected){saved->saving=false;if(saved)editor=false else error="Belum tersimpan. Coba lagi."}},enabled=!loading&&!saving,modifier=Modifier.fillMaxWidth()){Text(UiCopy.text("Simpan catatan"))}
+            Button({saving=true;vm.annotateAiResponse(record,note,expected){saved->saving=false;if(saved)editor=false else error="Belum tersimpan. Coba lagi."}},enabled=!loading&&!saving,modifier=Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_save_notes_3f8f022e))}
         }
     }
 }
@@ -45,15 +45,15 @@ import java.time.LocalDate
         try {val count=withContext(Dispatchers.IO){context.contentResolver.openOutputStream(uri,"wt")?.bufferedWriter(Charsets.UTF_8)?.use {AiFeedbackLog.export(context,it)}?:error("Tidak bisa membuka file")};status="$count jawaban diekspor"}
         catch(e:Exception){status="Ekspor belum berhasil. Coba lokasi lain."}finally{exporting=false}
     }}
-    TextButton({expanded=!expanded}){Text(UiCopy.text("Log & feedback AI"))}
+    TextButton({expanded=!expanded}){Text(UiCopy.key(R.string.ui_ai_logs_feedback_63866577))}
     if(expanded) {
         Caption("${summary.count} jawaban · ${summary.ratings.count {it.value==1}} membantu · ${summary.ratings.count {it.value== -1}} kurang membantu")
-        Caption("Chat dan draft disimpan terenkripsi di HP. Ekspor JSONL berisi konteks chat untuk evaluasi dan latihan berikutnya.")
-        Caption("Maksimal 1.000 jawaban / 16 MB; log paling lama dibersihkan otomatis. Foto, audio mentah dan isi Thinking tidak disimpan.")
-        Button({export.launch("arq-ai-feedback-${LocalDate.now()}.jsonl")},enabled=summary.count>0&&!exporting,modifier=Modifier.fillMaxWidth()){Text(UiCopy.text("Ekspor log AI"))}
-        TextButton({confirmClear=true},enabled=summary.count>0&&!exporting){Text(UiCopy.text("Hapus log AI"))}
+        Caption(R.string.ui_chat_and_drafts_are_encrypted_on_your_phone_jsonl_exports_cont_4ebe6c17)
+        Caption(R.string.ui_up_to_1_000_answers_16_mb_old_logs_are_removed_automatically_r_d5590aca)
+        Button({export.launch("arq-ai-feedback-${LocalDate.now()}.jsonl")},enabled=summary.count>0&&!exporting,modifier=Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_export_ai_logs_add52227))}
+        TextButton({confirmClear=true},enabled=summary.count>0&&!exporting){Text(UiCopy.key(R.string.ui_clear_ai_logs_f7b715d8))}
         if(status.isNotBlank())Caption(status)
         if(exporting)LinearProgressIndicator(Modifier.fillMaxWidth())
     }
-    if(confirmClear)AlertDialog(onDismissRequest={confirmClear=false},title={Text(UiCopy.text("Hapus log AI?"))},text={Text(UiCopy.text("Penilaian dan catatan log akan dihapus. Chat dan transaksi tetap tersedia."))},confirmButton={TextButton({vm.clearAiFeedback();confirmClear=false}){Text(UiCopy.text("Hapus"))}},dismissButton={TextButton({confirmClear=false}){Text(UiCopy.text("Batal"))}})
+    if(confirmClear)AlertDialog(onDismissRequest={confirmClear=false},title={Text(UiCopy.key(R.string.ui_clear_ai_logs_2fa6f3f9))},text={Text(UiCopy.key(R.string.ui_ratings_and_log_notes_will_be_removed_chat_and_transactions_re_1e53193e))},confirmButton={TextButton({vm.clearAiFeedback();confirmClear=false}){Text(UiCopy.key(R.string.ui_delete_f7083080))}},dismissButton={TextButton({confirmClear=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})
 }

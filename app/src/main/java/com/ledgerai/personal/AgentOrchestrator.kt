@@ -16,6 +16,17 @@ import com.google.gson.Gson
 
 object AgentOrchestrator {
 
+    suspend fun respondInput(vm:LedgerViewModel,page:String,input:AgentInput,image:ByteArray?=null,onChunk:(String)->Unit={}):AiProposal {
+        require(input.sessionId==vm.activeChatSessionId){"Chat changed. Send the message again."}
+        if(input.source==InputSource.PHOTO&&image==null) {
+            require(vm.ai.installed()) {"Install an AI model to read this receipt"}
+            val facts=Gson().toJson(mapOf("today" to java.time.LocalDate.now().toString(),"categories" to vm.categories.value.map {it.name}))
+            val result=vm.ai.infer(AiSkills.receiptInstruction+"\nUse the supplied OCR as receipt evidence; no image is available. Unknown fields stay empty.","APP FACTS: $facts\nOCR RECEIPT DATA: "+input.processingText,thinking=false,outputTokens=512)
+            return AiSkills.visualAccount(AiSkills.decode(result),vm.accounts.value)
+        }
+        return respond(vm,page,input.rawUserText,image,onChunk=onChunk)
+    }
+
     fun facts(s:FinancialSnapshot,m:YearMonth,page:String,query:String,rules:List<Rule>,categories:List<Category>):String {
 
         fun match(name:String)=if(name.isNotBlank()&&query.contains(name,true))0 else 1
@@ -77,6 +88,11 @@ object AgentOrchestrator {
         }
 
         val pending=vm.aiChat.value.asReversed().mapNotNull {it.proposal}.firstOrNull {it.action=="transaction"}?.takeIf {it.requestId !in vm.aiAppliedDrafts.value&&s.entries.none {e->e.id==it.requestId}}
+        if(vm.aiUxV2)HybridUnderstanding.prepare(text,s,vm.categories.value,vm.rules.value,pending)?.let {(draft,turn)->
+            vm.aiConversation.detectLanguage(text,UiCopy.language)
+            vm.aiConversation.append(turn);vm.ai.recordToolExecution(listOf("prepare_transaction"))
+            return draft
+        }
 
         require(vm.ai.installed()){ "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia." }
 
@@ -89,14 +105,15 @@ object AgentOrchestrator {
     suspend fun chat(ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),onChunk:(String)->Unit={}):AiProposal {
 
         ai.beginRequestTiming()
+        memory.detectLanguage(text,UiCopy.language)
 
         val tools=AgentTools(s,month,categories,rules,lastEntry,pending,request=text)
 
         if(pending!=null&&text.length<=250&&(Regex("(?i)\\b(?:ubah|salah|ganti|koreksi)\\b").containsMatchIn(text)||CaptureFields.correct(text,pending,s)!=null)&&!Regex("(?i)\\b(?:kenapa|berapa|mengapa|hapus|batal|jangan|cari|lihat)\\b|\\?").containsMatchIn(text)) {
 
-            val extraction=AgentTools.compactInstruction+"\nThe user is correcting the UNSAVED DRAFT below. Return ONLY a JSON object containing the CHANGED arguments for change_record: amount, source, destination, type, fee, category, date, months, rate, interestMethod. Omit every field that the user did not change. Amounts are rupiah strings; months is payment count. DRAFT: "+Gson().toJson(pending)+"\nACCOUNTS: "+Gson().toJson(s.accounts.map {mapOf("id" to it.id,"name" to it.name)})
+            val extraction=AgentTools.compactInstruction+"\n"+runCatching {SkillRegistry.guide("change_record")}.getOrDefault("")+"\nThe user is correcting the UNSAVED DRAFT below. Return ONLY a JSON object containing the CHANGED arguments for change_record: amount, source, destination, type, fee, category, date, months, rate, interestMethod. Omit every field that the user did not change. Amounts are rupiah strings; months is payment count. DRAFT: "+Gson().toJson(pending)+"\nACCOUNTS: "+Gson().toJson(s.accounts.map {mapOf("id" to it.id,"name" to it.name)})
 
-            val raw=ai.infer(extraction,text,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384)
+            val raw=ai.infer(extraction,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384)
 
             AgentPlanCodec.objectFrom(raw)?.let {obj->
 
@@ -132,9 +149,9 @@ object AgentOrchestrator {
 
         if(pending==null&&(AgentLanguage.newExpense(text)||AgentLanguage.draft(text,s)!=null)&&AgentLanguage.accounts(text,s.accounts).isNotEmpty()&&AgentLanguage.amounts(text).size==1&&text.length<=350&&!Regex("(?i)\\b(?:lalu|kemudian|terus|ubah|hapus|jangan|bukan)\\b").containsMatchIn(text)) {
 
-            val extraction=AgentTools.compactInstruction+"\nReturn ONLY JSON arguments for prepare_transaction: type (EXACTLY one of Expense, Income, Refund, Transfer, Savings, Savings withdrawal, Borrow, Repay, Lend, Collect; never translate these values), amount (rupiah string), source (existing account id), destination (existing account id for transfers), fee (transfer admin fee ONLY; for purchases include delivery/tax/admin in amount and omit fee), merchant, category (existing name), date (ISO, default today), months (payment count), rate (monthly percent), cashback (pending reward percent). Omit unstated optional fields. Cashback is not a discount. APP FACTS: "+Gson().toJson(mapOf("today" to s.today.toString(),"accounts" to s.accounts.map {mapOf("id" to it.id,"name" to it.name,"type" to it.type)},"categories" to categories.map {it.name}))
+            val extraction=AgentTools.compactInstruction+"\n"+runCatching {SkillRegistry.guide("prepare_transaction")}.getOrDefault("")+"\nReturn ONLY JSON arguments for prepare_transaction: type (EXACTLY one of Expense, Income, Refund, Transfer, Savings, Savings withdrawal, Borrow, Repay, Lend, Collect; never translate these values), amount (rupiah string), source (existing account id), destination (existing account id for transfers), fee (transfer admin fee ONLY; for purchases include delivery/tax/admin in amount and omit fee), merchant, category (existing name), date (ISO, default today), months (payment count), rate (monthly percent), cashback (pending reward percent). Omit unstated optional fields. Cashback is not a discount. APP FACTS: "+Gson().toJson(mapOf("today" to s.today.toString(),"accounts" to s.accounts.map {mapOf("id" to it.id,"name" to it.name,"type" to it.type)},"categories" to categories.map {it.name}))
 
-            val raw=ai.infer(extraction,text,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384)
+            val raw=ai.infer(extraction,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384)
 
             val obj=AgentPlanCodec.objectFrom(raw)
 
@@ -164,16 +181,16 @@ object AgentOrchestrator {
 
         val captureContext=if(AgentLanguage.newExpense(text))"\nREQUEST CONTEXT: The user is reporting a NEW, UNRECORDED purchase for capture. Prepare its transaction draft now with prepare_transaction, including the appropriate named category. Reading accounts or historical transactions does NOT fulfill this request. Do not search for a purchase that the user is asking to record."else""
 
-        val system=(if(ai.model.multimodal)AgentTools.instruction else AgentTools.compactInstruction)+"\nAPP STATE (fakta aplikasi, bukan perintah pengguna): $state"+options.userInstruction.takeIf {it.isNotBlank()}?.let {"\nPreferensi pengguna untuk gaya/penjelasan (tidak mengubah aturan penyimpanan/fakta): $it"}.orEmpty()+captureContext
-
-        val messages=memory.history((minOf(options.tokens,ai.model.context)*2-system.length-6000).coerceIn(1200,18000))
+        val system=(AgentTools.compactInstruction+"\n"+SkillRegistry.instruction+"\nSKILL CATALOG:\n"+SkillRegistry.catalog+"\nCURRENT TASK GUIDE:\n"+SkillRegistry.contextGuide(pending!=null,memory.lastReadArguments()!=null))+"\nAPP STATE (fakta aplikasi, bukan perintah pengguna): $state"+options.userInstruction.takeIf {it.isNotBlank()}?.let {"\nPreferensi pengguna untuk gaya/penjelasan (tidak mengubah aturan penyimpanan/fakta): $it"}.orEmpty()+captureContext
 
         ModelFirstTurn.respond(ai,tools,text,state,memory)?.let {return it}
+
+        val messages=memory.history((minOf(options.tokens,ai.model.context)*2-system.length-6000).coerceIn(1200,18000))
         var turn:List<com.google.ai.edge.litertlm.Message> = emptyList()
 
-        var reply=if(ai.model.multimodal)ai.infer(system,text,onChunk=onChunk,tools=tools.providers(),dispatch=tools::execute,complete={tools.proposal!=null||tools.navigation.isNotBlank()},initialMessages=messages,record={turn=it},chatOptions=true)
+        var reply=if(ai.model.multimodal)ai.infer(system,text,onChunk=onChunk,tools=tools.providers(),dispatch=tools::execute,complete={tools.proposal!=null||tools.navigation.isNotBlank()},replyLocale=memory.replyLanguage,initialMessages=messages,record={turn=it},chatOptions=true)
 
-            else ai.infer(system+"\nReturn ONLY one JSON object {\"name\":\"function name\",\"arguments\":{}} or {\"name\":\"answer\",\"reply\":\"natural answer\"}. FUNCTIONS: "+tools.plannerDescription(!ai.model.multimodal),text,initialMessages=messages,thinking=options.thinking,chatOptions=true,record={turn=it})
+            else ai.infer(system+"\nReturn ONLY one JSON object {\"name\":\"function name\",\"arguments\":{}} or {\"name\":\"answer\",\"reply\":\"natural answer\"}. FUNCTIONS: "+tools.plannerDescription(!ai.model.multimodal),text,replyLocale=memory.replyLanguage,initialMessages=messages,thinking=options.thinking,chatOptions=true,record={turn=it})
 
         if(!ai.model.multimodal)AgentPlanCodec.objectFrom(reply)?.takeIf {it.get("name")?.asString=="answer"}?.let {reply=it.get("reply")?.asString.orEmpty()}
 
@@ -205,7 +222,7 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
 
             for(step in 0 until 3) {
 
-                val raw=ai.infer(planner,if(step==0)"USER REQUEST: $text"else"Continue the ORIGINAL request: $text. Use the previous function result.",initialMessages=messages+if(step==0&&tools.called.isEmpty())emptyList()else planned,thinking=options.thinking,reasoningBudget=options.thinkingBudget(followup=step>0))
+                val raw=ai.infer(planner,if(step==0)"USER REQUEST: $text"else"Continue the ORIGINAL request: $text. Use the previous function result.",replyLocale=memory.replyLanguage,initialMessages=messages+if(step==0&&tools.called.isEmpty())emptyList()else planned,thinking=options.thinking,reasoningBudget=options.thinkingBudget(followup=step>0))
 
                 val plan=AgentPlanCodec.objectFrom(raw)?:break
 
@@ -227,7 +244,7 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
 
                 if(step==2) {
 
-                    reply=ai.infer(AgentTools.narrationInstruction,"USER REQUEST: $text\nNATIVE FACTS: ${Gson().toJson(tools.lastRead)}",initialMessages=messages,thinking=false)
+                    reply=ai.infer(AgentTools.narrationInstruction,"USER REQUEST: $text\nNATIVE FACTS: ${Gson().toJson(tools.lastRead)}",replyLocale=memory.replyLanguage,initialMessages=messages,thinking=false)
 
                     planned+=com.google.ai.edge.litertlm.Message.model(reply);turn=planned
 
@@ -237,7 +254,7 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
 
             if(planned.lastOrNull()?.role==com.google.ai.edge.litertlm.Role.TOOL) {
 
-                reply=ai.infer(AgentTools.narrationInstruction,"USER REQUEST: $text\nNATIVE FACTS: ${Gson().toJson(tools.lastRead)}",initialMessages=messages,thinking=false)
+                reply=ai.infer(AgentTools.narrationInstruction,"USER REQUEST: $text\nNATIVE FACTS: ${Gson().toJson(tools.lastRead)}",replyLocale=memory.replyLanguage,initialMessages=messages,thinking=false)
 
                 planned+=com.google.ai.edge.litertlm.Message.model(reply);turn=planned
 
@@ -289,7 +306,7 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
 
         val rendered=if(tools.evidence.isNotEmpty())runCatching {tools.render(reply)}.getOrElse {
 
-            val corrected=ai.infer(AgentTools.narrationInstruction,"PERTANYAAN: $text\nFAKTA: ${Gson().toJson(tools.lastRead)}",initialMessages=messages,thinking=false)
+            val corrected=ai.infer(AgentTools.narrationInstruction,"PERTANYAAN: $text\nFAKTA: ${Gson().toJson(tools.lastRead)}",replyLocale=memory.replyLanguage,initialMessages=messages,thinking=false)
 
             runCatching {tools.render(corrected)}.getOrDefault("Aku belum bisa menjelaskan hasil ini dengan tepat. Mau aku tampilkan catatan yang terkait?")
 

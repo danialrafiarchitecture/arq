@@ -6,6 +6,16 @@ import java.time.LocalDate
 
 /** Synthetic expected values derived from feedback; no private export is bundled. */
 class OnePatchFeedbackTest {
+    @Test fun existingBillPaymentPreparesNativeOccurrenceAndNeverFabricatesAnAmount() {
+        val today=LocalDate.of(2026,11,2)
+        val bill=Bill(id="existing-subscription",name="ChatGPT Plus",amount=34900000,account="wallet",due="2026-11-01")
+        val s=FinancialSnapshot(listOf(Account(id="wallet",name="GoPay"),Account(id="bank",name="Jago Visa")),emptyList(),listOf(bill),emptyList(),emptyList(),emptyList(),today)
+        val tools=AgentTools(s,java.time.YearMonth.from(today),emptyList(),emptyList(),request="Lunasi tagihan ChatGPT Plus kemarin pake Jago Visa")
+        tools.prepareBillPayment(mapOf("target" to "ChatGPT Plus","source" to "Jago Visa","date" to "2026-11-01"))
+        assertEquals("bill_settle",tools.proposal?.action);assertEquals(bill.id,tools.proposal?.targetId)
+        assertEquals(bill.amount,Money.parse(tools.proposal!!.amount));assertEquals("bank",tools.proposal?.account)
+        assertEquals("Active",bill.status);assertTrue(s.entries.isEmpty())
+    }
     @Test fun topupRetainsExplicitSeparateAdminFee() {
         assertEquals(100000L,ExplicitFinancialTerms.transferFee("topup gopay 99k dari bca admin 1k"))
         assertNull(ExplicitFinancialTerms.transferFee("transfer 99k dari rekening pertama ke dompet"))

@@ -1,0 +1,695 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_a_faster_way_to_enter_53800b09" formatted="false">Cara mencatat lebih mudah</string>
+    <string name="ui_a_fresh_start_9e3889fc" formatted="false">Awal yang baru</string>
+    <string name="ui_a_new_goal_52881f0c" formatted="false">Tujuan baru</string>
+    <string name="ui_about_this_build_aaf9be61" formatted="false">Tentang versi ini</string>
+    <string name="ui_about_this_build_f13d4dee" formatted="false">Tentang aplikasi</string>
+    <string name="ui_acceleration_ad0c2017" formatted="false">Akselerasi</string>
+    <string name="ui_account_9a4a5c23" formatted="false">Akun</string>
+    <string name="ui_account_column_1e0dd58d" formatted="false">Kolom akun</string>
+    <string name="ui_account_icon_53a3accd" formatted="false">Ikon akun</string>
+    <string name="ui_account_name_26dceabe" formatted="false">Nama akun</string>
+    <string name="ui_accounts_5e68d764" formatted="false">Akun</string>
+    <string name="ui_accounts_transactions_bills_budgets_and_goals_will_be_removed__b05e821e" formatted="false">Akun, transaksi, tagihan, anggaran, dan tujuan dihapus. Buat cadangan dahulu. Tindakan ini tidak bisa diurungkan.</string>
+    <string name="ui_active_06d0a42c" formatted="false">Aktif</string>
+    <string name="ui_activity_and_upcoming_bills_07e6ee0d" formatted="false">Aktivitas dan tagihan mendatang</string>
+    <string name="ui_activity_e0738973" formatted="false">Aktivitas</string>
+    <string name="ui_actual_balance_idr_41b2cb24" formatted="false">Saldo sebenarnya · IDR</string>
+    <string name="ui_add_category_50f039e7" formatted="false">Tambah kategori</string>
+    <string name="ui_add_rule_f6becba1" formatted="false">Tambah aturan</string>
+    <string name="ui_add_split_f3cec34c" formatted="false">Tambah bagian</string>
+    <string name="ui_add_to_calendar_d2a24a03" formatted="false">Tambah ke kalender</string>
+    <string name="ui_add_transaction_86dd29fb" formatted="false">Tambah transaksi</string>
+    <string name="ui_additional_instructions_fd9515cd" formatted="false">Instruksi tambahan</string>
+    <string name="ui_adjust_81265c42" formatted="false">Sesuaikan</string>
+    <string name="ui_adjust_budget_cd2434cd" formatted="false">Atur anggaran</string>
+    <string name="ui_adjust_unpaid_installments_in_loans_e043155c" formatted="false">Atur cicilan belum dibayar</string>
+    <string name="ui_adjustment_2082c034" formatted="false">Koreksi</string>
+    <string name="ui_adjustment_history_39055e3f" formatted="false">Riwayat koreksi</string>
+    <string name="ui_admin_fee_922f94ea" formatted="false">Biaya admin </string>
+    <string name="ui_admin_fee_idr_4720131c" formatted="false">Biaya admin · IDR</string>
+    <string name="ui_ai_logs_feedback_63866577" formatted="false">Log &amp; feedback AI</string>
+    <string name="ui_ai_model_be7bb2d4" formatted="false">Model AI</string>
+    <string name="ui_ai_offline_a36d93f1" formatted="false">AI • lokal</string>
+    <string name="ui_all_6cac4502" formatted="false">Semua</string>
+    <string name="ui_all_accounts_4ff78486" formatted="false">Semua akun</string>
+    <string name="ui_all_clear_add_a_bill_to_plan_what_s_next_96b6a6e3" formatted="false">Semua beres. Tambahkan tagihan berikutnya.</string>
+    <string name="ui_all_dates_cb0a508f" formatted="false">Semua tanggal</string>
+    <string name="ui_all_your_accounts_in_one_place_68354167" formatted="false">Semua akun di satu tempat</string>
+    <string name="ui_allocate_only_cleared_money_you_have_94e9223a" formatted="false">Alokasikan dana yang sudah tersedia</string>
+    <string name="ui_allocation_month_450f9c80" formatted="false">Bulan alokasi</string>
+    <string name="ui_allow_a_possible_duplicate_b204fc12" formatted="false">Izinkan kemungkinan duplikat</string>
+    <string name="ui_allow_a_similar_name_e5b4508b" formatted="false">Izinkan nama serupa</string>
+    <string name="ui_allow_camera_access_or_choose_gallery_c5802a72" formatted="false">Izinkan kamera atau pilih galeri</string>
+    <string name="ui_already_paid_ddd83386" formatted="false">Sudah dibayar</string>
+    <string name="ui_amount_b132b75c" formatted="false">Nominal</string>
+    <string name="ui_amount_display_b10bdf06" formatted="false">Tampilan nominal</string>
+    <string name="ui_amount_formatting_changes_display_only_never_stored_values_d2523d80" formatted="false">Satu baris nominal hanya mengubah tampilan, bukan nilainya.</string>
+    <string name="ui_amount_idr_65a33080" formatted="false">Nominal · IDR</string>
+    <string name="ui_amount_idr_a68fbf3c" formatted="false">Jumlah · IDR</string>
+    <string name="ui_amount_must_be_greater_than_zero_f0e6b23f" formatted="false">Nominal harus lebih dari nol</string>
+    <string name="ui_analysis_depth_49000524" formatted="false">Kedalaman analisis</string>
+    <string name="ui_analyzing_your_finances_6e362c64" formatted="false">Sedang membaca pola keuanganmu…</string>
+    <string name="ui_annual_savings_interest_a06f7d11" formatted="false">Bunga tabungan tahunan · %</string>
+    <string name="ui_appearance_d58642e8" formatted="false">Tampilan</string>
+    <string name="ui_apply_f5d5c12a" formatted="false">Terapkan</string>
+    <string name="ui_apply_to_final_payment_00d52220" formatted="false">Terapkan ke cicilan terakhir</string>
+    <string name="ui_apply_unpaid_schedule_06f98c95" formatted="false">Terapkan jadwal belum dibayar</string>
+    <string name="ui_arq_d9b9171c" formatted="false">arq.</string>
+    <string name="ui_ask_arq_80323806" formatted="false">Ask arq.</string>
+    <string name="ui_ask_or_describe_a_transaction_d0f01a43" formatted="false">Tanya atau ceritakan transaksimu…</string>
+    <string name="ui_assign_every_rupiah_b5f081d0" formatted="false">Alokasikan setiap rupiah</string>
+    <string name="ui_assigned_70ff934c" formatted="false">Dialokasikan</string>
+    <string name="ui_assigned_idr_b142a9b7" formatted="false">Dialokasikan · IDR</string>
+    <string name="ui_assistant_ca830286" formatted="false">Asisten</string>
+    <string name="ui_automatic_ai_analysis_fdca35d5" formatted="false">Analisis AI otomatis</string>
+    <string name="ui_available_c33c4b7c" formatted="false">Tersedia</string>
+    <string name="ui_back_06301ea1" formatted="false">Kembali</string>
+    <string name="ui_back_from_search_5741de6d" formatted="false">Kembali dari pencarian</string>
+    <string name="ui_backup_export_c05fa47e" formatted="false">Cadangan &amp; ekspor</string>
+    <string name="ui_backup_password_minimum_10_characters_dd33cd3e" formatted="false">Sandi cadangan · minimal 10 karakter</string>
+    <string name="ui_backup_restored_d4bd2dee" formatted="false">Cadangan dipulihkan</string>
+    <string name="ui_backup_verified_review_before_replacing_your_ledger_743f545c" formatted="false">Cadangan terverifikasi. Tinjau sebelum mengganti catatan.</string>
+    <string name="ui_bahasa_indonesia_76175977" formatted="false">Bahasa Indonesia</string>
+    <string name="ui_balance_changed_refresh_review_32a08691" formatted="false">Saldo berubah · tinjau ulang</string>
+    <string name="ui_balance_reconciled_9b8525eb" formatted="false">Saldo dicocokkan</string>
+    <string name="ui_balanced_growth_5b49793f" formatted="false">Tumbuh Seimbang</string>
+    <string name="ui_bank_67f7e48d" formatted="false">Bank</string>
+    <string name="ui_beri_tujuan_untuk_tabunganmu_88059caf" formatted="false">+  Give your savings a purpose</string>
+    <string name="ui_bill_alerts_include_the_name_and_amount_after_unlocking_lock_s_114244a3" formatted="false">Detail tagihan tampil setelah perangkat terbuka. Pengaturan baterai Android dapat menunda pengingat.</string>
+    <string name="ui_bill_alerts_one_day_before_and_on_the_due_date_six_hour_check__286de96e" formatted="false">Pengingat sehari sebelum dan saat jatuh tempo; pengingat transaksi berkala pada 06.00–22.00</string>
+    <string name="ui_bill_e3b8ed79" formatted="false">Tagihan</string>
+    <string name="ui_bill_unavailable_804c4772" formatted="false">Tagihan tidak tersedia</string>
+    <string name="ui_bill_updated_8349ac93" formatted="false">Tagihan diperbarui</string>
+    <string name="ui_bills_bee8a019" formatted="false">Tagihan</string>
+    <string name="ui_bills_transaction_check_ins_db7a8201" formatted="false">Pengingat tagihan &amp; transaksi</string>
+    <string name="ui_biometric_or_device_pin_locks_after_1_minute_away_16d338d0" formatted="false">Biometrik atau PIN perangkat; terkunci setelah 1 menit ditinggalkan</string>
+    <string name="ui_borrow_a831c4eb" formatted="false">Pinjam</string>
+    <string name="ui_budget_overview_d4c9f95a" formatted="false">RINGKASAN ANGGARAN</string>
+    <string name="ui_budget_remaining_a86b4bee" formatted="false">Sisa anggaran tersedia</string>
+    <string name="ui_budgets_track_gross_expenses_returned_money_does_not_increase__4e749ca8" formatted="false">Anggaran memakai pengeluaran kotor. Pengembalian tidak otomatis menambah alokasi.</string>
+    <string name="ui_business_freelance_ed203239" formatted="false">Usaha &amp; Pekerjaan lepas</string>
+    <string name="ui_calculations_stay_precise_f894b727" formatted="false">Perhitungan tetap presisi</string>
+    <string name="ui_calendar_662b9386" formatted="false">Kalender</string>
+    <string name="ui_cancel_f3a0284d" formatted="false">Batal</string>
+    <string name="ui_cancel_unpaid_installments_7cd08979" formatted="false">Batalkan cicilan belum dibayar?</string>
+    <string name="ui_cancel_unpaid_plan_8684e74a" formatted="false">Batalkan sisa jadwal</string>
+    <string name="ui_cannot_open_file_4f711c56" formatted="false">Berkas tidak dapat dibuka</string>
+    <string name="ui_cannot_write_this_file_9c801979" formatted="false">Berkas ini tidak dapat ditulis</string>
+    <string name="ui_capture_2e0e9615" formatted="false">Pencatatan</string>
+    <string name="ui_capture_cashback_4cb820ea" formatted="false">Pencatatan &amp; cashback</string>
+    <string name="ui_capture_receipt_ae74ddd9" formatted="false">Ambil foto struk</string>
+    <string name="ui_carried_8901dab6" formatted="false">Terbawa</string>
+    <string name="ui_cash_d5867acd" formatted="false">Tunai</string>
+    <string name="ui_cashback_6533695a" formatted="false">Cashback</string>
+    <string name="ui_cashback_received_d8dfe1ec" formatted="false">Cashback diterima</string>
+    <string name="ui_categories_6ba95bb5" formatted="false">Kategori</string>
+    <string name="ui_category_ef14a663" formatted="false">Kategori</string>
+    <string name="ui_category_icon_3dd0494e" formatted="false">Ikon kategori</string>
+    <string name="ui_category_name_08af9d19" formatted="false">Nama kategori</string>
+    <string name="ui_category_splits_optional_923c35eb" formatted="false">Pembagian kategori (opsional)</string>
+    <string name="ui_change_rate_or_payment_count_72ad09ba" formatted="false">Ubah bunga atau tenor</string>
+    <string name="ui_changes_apply_from_this_bill_onward_earlier_paid_amounts_stay__f4691edb" formatted="false">Perubahan berlaku mulai tagihan ini. Pembayaran sebelumnya tetap utuh.</string>
+    <string name="ui_charity_55f101a3" formatted="false">Amal</string>
+    <string name="ui_chat_and_drafts_are_encrypted_on_your_phone_jsonl_exports_cont_4ebe6c17" formatted="false">Chat dan draf terenkripsi di perangkat. Ekspor JSONL memuat konteks percakapan untuk evaluasi.</string>
+    <string name="ui_chat_could_not_be_saved_17f45f1e" formatted="false">Chat belum bisa disimpan</string>
+    <string name="ui_chat_history_4eb5e2b6" formatted="false">Riwayat chat</string>
+    <string name="ui_chat_is_encrypted_on_your_phone_photos_and_audio_are_not_retai_32a528f7" formatted="false">Chat disimpan terenkripsi di HP. Foto dan audio tidak disimpan.</string>
+    <string name="ui_check_device_performance_8fc69f66" formatted="false">Cek performa perangkat</string>
+    <string name="ui_check_your_review_3dad957a" formatted="false">Periksa perubahan</string>
+    <string name="ui_choose_3d0e4d30" formatted="false">Pilih</string>
+    <string name="ui_choose_a_different_destination_account_1ce5525d" formatted="false">Pilih akun tujuan berbeda</string>
+    <string name="ui_choose_a_loan_destination_and_a_non_credit_source_f5a1a014" formatted="false">Pilih kredit tujuan dan sumber nonkredit</string>
+    <string name="ui_choose_a_plan_8f55eca5" formatted="false">Pilih rencana</string>
+    <string name="ui_choose_a_receipt_photo_or_banking_screenshot_bundled_ocr_works_4ea92468" formatted="false">Pilih foto struk atau tangkapan layar. OCR bawaan bekerja tanpa internet.</string>
+    <string name="ui_choose_a_savings_account_2446a05e" formatted="false">Pilih akun tabungan</string>
+    <string name="ui_choose_a_savings_destination_and_a_non_credit_source_05c9da20" formatted="false">Pilih tabungan tujuan dan sumber nonkredit</string>
+    <string name="ui_choose_a_strong_password_for_portable_backups_keep_it_safe_arq_d50ac739" formatted="false">Gunakan sandi kuat. Simpan baik-baik karena arq. tidak dapat memulihkannya.</string>
+    <string name="ui_choose_an_account_5800ba0a" formatted="false">Pilih akun</string>
+    <string name="ui_choose_an_existing_category_dffa7af1" formatted="false">Pilih kategori yang tersedia</string>
+    <string name="ui_choose_date_342f5f4f" formatted="false">Pilih tanggal</string>
+    <string name="ui_choose_existing_split_categories_433a4881" formatted="false">Pilih kategori pembagian yang tersedia</string>
+    <string name="ui_choose_image_346eea72" formatted="false">Pilih gambar</string>
+    <string name="ui_choose_receipt_or_screenshot_b839547e" formatted="false">Pilih struk atau gambar</string>
+    <string name="ui_choose_where_its_transactions_budgets_bills_and_rules_should_g_c39a9c9f" formatted="false">Pilih kategori pengganti untuk catatan terkait. Data keuangan tetap disimpan.</string>
+    <string name="ui_clear_ai_logs_2fa6f3f9" formatted="false">Hapus log AI?</string>
+    <string name="ui_clear_ai_logs_f7b715d8" formatted="false">Hapus log AI</string>
+    <string name="ui_clear_conversation_4d85e78d" formatted="false">Hapus percakapan</string>
+    <string name="ui_clear_recent_searches_e9e3b29d" formatted="false">Hapus riwayat pencarian</string>
+    <string name="ui_clear_search_7e12aa8b" formatted="false">Hapus pencarian</string>
+    <string name="ui_close_69a5ee39" formatted="false">Tutup</string>
+    <string name="ui_close_ask_arq_a9c746ef" formatted="false">Tutup Ask arq.</string>
+    <string name="ui_close_camera_6a8adc94" formatted="false">Tutup kamera</string>
+    <string name="ui_cloud_sync_and_automatic_calendar_synchronization_are_not_avai_7f24a8cd" formatted="false">Sinkronisasi cloud dan kalender otomatis belum tersedia.</string>
+    <string name="ui_collapse_28b06ad8" formatted="false">Ringkas</string>
+    <string name="ui_collect_8488dab0" formatted="false">Terima pelunasan</string>
+    <string name="ui_compared_with_last_month_5252357c" formatted="false">Dibanding bulan lalu</string>
+    <string name="ui_confirm_adjustment_2bd38089" formatted="false">Konfirmasi koreksi</string>
+    <string name="ui_confirm_deletion_6adcbfc2" formatted="false">Konfirmasi hapus</string>
+    <string name="ui_confirm_payment_bd6ba5d6" formatted="false">Konfirmasi pembayaran</string>
+    <string name="ui_confirm_save_ad34bc82" formatted="false">Konfirmasi &amp; simpan</string>
+    <string name="ui_context_space_85e9ec4b" formatted="false">Ruang konteks</string>
+    <string name="ui_continue_editing_061dbc3d" formatted="false">Lanjutkan edit</string>
+    <string name="ui_controls_dashboard_totals_67a4ce06" formatted="false">Atur total ringkasan</string>
+    <string name="ui_correct_answer_or_draft_optional_f4f22da0" formatted="false">Jawaban atau draft yang benar (opsional)</string>
+    <string name="ui_could_not_read_backup_05fb688c" formatted="false">Cadangan gagal dibaca</string>
+    <string name="ui_could_not_save_export_6938fb91" formatted="false">Ekspor gagal disimpan</string>
+    <string name="ui_create_a_budget_84d142ad" formatted="false">Buat anggaran</string>
+    <string name="ui_create_a_merchant_rule_76e3858d" formatted="false">Buat aturan merchant</string>
+    <string name="ui_create_account_7ea27285" formatted="false">Buat akun</string>
+    <string name="ui_create_bill_2d365094" formatted="false">Buat tagihan</string>
+    <string name="ui_create_budget_5b9509db" formatted="false">Buat anggaran</string>
+    <string name="ui_create_goal_9031102a" formatted="false">Buat tujuan</string>
+    <string name="ui_create_installment_plan_f0ae4296" formatted="false">Buat rencana cicilan</string>
+    <string name="ui_create_my_first_account_429c5768" formatted="false">Buat akun pertamaku</string>
+    <string name="ui_create_your_first_allocation_7abd03ac" formatted="false">Buat alokasi pertamamu</string>
+    <string name="ui_credit_b19bbefd" formatted="false">Kredit</string>
+    <string name="ui_credit_bills_1b98972a" formatted="false">Tagihan kredit</string>
+    <string name="ui_credit_card_2627fec5" formatted="false">Kartu kredit</string>
+    <string name="ui_credit_is_a_liability_never_an_asset_purchases_count_as_spendi_b221dd19" formatted="false">Kredit adalah kewajiban. Pembelian dihitung sekali; pembayaran pokok bukan pengeluaran baru.</string>
+    <string name="ui_credit_purchase_the_expense_is_recorded_today_installments_bec_80376fc6" formatted="false">Pembelian kredit dicatat hari ini. Cicilan menjadi tagihan sesuai jatuh tempo.</string>
+    <string name="ui_credit_spending_limit_idr_05705520" formatted="false">Batas kredit · IDR</string>
+    <string name="ui_csv_excel_pdf_08436ce1" formatted="false">CSV · Excel · PDF</string>
+    <string name="ui_csv_is_unencrypted_anyone_with_the_file_can_read_its_financial_0314b63b" formatted="false">CSV tidak terenkripsi. Siapa pun yang memiliki file dapat membacanya.</string>
+    <string name="ui_current_month_37189ed6" formatted="false">Bulan berjalan</string>
+    <string name="ui_customize_your_experience_d83c5431" formatted="false">Atur sesuai kebutuhanmu</string>
+    <string name="ui_daily_balance_interest_and_monthly_account_charges_36a6a090" formatted="false">Bunga saldo harian dan biaya bulanan</string>
+    <string name="ui_dark_1412c145" formatted="false">Gelap</string>
+    <string name="ui_data_stays_on_this_device_a4ce1da5" formatted="false">Data tetap di perangkat ini</string>
+    <string name="ui_date_48d609ff" formatted="false">Tanggal</string>
+    <string name="ui_delete_bill_reminder_68945207" formatted="false">Hapus pengingat tagihan?</string>
+    <string name="ui_delete_bill_reminder_fa9b791b" formatted="false">Hapus pengingat tagihan</string>
+    <string name="ui_delete_bill_schedule_93928dab" formatted="false">Hapus jadwal tagihan?</string>
+    <string name="ui_delete_chat_0bbd73ee" formatted="false">Hapus chat</string>
+    <string name="ui_delete_entire_installment_plan_c4b75c79" formatted="false">Hapus seluruh cicilan?</string>
+    <string name="ui_delete_entire_plan_e485864f" formatted="false">Hapus seluruh rencana</string>
+    <string name="ui_delete_f7083080" formatted="false">Hapus</string>
+    <string name="ui_delete_merge_11ba9d51" formatted="false">Hapus / gabung</string>
+    <string name="ui_delete_reminder_eceecae7" formatted="false">Hapus pengingat</string>
+    <string name="ui_delete_this_bill_from_its_installment_plan_d2f4d177" formatted="false">Hapus melalui rencana cicilan</string>
+    <string name="ui_delete_this_transaction_62758352" formatted="false">Hapus transaksi ini?</string>
+    <string name="ui_delete_through_installment_plan_048f37f4" formatted="false">Hapus melalui rencana cicilan</string>
+    <string name="ui_delete_transaction_af86a463" formatted="false">Hapus transaksi</string>
+    <string name="ui_deleting_this_purchase_also_deletes_its_installment_plan_and_a_07b8912a" formatted="false">Menghapus pembelian ini juga menghapus rencana cicilan, tagihan, dan pembayaran terkait.</string>
+    <string name="ui_demo_data_can_only_load_into_an_empty_ledger_d19cb403" formatted="false">Data contoh hanya dapat dimuat saat catatan masih kosong</string>
+    <string name="ui_describe_a_transaction_eb74c3bd" formatted="false">Ceritakan transaksi</string>
+    <string name="ui_description_contains_e39ea702" formatted="false">Deskripsi mengandung</string>
+    <string name="ui_deselect_shown_f142908e" formatted="false">Batalkan pilihan</string>
+    <string name="ui_details_9fddeb2c" formatted="false">Rincian</string>
+    <string name="ui_device_authentication_fc1661bf" formatted="false">Autentikasi perangkat</string>
+    <string name="ui_discuss_insight_1c5487de" formatted="false">Bahas insight</string>
+    <string name="ui_distribute_across_remaining_payments_6d7ac943" formatted="false">Bagi ke sisa cicilan</string>
+    <string name="ui_document_imports_9a6ca6fa" formatted="false">Impor dokumen</string>
+    <string name="ui_donut_shares_show_positive_net_amounts_refunds_are_listed_sepa_55f31c26" formatted="false">Grafik memakai nominal bersih positif; pengembalian ditampilkan terpisah.</string>
+    <string name="ui_download_model_42c1c653" formatted="false">Unduh model</string>
+    <string name="ui_downloading_model_8778adc2" formatted="false">Mengunduh model…</string>
+    <string name="ui_draft_cancelled_fd83676f" formatted="false">Draft dibatalkan</string>
+    <string name="ui_draft_not_saved_c98d69fc" formatted="false">Draf · belum tersimpan</string>
+    <string name="ui_draft_ready_4ea33521" formatted="false">Draf siap</string>
+    <string name="ui_draft_updated_below_fe6c09ef" formatted="false">Draf diperbarui di bawah</string>
+    <string name="ui_due_date_316bb368" formatted="false">Jatuh tempo</string>
+    <string name="ui_e_wallet_d5f38186" formatted="false">Dompet digital</string>
+    <string name="ui_edit_a_payment_total_to_adjust_interest_or_change_its_individu_e3c571bd" formatted="false">Edit total atau komponen pembayaran. Riwayat lunas tetap utuh.</string>
+    <string name="ui_edit_account_abd8452f" formatted="false">Edit akun</string>
+    <string name="ui_edit_account_details_ac80bf9e" formatted="false">Edit detail akun</string>
+    <string name="ui_edit_bill_620f09fd" formatted="false">Edit tagihan</string>
+    <string name="ui_edit_category_176cf23a" formatted="false">Edit kategori</string>
+    <string name="ui_edit_d063e592" formatted="false">Edit</string>
+    <string name="ui_edit_payment_plan_85248246" formatted="false">Edit rencana cicilan</string>
+    <string name="ui_edit_saved_schedule_67fc8d51" formatted="false">Edit jadwal tersimpan</string>
+    <string name="ui_edit_unpaid_amounts_or_the_monthly_rate_in_the_installment_pla_4ebd39d4" formatted="false">Edit sisa nominal atau bunga di rencana cicilan. Menghapus rencana menghapus catatan terkait.</string>
+    <string name="ui_education_work_ed5298c5" formatted="false">Pendidikan &amp; Kerja</string>
+    <string name="ui_effective_from_9e474237" formatted="false">Berlaku mulai</string>
+    <string name="ui_encrypted_sqlcipher_database_android_keystore_protected_key_no_ccbdef1d" formatted="false">Database terenkripsi · Kunci terlindungi Android Keystore · Tanpa akun cloud · Data tetap lokal</string>
+    <string name="ui_english_05890701" formatted="false">English</string>
+    <string name="ui_enter_a_name_71b04d18" formatted="false">Masukkan nama</string>
+    <string name="ui_enter_an_amount_with_up_to_two_decimals_2f37cf6a" formatted="false">Masukkan nominal dengan maksimal dua desimal</string>
+    <string name="ui_entertainment_8b3c5509" formatted="false">Hiburan</string>
+    <string name="ui_envelope_budgeting_is_active_transaction_history_is_kept_when__5dbe78ff" formatted="false">Mode amplop aktif. Riwayat transaksi tetap tersimpan saat berganti.</string>
+    <string name="ui_erase_all_local_records_96088702" formatted="false">Hapus seluruh catatan</string>
+    <string name="ui_erase_local_financial_records_c7e7769e" formatted="false">Hapus seluruh catatan lokal?</string>
+    <string name="ui_erase_records_279ae8cb" formatted="false">Hapus catatan</string>
+    <string name="ui_exact_duplicates_remain_blocked_6307c864" formatted="false">Nama yang sama tetap tidak diizinkan</string>
+    <string name="ui_example_contains_spotify_suggests_entertainment_d36005d9" formatted="false">Contoh: deskripsi ‘spotify’ menyarankan Hiburan.</string>
+    <string name="ui_existing_category_allocations_and_transactions_stay_in_place_e_65a2c884" formatted="false">Alokasi dan transaksi tetap ada. Mode amplop memeriksa alokasi baru terhadap dana yang tersedia.</string>
+    <string name="ui_existing_plan_0b8b4847" formatted="false">Rencana yang ada</string>
+    <string name="ui_expense_analysis_c5782745" formatted="false">Analisis pengeluaran</string>
+    <string name="ui_expense_analysis_c77ffbc8" formatted="false">ANALISIS PENGELUARAN</string>
+    <string name="ui_expense_c722d944" formatted="false">Pengeluaran</string>
+    <string name="ui_experimental_model_check_benchmark_accuracy_before_making_it_y_ddd47f09" formatted="false">Model percobaan. Periksa akurasi melalui benchmark sebelum menjadikannya pilihan utama.</string>
+    <string name="ui_explore_with_sample_data_48c6618f" formatted="false">Coba data contoh</string>
+    <string name="ui_export_62956629" formatted="false">Ekspor</string>
+    <string name="ui_export_ai_logs_add52227" formatted="false">Ekspor log AI</string>
+    <string name="ui_export_private_calendar_reminders_ics_e4fab037" formatted="false">Ekspor pengingat privat (.ics)</string>
+    <string name="ui_export_saved_cb40adcd" formatted="false">Ekspor tersimpan</string>
+    <string name="ui_export_transactions_as_csv_f36d5c2e" formatted="false">Ekspor transaksi CSV</string>
+    <string name="ui_extracted_text_review_required_16e02e22" formatted="false">Hasil ekstraksi · perlu ditinjau</string>
+    <string name="ui_family_e543d219" formatted="false">Keluarga</string>
+    <string name="ui_feedback_notes_1c2e8551" formatted="false">Catatan feedback</string>
+    <string name="ui_fees_taxes_f4ab0585" formatted="false">Biaya &amp; Pajak</string>
+    <string name="ui_fewer_details_62cdd02f" formatted="false">Lebih ringkas</string>
+    <string name="ui_fill_recommended_values_805475b7" formatted="false">Isi nilai rekomendasi</string>
+    <string name="ui_first_due_date_91dec736" formatted="false">Jatuh tempo pertama</string>
+    <string name="ui_first_installment_date_220a6b0f" formatted="false">Tanggal cicilan pertama</string>
+    <string name="ui_first_matching_user_rule_wins_then_built_in_keywords_rules_app_a4c65308" formatted="false">Aturanmu diutamakan sebelum saran bawaan. Pilihan manual tetap berlaku.</string>
+    <string name="ui_fixed_interest_2dc01124" formatted="false">Bunga tetap</string>
+    <string name="ui_food_dining_ee9cd78a" formatted="false">Makanan &amp; Minuman</string>
+    <string name="ui_format_groceries_75000_shopping_25000_split_amounts_must_equal_8cc8628e" formatted="false">Format: Groceries|75000;Shopping|25000. Jumlah bagian harus sama dengan total.</string>
+    <string name="ui_from_264642b6" formatted="false">Dari</string>
+    <string name="ui_from_receipt_to_record_2e470d07" formatted="false">Dari struk menjadi catatan</string>
+    <string name="ui_gallery_images_stay_in_your_gallery_camera_photos_are_temporar_b86bb7d4" formatted="false">Foto galeri tetap milikmu. Hasil kamera bersifat sementara dan dihapus setelah diproses.</string>
+    <string name="ui_give_every_category_room_1c0d78fe" formatted="false">Atur ruang tiap kategori.</string>
+    <string name="ui_give_every_goal_room_9643417c" formatted="false">Beri ruang untuk setiap tujuan.</string>
+    <string name="ui_give_every_goal_room_de954bba" formatted="false">Wujudkan setiap tujuan.</string>
+    <string name="ui_goal_136c41a3" formatted="false">Tujuan</string>
+    <string name="ui_goals_5c8521f2" formatted="false">TUJUAN</string>
+    <string name="ui_goals_a0674eb2" formatted="false">Tujuan</string>
+    <string name="ui_group_36ea8eeb" formatted="false">Kelompok</string>
+    <string name="ui_grow_64704380" formatted="false">Bertumbuh</string>
+    <string name="ui_health_9799b6ab" formatted="false">Kesehatan</string>
+    <string name="ui_helpful_answer_4a54b597" formatted="false">Jawaban membantu</string>
+    <string name="ui_hide_amounts_12746bc9" formatted="false">Sembunyikan nominal</string>
+    <string name="ui_hide_overview_balances_b3d4b355" formatted="false">Samarkan saldo</string>
+    <string name="ui_history_b8c98497" formatted="false">Riwayat</string>
+    <string name="ui_home_a549bf74" formatted="false">Beranda</string>
+    <string name="ui_home_utilities_32844e05" formatted="false">Rumah &amp; Utilitas</string>
+    <string name="ui_how_a_rule_works_c559abac" formatted="false">Cara kerja aturan</string>
+    <string name="ui_how_is_my_spending_this_week_52c2aa19" formatted="false">Pengeluaranku minggu ini gimana?</string>
+    <string name="ui_ics_includes_next_unpaid_occurrences_with_generic_titles_and_n_0ea776b8" formatted="false">ICS memakai judul umum tanpa nominal. Kalender tujuan mungkin menyinkronkan pengingat.</string>
+    <string name="ui_idr_afb71d2a" formatted="false">IDR</string>
+    <string name="ui_if_a_receipt_or_type_it_description_contains_your_word_arq_sug_c58d77fb" formatted="false">Jika deskripsi memuat kata pilihanmu, arq. menyarankan kategori terkait.</string>
+    <string name="ui_if_description_contains_1970c6ba" formatted="false">Jika deskripsi mengandung</string>
+    <string name="ui_import_603776ed" formatted="false">Impor</string>
+    <string name="ui_import_a_csv_statement_0cac949f" formatted="false">Impor rekening koran CSV</string>
+    <string name="ui_import_selected_records_c3197b07" formatted="false">Impor catatan terpilih</string>
+    <string name="ui_import_verified_litertlm_model_20ce9ff7" formatted="false">Impor model .litertlm terverifikasi</string>
+    <string name="ui_importing_model_f5edbc55" formatted="false">Mengimpor model…</string>
+    <string name="ui_include_in_net_worth_f1259220" formatted="false">Sertakan di kekayaan bersih</string>
+    <string name="ui_income_521c21a9" formatted="false">Pemasukan</string>
+    <string name="ui_income_analysis_13528e0c" formatted="false">Analisis pemasukan</string>
+    <string name="ui_income_analysis_7a610256" formatted="false">ANALISIS PEMASUKAN</string>
+    <string name="ui_income_spending_0df6185d" formatted="false">Pemasukan &amp; pengeluaran</string>
+    <string name="ui_income_trend_aeda4107" formatted="false">Tren pemasukan</string>
+    <string name="ui_insight_c347f0cd" formatted="false">Wawasan</string>
+    <string name="ui_insights_search_492231dc" formatted="false">Wawasan &amp; pencarian</string>
+    <string name="ui_install_an_ai_model_to_start_8b92f9f3" formatted="false">Pasang model AI untuk mulai</string>
+    <string name="ui_installment_bd08d7ae" formatted="false">Cicilan</string>
+    <string name="ui_installments_429aac03" formatted="false">Cicilan</string>
+    <string name="ui_interest_calculation_a78bb1b4" formatted="false">Perhitungan bunga</string>
+    <string name="ui_interest_period_starts_7e7a3c8e" formatted="false">Awal periode bunga</string>
+    <string name="ui_interest_rewards_98d2c038" formatted="false">Bunga &amp; Imbalan</string>
+    <string name="ui_interest_sums_daily_closing_balance_annual_rate_365_366_in_lea_c744b082" formatted="false">Bunga memakai saldo akhir harian dan tarif tahunan. Pajak dan biaya dicatat terpisah; pencatatan yang terlewat diproses secara lokal.</string>
+    <string name="ui_interest_tax_dea78c8f" formatted="false">Pajak bunga · %</string>
+    <string name="ui_investment_7b16b16e" formatted="false">Investasi</string>
+    <string name="ui_just_put_it_into_words_b08fc87a" formatted="false">Ceritakan transaksimu</string>
+    <string name="ui_keep_a1c8b839" formatted="false">Pertahankan</string>
+    <string name="ui_keep_plan_32c14531" formatted="false">Pertahankan rencana</string>
+    <string name="ui_keep_plan_bb52375b" formatted="false">Pertahankan cicilan</string>
+    <string name="ui_keep_records_08d9d187" formatted="false">Pertahankan catatan</string>
+    <string name="ui_language_fcea3b53" formatted="false">Bahasa</string>
+    <string name="ui_larger_context_uses_more_ram_for_conversation_tool_data_and_re_a804ead5" formatted="false">Konteks lebih besar memakai lebih banyak RAM. Termasuk percakapan, data skills, dan jawaban.</string>
+    <string name="ui_last_month_e02002fa" formatted="false">Bulan lalu</string>
+    <string name="ui_latest_transactions_69ac3969" formatted="false">TRANSAKSI TERBARU</string>
+    <string name="ui_lend_62cc24f1" formatted="false">Beri pinjaman</string>
+    <string name="ui_light_60d35d0b" formatted="false">Terang</string>
+    <string name="ui_light_73448095" formatted="false">Ringan</string>
+    <string name="ui_linked_installment_595a2178" formatted="false">Cicilan terkait</string>
+    <string name="ui_loan_overview_3e4051ca" formatted="false">RINGKASAN PINJAMAN</string>
+    <string name="ui_loan_overview_506f1d0a" formatted="false">Ringkasan pinjaman</string>
+    <string name="ui_loan_payment_3dcd5bf1" formatted="false">Pembayaran pinjaman</string>
+    <string name="ui_loan_type_7392509f" formatted="false">Jenis pinjaman</string>
+    <string name="ui_loans_0efc95ec" formatted="false">Pinjaman</string>
+    <string name="ui_local_ai_d1c4d455" formatted="false">AI Lokal</string>
+    <string name="ui_lunch_at_bu_pur_25_5k_using_gopay_688315b9" formatted="false">makan Bu Pur 25.5k gopay</string>
+    <string name="ui_make_sense_of_your_money_2f6cf9d9" formatted="false">Pahami keuanganmu.</string>
+    <string name="ui_make_yourself_at_home_79bcffda" formatted="false">Atur sesuai kebutuhanmu</string>
+    <string name="ui_manage_0042662f" formatted="false">Kelola</string>
+    <string name="ui_manually_adjusted_6154b6de" formatted="false">Disesuaikan manual</string>
+    <string name="ui_map_columns_d621d44a" formatted="false">Petakan kolom</string>
+    <string name="ui_map_csv_columns_ec0de244" formatted="false">Petakan kolom CSV</string>
+    <string name="ui_map_statement_columns_444a5132" formatted="false">Petakan kolom</string>
+    <string name="ui_mask_balances_on_home_transactions_and_accounts_b689c618" formatted="false">Samarkan nominal di seluruh tampilan</string>
+    <string name="ui_mask_balances_on_home_transactions_and_accounts_c7504d52" formatted="false">Samarkan nominal di ringkasan</string>
+    <string name="ui_matching_transactions_b22a0063" formatted="false">Transaksi yang cocok</string>
+    <string name="ui_medium_c558691b" formatted="false">Seimbang</string>
+    <string name="ui_medium_f449b032" formatted="false">Menengah</string>
+    <string name="ui_mendalam_a5b0d57d" formatted="false">Deep</string>
+    <string name="ui_merchant_277f45b0" formatted="false">Merchant</string>
+    <string name="ui_merchant_rule_f2b49c15" formatted="false">Aturan merchant</string>
+    <string name="ui_merchant_rules_7f1084ab" formatted="false">Aturan merchant</string>
+    <string name="ui_model_not_installed_d9cf3aba" formatted="false">Model belum dipasang</string>
+    <string name="ui_model_skills_82c80d08" formatted="false">Model &amp; kemampuan</string>
+    <string name="ui_model_verification_failed_retry_3aead1d2" formatted="false">Verifikasi model gagal · coba lagi</string>
+    <string name="ui_mon_sun_39e79340" formatted="false">Sen–Min</string>
+    <string name="ui_monthly_6318a27f" formatted="false">Bulanan</string>
+    <string name="ui_monthly_admin_fee_idr_9769aa2e" formatted="false">Biaya admin bulanan · IDR</string>
+    <string name="ui_monthly_budget_e72f52e4" formatted="false">Anggaran Bulanan</string>
+    <string name="ui_monthly_budgets_9067ca93" formatted="false">Anggaran Bulanan</string>
+    <string name="ui_monthly_card_fee_idr_351fce13" formatted="false">Biaya kartu bulanan · IDR</string>
+    <string name="ui_monthly_cash_flow_a6e4d601" formatted="false">ARUS KAS BULANAN</string>
+    <string name="ui_monthly_due_day_fd09f315" formatted="false">Tanggal tagihan bulanan</string>
+    <string name="ui_monthly_flat_41a539f7" formatted="false">Bunga bulanan tetap</string>
+    <string name="ui_monthly_flat_charges_the_original_principal_each_month_monthly_0c9d5535" formatted="false">Bunga tetap memakai pokok awal; bunga menurun memakai sisa pokok. Sesuaikan dengan tagihan penyedia.</string>
+    <string name="ui_monthly_flat_fbd77e3d" formatted="false">Bulanan tetap</string>
+    <string name="ui_monthly_interest_fees_9c235ba6" formatted="false">Bunga &amp; biaya bulanan</string>
+    <string name="ui_monthly_rate_917d207f" formatted="false">Bunga bulanan · %</string>
+    <string name="ui_monthly_reducing_15e44a2f" formatted="false">Bulanan menurun</string>
+    <string name="ui_monthly_reducing_98a0628b" formatted="false">Bunga menurun</string>
+    <string name="ui_months_2903e695" formatted="false">Bulan</string>
+    <string name="ui_more_a18c8e99" formatted="false">Lainnya</string>
+    <string name="ui_more_details_f0d525f1" formatted="false">Detail lainnya</string>
+    <string name="ui_move_allocation_f37a08c0" formatted="false">Pindah alokasi</string>
+    <string name="ui_move_records_delete_category_a83850de" formatted="false">Pindahkan &amp; hapus kategori</string>
+    <string name="ui_move_to_fce64c13" formatted="false">Pindahkan ke</string>
+    <string name="ui_moves_assigned_funds_between_categories_not_between_bank_accou_ee6ca795" formatted="false">Memindahkan alokasi antarkategori, bukan saldo antarbank.</string>
+    <string name="ui_net_cash_flow_excludes_transfers_savings_movements_and_loan_pr_51468f88" formatted="false">Arus kas bersih tidak mencakup transfer, tabungan, dan pokok pinjaman.</string>
+    <string name="ui_net_worth_371d8d00" formatted="false">KEKAYAAN BERSIH</string>
+    <string name="ui_never_miss_a_payment_e6f5ba1a" formatted="false">Pantau jatuh tempo</string>
+    <string name="ui_new_account_85866000" formatted="false">Akun baru</string>
+    <string name="ui_new_amount_idr_fed83635" formatted="false">Nominal baru · IDR</string>
+    <string name="ui_new_bill_854f0938" formatted="false">Tagihan baru</string>
+    <string name="ui_new_category_3ec72eb2" formatted="false">Kategori baru</string>
+    <string name="ui_next_bdef65ae" formatted="false">Berikutnya</string>
+    <string name="ui_next_month_c6a68e06" formatted="false">Bulan berikutnya</string>
+    <string name="ui_next_posting_date_f006819e" formatted="false">Tanggal pembukuan berikutnya</string>
+    <string name="ui_nice_job_7dfe1cae" formatted="false">Anggaranmu terkendali</string>
+    <string name="ui_no_account_financial_data_stays_local_486d6b74" formatted="false">Tanpa akun cloud · data tetap lokal</string>
+    <string name="ui_no_accounts_yet_3e2a5b17" formatted="false">Belum ada akun</string>
+    <string name="ui_no_active_or_paid_schedule_rows_remain_for_this_plan_fce517bb" formatted="false">Tidak ada jadwal aktif atau lunas pada rencana ini.</string>
+    <string name="ui_no_balancing_entry_is_created_automatically_review_your_ledger_de0f9a0d" formatted="false">Tidak ada penyesuaian otomatis. Periksa catatan jika ada selisih.</string>
+    <string name="ui_no_budget_for_this_month_a9821209" formatted="false">Belum ada anggaran bulan ini</string>
+    <string name="ui_no_calendar_app_found_export_an_ics_file_from_settings_54a3d3c6" formatted="false">Aplikasi kalender tidak ditemukan. Ekspor berkas ICS melalui Pengaturan.</string>
+    <string name="ui_no_confidence_percentage_is_invented_the_total_is_a_heuristic__455dbf33" formatted="false">Periksa kembali hasil ekstraksi. Tanggal awal memakai hari ini.</string>
+    <string name="ui_no_data_yet_06fe2ba5" formatted="false">Belum ada data</string>
+    <string name="ui_no_export_data_7cbc7e4c" formatted="false">Tidak ada data ekspor</string>
+    <string name="ui_no_matching_records_edae9d99" formatted="false">Tidak ada catatan yang cocok</string>
+    <string name="ui_no_pending_cashback_5b7eb98e" formatted="false">Tidak ada cashback tertunda</string>
+    <string name="ui_no_recorded_transactions_on_this_day_b39d7044" formatted="false">Tidak ada transaksi pada hari ini.</string>
+    <string name="ui_no_saved_chats_0ff15e2f" formatted="false">Belum ada riwayat chat</string>
+    <string name="ui_no_settled_loans_recently_6ab8b321" formatted="false">Belum ada pinjaman lunas terbaru</string>
+    <string name="ui_no_transactions_for_this_account_yet_81d6052f" formatted="false">Belum ada transaksi pada akun ini.</string>
+    <string name="ui_no_transactions_this_month_01d18219" formatted="false">Belum ada transaksi bulan ini</string>
+    <string name="ui_none_36d298fd" formatted="false">(tidak ada)</string>
+    <string name="ui_none_ccf1cdee" formatted="false">Tidak ada</string>
+    <string name="ui_none_d9ee0231" formatted="false">( none )</string>
+    <string name="ui_notes_aacb9fb1" formatted="false">Catatan</string>
+    <string name="ui_notes_splits_8aa6ce36" formatted="false">Catatan &amp; pembagian</string>
+    <string name="ui_nothing_due_this_month_3716c54f" formatted="false">Tidak ada tagihan bulan ini</string>
+    <string name="ui_nothing_owed_nothing_pending_dc62def4" formatted="false">Tidak ada kewajiban tercatat</string>
+    <string name="ui_notifications_are_disabled_in_android_settings_544e903b" formatted="false">Notifikasi dinonaktifkan di pengaturan Android.</string>
+    <string name="ui_of_71159fde" formatted="false">dari </string>
+    <string name="ui_offline_encrypted_yours_no_sign_up_required_04c554de" formatted="false">Lokal. Terenkripsi. Milikmu.\nTanpa pendaftaran akun.</string>
+    <string name="ui_offline_financial_assistant_idr_068d31b9" formatted="false">Asisten keuangan lokal · IDR</string>
+    <string name="ui_ok_2b2821ec" formatted="false">OK</string>
+    <string name="ui_once_c2b3b8e1" formatted="false">Sekali</string>
+    <string name="ui_only_expenses_support_category_splits_2a2061e1" formatted="false">Pembagian kategori hanya untuk pengeluaran</string>
+    <string name="ui_open_payment_plan_999c215b" formatted="false">Buka rencana cicilan</string>
+    <string name="ui_opening_balance_idr_3cac19f8" formatted="false">Saldo awal · IDR</string>
+    <string name="ui_opening_your_encrypted_ledger_59232628" formatted="false">Membuka catatan terenkripsi…</string>
+    <string name="ui_other_38eb4804" formatted="false">Lainnya</string>
+    <string name="ui_other_expense_6c7e5d6c" formatted="false">Pengeluaran lain</string>
+    <string name="ui_other_income_95558dc0" formatted="false">Pemasukan lain</string>
+    <string name="ui_outstanding_debt_idr_ad501ab3" formatted="false">Utang berjalan · IDR</string>
+    <string name="ui_overdue_5e8270a2" formatted="false">Lewat jatuh tempo</string>
+    <string name="ui_paid_a756c5fe" formatted="false">Lunas</string>
+    <string name="ui_paid_bill_868fe5cc" formatted="false">Tagihan lunas</string>
+    <string name="ui_paid_history_is_fixed_recalculate_only_the_remaining_principal_45a57447" formatted="false">Pembayaran lama tetap utuh. Hitung ulang hanya sisa pokok.</string>
+    <string name="ui_paid_history_stays_remaining_principal_is_still_owed_and_can_b_e3f7c2f5" formatted="false">Riwayat lunas tetap utuh. Sisa pokok tetap terutang dan bisa dijadwalkan ulang.</string>
+    <string name="ui_paid_history_stays_unchanged_5dd649e2" formatted="false">Riwayat lunas tetap utuh</string>
+    <string name="ui_past_paid_bills_stay_unchanged_5aa10057" formatted="false">Tagihan yang sudah dibayar tetap utuh</string>
+    <string name="ui_pause_schedule_f70ebe03" formatted="false">Jeda jadwal</string>
+    <string name="ui_paused_efe7557e" formatted="false">Dijeda</string>
+    <string name="ui_pay_from_8da1cae8" formatted="false">Bayar dari</string>
+    <string name="ui_pay_in_installments_716326b7" formatted="false">Bayar dengan cicilan</string>
+    <string name="ui_pay_installments_from_227cba28" formatted="false">Bayar cicilan dari</string>
+    <string name="ui_pay_the_full_statement_above_or_open_an_individual_payment_bel_92278b8a" formatted="false">Bayar seluruh tagihan atau pilih pembayaran di bawah. Pokok tidak dihitung dua kali sebagai pengeluaran.</string>
+    <string name="ui_paylater_30e1e30f" formatted="false">PayLater</string>
+    <string name="ui_payment_date_e034b9ea" formatted="false">Tanggal pembayaran</string>
+    <string name="ui_payment_due_day_1_31_685d4cd8" formatted="false">Tanggal jatuh tempo · 1–31</string>
+    <string name="ui_payment_history_c8e5b037" formatted="false">Riwayat pembayaran</string>
+    <string name="ui_payment_plan_92d8abc3" formatted="false">Rencana cicilan</string>
+    <string name="ui_payment_schedule_b0faa771" formatted="false">Jadwal pembayaran</string>
+    <string name="ui_pending_828759e7" formatted="false">Tertunda</string>
+    <string name="ui_pending_cashback_3d2e6326" formatted="false">Cashback tertunda</string>
+    <string name="ui_pending_cashback_a8844f57" formatted="false">Cashback tertunda · %</string>
+    <string name="ui_pending_dd54390d" formatted="false">menunggu</string>
+    <string name="ui_pending_rewards_9d2a77a7" formatted="false">Imbalan tertunda</string>
+    <string name="ui_percentage_90f972c8" formatted="false">Persentase</string>
+    <string name="ui_personal_82c78498" formatted="false">Pribadi</string>
+    <string name="ui_personal_loan_a6134c97" formatted="false">Pinjaman pribadi</string>
+    <string name="ui_pets_0586b00a" formatted="false">Hewan peliharaan</string>
+    <string name="ui_pick_a_date_1af7b271" formatted="false">Pilih tanggal</string>
+    <string name="ui_plan_5e82a677" formatted="false">Rencanakan</string>
+    <string name="ui_plan_a_payment_7e565d00" formatted="false">Rencanakan pembayaran</string>
+    <string name="ui_plan_installments_e19a28ae" formatted="false">Atur cicilan</string>
+    <string name="ui_plan_remaining_principal_d0ff51bd" formatted="false">Atur sisa pokok</string>
+    <string name="ui_plan_track_stay_on_target_55953030" formatted="false">Rencanakan dan pantau anggaran</string>
+    <string name="ui_plan_what_s_next_e2389913" formatted="false">Rencanakan berikutnya</string>
+    <string name="ui_please_check_this_entry_2542acae" formatted="false">Periksa catatan ini</string>
+    <string name="ui_popular_searches_98746cb2" formatted="false">Pencarian populer</string>
+    <string name="ui_possible_duplicate_review_the_ledger_or_enable_allow_a_possibl_0a21daf9" formatted="false">Kemungkinan duplikat. Periksa catatan atau izinkan duplikat di detail.</string>
+    <string name="ui_posted_74d1ad76" formatted="false">Tercatat</string>
+    <string name="ui_prepare_review_c47a0f34" formatted="false">Siapkan tinjauan</string>
+    <string name="ui_prepare_reviews_207782c0" formatted="false">Siapkan tinjauan</string>
+    <string name="ui_preview_import_9e373ca0" formatted="false">Pratinjau impor</string>
+    <string name="ui_previous_8abd1cfc" formatted="false">Sebelumnya</string>
+    <string name="ui_previous_month_f5aa9e69" formatted="false">Bulan sebelumnya</string>
+    <string name="ui_principal_only_record_interest_as_a_separate_expense_use_the_s_de064e1e" formatted="false">Khusus pokok. Catat bunga sebagai pengeluaran terpisah. Gunakan nama orang yang sama untuk pembayaran.</string>
+    <string name="ui_principal_to_convert_idr_26688161" formatted="false">Pokok untuk dicicil · IDR</string>
+    <string name="ui_privacy_security_14badf19" formatted="false">Privasi &amp; keamanan</string>
+    <string name="ui_private_from_the_start_1f0b2cbc" formatted="false">Privat sejak awal.</string>
+    <string name="ui_provider_6aa77fbe" formatted="false">Penyedia</string>
+    <string name="ui_provider_schedule_cd17ebcc" formatted="false">Jadwal penyedia</string>
+    <string name="ui_purchases_follow_this_statement_cycle_due_dates_are_the_first__05e2b493" formatted="false">Pembelian mengikuti siklus tagihan; jatuh tempo mengikuti tanggal setelah penutupan.</string>
+    <string name="ui_put_your_transaction_into_words_1c866418" formatted="false">Ceritakan transaksimu</string>
+    <string name="ui_quality_4fd192f0" formatted="false">Kualitas</string>
+    <string name="ui_ratings_and_log_notes_will_be_removed_chat_and_transactions_re_1e53193e" formatted="false">Penilaian dan catatan log akan dihapus. Chat dan transaksi tetap tersedia.</string>
+    <string name="ui_ready_offline_0bd27750" formatted="false">Siap · offline</string>
+    <string name="ui_reason_eb6f856c" formatted="false">Alasan</string>
+    <string name="ui_receipt_photo_ebba685e" formatted="false">Foto struk</string>
+    <string name="ui_received_date_c7ffef9c" formatted="false">Tanggal diterima</string>
+    <string name="ui_received_into_9a8fdffd" formatted="false">Diterima di</string>
+    <string name="ui_recent_activity_9a71fbb2" formatted="false">Aktivitas Terbaru</string>
+    <string name="ui_recent_searches_ea559735" formatted="false">Pencarian terakhir</string>
+    <string name="ui_recent_transactions_d5ce59d3" formatted="false">Transaksi terbaru</string>
+    <string name="ui_recently_recorded_ccc934c6" formatted="false">Baru dicatat</string>
+    <string name="ui_recognized_text_c72bc9c8" formatted="false">Teks terbaca</string>
+    <string name="ui_reconcile_a_bank_statement_choose_its_closing_date_and_enter_t_78fc873e" formatted="false">Pilih tanggal dan saldo penutupan rekening koran. Rekonsiliasi hanya membandingkan catatan, tidak mengubah uang.</string>
+    <string name="ui_reconcile_balance_48e89610" formatted="false">Cocokkan saldo</string>
+    <string name="ui_record_installment_payment_451fc94d" formatted="false">Catat pembayaran cicilan</string>
+    <string name="ui_record_payment_1b53bbaf" formatted="false">Catat pembayaran</string>
+    <string name="ui_record_payment_878e43d6" formatted="false">Catat pembayaran?</string>
+    <string name="ui_record_repayment_263e5b27" formatted="false">Catat pelunasan</string>
+    <string name="ui_record_saved_d48daf47" formatted="false">Catatan tersimpan</string>
+    <string name="ui_record_statement_payment_10041ccf" formatted="false">Catat pembayaran tagihan?</string>
+    <string name="ui_record_summary_5248f806" formatted="false">Ringkasan catatan</string>
+    <string name="ui_record_this_installment_92517604" formatted="false">Catat pembayaran cicilan?</string>
+    <string name="ui_recorded_activity_scheduled_bills_4ab94e67" formatted="false">Transaksi tercatat &amp; tagihan terjadwal</string>
+    <string name="ui_recorded_balance_783829e0" formatted="false">Saldo tercatat</string>
+    <string name="ui_recorded_obligations_f59d30c7" formatted="false">Kewajiban tercatat</string>
+    <string name="ui_reference_7fbdab62" formatted="false">Referensi</string>
+    <string name="ui_refund_1d77651f" formatted="false">Pengembalian</string>
+    <string name="ui_refunds_explicitly_reduce_category_spending_in_reports_budget__86878cab" formatted="false">Pengembalian mengurangi pengeluaran bersih di laporan. Anggaran tetap memakai pengeluaran kotor.</string>
+    <string name="ui_remember_merchant_category_27a99d08" formatted="false">Ingat kategori merchant</string>
+    <string name="ui_reminders_0a629a64" formatted="false">Pengingat</string>
+    <string name="ui_remove_goal_0080f06e" formatted="false">Hapus tujuan</string>
+    <string name="ui_remove_model_cancel_download_082eed9c" formatted="false">Hapus model / batalkan unduhan</string>
+    <string name="ui_remove_rule_eee95327" formatted="false">Hapus aturan</string>
+    <string name="ui_remove_split_b9855193" formatted="false">Hapus bagian</string>
+    <string name="ui_remove_this_account_s_unassigned_debt_bill_its_outstanding_bal_37ad7ec5" formatted="false">Hapus pengingat utang akun ini. Sisa utang dan riwayat tetap disimpan.</string>
+    <string name="ui_remove_this_month_s_allocation_ea6227cb" formatted="false">Hapus alokasi bulan ini</string>
+    <string name="ui_remove_this_schedule_and_its_unpaid_bills_paid_records_remain__8cd6e42b" formatted="false">Hapus jadwal dan tagihan belum dibayar. Riwayat pembayaran tetap ada.</string>
+    <string name="ui_renaming_updates_linked_transactions_budgets_bills_and_rules_t_de0e21c3" formatted="false">Nama diperbarui pada transaksi, anggaran, tagihan, dan aturan terkait. Nominal tetap sama.</string>
+    <string name="ui_repay_f7feab28" formatted="false">Bayar utang</string>
+    <string name="ui_repayment_preview_9b537636" formatted="false">Pratinjau pembayaran</string>
+    <string name="ui_repeats_f221e3f5" formatted="false">Pengulangan</string>
+    <string name="ui_replace_restore_9e77be58" formatted="false">Ganti &amp; pulihkan</string>
+    <string name="ui_replace_your_current_ledger_0e3073b6" formatted="false">Ganti catatan saat ini?</string>
+    <string name="ui_reset_to_calculated_8c140fba" formatted="false">Pulihkan hasil perhitungan</string>
+    <string name="ui_restore_a_backup_648a67a5" formatted="false">Pulihkan cadangan</string>
+    <string name="ui_restore_an_existing_backup_0c0212d4" formatted="false">Pulihkan cadangan</string>
+    <string name="ui_resume_schedule_a4aa918a" formatted="false">Lanjutkan jadwal</string>
+    <string name="ui_review_11cd067b" formatted="false">Tinjau</string>
+    <string name="ui_review_a_receipt_or_statement_53df9757" formatted="false">Tinjau struk atau rekening koran</string>
+    <string name="ui_review_adjust_monthly_amounts_0609e435" formatted="false">Tinjau nominal bulanan</string>
+    <string name="ui_review_amounts_accounts_dates_and_categories_before_saving_not_61126e66" formatted="false">Periksa nominal, akun, tanggal, dan kategori sebelum disimpan. Tidak ada data yang diunggah.</string>
+    <string name="ui_review_before_saving_8193aedb" formatted="false">Tinjau sebelum disimpan</string>
+    <string name="ui_review_bill_b0f9d59b" formatted="false">Tinjau tagihan</string>
+    <string name="ui_review_bill_change_406422df" formatted="false">Tinjau perubahan tagihan</string>
+    <string name="ui_review_merchant_rule_6629020c" formatted="false">Tinjau aturan merchant</string>
+    <string name="ui_review_next_payment_1b6a16c0" formatted="false">Tinjau pembayaran berikutnya</string>
+    <string name="ui_review_payment_0d723368" formatted="false">Tinjau pembayaran</string>
+    <string name="ui_review_provider_schedule_3f0506b6" formatted="false">Tinjau jadwal penyedia</string>
+    <string name="ui_review_transaction_19305b0c" formatted="false">Tinjau transaksi</string>
+    <string name="ui_review_transaction_details_59ff5f60" formatted="false">Tinjau detail transaksi</string>
+    <string name="ui_review_with_arq_7894bbf5" formatted="false">Tinjau dengan arq.</string>
+    <string name="ui_reviewed_edits_05b63496" formatted="false">Perubahan ditinjau</string>
+    <string name="ui_roll_remaining_money_forward_7a306853" formatted="false">Bawa sisa ke bulan berikutnya</string>
+    <string name="ui_rp_23d04d06" formatted="false">Rp</string>
+    <string name="ui_rules_apply_to_new_receipt_and_type_it_suggestions_they_do_not_b2da605f" formatted="false">Aturan hanya memberi saran baru. Aturan tidak mengubah transaksi lama atau memindahkan uang.</string>
+    <string name="ui_rules_categories_de8461ab" formatted="false">Aturan &amp; kategori</string>
+    <string name="ui_rules_f5687f73" formatted="false">Aturan</string>
+    <string name="ui_salary_f0e07ad4" formatted="false">Gaji</string>
+    <string name="ui_save_account_c32b492c" formatted="false">Simpan akun</string>
+    <string name="ui_save_ai_settings_00d2dd56" formatted="false">Simpan pengaturan AI</string>
+    <string name="ui_save_bill_11135eb2" formatted="false">Simpan tagihan</string>
+    <string name="ui_save_category_e6562574" formatted="false">Simpan kategori</string>
+    <string name="ui_save_e178f2a6" formatted="false">Simpan</string>
+    <string name="ui_save_encrypted_backup_27fc261f" formatted="false">Simpan cadangan terenkripsi</string>
+    <string name="ui_save_name_9caece41" formatted="false">Simpan nama</string>
+    <string name="ui_save_notes_3f8f022e" formatted="false">Simpan catatan</string>
+    <string name="ui_save_payment_account_63f022ad" formatted="false">Simpan akun pembayaran</string>
+    <string name="ui_save_payment_plan_d83ec038" formatted="false">Simpan rencana cicilan</string>
+    <string name="ui_save_rule_f97b2405" formatted="false">Simpan aturan</string>
+    <string name="ui_save_transaction_119b5146" formatted="false">Simpan transaksi</string>
+    <string name="ui_save_transaction_installments_fc15a4cb" formatted="false">Simpan transaksi &amp; cicilan</string>
+    <string name="ui_saved_b9cffa9b" formatted="false">Tersimpan</string>
+    <string name="ui_saving_a68c08fc" formatted="false">Menyimpan…</string>
+    <string name="ui_savings_5f9754ba" formatted="false">Tabungan</string>
+    <string name="ui_savings_account_cfd2a733" formatted="false">Akun tabungan</string>
+    <string name="ui_savings_goal_e042e6b2" formatted="false">Tujuan tabungan</string>
+    <string name="ui_savings_goals_44a4e218" formatted="false">Tujuan Finansial</string>
+    <string name="ui_savings_withdrawal_7601668b" formatted="false">Penarikan tabungan</string>
+    <string name="ui_scan_receipt_13ea7e52" formatted="false">Scan struk</string>
+    <string name="ui_scan_receipt_d6eb9adc" formatted="false">Pindai struk</string>
+    <string name="ui_schedule_c9dcedef" formatted="false">Jadwal</string>
+    <string name="ui_search_transactions_5f98160e" formatted="false">Cari transaksi</string>
+    <string name="ui_seimbang_bfb0a66f" formatted="false">Balanced</string>
+    <string name="ui_select_shown_9b683eb0" formatted="false">Pilih yang ditampilkan</string>
+    <string name="ui_send_11c7a905" formatted="false">Kirim</string>
+    <string name="ui_service_7917bc47" formatted="false">Layanan</string>
+    <string name="ui_service_provider_62181892" formatted="false">Layanan / penyedia</string>
+    <string name="ui_services_subscriptions_upcoming_payments_f2398c87" formatted="false">Layanan, langganan &amp; pembayaran</string>
+    <string name="ui_set_the_term_interest_and_payment_account_here_40edf53f" formatted="false">Atur tenor, bunga, dan akun pembayaran</string>
+    <string name="ui_set_tone_and_explanation_style_reviews_and_financial_accuracy__0347a87a" formatted="false">Atur gaya bahasa dan cara menjelaskan. Konfirmasi perubahan dan akurasi catatan tetap berlaku.</string>
+    <string name="ui_set_up_a_screen_lock_in_android_settings_first_4e7ac675" formatted="false">Aktifkan kunci layar di pengaturan Android dahulu.</string>
+    <string name="ui_set_your_first_budget_649255e7" formatted="false">Buat anggaran pertamamu</string>
+    <string name="ui_settings_6a43beef" formatted="false">Pengaturan</string>
+    <string name="ui_settled_dbf7ce7a" formatted="false">Lunas</string>
+    <string name="ui_shopping_541a1c07" formatted="false">Belanja</string>
+    <string name="ui_show_amount_decimals_b5648f59" formatted="false">Tampilkan desimal nominal</string>
+    <string name="ui_show_amounts_f2d86cd3" formatted="false">Tampilkan nominal</string>
+    <string name="ui_show_two_decimal_places_calculations_remain_precise_bed41658" formatted="false">Tampilkan dua angka desimal; perhitungan tetap presisi</string>
+    <string name="ui_showing_the_first_80_matches_refine_your_search_for_more_2d1d5d83" formatted="false">Menampilkan 80 hasil pertama. Persempit pencarianmu.</string>
+    <string name="ui_simple_category_limits_is_active_transaction_history_is_kept_w_a49bfb9b" formatted="false">Batas kategori aktif. Riwayat transaksi tetap tersimpan saat berganti.</string>
+    <string name="ui_skip_1769bcb9" formatted="false">Lewati</string>
+    <string name="ui_skip_this_occurrence_996f8765" formatted="false">Lewati tagihan ini</string>
+    <string name="ui_slow_down_893a56ba" formatted="false">Pengeluaran mendekati batas</string>
+    <string name="ui_small_steps_meaningful_progress_905cf545" formatted="false">Langkah kecil, progres berarti.</string>
+    <string name="ui_specify_which_reward_has_arrived_e5a6ecff" formatted="false">Pilih cashback yang sudah diterima.</string>
+    <string name="ui_spending_75c24b89" formatted="false">Pengeluaran</string>
+    <string name="ui_spending_trend_e780b538" formatted="false">Tren pengeluaran</string>
+    <string name="ui_splits_must_equal_the_transaction_total_65d1836a" formatted="false">Jumlah pembagian harus sama dengan total</string>
+    <string name="ui_start_benchmark_44d5c408" formatted="false">Mulai benchmark</string>
+    <string name="ui_start_with_a_bank_wallet_savings_or_credit_account_add_more_wh_ebed362f" formatted="false">Mulai dari akun bank, dompet digital, tabungan, atau kredit. Tambah akun kapan saja.</string>
+    <string name="ui_start_with_today_s_cleared_balance_record_future_income_when_r_7a0ab23b" formatted="false">Mulai dari saldo yang sudah tersedia. Catat pemasukan saat diterima.</string>
+    <string name="ui_starting_amount_idr_6babf89d" formatted="false">Nominal awal · IDR</string>
+    <string name="ui_starting_amount_preserves_your_existing_progress_new_linked_sa_9c5f5a84" formatted="false">Nominal awal mempertahankan progres lama. Setoran dan penarikan terkait memperbaruinya otomatis.</string>
+    <string name="ui_statement_balance_idr_e906aafd" formatted="false">Saldo rekening koran · IDR</string>
+    <string name="ui_statement_date_yyyy_mm_dd_bdc52d2c" formatted="false">Tanggal rekening koran</string>
+    <string name="ui_statement_day_1_31_804dd4ca" formatted="false">Tanggal cetak · 1–31</string>
+    <string name="ui_stop_4c65829a" formatted="false">Hentikan</string>
+    <string name="ui_subscription_plan_df3551bc" formatted="false">Langganan / paket</string>
+    <string name="ui_switch_budgeting_method_c2bfe9ef" formatted="false">Ganti metode anggaran?</string>
+    <string name="ui_switch_method_777fa52c" formatted="false">Ganti metode</string>
+    <string name="ui_system_0e986037" formatted="false">Sistem</string>
+    <string name="ui_take_a_photo_9f572222" formatted="false">Ambil foto</string>
+    <string name="ui_target_date_ed3b93eb" formatted="false">Tanggal target</string>
+    <string name="ui_target_idr_4d49bf15" formatted="false">Target · IDR</string>
+    <string name="ui_teach_arq_your_categories_b0df9027" formatted="false">Atur kategorimu</string>
+    <string name="ui_temperature_0_2_16e7bbb7" formatted="false">Suhu · 0–2</string>
+    <string name="ui_test_installed_models_with_sample_data_your_records_stay_uncha_ab4981e1" formatted="false">Menguji model yang sudah dipasang dengan data contoh. Catatanmu tidak diubah.</string>
+    <string name="ui_the_balance_will_update_you_can_undo_from_transactions_15a29805" formatted="false">Saldo akan diperbarui. Kamu bisa mengurungkan dari Transaksi.</string>
+    <string name="ui_the_existing_plan_remains_to_remove_it_and_its_linked_records__a82f17b2" formatted="false">Rencana lama tetap ada. Hapus rencana dan catatan terkait melalui Pinjaman.</string>
+    <string name="ui_the_first_matching_rule_suggests_a_category_for_receipts_and_t_590e5fe4" formatted="false">Aturan pertama yang cocok memberi saran kategori. Pilihan manual tetap diutamakan.</string>
+    <string name="ui_the_whole_picture_acbe1f1e" formatted="false">Gambaran menyeluruh</string>
+    <string name="ui_thinking_5255b29b" formatted="false">Penalaran</string>
+    <string name="ui_this_allocation_belongs_to_the_selected_month_rollover_carries_a5e85d6c" formatted="false">Sisa alokasi, termasuk kelebihan belanja, dibawa ke bulan berikutnya jika diaktifkan.</string>
+    <string name="ui_this_bill_belongs_to_an_installment_plan_deleting_that_plan_al_3939d240" formatted="false">Tagihan ini terkait cicilan. Menghapus rencana juga menghapus pembelian dan pembayaran terkait.</string>
+    <string name="ui_this_imported_reference_already_exists_d7ef67d0" formatted="false">Referensi impor ini sudah ada</string>
+    <string name="ui_this_month_caeded5a" formatted="false">Bulan ini</string>
+    <string name="ui_this_month_s_bills_a19a3bd0" formatted="false">TAGIHAN BULAN INI</string>
+    <string name="ui_this_record_was_removed_b74c2f73" formatted="false">Catatan ini sudah dihapus.</string>
+    <string name="ui_this_record_was_removed_refresh_your_request_7774059e" formatted="false">Catatan ini sudah dihapus. Perbarui permintaanmu.</string>
+    <string name="ui_to_c484f65b" formatted="false">Ke</string>
+    <string name="ui_toggle_balances_b6b26db9" formatted="false">Samarkan nominal</string>
+    <string name="ui_top_k_1_100_074dafa5" formatted="false">Top K · 1–100</string>
+    <string name="ui_top_p_0_05_1_348529c0" formatted="false">Top P · 0,05–1</string>
+    <string name="ui_total_b0d12f3a" formatted="false">Total</string>
+    <string name="ui_total_balance_b60b74b1" formatted="false">TOTAL SALDO</string>
+    <string name="ui_total_income_93ab8530" formatted="false">TOTAL PEMASUKAN</string>
+    <string name="ui_total_interest_for_entire_plan_idr_e7be051b" formatted="false">Total bunga rencana · IDR</string>
+    <string name="ui_total_percentage_62617636" formatted="false">Persentase total</string>
+    <string name="ui_total_spending_698597c7" formatted="false">TOTAL PENGELUARAN</string>
+    <string name="ui_track_731699ac" formatted="false">Catat</string>
+    <string name="ui_track_and_pay_down_debt_b45f3c3f" formatted="false">Pantau dan lunasi utang</string>
+    <string name="ui_track_purchases_plan_monthly_budgets_and_grow_your_savings_goa_3930350b" formatted="false">Catat belanja, atur anggaran, dan capai tujuan tabunganmu.</string>
+    <string name="ui_track_your_money_day_by_day_222d2590" formatted="false">Pantau keuangan sehari-hari.</string>
+    <string name="ui_transaction_added_9b33fb09" formatted="false">Transaksi ditambahkan</string>
+    <string name="ui_transaction_date_75b44081" formatted="false">Tanggal transaksi</string>
+    <string name="ui_transaction_details_6b33142d" formatted="false">Detail transaksi</string>
+    <string name="ui_transaction_name_7e8a4e72" formatted="false">Nama transaksi</string>
+    <string name="ui_transaction_type_b45fd903" formatted="false">Jenis transaksi</string>
+    <string name="ui_transaction_unavailable_e205a3de" formatted="false">Transaksi tidak tersedia</string>
+    <string name="ui_transactions_bb464462" formatted="false">Transaksi</string>
+    <string name="ui_transfer_42d30909" formatted="false">Transfer</string>
+    <string name="ui_transport_a0d61f19" formatted="false">Transportasi</string>
+    <string name="ui_try_another_word_account_or_date_84ec2d56" formatted="false">Coba kata, akun, atau tanggal lain.</string>
+    <string name="ui_try_spent_65k_on_lunch_using_bca_or_moved_500k_from_bca_to_gop_c363df04" formatted="false">Coba “makan 65rb pakai BCA” atau “transfer 500rb dari BCA ke GoPay”.</string>
+    <string name="ui_turn_plans_into_progress_850d7481" formatted="false">Wujudkan tujuanmu</string>
+    <string name="ui_type_0150b119" formatted="false">Jenis</string>
+    <string name="ui_type_column_723a1b9b" formatted="false">Kolom jenis</string>
+    <string name="ui_type_it_a230dd3d" formatted="false">Ketik transaksi</string>
+    <string name="ui_undo_last_deletion_9fe4c486" formatted="false">Urungkan hapus terakhir</string>
+    <string name="ui_unhelpful_answer_6dc9eea2" formatted="false">Jawaban kurang membantu</string>
+    <string name="ui_unlock_arq_b73eab12" formatted="false">Buka arq.</string>
+    <string name="ui_unlock_your_ledger_8245bb2d" formatted="false">Buka catatanmu</string>
+    <string name="ui_unlock_your_private_ledger_to_pick_up_where_you_left_off_a82f5ca7" formatted="false">Buka catatan privatmu\nuntuk melanjutkan.</string>
+    <string name="ui_unpaid_a4d0e916" formatted="false">Belum dibayar</string>
+    <string name="ui_unpaid_total_interest_idr_e7918332" formatted="false">Sisa total bunga · IDR</string>
+    <string name="ui_up_to_1_000_answers_16_mb_old_logs_are_removed_automatically_r_d5590aca" formatted="false">Maksimal 1.000 jawaban / 16 MB. Log lama dibersihkan otomatis; foto, audio mentah, dan penalaran tidak disimpan.</string>
+    <string name="ui_upcoming_bills_251ab5f4" formatted="false">Tagihan Mendatang</string>
+    <string name="ui_update_goal_fc1bfcc2" formatted="false">Perbarui tujuan</string>
+    <string name="ui_use_a_specific_merchant_name_not_broad_words_such_as_shop_matc_ce4931e9" formatted="false">Gunakan nama merchant yang spesifik. Pencocokan mengabaikan huruf besar dan memakai aturan pertama yang cocok.</string>
+    <string name="ui_use_annual_percentage_bde8235f" formatted="false">Gunakan persentase tahunan</string>
+    <string name="ui_use_bills_for_future_payments_e3fa8df7" formatted="false">Gunakan Tagihan untuk pembayaran mendatang</string>
+    <string name="ui_use_category_f4604c5b" formatted="false">Gunakan kategori</string>
+    <string name="ui_use_reconcile_balance_to_correct_an_existing_balance_b67f6830" formatted="false">Gunakan Cocokkan saldo untuk koreksi saldo</string>
+    <string name="ui_use_your_fingerprint_or_device_screen_lock_your_financial_data_833d7f83" formatted="false">Gunakan sidik jari atau kunci perangkat.\nData keuangan tetap di perangkat ini.</string>
+    <string name="ui_use_yyyy_mm_dd_dates_and_review_transfer_destinations_separate_171a9fec" formatted="false">Gunakan tanggal YYYY-MM-DD dan periksa tujuan transfer secara terpisah.</string>
+    <string name="ui_using_cpu_fallback_f12ec344" formatted="false">Menggunakan CPU…</string>
+    <string name="ui_utilities_7e4b9fc7" formatted="false">Utilitas</string>
+    <string name="ui_verifying_model_5ea44414" formatted="false">Memverifikasi model…</string>
+    <string name="ui_view_all_7a218dcb" formatted="false">Lihat semua</string>
+    <string name="ui_view_eb22309a" formatted="false">Lihat</string>
+    <string name="ui_week_to_date_b73cb06c" formatted="false">Pekan berjalan</string>
+    <string name="ui_weekly_5a2b23e8" formatted="false">Mingguan</string>
+    <string name="ui_welcome_back_0d68c1aa" formatted="false">SELAMAT DATANG KEMBALI</string>
+    <string name="ui_what_are_you_saving_for_7ad39613" formatted="false">Untuk apa kamu menabung?</string>
+    <string name="ui_what_can_i_help_you_with_94a65e96" formatted="false">Ada yang ingin\nkamu bereskan?</string>
+    <string name="ui_what_happened_today_b35d6a1b" formatted="false">Ada transaksi apa hari ini?</string>
+    <string name="ui_what_needs_improvement_optional_ab6f78bc" formatted="false">Apa yang perlu diperbaiki? (opsional)</string>
+    <string name="ui_what_s_next_for_you_ec07d70d" formatted="false">Apa tujuanmu berikutnya?</string>
+    <string name="ui_which_bill_is_due_next_a9162dfc" formatted="false">Tagihan mana yang paling dekat?</string>
+    <string name="ui_wi_fi_download_only_40b1ba66" formatted="false">Unduh lewat Wi-Fi saja</string>
+    <string name="ui_withdraw_from_a_savings_account_e0f2f176" formatted="false">Pilih akun tabungan sebagai sumber</string>
+    <string name="ui_worth_saving_for_929a6497" formatted="false">Tujuan tabungan</string>
+    <string name="ui_yearly_e2e2c398" formatted="false">Tahunan</string>
+    <string name="ui_you_de8d0449" formatted="false">Kamu</string>
+    <string name="ui_you_have_to_stop_768425fe" formatted="false">Batas anggaran tercapai</string>
+    <string name="ui_your_budgeting_style_0389691c" formatted="false">Metode anggaran</string>
+    <string name="ui_your_ledger_stays_encrypted_on_this_device_enable_biometrics_a_df90baf3" formatted="false">Catatan tetap terenkripsi di perangkat. Aktifkan biometrik dan pengingat di Pengaturan.</string>
+    <string name="ui_your_money_day_by_day_4740e4d9" formatted="false">Keuangan sehari-hari</string>
+    <string name="ui_your_money_together_0e855938" formatted="false">Keuanganmu, bersama.</string>
+    <string name="ui_your_money_together_f42ed6cd" formatted="false">Semua uangmu, teratur.</string>
+    <string name="ui_your_money_toolkit_cb679e8a" formatted="false">Perangkat keuanganmu.</string>
+    <string name="ui_your_money_toolkit_e94591bd" formatted="false">Perangkat keuanganmu</string>
+    <string name="ui_your_name_82075c47" formatted="false">Namamu</string>
+    <string name="ui_your_private_ledger_a1d75634" formatted="false">CATATAN KEUANGAN PRIVAT</string>
+    <string name="ui_your_private_ledger_c4ba93f6" formatted="false">Catatan privatmu</string>
+    <string name="ui_your_profile_4b99093f" formatted="false">Profilmu</string>
+    <string name="ui_your_recent_transactions_will_appear_here_fd97b48a" formatted="false">Transaksi terbarumu akan muncul di sini</string>
+    <string name="ui_your_repayments_clearly_planned_138ee2a1" formatted="false">Pembayaran yang terencana</string>
+    <string name="ui_your_searches_will_appear_here_a0cbda5c" formatted="false">Riwayat pencarian akan muncul di sini.</string>
+</resources>

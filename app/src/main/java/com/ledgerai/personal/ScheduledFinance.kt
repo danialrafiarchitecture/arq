@@ -65,16 +65,16 @@ suspend fun LedgerViewModel.createInstallmentInTransaction(plan:InstallmentPlan)
     syncCreditBills(setOf(plan.loanAccount))
 }
 fun LedgerViewModel.saveInstallment(plan:InstallmentPlan,done:()->Unit={})=run {db.withTransaction {createInstallmentInTransaction(plan)};done()}
-suspend fun LedgerViewModel.payInstallmentInTransaction(bill:Bill) {
+suspend fun LedgerViewModel.payInstallmentInTransaction(bill:Bill,paidOn:String=LocalDate.now().toString()) {
     val dao=db.ledger();val plan=dao.currentInstallments().first {it.id==bill.installmentId}
     val entries=dao.currentEntries();val accounts=dao.currentAccounts()
     require(accounts.any {it.id==bill.account && it.type!="Credit"}) {"Choose a non-credit payment account"}
     val remaining=if(plan.loanAccount.isNotBlank())-Finance.balance(accounts.first {it.id==plan.loanAccount},entries) else entries.filter {it.merchant.trim().equals(plan.counterparty,true)}.sumOf {when(it.type){"Borrow"->it.amount;"Repay"->-it.amount;else->0L}}
     require(bill.principalAmount<=remaining) {"Outstanding principal changed. Review the plan before paying."}
-    val principal=Entry(id="installment-principal-${bill.id}",type=if(plan.loanAccount.isNotBlank())"Loan payment" else "Repay",amount=bill.principalAmount,account=bill.account,destination=plan.loanAccount,merchant=plan.counterparty.ifBlank {plan.name},category="Debt Payments",billId=bill.id,note=bill.plan)
+    val principal=Entry(date=paidOn,id="installment-principal-${bill.id}",type=if(plan.loanAccount.isNotBlank())"Loan payment" else "Repay",amount=bill.principalAmount,account=bill.account,destination=plan.loanAccount,merchant=plan.counterparty.ifBlank {plan.name},category="Debt Payments",billId=bill.id,note=bill.plan)
     if(principal.amount>0){Finance.validate(principal,accounts);dao.put(principal)}
-    if(bill.interestAmount>0)dao.put(Entry(id="installment-interest-${bill.id}",amount=bill.interestAmount,account=bill.account,merchant="${plan.name} interest",category="Fees & Taxes",billId=bill.id,note=bill.plan))
-    if(bill.feeAmount>0)dao.put(Entry(id="installment-fee-${bill.id}",amount=bill.feeAmount,account=bill.account,merchant="${plan.name} fee",category="Fees & Taxes",billId=bill.id))
+    if(bill.interestAmount>0)dao.put(Entry(date=paidOn,id="installment-interest-${bill.id}",amount=bill.interestAmount,account=bill.account,merchant="${plan.name} interest",category="Fees & Taxes",billId=bill.id,note=bill.plan))
+    if(bill.feeAmount>0)dao.put(Entry(date=paidOn,id="installment-fee-${bill.id}",amount=bill.feeAmount,account=bill.account,merchant="${plan.name} fee",category="Fees & Taxes",billId=bill.id))
     dao.put(bill.copy(status="Paid"));syncCreditBills(setOf(plan.loanAccount))
 }
 fun LedgerViewModel.cancelInstallment(plan:InstallmentPlan,done:()->Unit={})=run {

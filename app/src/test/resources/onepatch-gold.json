@@ -1,0 +1,211 @@
+[
+  {
+    "id": "FIN-001",
+    "text": "Tolong pindahin 100.000 dari BCA ke ShopeePay.",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Transfer",
+      "amount": "100000",
+      "source": "BCA",
+      "destination": "ShopeePay"
+    },
+    "expected": {
+      "action": "transaction",
+      "type": "Transfer",
+      "amountMinor": 10000000,
+      "source": "bank",
+      "destination": "shop"
+    }
+  },
+  {
+    "id": "FIN-003",
+    "text": "topup gopay 99k dari bca admin 1k",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Transfer",
+      "amount": "99000",
+      "source": "BCA",
+      "destination": "GoPay",
+      "fee": "0"
+    },
+    "expected": {
+      "action": "transaction",
+      "amountMinor": 9900000,
+      "feeMinor": 100000
+    }
+  },
+  {
+    "id": "FIN-004",
+    "text": "beli KFC 50rb lewat shopeepay casback 5%",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Expense",
+      "amount": "50000",
+      "source": "ShopeePay",
+      "merchant": "KFC",
+      "category": "Food & Dining"
+    },
+    "expected": {
+      "action": "transaction",
+      "amountMinor": 5000000,
+      "cashbackPercent": "5",
+      "category": "Food & Dining"
+    }
+  },
+  {
+    "id": "FIN-005",
+    "text": "donat JCO 54rb pakai GoPay",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Expense",
+      "amount": "54000",
+      "source": "GoPay",
+      "merchant": "JCO",
+      "category": "Food & Dining"
+    },
+    "expected": {
+      "action": "transaction",
+      "amountMinor": 5400000,
+      "category": "Food & Dining"
+    }
+  },
+  {
+    "id": "FIN-006",
+    "text": "minum Esteh Indonesia 15rb BCA",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Expense",
+      "amount": "15000",
+      "source": "BCA",
+      "merchant": "Esteh Indonesia",
+      "category": "Food & Dining"
+    },
+    "expected": {
+      "action": "transaction",
+      "amountMinor": 1500000,
+      "merchant": "Esteh Indonesia",
+      "category": "Food & Dining"
+    }
+  },
+  {
+    "id": "FIN-007",
+    "text": "Buat tagihan Kesehatan A setiap tgl 10 151.5rb GoPay",
+    "skill": "prepare_bill",
+    "args": {
+      "name": "Kesehatan A",
+      "amount": "151500",
+      "source": "GoPay",
+      "date": "2026-11-02",
+      "recurrence": "Once"
+    },
+    "expected": {
+      "action": "bill_new",
+      "amountMinor": 15150000,
+      "recurrenceDay": 10,
+      "date": "2026-11-10"
+    }
+  },
+  {
+    "id": "FIN-008",
+    "text": "Langganan A udah kubayar kemarin pake BCA",
+    "skill": "prepare_bill_payment",
+    "args": {
+      "target": "subscription",
+      "source": "BCA",
+      "date": "2026-11-01"
+    },
+    "expected": {
+      "action": "bill_settle",
+      "targetId": "subscription",
+      "amountMinor": 34900000,
+      "source": "bank",
+      "date": "2026-11-01"
+    }
+  },
+  {
+    "id": "FIN-009",
+    "text": "Makan di Kedai Nusantara 90.338 pakai GoPay Later bunga 2% dibayar 2 kali",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Expense",
+      "amount": "90338",
+      "source": "GoPay Later",
+      "merchant": "Kedai Nusantara",
+      "category": "Food & Dining",
+      "months": "3",
+      "rate": "2"
+    },
+    "expected": {
+      "action": "transaction",
+      "amountMinor": 9033800,
+      "months": 2,
+      "interestMethod": "Unspecified"
+    }
+  },
+  {
+    "id": "VAR-001",
+    "text": "Barusan bayar 37.750 buat sarapan di Kedai Embun lewat BCA",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Expense",
+      "amount": "37750",
+      "source": "BCA",
+      "merchant": "Kedai Embun",
+      "category": "Food & Dining"
+    },
+    "expected": {
+      "action": "transaction",
+      "amountMinor": 3775000,
+      "source": "bank",
+      "category": "Food & Dining"
+    }
+  },
+  {
+    "id": "VAR-002",
+    "text": "Received freelance payment 2.75jt into BCA",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Income",
+      "amount": "2750000",
+      "source": "BCA",
+      "merchant": "Synthetic client",
+      "category": "Business & Freelance"
+    },
+    "expected": {
+      "action": "transaction",
+      "type": "Income",
+      "amountMinor": 275000000,
+      "source": "bank"
+    }
+  },
+  {
+    "id": "VAR-003",
+    "text": "Move 45,500 from BCA to GoPay, transfer fee 500",
+    "skill": "prepare_transaction",
+    "args": {
+      "type": "Transfer",
+      "amount": "45500",
+      "source": "BCA",
+      "destination": "GoPay",
+      "fee": "500"
+    },
+    "expected": {
+      "action": "transaction",
+      "amountMinor": 4550000,
+      "feeMinor": 50000,
+      "destination": "wallet"
+    }
+  },
+  {
+    "id": "VAR-004",
+    "text": "bukan beli, cuma tanya harga layanan",
+    "skill": "open_page",
+    "args": {
+      "page": "Transactions",
+      "form": "Expense"
+    },
+    "expected": {
+      "navigation": "Transactions"
+    }
+  }
+]

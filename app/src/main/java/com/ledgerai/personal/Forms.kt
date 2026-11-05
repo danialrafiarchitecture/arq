@@ -20,7 +20,7 @@ import java.time.LocalDate
 @Composable fun Form(title:String,dismiss:()->Unit,content:@Composable ColumnScope.()->Unit) {
     ModalBottomSheet(onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=MaterialTheme.colorScheme.surface,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)) {
         Column(Modifier.fillMaxWidth().imePadding(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-            Row(Modifier.padding(horizontal=22.dp),verticalAlignment=Alignment.CenterVertically) {Text(UiCopy.text(title),Modifier.weight(1f),fontSize=23.sp,fontWeight=FontWeight.Bold);IconButton(dismiss){Icon(ArqIcons.Close,"Close")}}
+            Row(Modifier.padding(horizontal=22.dp),verticalAlignment=Alignment.CenterVertically) {Text(UiCopy.text(title),Modifier.weight(1f),fontSize=23.sp,fontWeight=FontWeight.Bold);IconButton(dismiss){Icon(ArqIcons.Close,UiCopy.key(R.string.ui_close_69a5ee39))}}
             Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(bottom=30.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {content()}
         }
     }
@@ -36,15 +36,16 @@ import java.time.LocalDate
     Box {Surface(onClick={focus.clearFocus();keyboard?.hide();expanded=true},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.45f)) {
         Row(Modifier.padding(horizontal=16.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             if(label.isNotBlank())Text(UiCopy.text(label),Modifier.weight(1f),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(if(label in listOf("Account","Akun","Dari","To","Ke","Pay from","Savings account","Received into"))value.ifBlank {UiCopy.text("Choose")}else UiCopy.text(value.ifBlank {"Choose"}),if(label.isBlank())Modifier.weight(1f)else Modifier.widthIn(max=190.dp),fontSize=14.sp,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(if(label in listOf("Account","Akun","Dari","From","To","Ke","Pay from","Savings account","Received into","Existing plan","Bill","Goal","Target goal"))value.ifBlank {UiCopy.key(R.string.ui_choose_3d0e4d30)}else UiCopy.text(value.ifBlank {"Choose"}),if(label.isBlank())Modifier.weight(1f)else Modifier.widthIn(max=190.dp),fontSize=14.sp,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Icon(ArqIcons.ExpandMore,null,Modifier.size(19.dp))
         }
-    };DropdownMenu(expanded,{expanded=false},Modifier.heightIn(max=320.dp)){options.forEach {option->DropdownMenuItem(text={Text(if(label in listOf("Account","Akun","Dari","To","Ke","Pay from","Savings account","Received into"))option else UiCopy.text(option))},onClick={change(option);expanded=false})}}}
+    };DropdownMenu(expanded,{expanded=false},Modifier.heightIn(max=320.dp)){options.forEach {option->DropdownMenuItem(text={Text(if(label in listOf("Account","Akun","Dari","From","To","Ke","Pay from","Savings account","Received into","Existing plan","Bill","Goal","Target goal"))option else UiCopy.text(option))},onClick={change(option);expanded=false})}}}
 }
-@Composable fun ErrorText(error:String?) { error?.let {Text(UiCopy.text(it),color=MaterialTheme.colorScheme.error,fontSize=13.sp)} }
+@Composable fun ErrorText(error:String?)=InlineValidationMessage(error)
 @Composable fun SaveButton(text:String="Save",save:()->Unit) { Button(save,Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(50)) {Text(UiCopy.text(text),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} }
 
 @Composable fun TransactionDialog(vm:LedgerViewModel,original:Entry?,dismiss:()->Unit,scan:()->Unit={},typeIt:()->Unit={},onSaved:(Entry)->Unit={},initialType:String="Expense") {
+    val manualDraftId=remember {uid()}; val baseEntry=remember(original?.id){original?:Entry()}
     val goals by vm.goals.collectAsState(); var goalId by remember {mutableStateOf(original?.goalId.orEmpty())}
     val accounts by vm.accounts.collectAsState(); val categories by vm.categories.collectAsState(); val entries by vm.entries.collectAsState()
     val plans by vm.installments.collectAsState();val bills by vm.bills.collectAsState()
@@ -68,47 +69,51 @@ import java.time.LocalDate
     LaunchedEffect(account,date,linkedPlan?.id) {if(linkedPlan==null)accounts.find {it.id==account}?.takeIf {it.type=="Credit" && it.statementDay>0 && it.dueDay>0}?.let {a->runCatching {firstDue=CreditEngine.cycle(LocalDate.parse(date),a.statementDay,a.dueDay).due.toString()}}}
     LaunchedEffect(linkedPlan?.id) {linkedPlan?.let {term=it.months.toString();installmentInterest=Money.edit(it.interest);interestMethod=it.interestMethod;monthlyRate=it.monthlyRate;firstDue=it.firstDue;payFrom=it.sourceAccount;installmentOn=true}}
     Form(if(original==null) "Add transaction" else if(original.method!="manual" && entries.none {it.id==original.id}) "Review before saving" else "Transaction details",dismiss) {
-        PillTabs(listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Loan payment","Borrow","Repay","Lend","Collect"),type) {type=it;if(it=="Income") category="Salary" else if(it in listOf("Expense","Refund") && category in listOf("Salary","Allowance","Freelance","Bonus"))category="Other";if(it=="Savings")destination=accounts.firstOrNull {a->a.type=="Savings"&&a.id!=account}?.id.orEmpty();if(it=="Loan payment")destination=accounts.firstOrNull {a->a.type=="Credit"&&a.id!=account}?.id.orEmpty()}
-        OutlinedTextField(amount,{amount=it},visualTransformation=RupiahVisualTransformation,label={Text(UiCopy.text("Amount · IDR"))},prefix={Text(UiCopy.text("Rp"),fontSize=22.sp)},textStyle=MaterialTheme.typography.headlineLarge.copy(fontWeight=FontWeight.Bold),singleLine=true,shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth(),keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Decimal))
-        Choice("Account",accounts.find {it.id==account}?.name.orEmpty(),accounts.map {it.name}) {n->account=accounts.first {it.name==n}.id}
-        if(type in listOf("Savings","Savings withdrawal")) Choice("Goal",goals.find {it.id==goalId}?.name?:"None",listOf("None")+goals.map {it.name}) {name->goalId=goals.firstOrNull {it.name==name}?.id.orEmpty();val target=goals.firstOrNull {it.id==goalId}?.account.orEmpty();if(type=="Savings")destination=target else if(target.isNotEmpty())account=target}
+        val changeType:(String)->Unit={type=it;if(it=="Income") category="Salary" else if(it in listOf("Expense","Refund") && category in listOf("Salary","Allowance","Freelance","Bonus"))category="Other";if(it=="Savings")destination=accounts.firstOrNull {a->a.type=="Savings"&&a.id!=account}?.id.orEmpty();if(it=="Loan payment")destination=accounts.firstOrNull {a->a.type=="Credit"&&a.id!=account}?.id.orEmpty()}
+        if(vm.aiUxV2)QuickTransactionComposer(amount,{amount=it},type,changeType)
+        else {
+            PillTabs(listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Loan payment","Borrow","Repay","Lend","Collect"),type,changeType)
+            TransactionAmountInput(amount){amount=it}
+        }
+        AccountSelector(accounts,account,{account=it})
+        if(type in listOf("Savings","Savings withdrawal")) Choice(R.string.ui_goal_136c41a3,goals.find {it.id==goalId}?.name?:"None",listOf("None")+goals.map {it.name}) {name->goalId=goals.firstOrNull {it.name==name}?.id.orEmpty();val target=goals.firstOrNull {it.id==goalId}?.account.orEmpty();if(type=="Savings")destination=target else if(target.isNotEmpty())account=target}
         if(type=="Savings" && goalId.isNotEmpty())Caption("To ${accounts.find {it.id==goals.find {g->g.id==goalId}?.account}?.name?:"Set this goal’s savings account in Goals first"}")
-        if(type in listOf("Transfer","Savings","Savings withdrawal","Loan payment") && !(type=="Savings"&&goalId.isNotEmpty())) Choice("To",accounts.find {it.id==destination}?.name.orEmpty(),accounts.filter {it.id!=account && when(type){"Savings"->it.type=="Savings";"Loan payment"->it.type=="Credit";else->true}}.map {it.name}) {n->destination=accounts.first {it.name==n}.id}
+        if(type in listOf("Transfer","Savings","Savings withdrawal","Loan payment") && !(type=="Savings"&&goalId.isNotEmpty())) Choice(R.string.ui_to_c484f65b,accounts.find {it.id==destination}?.name.orEmpty(),accounts.filter {it.id!=account && when(type){"Savings"->it.type=="Savings";"Loan payment"->it.type=="Credit";else->true}}.map {it.name}) {n->destination=accounts.first {it.name==n}.id}
         if(type=="Transfer") {
             val boundary=SavingsTransfers.classify(Entry(type=type,account=account,destination=destination),accounts)
             val savingAccount=if(boundary=="Savings")destination else if(boundary=="Savings withdrawal")account else ""
             val choices=goals.filter {it.account==savingAccount&&savingAccount.isNotBlank()}
-            if(choices.size>1)Choice("Goal",choices.find {it.id==goalId}?.name?:"None",listOf("None")+choices.map {it.name}){n->goalId=choices.firstOrNull {it.name==n}?.id.orEmpty()}
+            if(choices.size>1)Choice(R.string.ui_goal_136c41a3,choices.find {it.id==goalId}?.name?:"None",listOf("None")+choices.map {it.name}){n->goalId=choices.firstOrNull {it.name==n}?.id.orEmpty()}
             if(boundary!="Transfer")Text(UiCopy.text(if(boundary=="Savings")"Savings"else"Savings withdrawal"),style=MaterialTheme.typography.labelMedium)
         }
-        if(type in listOf("Expense","Income","Refund")) Choice("Category",category,categories.filter {it.group==if(type=="Income")"Income" else "Expense"}.map {it.name}) {category=it}
-        if(type in SavingsTransfers.movementTypes)Field("Biaya admin · IDR",transferFee,{transferFee=it})
+        if(type in listOf("Expense","Income","Refund"))CategoryPicker(categories,type,category){category=it}
+        if(type in SavingsTransfers.movementTypes)Field(R.string.ui_admin_fee_idr_4720131c,transferFee,{transferFee=it})
         Field(if(type in listOf("Borrow","Repay","Lend","Collect")) "Person / lender (same name for repayments)" else "Merchant or description",merchant,{merchant=it})
-        if(type in listOf("Borrow","Repay","Lend","Collect")) Caption("Principal only. Record interest as a separate expense. Use the same person name to link repayments.")
-        if(type=="Refund")Caption("Refunds explicitly reduce category spending in reports. Budget envelopes continue to track gross expenses. Use Income for an unlinked reimbursement.")
-        DateField("Date",date){date=it}
+        if(type in listOf("Borrow","Repay","Lend","Collect")) Caption(R.string.ui_principal_only_record_interest_as_a_separate_expense_use_the_s_de064e1e)
+        if(type=="Refund")Caption(R.string.ui_refunds_explicitly_reduce_category_spending_in_reports_budget__86878cab)
+        DateField(R.string.ui_date_48d609ff,date){date=it}
         val paidLinked=linkedPlan!=null && bills.any {it.installmentId==linkedPlan.id && it.status=="Paid"}
         val canInstallment=!paidLinked && (type=="Borrow" || (type=="Expense" && accounts.find {it.id==account}?.type=="Credit"))
         if(canInstallment) {
-            if(type=="Expense")Caption("Credit purchase · the expense is recorded today; installments become bills on their due dates.")
-            Toggle("Pay in installments","Set the term, interest and payment account here",installmentOn){installmentOn=it}
+            if(type=="Expense")Caption(R.string.ui_credit_purchase_the_expense_is_recorded_today_installments_bec_80376fc6)
+            Toggle(R.string.ui_pay_in_installments_716326b7,"Set the term, interest and payment account here",installmentOn){installmentOn=it}
             if(installmentOn)InstallmentFields(accounts,term,{term=it},installmentInterest,{installmentInterest=it},firstDue,{firstDue=it},payFrom,{payFrom=it},runCatching {Money.parse(amount)}.getOrDefault(0),interestMethod,{interestMethod=it},monthlyRate,{monthlyRate=it})
-            if(linkedPlan!=null && !installmentOn)Caption("The existing plan remains. To remove it and its linked records, open the plan in Loans.")
+            if(linkedPlan!=null && !installmentOn)Caption(R.string.ui_the_existing_plan_remains_to_remove_it_and_its_linked_records__a82f17b2)
         }
-        if(paidLinked)TextButton({dismiss();vm.openLoanPlan(linkedPlan!!.id)}){Text(UiCopy.text("Adjust unpaid installments in Loans"))}
+        if(paidLinked)TextButton({dismiss();vm.openLoanPlan(linkedPlan!!.id)}){Text(UiCopy.key(R.string.ui_adjust_unpaid_installments_in_loans_e043155c))}
         TextButton({extra=!extra}) {Text(UiCopy.text(if(extra) "Fewer details" else "Notes & splits"))}
-        if(extra) {Field("Notes",note,{note=it},false);if(type=="Expense") {Field("Category splits (optional)",splits,{splits=it},false);Caption("Format: Groceries|75000;Shopping|25000. Split amounts must equal the total.")};Row(verticalAlignment=Alignment.CenterVertically){Checkbox(allow,{allow=it});Text(UiCopy.text("Allow a possible duplicate"),fontSize=13.sp)}}
-        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){OutlinedButton(scan,Modifier.weight(1f)){Icon(ArqIcons.CameraAlt,null,Modifier.size(18.dp));Spacer(Modifier.width(6.dp));Text(UiCopy.text("Scan receipt"))};OutlinedButton(typeIt,Modifier.weight(1f)){Icon(ArqIcons.Edit,null,Modifier.size(18.dp));Spacer(Modifier.width(6.dp));Text(UiCopy.text("Type it"))}}
+        if(extra) {Field(R.string.ui_notes_aacb9fb1,note,{note=it},false);if(type=="Expense") {Field(R.string.ui_category_splits_optional_923c35eb,splits,{splits=it},false);Caption(R.string.ui_format_groceries_75000_shopping_25000_split_amounts_must_equal_8cc8628e)};Row(verticalAlignment=Alignment.CenterVertically){Checkbox(allow,{allow=it});Text(UiCopy.key(R.string.ui_allow_a_possible_duplicate_b204fc12),fontSize=13.sp)}}
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){OutlinedButton(scan,Modifier.weight(1f)){Icon(ArqIcons.CameraAlt,null,Modifier.size(18.dp));Spacer(Modifier.width(6.dp));Text(UiCopy.key(R.string.ui_scan_receipt_d6eb9adc))};OutlinedButton(typeIt,Modifier.weight(1f)){Icon(ArqIcons.Edit,null,Modifier.size(18.dp));Spacer(Modifier.width(6.dp));Text(UiCopy.key(R.string.ui_type_it_a230dd3d))}}
         ErrorText(error)
         SaveButton(if(canInstallment && installmentOn)"Save transaction & installments" else if(original==null) "Save transaction" else "Confirm & save") {
-            runCatching {val e=(original?:Entry()).copy(type=type,amount=Money.parse(amount),account=account,destination=if(type in listOf("Transfer","Savings","Savings withdrawal","Loan payment")) destination else "",goalId=if(type in SavingsTransfers.movementTypes)goalId else "",merchant=merchant.trim(),category=Taxonomy.forEntry(category,type),transferFee=if(type in SavingsTransfers.movementTypes)Money.parse(transferFee) else 0,date=LocalDate.parse(date).toString(),note=note,splits=if(type=="Expense") splits else "");Finance.validate(e,accounts);require(allow||vm.entries.value.none {Finance.duplicate(e,it)}) {"Possible duplicate. Review the ledger or enable Allow a possible duplicate in details."};vm.save(e,allow,if(canInstallment && installmentOn)InstallmentDraft(term.toInt(),Money.parse(installmentInterest),LocalDate.parse(firstDue),payFrom,interestMethod,monthlyRate) else null) {vm.prefs.edit().putString("lastAccount",account).putString("lastCategory",category).apply();onSaved(e);dismiss()} }.onFailure {error=it.message?:"Check the amount and date"}
+            runCatching {val e=baseEntry.copy(type=type,amount=Money.parse(amount),account=account,destination=if(type in listOf("Transfer","Savings","Savings withdrawal","Loan payment")) destination else "",goalId=if(type in SavingsTransfers.movementTypes)goalId else "",merchant=merchant.trim(),category=Taxonomy.forEntry(category,type),transferFee=if(type in SavingsTransfers.movementTypes)Money.parse(transferFee) else 0,date=LocalDate.parse(date).toString(),note=note,splits=if(type=="Expense") splits else "");Finance.validate(e,accounts);require(allow||vm.entries.value.none {Finance.duplicate(e,it)}) {"Possible duplicate. Review the ledger or enable Allow a possible duplicate in details."};vm.saveReviewed(e,manualDraftId,allow,if(canInstallment && installmentOn)InstallmentDraft(term.toInt(),Money.parse(installmentInterest),LocalDate.parse(firstDue),payFrom,interestMethod,monthlyRate) else null) {vm.prefs.edit().putString("lastAccount",account).putString("lastCategory",category).apply();onSaved(e);dismiss()} }.onFailure {error=it.message?:"Check the amount and date"}
         }
         if(original!=null && entries.any {it.id==original.id}) {
-            if(linkedPlan!=null)Caption("Deleting this purchase also deletes its installment plan and all related bills and payments.")
+            if(linkedPlan!=null)Caption(R.string.ui_deleting_this_purchase_also_deletes_its_installment_plan_and_a_07b8912a)
             TextButton({if(linkedPlan!=null){dismiss();vm.openLoanPlan(linkedPlan.id)}else confirmDelete=true}) {Text(UiCopy.text(if(linkedPlan!=null)"Delete through installment plan" else "Delete transaction"),color=MaterialTheme.colorScheme.error)}
         }
     }
-    if(confirmDelete) AlertDialog(onDismissRequest={confirmDelete=false},title={Text(UiCopy.text("Delete this transaction?"))},text={Text(UiCopy.text("The balance will update. You can undo from Transactions."))},confirmButton={TextButton({vm.delete(original!!,dismiss);confirmDelete=false}){Text(UiCopy.text("Delete"))}},dismissButton={TextButton({confirmDelete=false}){Text(UiCopy.text("Keep"))}})
+    if(confirmDelete) AlertDialog(onDismissRequest={confirmDelete=false},title={Text(UiCopy.key(R.string.ui_delete_this_transaction_62758352))},text={Text(UiCopy.key(R.string.ui_the_balance_will_update_you_can_undo_from_transactions_15a29805))},confirmButton={TextButton({vm.delete(original!!,dismiss);confirmDelete=false}){Text(UiCopy.key(R.string.ui_delete_f7083080))}},dismissButton={TextButton({confirmDelete=false}){Text(UiCopy.key(R.string.ui_keep_a1c8b839))}})
 }
 
 @Composable fun AccountDialog(vm:LedgerViewModel,dismiss:()->Unit,original:Account?=null) {
@@ -124,31 +129,35 @@ import java.time.LocalDate
     var admin by remember {mutableStateOf(original?.adminFee?.let(Money::edit)?:"0")}
     var card by remember {mutableStateOf(original?.cardFee?.let(Money::edit)?:"0")}
     var posting by remember {mutableStateOf(original?.nextPosting?.takeIf {it.isNotBlank()}?:LocalDate.now().plusMonths(1).withDayOfMonth(1).toString())}
+    var icon by remember {mutableStateOf(original?.icon.orEmpty())}
     Form(if(original==null)"New account" else "Edit account",dismiss) {
-        Field("Account name",name,{name=it});if(original==null)Choice("Type",type,listOf("Bank","Cash","E-wallet","Savings","Credit","Investment","Other")){type=it}
-        Field(if(type=="Credit") "Outstanding debt · IDR" else "Opening balance · IDR",opening,{opening=it})
+        Field(R.string.ui_account_name_26dceabe,name,{name=it});Choice(R.string.ui_type_0150b119,type,listOf("Bank","Cash","E-wallet","Savings","Credit","Investment","Other")){type=it}
+        if(original==null)Field(if(type=="Credit") "Outstanding debt · IDR" else "Opening balance · IDR",opening,{opening=it})else {
+            Caption(R.string.ui_use_reconcile_balance_to_correct_an_existing_balance_b67f6830)
+        }
         if(type=="Credit") {
-            Field("Provider",provider,{provider=it});Choice("Loan type",kind,listOf("Credit card","PayLater","Personal loan","Installment","Other")){kind=it}
-            Field("Credit / spending limit · IDR",limit,{limit=it})
-            Caption("Credit is a liability, never an asset. Purchases count as spending once; principal repayments do not.")
-        } else Caption("Start with today's cleared balance. Record future income when received.")
+            Field(R.string.ui_provider_6aa77fbe,provider,{provider=it});Choice(R.string.ui_loan_type_7392509f,kind,listOf("Credit card","PayLater","Personal loan","Installment","Other")){kind=it}
+            Field(R.string.ui_credit_spending_limit_idr_05705520,limit,{limit=it})
+            Caption(R.string.ui_credit_is_a_liability_never_an_asset_purchases_count_as_spendi_b221dd19)
+        } else Caption(R.string.ui_start_with_today_s_cleared_balance_record_future_income_when_r_7a0ab23b)
         TextButton({more=!more}){Text(UiCopy.text(if(more)"Fewer details" else "More Details"),fontSize=12.sp)}
-        if(more)Toggle("Include in net worth","Controls dashboard totals",included){included=it}
-        if(more && type=="Credit") {Field("Statement day · 1–31",statement,{statement=it});Field("Payment due day · 1–31",due,{due=it});Caption("Purchases follow this statement cycle; due dates are the first configured day after closing.")}
+        if(more){Caption(R.string.ui_account_icon_53a3accd);CategoryIconPicker(icon){icon=it}}
+        if(more)Toggle(R.string.ui_include_in_net_worth_f1259220,"Controls dashboard totals",included){included=it}
+        if(more && type=="Credit") {Field(R.string.ui_statement_day_1_31_804dd4ca,statement,{statement=it});Field(R.string.ui_payment_due_day_1_31_685d4cd8,due,{due=it});Caption(R.string.ui_purchases_follow_this_statement_cycle_due_dates_are_the_first__05e2b493)}
         if(more && type in listOf("Bank","E-wallet","Savings")) {
-            Toggle("Monthly interest & fees","Daily-balance interest and monthly account charges",monthly){monthly=it}
+            Toggle(R.string.ui_monthly_interest_fees_9c235ba6,"Daily-balance interest and monthly account charges",monthly){monthly=it}
             if(monthly) {
-                if(interestMode=="Legacy fixed") {Caption("Existing fixed interest: ${DisplayMoney.format(original?.monthlyInterest?:0)} monthly. Kept until you convert it.");TextButton({interestMode="Daily annual"}){Text(UiCopy.text("Use annual percentage"))}}
-                else {Field("Annual savings interest · %",interest,{interest=it});DateField("Interest period starts",interestStart){interestStart=it}}
-                Field("Interest tax · %",tax,{tax=it})
-                Field("Monthly admin fee · IDR",admin,{admin=it});Field("Monthly card fee · IDR",card,{card=it})
-                DateField("Next posting date",posting){posting=it}
-                Caption("Interest sums daily closing balance × annual rate ÷ 365 (366 in leap years), from the period start through the day before posting. Tax and fees are Fees & Taxes. Missed postings catch up offline.")
+                if(interestMode=="Legacy fixed") {Caption("Existing fixed interest: ${DisplayMoney.format(original?.monthlyInterest?:0)} monthly. Kept until you convert it.");TextButton({interestMode="Daily annual"}){Text(UiCopy.key(R.string.ui_use_annual_percentage_bde8235f))}}
+                else {Field(R.string.ui_annual_savings_interest_a06f7d11,interest,{interest=it});DateField(R.string.ui_interest_period_starts_7e7a3c8e,interestStart){interestStart=it}}
+                Field(R.string.ui_interest_tax_dea78c8f,tax,{tax=it})
+                Field(R.string.ui_monthly_admin_fee_idr_9769aa2e,admin,{admin=it});Field(R.string.ui_monthly_card_fee_idr_351fce13,card,{card=it})
+                DateField(R.string.ui_next_posting_date_f006819e,posting){posting=it}
+                Caption(R.string.ui_interest_sums_daily_closing_balance_annual_rate_365_366_in_lea_c744b082)
             }
         }
         ErrorText(error);SaveButton(if(original==null)"Create account" else "Save account") {runCatching {
             require(name.isNotBlank()){ "Enter a name" };val statementDay=if(statement.isBlank())0 else statement.toInt();val dueDay=if(due.isBlank())0 else due.toInt();require(statementDay in 0..31 && dueDay in 0..31){"Use days between 1 and 31"}
-            vm.save((original?:Account()).copy(name=name.trim(),type=type,opening=Money.parse(opening)*(if(type=="Credit")-1 else 1),provider=provider,creditLimit=Money.parse(limit),loanKind=kind,statementDay=statementDay,dueDay=dueDay,monthlyEnabled=monthly && type in listOf("Bank","E-wallet","Savings"),included=included,annualRate=CreditEngine.rate(interest).toPlainString(),interestStart=LocalDate.parse(interestStart).toString(),interestMode=interestMode,monthlyInterest=original?.monthlyInterest?:0,interestTaxBps=tax.replace(',','.').toBigDecimal().multiply(100.toBigDecimal()).intValueExact(),adminFee=Money.parse(admin),cardFee=Money.parse(card),nextPosting=posting,postingDay=if(original?.nextPosting==posting)original.postingDay else LocalDate.parse(posting).dayOfMonth),dismiss)
+            vm.save((original?:Account()).copy(name=name.trim(),type=type,icon=icon,opening=original?.opening?:(Money.parse(opening)*(if(type=="Credit")-1 else 1)),provider=provider,creditLimit=Money.parse(limit),loanKind=kind,statementDay=statementDay,dueDay=dueDay,monthlyEnabled=monthly && type in listOf("Bank","E-wallet","Savings"),included=included,annualRate=CreditEngine.rate(interest).toPlainString(),interestStart=LocalDate.parse(interestStart).toString(),interestMode=interestMode,monthlyInterest=original?.monthlyInterest?:0,interestTaxBps=tax.replace(',','.').toBigDecimal().multiply(100.toBigDecimal()).intValueExact(),adminFee=Money.parse(admin),cardFee=Money.parse(card),nextPosting=posting,postingDay=if(original?.nextPosting==posting)original.postingDay else LocalDate.parse(posting).dayOfMonth),dismiss)
         }.onFailure {error=it.message}}
     }
 }
@@ -160,17 +169,17 @@ import java.time.LocalDate
     var month by remember {mutableStateOf(java.time.YearMonth.parse(original?.month?:initialMonth.toString()))}
     var rollover by remember {mutableStateOf(original?.rollover?:false)};var error by remember {mutableStateOf<String?>(null)}
     Form(if(original==null) "Create a budget" else "Adjust budget",dismiss) {
-        Caption("Allocation month")
+        Caption(R.string.ui_allocation_month_450f9c80)
         MonthPicker(month,(-6L..0L).map {java.time.YearMonth.now().plusMonths(it)}){month=it}
-        Choice("Category",category,cats.filter {it.group=="Expense"}.map {it.name}){category=it}
-        Field("Assigned · IDR",amount,{amount=it})
+        Choice(R.string.ui_category_ef14a663,category,cats.filter {it.group=="Expense"}.map {it.name}){category=it}
+        Field(R.string.ui_assigned_idr_b142a9b7,amount,{amount=it})
         if(original?.adjustment!=null && original.adjustment!=0L)Caption("Allocation moves this month: ${DisplayMoney.format(original.adjustment)}. These are separate from the amount above.")
-        Row(verticalAlignment=Alignment.CenterVertically){Switch(rollover,{rollover=it});Spacer(Modifier.width(12.dp));Text(UiCopy.text("Roll remaining money forward"))}
-        Caption("This allocation belongs to the selected month. Rollover carries its remaining balance, including overspending, into the next month. New monthly allocations add to that balance.")
-        Caption("Budgets track gross expenses. Returned money does not increase your budget allocation automatically.")
+        Row(verticalAlignment=Alignment.CenterVertically){Switch(rollover,{rollover=it});Spacer(Modifier.width(12.dp));Text(UiCopy.key(R.string.ui_roll_remaining_money_forward_7a306853))}
+        Caption(R.string.ui_this_allocation_belongs_to_the_selected_month_rollover_carries_a5e85d6c)
+        Caption(R.string.ui_budgets_track_gross_expenses_returned_money_does_not_increase__4e749ca8)
         ErrorText(error)
         SaveButton {runCatching {vm.save((original?:Budget()).copy(category=category,amount=Money.parse(amount),rollover=rollover,month=month.toString()),dismiss)}.onFailure {error=it.message}}
-        if(original!=null)TextButton({vm.remove(original);dismiss()}){Text(UiCopy.text("Remove this month's allocation"))}
+        if(original!=null)TextButton({vm.remove(original);dismiss()}){Text(UiCopy.key(R.string.ui_remove_this_month_s_allocation_ea6227cb))}
     }
 }
 @Composable fun GoalDialog(vm:LedgerViewModel,original:Goal?,dismiss:()->Unit) {
@@ -178,34 +187,34 @@ import java.time.LocalDate
     var account by remember {mutableStateOf(original?.account.orEmpty())}
     var name by remember {mutableStateOf(original?.name.orEmpty())};var target by remember {mutableStateOf(original?.target?.let(Money::edit).orEmpty())};var saved by remember {mutableStateOf(original?.saved?.let(Money::edit)?:"0")};var due by remember {mutableStateOf(original?.due?:LocalDate.now().plusYears(1).toString())};var error by remember {mutableStateOf<String?>(null)}
     Form(if(original==null)"A new goal" else "Update goal",dismiss) {
-        Field("What are you saving for?",name,{name=it});Choice("Savings account",accounts.find {it.id==account}?.name?:"Choose",savings.map {it.name}){n->account=savings.first {it.name==n}.id}
+        Field(R.string.ui_what_are_you_saving_for_7ad39613,name,{name=it});Choice(R.string.ui_savings_account_cfd2a733,accounts.find {it.id==account}?.name?:"Choose",savings.map {it.name}){n->account=savings.first {it.name==n}.id}
         Caption(if(savings.isEmpty())"Create a Savings account in Accounts first." else "Choosing this goal in a Savings transaction automatically selects this destination account. Changing it affects future contributions only.")
-        Field("Target · IDR",target,{target=it});Field("Starting amount · IDR",saved,{saved=it});DateField("Target date",due){due=it}
-        Caption("Starting amount preserves your existing progress. New linked savings contributions and withdrawals update it automatically.")
+        Field(R.string.ui_target_idr_4d49bf15,target,{target=it});Field(R.string.ui_starting_amount_idr_6babf89d,saved,{saved=it});DateField(R.string.ui_target_date_ed3b93eb,due){due=it}
+        Caption(R.string.ui_starting_amount_preserves_your_existing_progress_new_linked_sa_9c5f5a84)
         ErrorText(error);SaveButton {runCatching {require(account.isNotEmpty()){ "Choose a savings account" };vm.save((original?:Goal()).copy(name=name,account=account,target=Money.parse(target),saved=Money.parse(saved),due=LocalDate.parse(due).toString()),dismiss)}.onFailure {error=it.message}}
-        if(original!=null)TextButton({vm.remove(original);dismiss()}){Text(UiCopy.text("Remove goal"))}
+        if(original!=null)TextButton({vm.remove(original);dismiss()}){Text(UiCopy.key(R.string.ui_remove_goal_0080f06e))}
     }
 }
 
 @Composable fun BillDialog(vm:LedgerViewModel,dismiss:()->Unit,original:Bill?=null) {
     if(original?.installmentId?.isNotEmpty()==true){InstallmentBillDialog(vm,original,dismiss);return}
     val hidden by vm.hidden.collectAsState()
-    if(original?.status=="Paid"){Form("Paid bill",dismiss){Text(original.name);Text(visibleMoney(hidden,original.amount));Caption("Paid amount for ${original.due} is preserved. Edit an upcoming bill to change future prices.")};return}
+    if(original?.status=="Paid"){Form(R.string.ui_paid_bill_868fe5cc,dismiss){Text(original.name);Text(visibleMoney(hidden,original.amount));Caption("Paid amount for ${original.due} is preserved. Edit an upcoming bill to change future prices.")};return}
     val accounts by vm.accounts.collectAsState();val cats by vm.categories.collectAsState();val context=androidx.compose.ui.platform.LocalContext.current
     var name by remember {mutableStateOf(original?.name.orEmpty())};var plan by remember {mutableStateOf(original?.plan.orEmpty())};var amount by remember {mutableStateOf(original?.amount?.let(Money::edit).orEmpty())};var account by remember {mutableStateOf(original?.account?:accounts.firstOrNull()?.id.orEmpty())};var category by remember {mutableStateOf(original?.category?:"Utilities & Bills")};var due by remember {mutableStateOf(original?.due?:LocalDate.now().plusDays(1).toString())};var recurrence by remember {mutableStateOf(if(original?.templateId?.isNotEmpty()==true)BillOccurrences.recurrence(vm.templates.value.firstOrNull {it.id==original.templateId},original.due) else original?.recurrence?:"Monthly")};var error by remember {mutableStateOf<String?>(null)};var actions by remember {mutableStateOf(false)};var confirmPay by remember {mutableStateOf(false)};var confirmErase by remember {mutableStateOf(false)}
     Form(if(original==null)"Plan a payment" else "Edit bill",dismiss) {
-        Field("Service / provider",name,{name=it});Field("Subscription / plan",plan,{plan=it});Field("Amount · IDR",amount,{amount=it});DateField("Due date",due){due=it}
-        Choice("Repeats",recurrence,listOf("Once","Weekly","Monthly","Yearly")){recurrence=it};Choice("Pay from",accounts.find {it.id==account}?.name?:"Choose",accounts.filter {original?.loanAccount.isNullOrEmpty() || it.type!="Credit"}.map {it.name}){n->account=accounts.first {it.name==n}.id};Choice("Category",category,cats.map {it.name}){category=it}
+        Field(R.string.ui_service_provider_62181892,name,{name=it});Field(R.string.ui_subscription_plan_df3551bc,plan,{plan=it});Field(R.string.ui_amount_idr_a68fbf3c,amount,{amount=it});DateField(R.string.ui_due_date_316bb368,due){due=it}
+        Choice(R.string.ui_repeats_f221e3f5,recurrence,listOf("Once","Weekly","Monthly","Yearly")){recurrence=it};Choice(R.string.ui_pay_from_8da1cae8,accounts.find {it.id==account}?.name?:"Choose",accounts.filter {original?.loanAccount.isNullOrEmpty() || it.type!="Credit"}.map {it.name}){n->account=accounts.first {it.name==n}.id};Choice(R.string.ui_category_ef14a663,category,cats.map {it.name}){category=it}
         Caption(if(original?.loanAccount.isNullOrEmpty())"A bill becomes an expense only when you record payment." else "This bill repays recorded loan principal; it does not create a second expense.")
-        if(original?.templateId?.isNotEmpty()==true)Caption("Changes apply from this bill onward. Earlier paid amounts stay unchanged.")
-        ErrorText(error);SaveButton("Save bill"){runCatching {val date=LocalDate.parse(due);vm.save((original?:Bill()).copy(name=name,plan=plan,amount=Money.parse(amount),account=account,category=category,due=date.toString(),recurrence=recurrence,anchor=date.dayOfMonth),dismiss)}.onFailure {error=it.message}}
+        if(original?.templateId?.isNotEmpty()==true)Caption(R.string.ui_changes_apply_from_this_bill_onward_earlier_paid_amounts_stay__f4691edb)
+        ErrorText(error);SaveButton(R.string.ui_save_bill_11135eb2){runCatching {val date=LocalDate.parse(due);vm.save((original?:Bill()).copy(name=name,plan=plan,amount=Money.parse(amount),account=account,category=category,due=date.toString(),recurrence=recurrence,anchor=date.dayOfMonth),dismiss)}.onFailure {error=it.message}}
         if(original!=null) {
-            if(original.status=="Active")OutlinedButton({confirmPay=true},Modifier.fillMaxWidth()){Text(UiCopy.text("Record payment"))}
+            if(original.status=="Active")OutlinedButton({confirmPay=true},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_record_payment_1b53bbaf))}
             TextButton({if(original.loanAccount.isNotEmpty()){dismiss();vm.openLoans()}else confirmErase=true}){Text(UiCopy.text(if(original.loanAccount.isNotEmpty())"Manage / delete in Loans" else "Delete bill schedule"))}
             TextButton({actions=!actions}){Text(UiCopy.text(if(actions)"Hide bill actions" else "More bill actions"))}
-            if(actions){if(original.status=="Active"){TextButton({vm.skip(original);dismiss()}){Text(UiCopy.text("Skip this occurrence"))};TextButton({vm.save(original.copy(status="Paused"),dismiss)}){Text(UiCopy.text("Pause schedule"))}}else if(original.status=="Paused")TextButton({vm.save(original.copy(status="Active"),dismiss)}){Text(UiCopy.text("Resume schedule"))};TextButton({CalendarExport.insert(context,original)}){Text(UiCopy.text("Add to calendar"))}}
+            if(actions){if(original.status=="Active"){TextButton({vm.skip(original);dismiss()}){Text(UiCopy.key(R.string.ui_skip_this_occurrence_996f8765))};TextButton({vm.save(original.copy(status="Paused"),dismiss)}){Text(UiCopy.key(R.string.ui_pause_schedule_f70ebe03))}}else if(original.status=="Paused")TextButton({vm.save(original.copy(status="Active"),dismiss)}){Text(UiCopy.key(R.string.ui_resume_schedule_a4aa918a))};TextButton({CalendarExport.insert(context,original)}){Text(UiCopy.key(R.string.ui_add_to_calendar_d2a24a03))}}
         }
     }
-    if(confirmErase && original!=null)AlertDialog(onDismissRequest={confirmErase=false},title={Text(UiCopy.text("Delete bill schedule?"))},text={Text(UiCopy.text("Remove this schedule and its unpaid bills. Paid records remain in history."))},confirmButton={TextButton({vm.deleteBill(original,dismiss);confirmErase=false}){Text(UiCopy.text("Delete"))}},dismissButton={TextButton({confirmErase=false}){Text(UiCopy.text("Cancel"))}})
-    if(confirmPay && original!=null)AlertDialog(onDismissRequest={confirmPay=false},title={Text(UiCopy.text("Record payment?"))},text={Text(UiCopy.text("Record ${visibleMoney(hidden,original.amount)} using the saved bill details. Save any edits before paying."))},confirmButton={TextButton({vm.pay(original);confirmPay=false;dismiss()}){Text(UiCopy.text("Confirm payment"))}},dismissButton={TextButton({confirmPay=false}){Text(UiCopy.text("Cancel"))}})
+    if(confirmErase && original!=null)AlertDialog(onDismissRequest={confirmErase=false},title={Text(UiCopy.key(R.string.ui_delete_bill_schedule_93928dab))},text={Text(UiCopy.key(R.string.ui_remove_this_schedule_and_its_unpaid_bills_paid_records_remain__8cd6e42b))},confirmButton={TextButton({vm.deleteBill(original,dismiss);confirmErase=false}){Text(UiCopy.key(R.string.ui_delete_f7083080))}},dismissButton={TextButton({confirmErase=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})
+    if(confirmPay && original!=null)AlertDialog(onDismissRequest={confirmPay=false},title={Text(UiCopy.key(R.string.ui_record_payment_878e43d6))},text={Text(UiCopy.text("Record ${visibleMoney(hidden,original.amount)} using the saved bill details. Save any edits before paying."))},confirmButton={TextButton({vm.pay(original);confirmPay=false;dismiss()}){Text(UiCopy.key(R.string.ui_confirm_payment_bd6ba5d6))}},dismissButton={TextButton({confirmPay=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})
 }

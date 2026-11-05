@@ -16,33 +16,38 @@ import java.time.YearMonth
 class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val ai=LocalAi(app)
     val aiConversation=AgentConversation()
-    val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("agentUxV2",false)
+    val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("arqAgentV2Enabled",app.getSharedPreferences("settings",0).getBoolean("agentUxV2",false))
     private var aiSessionId=uid()
+    private var aiSessionOpen=false
+    val activeChatSessionId:String get()=aiSessionId
     private val aiSessionMutex=Mutex()
     val aiSessions=MutableStateFlow<List<ChatSession>>(emptyList())
     val aiChat=MutableStateFlow(if(aiUxV2)emptyList()else AiChatJournal.read(app))
     private suspend fun persistChat() {
         val id=aiSessionId;val rows=aiChat.value
+        val context=ActiveTaskContext(lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()&&it.requestId !in aiAppliedDrafts.value}?.requestId)
         withContext(Dispatchers.IO) {
             aiSessionMutex.withLock {
-                if(aiUxV2)aiSessions.value=ChatSessionStore.save(getApplication(),id,rows)
+                if(aiUxV2)aiSessions.value=SqlChatSessions(getApplication(),db).save(id,rows,context)
                 else AiChatJournal.save(getApplication(),rows)
             }
         }
     }
-    suspend fun openChatSession(resume:String?=null) {
+    suspend fun openChatSession(resume:String?=null,ensureOpen:Boolean=false) {
         if(!aiUxV2)return
+        if(ensureOpen&&aiSessionOpen)return
         cancelAiRequest();aiRequestJob?.join()
         persistChat()
-        val history=withContext(Dispatchers.IO){aiSessionMutex.withLock {ChatSessionStore.read(getApplication())}}
+        val history=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).load()}}
         val selected=history.firstOrNull {it.id==resume}
         aiSessionId=selected?.id?:uid();aiChat.value=selected?.messages?:emptyList()
         aiConversation.clear();aiLastEntryId="";aiRequestError.value=""
-        aiChat.value.forEach {row->aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {"\nUNSAVED REVIEW DRAFT: "+com.google.gson.Gson().toJson(it)}.orEmpty())))}
-        aiSessions.value=history
+        aiChat.value.forEach {row->if(row.role=="You")aiConversation.detectLanguage(row.text,UiCopy.language);aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {"\nUNSAVED REVIEW DRAFT: "+com.google.gson.Gson().toJson(it)}.orEmpty())))}
+        selected?.let {session->withContext(Dispatchers.IO){SqlChatSessions(getApplication(),db).context(session.id)}?.let {context->aiConversation.restore(context);aiLastEntryId=context.lastSavedEntryId}}
+        aiSessions.value=history;aiSessionOpen=true
     }
-    fun closeChatSession() {if(aiUxV2){val closingJob=aiRequestJob;cancelAiRequest();viewModelScope.launch {closingJob?.join();runCatching {persistChat()}.onFailure {message.value=UiCopy.text("Chat could not be saved")}}}}
-    fun deleteChatSession(id:String) {viewModelScope.launch {aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {ChatSessionStore.delete(getApplication(),id)}};if(id==aiSessionId){aiChat.value=emptyList();aiConversation.clear()}}}
+    fun closeChatSession() {if(aiUxV2){aiSessionOpen=false;val closingJob=aiRequestJob;cancelAiRequest();viewModelScope.launch {closingJob?.join();runCatching {persistChat()}.onFailure {message.value=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}}}
+    fun deleteChatSession(id:String) {viewModelScope.launch {aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).delete(id)}};if(id==aiSessionId){aiChat.value=emptyList();aiConversation.clear()}}}
 
     val aiWorking=MutableStateFlow(false)
     val aiForeground=MutableStateFlow(false)
@@ -68,7 +73,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
             finally {
                 withContext(NonCancellable) {
                     try {
-                        runCatching {persistChat()}.onFailure {message.value=UiCopy.text("Chat could not be saved")}
+                        runCatching {persistChat()}.onFailure {message.value=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}
                         if(lease!=0L)AiTaskService.finish(getApplication(),lease)
                         if(!aiForeground.value)ai.release()
                     } finally {aiWorking.value=false}
@@ -161,7 +166,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
             }}
         }
         if(aiChat.value.isNotEmpty())viewModelScope.launch {runCatching {persistChat()}}
-        viewModelScope.launch {aiChat.drop(1).debounce(300).collect {messages->runCatching {persistChat()}.onFailure {message.value=UiCopy.text("Chat could not be saved")}}}
+        viewModelScope.launch {aiChat.drop(1).debounce(300).collect {messages->runCatching {persistChat()}.onFailure {message.value=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}}
         val restored=aiChat.value
         restored.forEach {message->aiConversation.append(listOf(if(message.role=="You")com.google.ai.edge.litertlm.Message.user(message.text)else com.google.ai.edge.litertlm.Message.model(message.text+message.proposal?.let {"\nDraft belum tersimpan: "+com.google.gson.Gson().toJson(it)}.orEmpty())))}
         viewModelScope.launch {
@@ -171,8 +176,19 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     } }
     fun setting(name:String,value:Boolean) { prefs.edit().putBoolean(name,value).apply(); when(name) { "dark"->dark.value=value; "hidden"->hidden.value=value; "envelope"->envelope.value=value; "lock"->locked.value=value } }
     fun run(action:suspend ()->Unit) { actionError.value=null;viewModelScope.launch { try { action() } catch(e:kotlinx.coroutines.CancellationException){throw e} catch(e:Exception) { val error=e.message ?: "Couldn't save. Please try again.";message.value=error;actionError.value=error } } }
-    fun save(entry:Entry,allowDuplicate:Boolean=false,installment:InstallmentDraft?=null,pendingCashback:Long=0,rememberCategory:Boolean=false,onDone:()->Unit={})=run {
+    fun save(entry:Entry,allowDuplicate:Boolean=false,installment:InstallmentDraft?=null,pendingCashback:Long=0,rememberCategory:Boolean=false,reviewed:ReviewedWrite?=null,onDone:()->Unit={})=run {
         val entry=SavingsTransfers.normalize(entry,accounts.value,goals.value)
+        reviewed?.verify(entry,installment,pendingCashback,rememberCategory)
+        if(reviewed?.draftKey!=null) {
+            require(reviewed.draftKey.startsWith("$aiSessionId|")){"The conversation changed. Review it again."}
+            val current=aiChat.value.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId==reviewed.requestId}
+            require(current!=null&&com.google.gson.Gson().toJson(current)==reviewed.draftPayload){"The draft changed. Review it again."}
+        }
+        if(reviewed!=null)db.agentState().commit(reviewed.requestId)?.let {commit->
+            reviewed.matches(commit)
+            require(dao.entry(commit.entityId)?.takeUnless {it.deleted}?.copy(created=0)==entry.copy(created=0)) {"The previously saved record changed or was removed."}
+            onDone();return@run
+        }
         require(pendingCashback in 0..Money.MAX)
         Finance.validate(entry,accounts.value)
         if(entry.type in listOf("Borrow","Repay","Lend","Collect")) {
@@ -196,10 +212,17 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         }
         db.withTransaction {
             val before=dao.currentEntries()
+            if(reviewed!=null)db.agentState().commit(reviewed.requestId)?.let {commit->
+                reviewed.matches(commit)
+                require(dao.entry(commit.entityId)?.takeUnless {it.deleted}?.copy(created=0)==entry.copy(created=0)) {"The previously saved record changed or was removed."}
+                return@withTransaction
+            }
+            if(reviewed?.draftKey!=null)reviewed.verifyDraft(db.agentState().draft(reviewed.draftKey))
             require(allowDuplicate || before.none {Finance.duplicate(entry,it)}) { "Possible duplicate. Review before saving again." }
             val after=before.filter {it.id!=entry.id}+entry
             goals.value.forEach {g->require(SavingsTransfers.goalSaved(g,after,goals.value,LocalDate.now())>=minOf(0,SavingsTransfers.goalSaved(g,before,goals.value,LocalDate.now())) || (entry.type=="Savings withdrawal"&&entry.goalId==g.id)){"This change would make a goal's saved amount negative"}}
             val old=before.firstOrNull {it.id==entry.id}
+            require(old?.type!="Balance adjustment") {"Use Reconcile balance for another adjustment"}
             if(old?.billId?.isNotEmpty()==true) require(entry.type==old.type && entry.account==old.account && entry.destination==old.destination && entry.amount==old.amount) { "A posted bill payment's amount and accounts are fixed. Add a separate correction transaction." }
             if(entry.type=="Loan payment") require(entry.amount<=(-Finance.balance(accounts.value.first {it.id==entry.destination},before.filter {it.id!=entry.id})).coerceAtLeast(0)) { "Payment exceeds outstanding loan" }
             val existingPlan=dao.currentInstallments().firstOrNull {it.originEntry==entry.id}
@@ -210,7 +233,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 require(entry.amount<=owed-reserved) {"Some principal is in an installment plan. Pay its bill or cancel the unpaid plan before making an extra repayment."}
             }
             dao.put(entry)
-            if(rememberCategory){require(entry.merchant.isNotBlank()&&entry.type=="Expense"&&dao.allCategories().any {it.name==entry.category});val existing=dao.currentRules().firstOrNull {Taxonomy.normalized(it.contains)==Taxonomy.normalized(entry.merchant)};dao.put(Rule(id=existing?.id?:uid(),contains=entry.merchant,category=entry.category))}
+            if(rememberCategory){require(entry.merchant.isNotBlank()&&entry.type=="Expense"&&dao.allCategories().any {it.name==entry.category});val existing=dao.currentRules().firstOrNull {Taxonomy.normalized(it.contains)==Taxonomy.normalized(entry.merchant)};dao.put(Rule(id=existing?.id?:uid(),contains=entry.merchant,category=entry.category));db.agentState().putMerchant(MerchantAlias(Taxonomy.normalized(entry.merchant),entry.merchant,CategoryKey.resolve(entry.category)))}
             if(pendingCashback>0){require(entry.type=="Expense");dao.put(PendingReward(id="reward-${entry.id}",entryId=entry.id,merchant=entry.merchant,amount=pendingCashback))}
             val feeId="transfer-fee-${entry.id}"
             if(entry.type in SavingsTransfers.movementTypes && entry.transferFee>0)dao.put(Entry(id=feeId,amount=entry.transferFee,account=entry.account,date=entry.date,merchant="${entry.merchant} · transfer fee",category="Fees & Taxes",method="transfer_fee",note="Linked transfer ${entry.id}"))
@@ -227,13 +250,29 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 createInstallmentInTransaction(InstallmentPlan(name=entry.merchant.ifBlank {"Installment"},loanAccount=if(entry.type=="Expense")entry.account else "",counterparty=if(entry.type=="Borrow")entry.merchant.trim() else "",sourceAccount=installment.source,principal=entry.amount,interest=installment.interest,months=installment.months,firstDue=installment.firstDue.toString(),originEntry=entry.id,interestMethod=installment.method,monthlyRate=installment.rate))
             }
             syncCreditBills(setOf(entry.account,entry.destination,old?.account.orEmpty(),old?.destination.orEmpty()))
+            if(reviewed!=null)db.agentState().insertCommit(FinancialCommit(reviewed.requestId,"transaction",reviewed.payloadHash,entry.id,System.currentTimeMillis()))
         }; if(entry.method=="natural_language")naturalDraft.value=""; message.value="Transaction saved"; onDone()
+    }
+    fun saveReviewed(entry:Entry,requestId:String,allowDuplicate:Boolean=false,installment:InstallmentDraft?=null,pendingCashback:Long=0,rememberCategory:Boolean=false,proposal:AiProposal?=null,onDone:()->Unit={}) {
+        val normalized=SavingsTransfers.normalize(entry,accounts.value,goals.value)
+        val chatProposal=proposal?.takeIf {aiUxV2&&aiChat.value.any {row->row.proposal?.requestId==requestId}}
+        val grant=ReviewedWrite.confirm(requestId,normalized,installment,pendingCashback,rememberCategory,if(chatProposal!=null)aiSessionId else null,chatProposal)
+        if(chatProposal==null)save(normalized,allowDuplicate,installment,pendingCashback,rememberCategory,grant,onDone)
+        else run {persistChat();save(normalized,allowDuplicate,installment,pendingCashback,rememberCategory,grant,onDone)}
     }
     fun save(account:Account,onDone:()->Unit={})=run { require(account.name.isNotBlank()) { "Enter an account name" }; require(accounts.value.none { it.id!=account.id && it.name.equals(account.name,true) }) { "This account name already exists" }; require(account.opening in -Money.MAX..Money.MAX)
         require(listOf(account.monthlyInterest,account.adminFee,account.cardFee).all {it in 0..Money.MAX} && account.interestTaxBps in 0..10000)
         if(account.interestMode=="Daily annual"){CreditEngine.rate(account.annualRate);require(LocalDate.parse(account.interestStart)<LocalDate.parse(account.nextPosting)){"Interest start must precede posting date"}}
         if(account.monthlyEnabled){require(account.type in listOf("Bank","E-wallet","Savings"));LocalDate.parse(account.nextPosting);require(account.postingDay in 1..31)}
-        db.withTransaction {dao.put(account);syncCreditBills(setOf(account.id))};ScheduledFinance.postDue(db); onDone() }
+        db.withTransaction {
+            val old=dao.allAccounts().firstOrNull {it.id==account.id}
+            if(old!=null) {
+                require(old.opening==account.opening) {"Use Reconcile balance to correct an existing balance"}
+                if((old.type=="Credit")!=(account.type=="Credit"))require(dao.currentEntries().none {it.account==old.id||it.destination==old.id}&&dao.currentBills().none {it.account==old.id||it.loanAccount==old.id}&&dao.currentInstallments().none {it.loanAccount==old.id||it.sourceAccount==old.id}) {"This account has linked credit activity. Keep its classification."}
+                if(account.type!="Savings")require(dao.currentGoals().none {it.account==old.id}) {"A savings goal is linked to this account"}
+            }
+            dao.put(account);syncCreditBills(setOf(account.id))
+        };ScheduledFinance.postDue(db); onDone() }
     fun save(budget:Budget,onDone:()->Unit={})=run {
         require(YearMonth.parse(budget.month)<=YearMonth.now()){ "New budgets are created when the month starts" };require(budget.amount in 0..Money.MAX && budget.category.isNotBlank()) { "Enter a category and a nonnegative allocation" }
         YearMonth.parse(budget.month)
@@ -294,6 +333,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun remove(budget:Budget)=run { dao.remove(budget) }
     fun remove(goal:Goal)=run { require(entries.value.none {it.goalId==goal.id}) { "This goal has linked transactions. Remove their goal links before deleting it." };dao.remove(goal) }
     fun delete(entry:Entry,onDone:()->Unit)=run {
+        require(entry.type!="Balance adjustment") {"Use Reconcile balance for another adjustment"}
         val plans=dao.currentInstallments();val bill=entry.billId.takeIf {it.isNotEmpty()}?.let {dao.bill(it)}
         val linked=plans.firstOrNull {it.originEntry==entry.id || it.id==bill?.installmentId}
         if(linked!=null) {onDone();openLoanPlan(linked.id);message.value="Delete this transaction from its installment plan."}
@@ -304,22 +344,30 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         }
     }
     fun undo()=run { lastDeleted?.let { db.withTransaction {dao.deleteEntry(it.id,false);dao.entry("transfer-fee-${it.id}")?.let {fee->dao.deleteEntry(fee.id,false)};syncCreditBills(setOf(it.account,it.destination))} }; lastDeleted=null }
-    fun pay(bill:Bill)=run {
+    fun pay(bill:Bill,source:String=bill.account,paidOn:String=LocalDate.now().toString(),onDone:()->Unit={})=run {
+        require(!LocalDate.parse(paidOn).isAfter(LocalDate.now())) {"Payment date cannot be in the future"}
         db.withTransaction {
-            val current=dao.bill(bill.id) ?: error("Bill not found")
-            require(current.amount==bill.amount){"Bill balance changed. Review the updated amount."}
-            require(current.status=="Active" && current.due==bill.due) { "This occurrence has already been processed" }
-            if(current.installmentId.isNotEmpty()) {
-                payInstallmentInTransaction(current)
-                return@withTransaction
+            val stored=dao.bill(bill.id) ?: error("Bill not found")
+            if(stored.status=="Paid")return@withTransaction
+            require(stored.amount==bill.amount&&stored.due==bill.due) {"Bill changed. Review the updated details."}
+            require(stored.status=="Active") {"This occurrence has already been processed"}
+            require(dao.allAccounts().any {it.id==source}) {"Choose an existing payment account"}
+            val current=stored.copy(account=source)
+            if(current.installmentId.isNotEmpty())payInstallmentInTransaction(current,paidOn)
+            else {
+                val entry=Entry(id="bill-payment-${current.id}",type=if(current.loanAccount.isEmpty())"Expense"else"Loan payment",destination=current.loanAccount,amount=current.amount,account=source,date=paidOn,merchant=current.name,category=current.category,billId=current.id,note="Payment for ${current.due}")
+                Finance.validate(entry,dao.allAccounts())
+                if(current.loanAccount.isNotEmpty())require(entry.amount<=(-Finance.balance(dao.allAccounts().first {it.id==current.loanAccount},dao.currentEntries())).coerceAtLeast(0)) {"Bill exceeds remaining loan. Review the loan balance first."}
+                dao.put(entry);dao.put(current.copy(status="Paid"))
+                syncCreditBills(setOf(source,current.loanAccount))
             }
-            val entry=Entry(type=if(current.loanAccount.isEmpty())"Expense" else "Loan payment",destination=current.loanAccount,amount=current.amount,account=current.account,date=LocalDate.now().toString(),merchant=current.name,category=current.category,billId=current.id,note="Payment for ${current.due}")
-        Finance.validate(entry,accounts.value)
-            if(current.loanAccount.isNotEmpty())require(entry.amount<=(-Finance.balance(accounts.value.first {it.id==current.loanAccount},dao.currentEntries())).coerceAtLeast(0)) { "Bill exceeds remaining loan. Review the loan balance first." }
-            dao.put(entry)
-            dao.put(current.copy(status="Paid"))
+            val request="bill-payment-${bill.id}"
+            if(db.agentState().commit(request)==null) {
+                val hash=java.security.MessageDigest.getInstance("SHA-256").digest(com.google.gson.Gson().toJson(listOf(current,paidOn)).toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it)}
+                db.agentState().insertCommit(FinancialCommit(request,"bill_settlement",hash,current.id,System.currentTimeMillis()))
+            }
         }
-        message.value="Payment recorded in your ledger"
+        message.value="Payment recorded in your ledger";onDone()
     }
     fun skip(bill:Bill)=run {
         db.withTransaction {
@@ -377,6 +425,15 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         }
         prefs.edit().putBoolean("demo",true).apply()
     }
-    fun erase()=run { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }; prefs.edit().putBoolean("demo",false).apply(); defaultCategories.forEach { dao.put(Category(it,if(it in Taxonomy.income)"Income" else "Expense")) };Taxonomy.configure(dao.currentCategories()) }
+    fun erase()=run {
+        val request=aiRequestJob;cancelAiRequest();request?.join()
+        aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";aiAppliedDrafts.value=emptySet()
+        withContext(Dispatchers.IO) {aiSessionMutex.withLock {
+            db.clearAllTables();ChatSessionStore.clear(getApplication())
+            db.agentState().metadata(AgentStateMeta("chat_journal_import_v2","done"))
+        }}
+        aiSessions.value=emptyList();aiSessionId=uid()
+        prefs.edit().putBoolean("demo",false).apply();defaultCategories.forEach {dao.put(Category(it,if(it in Taxonomy.income)"Income"else"Expense"))};Taxonomy.configure(dao.currentCategories())
+    }
 }
 

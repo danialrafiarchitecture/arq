@@ -1,0 +1,9 @@
+<resources>
+    <string name="aiux_more_transaction_types">Jenis transaksi lain</string>
+    <string name="aiux_account_actions">Tindakan akun</string>
+    <string name="aiux_speech_unavailable">Suara offline belum tersedia untuk bahasa ini. Ketuk mikrofon untuk memakai model lokal.</string>
+    <string name="aiux_speech_retry">Suara belum jelas. Coba lagi di tempat lebih tenang.</string>
+    <string name="aiux_speech_permission">Izinkan mikrofon untuk input suara</string>
+    <string name="aiux_speech_stop">Selesai bicara</string>
+    <string name="aiux_speech_start">Input suara offline</string>
+</resources>

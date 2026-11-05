@@ -13,8 +13,13 @@ import com.google.ai.edge.litertlm.*
 class AgentConversation {
 
     private val turns=mutableListOf<List<Message>>()
+    private var restoredReadArguments:Map<String,Any?>?=null
+    var replyLanguage:String?=null
+        private set
+    fun detectLanguage(text:String,fallback:String){replyLanguage=ConversationLanguage.detect(text,replyLanguage,fallback)}
 
-    fun clear(){turns.clear()}
+    fun clear(){turns.clear();replyLanguage=null;restoredReadArguments=null}
+    fun restore(context:ActiveTaskContext){replyLanguage=context.replyLanguage;restoredReadArguments=context.lastReadArguments}
 
     fun append(messages:List<Message>){
 
@@ -48,7 +53,7 @@ class AgentConversation {
 
     fun dialogue(characterBudget:Int):List<Message> = history(characterBudget).filter {it.role!=Role.TOOL && it.toolCalls.isEmpty()}
 
-    fun lastReadArguments():Map<String,Any?>?=turns.asReversed().flatMap {it.asReversed()}.flatMap {it.toolCalls.asReversed()}.firstOrNull {it.name=="read_ledger"}?.arguments
+    fun lastReadArguments():Map<String,Any?>?=turns.asReversed().flatMap {it.asReversed()}.flatMap {it.toolCalls.asReversed()}.firstOrNull {it.name=="read_ledger"}?.arguments?:restoredReadArguments
 
     fun saved(entry:Entry,accounts:List<Account>){
 

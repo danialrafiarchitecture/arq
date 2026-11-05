@@ -1,0 +1,10 @@
+package com.ledgerai.personal
+
+/** Durable task state contains evidence and references, never hidden model reasoning. */
+data class ActiveTaskContext(
+    val schemaVersion:Int=1,
+    val lastSavedEntryId:String="",
+    val replyLanguage:String?=null,
+    val lastReadArguments:Map<String,Any?>?=null,
+    val pendingRequestId:String?=null
+)

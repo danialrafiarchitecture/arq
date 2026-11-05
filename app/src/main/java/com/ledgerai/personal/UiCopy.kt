@@ -12,14 +12,32 @@ object UiCopy {
     var language by mutableStateOf("id")
         private set
     private var catalog:Map<String,Map<String,String>> = emptyMap()
+    private var english:android.content.res.Resources?=null
+    private var initializedPackage:String?=null
+    private var indonesian:android.content.res.Resources?=null
+    fun original(id:Int):String=requireNotNull(english){"Locale resources not initialized"}.getString(id)
+    fun key(id:Int):String=if(language=="en")original(id)else requireNotNull(indonesian){"Locale resources not initialized"}.getString(id)
     private data class Template(val regex:Regex,val target:String)
     private var templates:Map<String,List<Template>> = emptyMap()
     val locale:Locale get()=if(language=="en")Locale.ENGLISH else Locale("id","ID")
-    val assistantInstruction:String get()=if(language=="en")
+    val assistantInstruction:String get()=instructionFor(language)
+    fun instructionFor(locale:String):String=if(locale=="en")
         "\nReply entirely in English. Preserve user-provided merchant/account names. Never translate JSON field names, enum values, tool parameters, category names or IDs. This language instruction applies only to human-readable prose."
         else "\nJawab seluruhnya dalam Bahasa Indonesia. Pertahankan nama akun/merchant pengguna. Nama field JSON, nilai enum, kategori, parameter dan ID tools WAJIB tetap persis kanonis; instruksi bahasa hanya untuk prosa yang dibaca pengguna."
     fun initialize(context:Context) {
+        if(initializedPackage==context.packageName&&english!=null) {
+            language=context.getSharedPreferences("settings",0).getString("language","id")?.takeIf {it in setOf("id","en")}?:"id"
+            return
+        }
         catalog=context.assets.open("ui-copy.json").bufferedReader(Charsets.UTF_8).use {Gson().fromJson(it,object:TypeToken<Map<String,Map<String,String>>>(){}.type)}
+        fun resources(locale:Locale)=context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply {setLocale(locale)}).resources
+        english=resources(Locale.ENGLISH);indonesian=resources(Locale("id","ID"))
+        val index=context.assets.open("ui-resource-index.json").bufferedReader(Charsets.UTF_8).use {Gson().fromJson<Map<String,String>>(it,object:TypeToken<Map<String,String>>(){}.type)}
+        catalog=catalog.mapValues {(raw,_)->
+            val id=context.resources.getIdentifier(index.getValue(raw),"string",context.packageName)
+            require(id!=0){"Missing locale resource: "+index.getValue(raw)}
+            mapOf("en" to english!!.getString(id),"id" to indonesian!!.getString(id))
+        }
         val rows=context.assets.open("ui-copy-templates.json").bufferedReader(Charsets.UTF_8).use {Gson().fromJson<List<Map<String,String>>>(it,object:TypeToken<List<Map<String,String>>>(){}.type)}
         templates=listOf("en","id").associateWith {lang->rows.flatMap {row->listOf("en","id").map {source->
             val sourceText=row.getValue(source)
@@ -27,6 +45,7 @@ object UiCopy {
             Template(Regex("^"+pattern+"$"),row.getValue(lang))
         }}}
         language=context.getSharedPreferences("settings",0).getString("language","id")?.takeIf {it in setOf("id","en")}?:"id"
+        initializedPackage=context.packageName
     }
     fun set(context:Context,value:String) {
         require(value in setOf("id","en"))

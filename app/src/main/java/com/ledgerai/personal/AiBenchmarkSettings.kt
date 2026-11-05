@@ -12,11 +12,11 @@ import kotlinx.coroutines.*
     val requestWorking by vm.aiWorking.collectAsState()
     var report by remember {mutableStateOf(AiBenchmark.read(context))};var progress by remember {mutableStateOf("")};var running by remember {mutableStateOf(false)};var job by remember {mutableStateOf<Job?>(null)};val busy by vm.ai.busy.collectAsState()
     var expanded by remember {mutableStateOf(false)}
-    TextButton({expanded=!expanded}){Text(UiCopy.text("Cek performa perangkat"))}
+    TextButton({expanded=!expanded}){Text(UiCopy.key(R.string.ui_check_device_performance_8fc69f66))}
     if(expanded) {
-        Caption("Menguji model yang sudah dipasang dengan data contoh. Catatanmu tidak diubah.")
-        if(running){LinearProgressIndicator(Modifier.fillMaxWidth());Caption(progress);TextButton({vm.cancelAiRequest()}){Text(UiCopy.text("Hentikan"))}}
-        else Button(onClick={running=true;vm.launchAiRequest {try {report=AiBenchmark.run(context,vm.ai){progress=it}}finally{running=false}}},enabled=!busy&&!requestWorking&&AiModels.all.any {vm.ai.installed(it)}){Text(UiCopy.text("Mulai benchmark"))}
+        Caption(R.string.ui_test_installed_models_with_sample_data_your_records_stay_uncha_ab4981e1)
+        if(running){LinearProgressIndicator(Modifier.fillMaxWidth());Caption(progress);TextButton({vm.cancelAiRequest()}){Text(UiCopy.key(R.string.ui_stop_4c65829a))}}
+        else Button(onClick={running=true;vm.launchAiRequest {try {report=AiBenchmark.run(context,vm.ai){progress=it}}finally{running=false}}},enabled=!busy&&!requestWorking&&AiModels.all.any {vm.ai.installed(it)}){Text(UiCopy.key(R.string.ui_start_benchmark_44d5c408))}
         report?.let {r->
             r.samples.forEach {s->Text(UiCopy.text("${AiModels.get(s.model).tier} · ${s.backend} · ${s.task}: ${s.elapsedMs/1000.0}s · ${if(s.passed)"lulus"else"belum lulus"}"),style=MaterialTheme.typography.bodySmall)}
             Caption(r.note)

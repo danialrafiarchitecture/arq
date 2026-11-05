@@ -128,7 +128,7 @@ import java.time.temporal.ChronoUnit
 
     }
 
-    Section("Anggaran Bulanan","Lihat semua"){navigate("Monthly Budgets")}
+    Section(R.string.ui_monthly_budgets_9067ca93,"Lihat semua"){navigate("Monthly Budgets")}
 
     Surface(onClick={navigate("Monthly Budgets")},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surface) {
 
@@ -138,7 +138,7 @@ import java.time.temporal.ChronoUnit
 
                 Box(contentAlignment=Alignment.Center){CircularProgressIndicator(progress={if(assigned>0)(used.toFloat()/assigned).coerceIn(0f,1f)else 0f},modifier=Modifier.size(84.dp),strokeWidth=8.dp,color=Lavender,trackColor=MaterialTheme.colorScheme.surfaceVariant);Text(UiCopy.text(if(assigned>0)"${used*100/assigned}%"else"—"),fontSize=22.sp,fontWeight=FontWeight.Bold)}
 
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){Caption("Sisa anggaran tersedia");Text(money(assigned-used),fontSize=23.sp,fontWeight=FontWeight.Bold);Caption("dari "+money(assigned))}
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){Caption(R.string.ui_budget_remaining_a86b4bee);Text(money(assigned-used),fontSize=23.sp,fontWeight=FontWeight.Bold);Caption(UiCopy.key(R.string.ui_of_71159fde)+" "+money(assigned))}
 
             }
 
@@ -154,27 +154,27 @@ import java.time.temporal.ChronoUnit
 
                 }}
 
-            }else Caption("Buat alokasi pertamamu")
+            }else Caption(R.string.ui_create_your_first_allocation_7abd03ac)
 
         }
 
     }
 
-    Section("Tujuan Finansial","Kelola"){navigate("Goals")}
+    Section(R.string.ui_savings_goals_44a4e218,"Kelola"){navigate("Goals")}
 
-    if(goals.isEmpty())Surface(onClick={modal("Goal")},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface){Text(UiCopy.text("+  Beri tujuan untuk tabunganmu"),Modifier.padding(20.dp))}
+    if(goals.isEmpty())Surface(onClick={modal("Goal")},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface){Text(UiCopy.key(R.string.ui_beri_tujuan_untuk_tabunganmu_88059caf),Modifier.padding(20.dp))}
 
     else goals.take(3).forEach {g->GoalCard(g.copy(saved=Finance.goalSaved(g,tx,goals)),hidden){navigate("Goals")}}
 
-    Section("Tagihan Mendatang","Jadwal"){navigate("Bills")}
+    Section(R.string.ui_upcoming_bills_251ab5f4,"Jadwal"){navigate("Bills")}
 
     val upcoming=bills.filter {it.status=="Active"}.sortedBy {it.due}.take(3)
 
-    if(upcoming.isEmpty())Caption("All clear. Add a bill to plan what's next.") else upcoming.forEach {b->BillPill(b,hidden){editingBill=b}}
+    if(upcoming.isEmpty())Caption(R.string.ui_all_clear_add_a_bill_to_plan_what_s_next_96b6a6e3) else upcoming.forEach {b->BillPill(b,hidden){editingBill=b}}
 
-    Section("Aktivitas Terbaru","Riwayat"){navigate("Transactions")}
+    Section(R.string.ui_recent_activity_9a71fbb2,"Riwayat"){navigate("Transactions")}
 
-    if(tx.isEmpty())Empty("A fresh start","Add a transaction or ask arq.") else Panel {tx.take(4).forEach {EntryRow(it,accounts,hidden){edit(it)}}}
+    if(tx.isEmpty())Empty(R.string.ui_a_fresh_start_9e3889fc,"Add a transaction or ask arq.") else Panel {tx.take(4).forEach {EntryRow(it,accounts,hidden){edit(it)}}}
 
 }
 

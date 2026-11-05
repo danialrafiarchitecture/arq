@@ -1,0 +1,9 @@
+<resources>
+    <string name="aiux_more_transaction_types">More transaction types</string>
+    <string name="aiux_account_actions">Account actions</string>
+    <string name="aiux_speech_unavailable">Offline speech is unavailable for this language. Tap the microphone to use the local model.</string>
+    <string name="aiux_speech_retry">Couldn\'t hear clearly. Try again in a quieter place.</string>
+    <string name="aiux_speech_permission">Allow microphone access for voice input</string>
+    <string name="aiux_speech_stop">Finish speaking</string>
+    <string name="aiux_speech_start">Offline voice input</string>
+</resources>

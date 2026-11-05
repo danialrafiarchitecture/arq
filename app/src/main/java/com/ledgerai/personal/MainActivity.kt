@@ -88,7 +88,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     val accounts by vm.accounts.collectAsState(); val ready by vm.ready.collectAsState()
     var history by rememberSaveable { mutableStateOf(listOf("Home").let {if(initialPage=="Home")it else it+initialPage}) }
     val page=history.last()
-    var ask by remember {mutableStateOf(false)}
+    var ask by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf(false)}
     val navigate:(String)->Unit={if(it=="Assistant"||it=="Scan")ask=true else if(it!=page)history=history+it}
     val requested by vm.requestedPage.collectAsState();LaunchedEffect(requested){requested?.let {navigate(it);vm.requestedPage.value=null}}
     var transactionType by remember {mutableStateOf("Expense")}
@@ -126,9 +126,9 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     }) { inset ->
         Box(Modifier.fillMaxSize().graphicsLayer {alpha=opening.value;translationY=(1-opening.value)*10.dp.toPx()}.padding(top=if(ready && accounts.isEmpty() && page!="Settings")0.dp else inset.calculateTopPadding(),bottom=if(page=="Search")0.dp else (inset.calculateBottomPadding()-72.dp).coerceAtLeast(0.dp)),contentAlignment=Alignment.TopCenter) {
             if(ready && accounts.isEmpty() && page!="Settings") Onboarding({modal="Account"},{vm.demo()},{navigate("Settings")}) else if(page=="Search") TransactionSearch(vm,edit,{history=history.dropLast(1)}) else if(ready && page=="Transactions") LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true}) else Column(Modifier.widthIn(max=650.dp).fillMaxWidth().verticalScroll(scroll).padding(horizontal=20.dp).padding(top=12.dp,bottom=90.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-                if(history.size>1 && page !in listOf("Transactions","Insight","More")) TextButton({history=history.dropLast(1)}) {Icon(ArqIcons.ArrowBack,null);Text(UiCopy.text("Back"))}
+                if(history.size>1 && page !in listOf("Transactions","Insight","More")) TextButton({history=history.dropLast(1)}) {Icon(ArqIcons.ArrowBack,null);Text(UiCopy.key(R.string.ui_back_06301ea1))}
                 if(page in listOf("Transactions","Insight","More")) BrandHeader {navigate("Settings")}
-                if(!ready) { Text(UiCopy.text("Opening your encrypted ledger…")); LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                if(!ready) { Text(UiCopy.key(R.string.ui_opening_your_encrypted_ledger_59232628)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 else if(accounts.isEmpty() && page!="Settings") Onboarding({modal="Account"},{vm.demo()},{navigate("Settings")})
                 else {
                 when(page) {
@@ -161,7 +161,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
         "Bill" -> BillDialog(vm,{modal=""})
         "Goal" -> GoalDialog(vm,null,{modal=""})
     }
-    if(message!=null && modal.isNotEmpty()) AlertDialog(onDismissRequest={vm.message.value=null},title={Text(UiCopy.text("Please check this entry"))},text={Text(UiCopy.text(message.orEmpty()))},confirmButton={TextButton({vm.message.value=null}){Text(UiCopy.text("OK"))}})
+    if(message!=null && modal.isNotEmpty()) AlertDialog(onDismissRequest={vm.message.value=null},title={Text(UiCopy.key(R.string.ui_please_check_this_entry_2542acae))},text={Text(UiCopy.text(message.orEmpty()))},confirmButton={TextButton({vm.message.value=null}){Text(UiCopy.key(R.string.ui_ok_2b2821ec))}})
 }
 
 @Composable fun PageTitle(title:String,subtitle:String,action:(@Composable ()->Unit)?=null) {
@@ -184,7 +184,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
 @Composable fun QuickAction(title:String,icon:ImageVector,action:()->Unit) { Column(Modifier.padding(4.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {Surface(onClick=action,modifier=Modifier.size(70.dp),shape=CircleShape,color=MaterialTheme.colorScheme.surface,border=androidx.compose.foundation.BorderStroke(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.3f))){Box(contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurface)}};Text(UiCopy.text(title),fontSize=12.sp)} }
 
 @Composable fun MoreScreen(navigate:(String)->Unit) {
-    PageTitle("Your money toolkit","Everything in one private place")
+    PageTitle(R.string.ui_your_money_toolkit_e94591bd,"Everything in one private place")
     listOf(Triple("Accounts","Balances & net worth",ArqIcons.AccountBalanceWallet),Triple("Bills","Subscriptions & upcoming payments",ArqIcons.Event),Triple("Goals","Make space for what matters",ArqIcons.Flag),Triple("Monthly Budgets","Your monthly spending plan",ArqIcons.DonutSmall),Triple("Calendar","Your month at a glance",ArqIcons.CalendarMonth),Triple("Loans","Borrowed, lent & repaid",ArqIcons.Handshake),Triple("Assistant","Offline natural-language entry",ArqIcons.AutoAwesome),Triple("Import","Scan receipts & review CSV files",ArqIcons.DocumentScanner),Triple("Rules","Your categories & local rules",ArqIcons.Rule),Triple("Settings","Appearance, privacy & backups",ArqIcons.Settings)).forEach { (title,sub,icon) ->
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable {navigate(title)}.padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {TileIcon(icon);Column(Modifier.weight(1f)){Text(UiCopy.text(title),fontWeight=FontWeight.SemiBold);Caption(sub)};Icon(ArqIcons.ChevronRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)}
     }

@@ -1,0 +1,308 @@
+{
+  "source": "Private feedback export 2026-11-05 (not bundled)",
+  "events": 50,
+  "ratingIsNotGroundTruth": true,
+  "modelEvaluation": "pending device confirmation",
+  "cases": [
+    {
+      "sourceOrdinal": 1,
+      "family": "weekly_analysis",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 2,
+      "family": "weekly_analysis",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 22,
+      "family": "weekly_analysis",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 3,
+      "family": "nearest_bill",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 4,
+      "family": "nearest_bill",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 5,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 8,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 21,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 23,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 24,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 42,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 43,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 49,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 50,
+      "family": "ordinary_expense",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 6,
+      "family": "installment",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 33,
+      "family": "installment",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 34,
+      "family": "installment",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 7,
+      "family": "merchant_category",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 9,
+      "family": "cashback",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 10,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 11,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 12,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 13,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 19,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 20,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 44,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 45,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 46,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 47,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 48,
+      "family": "receipt_media",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 14,
+      "family": "transfer_amount",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 15,
+      "family": "transfer_amount",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 16,
+      "family": "speech_articulation",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 17,
+      "family": "speech_articulation",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 18,
+      "family": "speech_articulation",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 28,
+      "family": "speech_articulation",
+      "groundTruth": "original media unavailable",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 25,
+      "family": "bill_recurrence",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 26,
+      "family": "bill_recurrence",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 27,
+      "family": "bill_recurrence",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 31,
+      "family": "bill_recurrence",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 32,
+      "family": "bill_recurrence",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 35,
+      "family": "bill_recurrence",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 36,
+      "family": "bill_recurrence",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 29,
+      "family": "settle_existing_bill",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 30,
+      "family": "settle_existing_bill",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 37,
+      "family": "bill_total",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 38,
+      "family": "transfer_fee",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 39,
+      "family": "transfer_fee",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 40,
+      "family": "transfer_fee",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    },
+    {
+      "sourceOrdinal": 41,
+      "family": "transfer_fee",
+      "groundTruth": "synthetic fixture; real ledger expected values not inferred",
+      "status": "pending real-model evaluation"
+    }
+  ]
+}

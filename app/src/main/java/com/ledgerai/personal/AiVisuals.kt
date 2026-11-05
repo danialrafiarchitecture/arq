@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
     val interaction=remember {MutableInteractionSource()}
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if(pressed).96f else 1f,tween(ArqMotion.Feedback),label="orb press")
-    Box(modifier.graphicsLayer {scaleX=scale;scaleY=scale},contentAlignment=Alignment.Center){Aurora(Modifier.matchParentSize());Surface(onClick=action,interactionSource=interaction,modifier=Modifier.fillMaxSize(),shape=CircleShape,color=Color.Transparent,border=BorderStroke(1.5.dp,Color(0xFFFFDA72).copy(alpha=.85f)),shadowElevation=5.dp){Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFDA65),Color(0xFFB17B13),Color(0xFF544011)))),contentAlignment=Alignment.Center){Icon(ArqIcons.AutoAwesome,"Ask arq.",tint=Color(0xFF17140B))}}}
+    Box(modifier.graphicsLayer {scaleX=scale;scaleY=scale},contentAlignment=Alignment.Center){Aurora(Modifier.matchParentSize());Surface(onClick=action,interactionSource=interaction,modifier=Modifier.fillMaxSize(),shape=CircleShape,color=Color.Transparent,border=BorderStroke(1.5.dp,Color(0xFFFFDA72).copy(alpha=.85f)),shadowElevation=5.dp){Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFDA65),Color(0xFFB17B13),Color(0xFF544011)))),contentAlignment=Alignment.Center){Icon(ArqIcons.AutoAwesome,UiCopy.key(R.string.ui_ask_arq_80323806),tint=Color(0xFF17140B))}}}
 
 }
 
@@ -118,7 +118,7 @@ import kotlinx.coroutines.launch
 
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
 
-            Row(verticalAlignment=Alignment.CenterVertically){Icon(ArqIcons.AutoAwesome,null,Modifier.size(19.dp),tint=MaterialTheme.colorScheme.primary);Spacer(Modifier.width(8.dp));Text(UiCopy.text(if(generated||loading)"arq. insight"else"Ringkasan catatan"),Modifier.weight(1f),style=MaterialTheme.typography.titleSmall);Icon(ArqIcons.ChevronRight,"Bahas insight",Modifier.size(18.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
+            Row(verticalAlignment=Alignment.CenterVertically){Icon(ArqIcons.AutoAwesome,null,Modifier.size(19.dp),tint=MaterialTheme.colorScheme.primary);Spacer(Modifier.width(8.dp));Text(UiCopy.text(if(generated||loading)"arq. insight"else"Ringkasan catatan"),Modifier.weight(1f),style=MaterialTheme.typography.titleSmall);Icon(ArqIcons.ChevronRight,UiCopy.key(R.string.ui_discuss_insight_1c5487de),Modifier.size(18.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
 
             Text(UiCopy.text(if(text.isBlank())"Sedang membaca pola keuanganmu…"else if(hidden)OverviewNarrative.hideAmounts(text)else text),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 
