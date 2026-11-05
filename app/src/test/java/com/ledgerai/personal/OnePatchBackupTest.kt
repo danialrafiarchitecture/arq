@@ -26,4 +26,11 @@ class OnePatchBackupTest {
         assertEquals(Finance.balance(base.accounts.single(),snapshot.entries),Finance.balance(restored.accounts.single(),restored.entries))
         assertTrue(runCatching {Backup.decrypt(bytes,"wrong-test-password")}.isFailure)
     }
+    @Test fun duplicateOldRecordsAreRejectedBeforeRestoreCanOverwriteThem() {
+        val base=fixture(4)
+        val bill=Bill(id="duplicated",name="Synthetic bill",amount=100000,account="bank")
+        assertTrue(runCatching {Backup.validate(base.copy(bills=listOf(bill,bill.copy(amount=200000))))}.isFailure)
+        val category=Category("Food & Dining")
+        assertTrue(runCatching {Backup.validate(base.copy(categories=listOf(category,Category("Other Expense",key=category.key))))}.isFailure)
+    }
 }

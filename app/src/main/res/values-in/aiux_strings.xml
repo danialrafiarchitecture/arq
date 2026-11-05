@@ -6,4 +6,5 @@
     <string name="aiux_speech_permission">Izinkan mikrofon untuk input suara</string>
     <string name="aiux_speech_stop">Selesai bicara</string>
     <string name="aiux_speech_start">Input suara offline</string>
+    <string name="aiux_speech_language_missing">Suara offline belum tersedia untuk bahasa ini. Gunakan teks atau pasang paket bahasa offline perangkat.</string>
 </resources>

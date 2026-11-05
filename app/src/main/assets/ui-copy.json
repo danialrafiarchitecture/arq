@@ -5306,5 +5306,1505 @@
   "Sudah dibayar": {
     "en": "Already paid",
     "id": "Sudah dibayar"
+  },
+  "Choose different accounts": {
+    "en": "Choose different accounts",
+    "id": "Pilih akun yang berbeda"
+  },
+  "Pilih akun yang berbeda": {
+    "en": "Choose different accounts",
+    "id": "Pilih akun yang berbeda"
+  },
+  "Chat changed. Send the message again.": {
+    "en": "Chat changed. Send the message again.",
+    "id": "Percakapan berubah. Kirim ulang pesanmu."
+  },
+  "Percakapan berubah. Kirim ulang pesanmu.": {
+    "en": "Chat changed. Send the message again.",
+    "id": "Percakapan berubah. Kirim ulang pesanmu."
+  },
+  "Install an AI model to read this receipt": {
+    "en": "Install an AI model to read this receipt",
+    "id": "Pasang model AI untuk membaca struk ini"
+  },
+  "Pasang model AI untuk membaca struk ini": {
+    "en": "Install an AI model to read this receipt",
+    "id": "Pasang model AI untuk membaca struk ini"
+  },
+  "Choose a bill": {
+    "en": "Choose a bill",
+    "id": "Pilih tagihan"
+  },
+  "Pilih tagihan": {
+    "en": "Choose a bill",
+    "id": "Pilih tagihan"
+  },
+  "Enable this skill in AI Settings": {
+    "en": "Enable this skill in AI Settings",
+    "id": "Aktifkan kemampuan ini di Pengaturan AI"
+  },
+  "Aktifkan kemampuan ini di Pengaturan AI": {
+    "en": "Enable this skill in AI Settings",
+    "id": "Aktifkan kemampuan ini di Pengaturan AI"
+  },
+  "Try asking about this month's spending.": {
+    "en": "Try asking about this month's spending.",
+    "id": "Coba tanyakan pengeluaran bulan ini."
+  },
+  "Coba tanyakan pengeluaran bulan ini.": {
+    "en": "Try asking about this month's spending.",
+    "id": "Coba tanyakan pengeluaran bulan ini."
+  },
+  "A matching bill exists": {
+    "en": "A matching bill exists",
+    "id": "Tagihan yang sama sudah ada"
+  },
+  "Tagihan yang sama sudah ada": {
+    "en": "A matching bill exists",
+    "id": "Tagihan yang sama sudah ada"
+  },
+  "Open the loan plan to change this bill": {
+    "en": "Open the loan plan to change this bill",
+    "id": "Buka rencana cicilan untuk mengubah tagihan ini"
+  },
+  "Buka rencana cicilan untuk mengubah tagihan ini": {
+    "en": "Open the loan plan to change this bill",
+    "id": "Buka rencana cicilan untuk mengubah tagihan ini"
+  },
+  "Enter a positive amount": {
+    "en": "Enter a positive amount",
+    "id": "Masukkan nominal lebih dari nol"
+  },
+  "Masukkan nominal lebih dari nol": {
+    "en": "Enter a positive amount",
+    "id": "Masukkan nominal lebih dari nol"
+  },
+  "No unpaid bill in this period": {
+    "en": "No unpaid bill in this period",
+    "id": "Tidak ada tagihan belum dibayar pada periode ini"
+  },
+  "Tidak ada tagihan belum dibayar pada periode ini": {
+    "en": "No unpaid bill in this period",
+    "id": "Tidak ada tagihan belum dibayar pada periode ini"
+  },
+  "Image unreadable": {
+    "en": "Image unreadable",
+    "id": "Gambar tidak terbaca"
+  },
+  "Gambar tidak terbaca": {
+    "en": "Image unreadable",
+    "id": "Gambar tidak terbaca"
+  },
+  "Recording too short": {
+    "en": "Recording too short",
+    "id": "Rekaman terlalu singkat"
+  },
+  "Rekaman terlalu singkat": {
+    "en": "Recording too short",
+    "id": "Rekaman terlalu singkat"
+  },
+  "Allow microphone access to speak": {
+    "en": "Allow microphone access to speak",
+    "id": "Izinkan mikrofon untuk input suara"
+  },
+  "Izinkan mikrofon untuk input suara": {
+    "en": "Allow microphone access to speak",
+    "id": "Izinkan mikrofon untuk input suara"
+  },
+  "Microphone unavailable": {
+    "en": "Microphone unavailable",
+    "id": "Mikrofon tidak tersedia"
+  },
+  "Mikrofon tidak tersedia": {
+    "en": "Microphone unavailable",
+    "id": "Mikrofon tidak tersedia"
+  },
+  "Microphone read failed": {
+    "en": "Microphone read failed",
+    "id": "Suara dari mikrofon tidak terbaca"
+  },
+  "Suara dari mikrofon tidak terbaca": {
+    "en": "Microphone read failed",
+    "id": "Suara dari mikrofon tidak terbaca"
+  },
+  "Add a reason for this adjustment": {
+    "en": "Add a reason for this adjustment",
+    "id": "Tambahkan alasan koreksi saldo"
+  },
+  "Tambahkan alasan koreksi saldo": {
+    "en": "Add a reason for this adjustment",
+    "id": "Tambahkan alasan koreksi saldo"
+  },
+  "Balance already matches or adjustment exceeds the limit": {
+    "en": "Balance already matches or adjustment exceeds the limit",
+    "id": "Saldo sudah sesuai atau koreksi melebihi batas"
+  },
+  "Saldo sudah sesuai atau koreksi melebihi batas": {
+    "en": "Balance already matches or adjustment exceeds the limit",
+    "id": "Saldo sudah sesuai atau koreksi melebihi batas"
+  },
+  "Review changed. Start a new adjustment.": {
+    "en": "Review changed. Start a new adjustment.",
+    "id": "Rincian berubah. Buat koreksi baru."
+  },
+  "Rincian berubah. Buat koreksi baru.": {
+    "en": "Review changed. Start a new adjustment.",
+    "id": "Rincian berubah. Buat koreksi baru."
+  },
+  "Adjust credit balances through loan payments": {
+    "en": "Adjust credit balances through loan payments",
+    "id": "Sesuaikan saldo kredit melalui pembayaran pinjaman"
+  },
+  "Sesuaikan saldo kredit melalui pembayaran pinjaman": {
+    "en": "Adjust credit balances through loan payments",
+    "id": "Sesuaikan saldo kredit melalui pembayaran pinjaman"
+  },
+  "Balance changed. Review the current balance again.": {
+    "en": "Balance changed. Review the current balance again.",
+    "id": "Saldo berubah. Tinjau kembali saldo terkini."
+  },
+  "Saldo berubah. Tinjau kembali saldo terkini.": {
+    "en": "Balance changed. Review the current balance again.",
+    "id": "Saldo berubah. Tinjau kembali saldo terkini."
+  },
+  "Enter a category name without ; or |": {
+    "en": "Enter a category name without ; or |",
+    "id": "Masukkan nama kategori tanpa tanda ; atau |"
+  },
+  "Masukkan nama kategori tanpa tanda ; atau |": {
+    "en": "Enter a category name without ; or |",
+    "id": "Masukkan nama kategori tanpa tanda ; atau |"
+  },
+  "This category already exists": {
+    "en": "This category already exists",
+    "id": "Kategori ini sudah ada"
+  },
+  "Kategori ini sudah ada": {
+    "en": "This category already exists",
+    "id": "Kategori ini sudah ada"
+  },
+  "Choose a replacement in the same group": {
+    "en": "Choose a replacement in the same group",
+    "id": "Pilih pengganti dari kelompok yang sama"
+  },
+  "Pilih pengganti dari kelompok yang sama": {
+    "en": "Choose a replacement in the same group",
+    "id": "Pilih pengganti dari kelompok yang sama"
+  },
+  "Use a rate from 0 to 100%": {
+    "en": "Use a rate from 0 to 100%",
+    "id": "Gunakan suku bunga antara 0 sampai 100%"
+  },
+  "Gunakan suku bunga antara 0 sampai 100%": {
+    "en": "Use a rate from 0 to 100%",
+    "id": "Gunakan suku bunga antara 0 sampai 100%"
+  },
+  "Set the credit account's statement day and due day first": {
+    "en": "Set the credit account's statement day and due day first",
+    "id": "Atur tanggal cetak dan jatuh tempo akun kredit terlebih dahulu"
+  },
+  "Atur tanggal cetak dan jatuh tempo akun kredit terlebih dahulu": {
+    "en": "Set the credit account's statement day and due day first",
+    "id": "Atur tanggal cetak dan jatuh tempo akun kredit terlebih dahulu"
+  },
+  "Each payment must have nonnegative components and a positive total": {
+    "en": "Each payment must have nonnegative components and a positive total",
+    "id": "Komponen pembayaran tidak boleh negatif dan total harus lebih dari nol"
+  },
+  "Komponen pembayaran tidak boleh negatif dan total harus lebih dari nol": {
+    "en": "Each payment must have nonnegative components and a positive total",
+    "id": "Komponen pembayaran tidak boleh negatif dan total harus lebih dari nol"
+  },
+  "Payment dates must be in increasing order": {
+    "en": "Payment dates must be in increasing order",
+    "id": "Tanggal pembayaran harus berurutan"
+  },
+  "Tanggal pembayaran harus berurutan": {
+    "en": "Payment dates must be in increasing order",
+    "id": "Tanggal pembayaran harus berurutan"
+  },
+  "Interest period must be between one day and two years": {
+    "en": "Interest period must be between one day and two years",
+    "id": "Periode bunga harus antara satu hari dan dua tahun"
+  },
+  "Periode bunga harus antara satu hari dan dua tahun": {
+    "en": "Interest period must be between one day and two years",
+    "id": "Periode bunga harus antara satu hari dan dua tahun"
+  },
+  "Include an amount, such as 65k": {
+    "en": "Include an amount, such as 65k",
+    "id": "Sertakan nominal, misalnya 65rb"
+  },
+  "Sertakan nominal, misalnya 65rb": {
+    "en": "Include an amount, such as 65k",
+    "id": "Sertakan nominal, misalnya 65rb"
+  },
+  "Create an account first": {
+    "en": "Create an account first",
+    "id": "Buat akun terlebih dahulu"
+  },
+  "Buat akun terlebih dahulu": {
+    "en": "Create an account first",
+    "id": "Buat akun terlebih dahulu"
+  },
+  "Enter an amount, e.g. 150.000 or 125000 + 45000": {
+    "en": "Enter an amount, e.g. 150.000 or 125000 + 45000",
+    "id": "Masukkan nominal, misalnya 150.000 atau 125000 + 45000"
+  },
+  "Masukkan nominal, misalnya 150.000 atau 125000 + 45000": {
+    "en": "Enter an amount, e.g. 150.000 or 125000 + 45000",
+    "id": "Masukkan nominal, misalnya 150.000 atau 125000 + 45000"
+  },
+  "Incomplete calculation": {
+    "en": "Incomplete calculation",
+    "id": "Perhitungan belum lengkap"
+  },
+  "Perhitungan belum lengkap": {
+    "en": "Incomplete calculation",
+    "id": "Perhitungan belum lengkap"
+  },
+  "Use an amount with at most two decimal places": {
+    "en": "Use an amount with at most two decimal places",
+    "id": "Gunakan nominal dengan maksimal dua angka desimal"
+  },
+  "Gunakan nominal dengan maksimal dua angka desimal": {
+    "en": "Use an amount with at most two decimal places",
+    "id": "Gunakan nominal dengan maksimal dua angka desimal"
+  },
+  "Unsupported transaction type": {
+    "en": "Unsupported transaction type",
+    "id": "Jenis transaksi tidak didukung"
+  },
+  "Jenis transaksi tidak didukung": {
+    "en": "Unsupported transaction type",
+    "id": "Jenis transaksi tidak didukung"
+  },
+  "Invalid balance adjustment": {
+    "en": "Invalid balance adjustment",
+    "id": "Koreksi saldo tidak valid"
+  },
+  "Koreksi saldo tidak valid": {
+    "en": "Invalid balance adjustment",
+    "id": "Koreksi saldo tidak valid"
+  },
+  "Fees can only be attached to transfers": {
+    "en": "Fees can only be attached to transfers",
+    "id": "Biaya admin terpisah hanya berlaku untuk transfer"
+  },
+  "Biaya admin terpisah hanya berlaku untuk transfer": {
+    "en": "Fees can only be attached to transfers",
+    "id": "Biaya admin terpisah hanya berlaku untuk transfer"
+  },
+  "Use days between 1 and 31": {
+    "en": "Use days between 1 and 31",
+    "id": "Gunakan tanggal antara 1 sampai 31"
+  },
+  "Gunakan tanggal antara 1 sampai 31": {
+    "en": "Use days between 1 and 31",
+    "id": "Gunakan tanggal antara 1 sampai 31"
+  },
+  "Import the purchase/plan first, then choose it here": {
+    "en": "Import the purchase/plan first, then choose it here",
+    "id": "Impor pembelian atau rencana terlebih dahulu, lalu pilih di sini"
+  },
+  "Impor pembelian atau rencana terlebih dahulu, lalu pilih di sini": {
+    "en": "Import the purchase/plan first, then choose it here",
+    "id": "Impor pembelian atau rencana terlebih dahulu, lalu pilih di sini"
+  },
+  "Paid rows are preserved. Import only unpaid schedule rows.": {
+    "en": "Paid rows are preserved. Import only unpaid schedule rows.",
+    "id": "Pembayaran terdahulu dipertahankan. Impor hanya jadwal yang belum dibayar."
+  },
+  "Pembayaran terdahulu dipertahankan. Impor hanya jadwal yang belum dibayar.": {
+    "en": "Paid rows are preserved. Import only unpaid schedule rows.",
+    "id": "Pembayaran terdahulu dipertahankan. Impor hanya jadwal yang belum dibayar."
+  },
+  "Payment numbers must be consecutive": {
+    "en": "Payment numbers must be consecutive",
+    "id": "Nomor pembayaran harus berurutan"
+  },
+  "Nomor pembayaran harus berurutan": {
+    "en": "Payment numbers must be consecutive",
+    "id": "Nomor pembayaran harus berurutan"
+  },
+  "Choose one plan per schedule": {
+    "en": "Choose one plan per schedule",
+    "id": "Pilih satu rencana untuk setiap jadwal"
+  },
+  "Pilih satu rencana untuk setiap jadwal": {
+    "en": "Choose one plan per schedule",
+    "id": "Pilih satu rencana untuk setiap jadwal"
+  },
+  "Paid history is fixed. Match the remaining payment count": {
+    "en": "Paid history is fixed. Match the remaining payment count",
+    "id": "Riwayat pembayaran dipertahankan. Sesuaikan jumlah pembayaran tersisa"
+  },
+  "Riwayat pembayaran dipertahankan. Sesuaikan jumlah pembayaran tersisa": {
+    "en": "Paid history is fixed. Match the remaining payment count",
+    "id": "Riwayat pembayaran dipertahankan. Sesuaikan jumlah pembayaran tersisa"
+  },
+  "Map date, amount and merchant": {
+    "en": "Map date, amount and merchant",
+    "id": "Tentukan kolom tanggal, nominal, dan merchant"
+  },
+  "Tentukan kolom tanggal, nominal, dan merchant": {
+    "en": "Map date, amount and merchant",
+    "id": "Tentukan kolom tanggal, nominal, dan merchant"
+  },
+  "Review a calculated schedule first": {
+    "en": "Review a calculated schedule first",
+    "id": "Tinjau hasil perhitungan jadwal terlebih dahulu"
+  },
+  "Tinjau hasil perhitungan jadwal terlebih dahulu": {
+    "en": "Review a calculated schedule first",
+    "id": "Tinjau hasil perhitungan jadwal terlebih dahulu"
+  },
+  "Correct invalid amount fields before saving": {
+    "en": "Correct invalid amount fields before saving",
+    "id": "Perbaiki nominal yang tidak valid sebelum menyimpan"
+  },
+  "Perbaiki nominal yang tidak valid sebelum menyimpan": {
+    "en": "Correct invalid amount fields before saving",
+    "id": "Perbaiki nominal yang tidak valid sebelum menyimpan"
+  },
+  "Choose an existing goal": {
+    "en": "Choose an existing goal",
+    "id": "Pilih tujuan yang sudah ada"
+  },
+  "Pilih tujuan yang sudah ada": {
+    "en": "Choose an existing goal",
+    "id": "Pilih tujuan yang sudah ada"
+  },
+  "Installment not found": {
+    "en": "Installment not found",
+    "id": "Cicilan tidak ditemukan"
+  },
+  "Cicilan tidak ditemukan": {
+    "en": "Installment not found",
+    "id": "Cicilan tidak ditemukan"
+  },
+  "Bill not found": {
+    "en": "Bill not found",
+    "id": "Tagihan tidak ditemukan"
+  },
+  "Tagihan tidak ditemukan": {
+    "en": "Bill not found",
+    "id": "Tagihan tidak ditemukan"
+  },
+  "Could not open your encrypted database. Your files have been preserved.": {
+    "en": "Could not open your encrypted database. Your files have been preserved.",
+    "id": "Basis data terenkripsi tidak dapat dibuka. Berkasmu tetap disimpan."
+  },
+  "Basis data terenkripsi tidak dapat dibuka. Berkasmu tetap disimpan.": {
+    "en": "Could not open your encrypted database. Your files have been preserved.",
+    "id": "Basis data terenkripsi tidak dapat dibuka. Berkasmu tetap disimpan."
+  },
+  "Scheduled updates will retry later.": {
+    "en": "Scheduled updates will retry later.",
+    "id": "Pembaruan terjadwal akan dicoba kembali nanti."
+  },
+  "Pembaruan terjadwal akan dicoba kembali nanti.": {
+    "en": "Scheduled updates will retry later.",
+    "id": "Pembaruan terjadwal akan dicoba kembali nanti."
+  },
+  "Transaction saved": {
+    "en": "Transaction saved",
+    "id": "Transaksi tersimpan"
+  },
+  "Transaksi tersimpan": {
+    "en": "Transaction saved",
+    "id": "Transaksi tersimpan"
+  },
+  "Delete this bill from its installment plan.": {
+    "en": "Delete this bill from its installment plan.",
+    "id": "Hapus tagihan ini melalui rencana cicilannya."
+  },
+  "Hapus tagihan ini melalui rencana cicilannya.": {
+    "en": "Delete this bill from its installment plan.",
+    "id": "Hapus tagihan ini melalui rencana cicilannya."
+  },
+  "Delete this transaction from its installment plan.": {
+    "en": "Delete this transaction from its installment plan.",
+    "id": "Hapus transaksi ini melalui rencana cicilannya."
+  },
+  "Hapus transaksi ini melalui rencana cicilannya.": {
+    "en": "Delete this transaction from its installment plan.",
+    "id": "Hapus transaksi ini melalui rencana cicilannya."
+  },
+  "Transaction deleted. Undo is available in Transactions.": {
+    "en": "Transaction deleted. Undo is available in Transactions.",
+    "id": "Transaksi dihapus. Batalkan penghapusan melalui menu Transaksi."
+  },
+  "Transaksi dihapus. Batalkan penghapusan melalui menu Transaksi.": {
+    "en": "Transaction deleted. Undo is available in Transactions.",
+    "id": "Transaksi dihapus. Batalkan penghapusan melalui menu Transaksi."
+  },
+  "Payment recorded in your ledger": {
+    "en": "Payment recorded in your ledger",
+    "id": "Pembayaran tercatat"
+  },
+  "Pembayaran tercatat": {
+    "en": "Payment recorded in your ledger",
+    "id": "Pembayaran tercatat"
+  },
+  "The conversation changed. Review it again.": {
+    "en": "The conversation changed. Review it again.",
+    "id": "Percakapan berubah. Tinjau kembali rinciannya."
+  },
+  "Percakapan berubah. Tinjau kembali rinciannya.": {
+    "en": "The conversation changed. Review it again.",
+    "id": "Percakapan berubah. Tinjau kembali rinciannya."
+  },
+  "The draft changed. Review it again.": {
+    "en": "The draft changed. Review it again.",
+    "id": "Draft berubah. Tinjau kembali rinciannya."
+  },
+  "Draft berubah. Tinjau kembali rinciannya.": {
+    "en": "The draft changed. Review it again.",
+    "id": "Draft berubah. Tinjau kembali rinciannya."
+  },
+  "The previously saved record changed or was removed.": {
+    "en": "The previously saved record changed or was removed.",
+    "id": "Catatan yang sebelumnya disimpan sudah berubah atau dihapus."
+  },
+  "Catatan yang sebelumnya disimpan sudah berubah atau dihapus.": {
+    "en": "The previously saved record changed or was removed.",
+    "id": "Catatan yang sebelumnya disimpan sudah berubah atau dihapus."
+  },
+  "Enter the person or lender name": {
+    "en": "Enter the person or lender name",
+    "id": "Masukkan nama orang atau pemberi pinjaman"
+  },
+  "Masukkan nama orang atau pemberi pinjaman": {
+    "en": "Enter the person or lender name",
+    "id": "Masukkan nama orang atau pemberi pinjaman"
+  },
+  "Record loan principal against a cash, bank or wallet account": {
+    "en": "Record loan principal against a cash, bank or wallet account",
+    "id": "Catat pokok pinjaman pada akun tunai, bank, atau dompet digital"
+  },
+  "Catat pokok pinjaman pada akun tunai, bank, atau dompet digital": {
+    "en": "Record loan principal against a cash, bank or wallet account",
+    "id": "Catat pokok pinjaman pada akun tunai, bank, atau dompet digital"
+  },
+  "Principal payment exceeds the recorded outstanding amount for this person": {
+    "en": "Principal payment exceeds the recorded outstanding amount for this person",
+    "id": "Pembayaran pokok melebihi sisa pinjaman yang tercatat untuk orang ini"
+  },
+  "Pembayaran pokok melebihi sisa pinjaman yang tercatat untuk orang ini": {
+    "en": "Principal payment exceeds the recorded outstanding amount for this person",
+    "id": "Pembayaran pokok melebihi sisa pinjaman yang tercatat untuk orang ini"
+  },
+  "Possible duplicate: same date, account, amount and merchant. Edit the existing entry or explicitly allow duplicate.": {
+    "en": "Possible duplicate: same date, account, amount and merchant. Edit the existing entry or explicitly allow duplicate.",
+    "id": "Kemungkinan duplikat: tanggal, akun, nominal, dan merchant sama. Edit catatan yang ada atau izinkan duplikat."
+  },
+  "Kemungkinan duplikat: tanggal, akun, nominal, dan merchant sama. Edit catatan yang ada atau izinkan duplikat.": {
+    "en": "Possible duplicate: same date, account, amount and merchant. Edit the existing entry or explicitly allow duplicate.",
+    "id": "Kemungkinan duplikat: tanggal, akun, nominal, dan merchant sama. Edit catatan yang ada atau izinkan duplikat."
+  },
+  "Set the goal's savings account first": {
+    "en": "Set the goal's savings account first",
+    "id": "Atur akun tabungan untuk tujuan ini terlebih dahulu"
+  },
+  "Atur akun tabungan untuk tujuan ini terlebih dahulu": {
+    "en": "Set the goal's savings account first",
+    "id": "Atur akun tabungan untuk tujuan ini terlebih dahulu"
+  },
+  "Choose the goal linked to this savings account": {
+    "en": "Choose the goal linked to this savings account",
+    "id": "Pilih tujuan yang terhubung ke akun tabungan ini"
+  },
+  "Pilih tujuan yang terhubung ke akun tabungan ini": {
+    "en": "Choose the goal linked to this savings account",
+    "id": "Pilih tujuan yang terhubung ke akun tabungan ini"
+  },
+  "Payment exceeds outstanding loan": {
+    "en": "Payment exceeds outstanding loan",
+    "id": "Pembayaran melebihi sisa pinjaman"
+  },
+  "Pembayaran melebihi sisa pinjaman": {
+    "en": "Payment exceeds outstanding loan",
+    "id": "Pembayaran melebihi sisa pinjaman"
+  },
+  "Possible duplicate. Review before saving again.": {
+    "en": "Possible duplicate. Review before saving again.",
+    "id": "Kemungkinan duplikat. Tinjau sebelum menyimpan kembali."
+  },
+  "Kemungkinan duplikat. Tinjau sebelum menyimpan kembali.": {
+    "en": "Possible duplicate. Review before saving again.",
+    "id": "Kemungkinan duplikat. Tinjau sebelum menyimpan kembali."
+  },
+  "This change would make a goal's saved amount negative": {
+    "en": "This change would make a goal's saved amount negative",
+    "id": "Perubahan ini akan membuat saldo tujuan menjadi negatif"
+  },
+  "Perubahan ini akan membuat saldo tujuan menjadi negatif": {
+    "en": "This change would make a goal's saved amount negative",
+    "id": "Perubahan ini akan membuat saldo tujuan menjadi negatif"
+  },
+  "Use Reconcile balance for another adjustment": {
+    "en": "Use Reconcile balance for another adjustment",
+    "id": "Gunakan Koreksi saldo untuk penyesuaian berikutnya"
+  },
+  "Gunakan Koreksi saldo untuk penyesuaian berikutnya": {
+    "en": "Use Reconcile balance for another adjustment",
+    "id": "Gunakan Koreksi saldo untuk penyesuaian berikutnya"
+  },
+  "A posted bill payment's amount and accounts are fixed. Add a separate correction transaction.": {
+    "en": "A posted bill payment's amount and accounts are fixed. Add a separate correction transaction.",
+    "id": "Nominal dan akun pembayaran tagihan yang tercatat dipertahankan. Tambahkan transaksi koreksi terpisah."
+  },
+  "Nominal dan akun pembayaran tagihan yang tercatat dipertahankan. Tambahkan transaksi koreksi terpisah.": {
+    "en": "A posted bill payment's amount and accounts are fixed. Add a separate correction transaction.",
+    "id": "Nominal dan akun pembayaran tagihan yang tercatat dipertahankan. Tambahkan transaksi koreksi terpisah."
+  },
+  "This transaction has an installment plan. Keep its principal, account and lender unchanged.": {
+    "en": "This transaction has an installment plan. Keep its principal, account and lender unchanged.",
+    "id": "Transaksi ini memiliki rencana cicilan. Pokok, akun, dan pemberi pinjaman harus tetap sama."
+  },
+  "Transaksi ini memiliki rencana cicilan. Pokok, akun, dan pemberi pinjaman harus tetap sama.": {
+    "en": "This transaction has an installment plan. Keep its principal, account and lender unchanged.",
+    "id": "Transaksi ini memiliki rencana cicilan. Pokok, akun, dan pemberi pinjaman harus tetap sama."
+  },
+  "Some principal is in an installment plan. Pay its bill or cancel the unpaid plan before making an extra repayment.": {
+    "en": "Some principal is in an installment plan. Pay its bill or cancel the unpaid plan before making an extra repayment.",
+    "id": "Sebagian pokok sudah masuk rencana cicilan. Bayar tagihannya atau batalkan rencana yang belum dibayar sebelum melunasi tambahan."
+  },
+  "Sebagian pokok sudah masuk rencana cicilan. Bayar tagihannya atau batalkan rencana yang belum dibayar sebelum melunasi tambahan.": {
+    "en": "Some principal is in an installment plan. Pay its bill or cancel the unpaid plan before making an extra repayment.",
+    "id": "Sebagian pokok sudah masuk rencana cicilan. Bayar tagihannya atau batalkan rencana yang belum dibayar sebelum melunasi tambahan."
+  },
+  "Installments require a credit purchase or borrowed loan": {
+    "en": "Installments require a credit purchase or borrowed loan",
+    "id": "Cicilan memerlukan pembelian kredit atau pinjaman yang diterima"
+  },
+  "Cicilan memerlukan pembelian kredit atau pinjaman yang diterima": {
+    "en": "Installments require a credit purchase or borrowed loan",
+    "id": "Cicilan memerlukan pembelian kredit atau pinjaman yang diterima"
+  },
+  "This plan has recorded payments. Open it in Loans to adjust only unpaid installments.": {
+    "en": "This plan has recorded payments. Open it in Loans to adjust only unpaid installments.",
+    "id": "Rencana ini memiliki riwayat pembayaran. Buka di Pinjaman untuk mengubah cicilan yang belum dibayar."
+  },
+  "Rencana ini memiliki riwayat pembayaran. Buka di Pinjaman untuk mengubah cicilan yang belum dibayar.": {
+    "en": "This plan has recorded payments. Open it in Loans to adjust only unpaid installments.",
+    "id": "Rencana ini memiliki riwayat pembayaran. Buka di Pinjaman untuk mengubah cicilan yang belum dibayar."
+  },
+  "Enter an account name": {
+    "en": "Enter an account name",
+    "id": "Masukkan nama akun"
+  },
+  "Masukkan nama akun": {
+    "en": "Enter an account name",
+    "id": "Masukkan nama akun"
+  },
+  "This account name already exists": {
+    "en": "This account name already exists",
+    "id": "Nama akun ini sudah digunakan"
+  },
+  "Nama akun ini sudah digunakan": {
+    "en": "This account name already exists",
+    "id": "Nama akun ini sudah digunakan"
+  },
+  "Interest start must precede posting date": {
+    "en": "Interest start must precede posting date",
+    "id": "Awal periode bunga harus sebelum tanggal pencatatan"
+  },
+  "Awal periode bunga harus sebelum tanggal pencatatan": {
+    "en": "Interest start must precede posting date",
+    "id": "Awal periode bunga harus sebelum tanggal pencatatan"
+  },
+  "This account has linked credit activity. Keep its classification.": {
+    "en": "This account has linked credit activity. Keep its classification.",
+    "id": "Akun ini terhubung dengan aktivitas kredit. Klasifikasinya harus dipertahankan."
+  },
+  "Akun ini terhubung dengan aktivitas kredit. Klasifikasinya harus dipertahankan.": {
+    "en": "This account has linked credit activity. Keep its classification.",
+    "id": "Akun ini terhubung dengan aktivitas kredit. Klasifikasinya harus dipertahankan."
+  },
+  "A savings goal is linked to this account": {
+    "en": "A savings goal is linked to this account",
+    "id": "Ada tujuan tabungan yang terhubung ke akun ini"
+  },
+  "Ada tujuan tabungan yang terhubung ke akun ini": {
+    "en": "A savings goal is linked to this account",
+    "id": "Ada tujuan tabungan yang terhubung ke akun ini"
+  },
+  "New budgets are created when the month starts": {
+    "en": "New budgets are created when the month starts",
+    "id": "Anggaran baru dibuat saat bulan dimulai"
+  },
+  "Anggaran baru dibuat saat bulan dimulai": {
+    "en": "New budgets are created when the month starts",
+    "id": "Anggaran baru dibuat saat bulan dimulai"
+  },
+  "Enter a category and a nonnegative allocation": {
+    "en": "Enter a category and a nonnegative allocation",
+    "id": "Masukkan kategori dan alokasi nol atau lebih"
+  },
+  "Masukkan kategori dan alokasi nol atau lebih": {
+    "en": "Enter a category and a nonnegative allocation",
+    "id": "Masukkan kategori dan alokasi nol atau lebih"
+  },
+  "Choose an existing expense category": {
+    "en": "Choose an existing expense category",
+    "id": "Pilih kategori pengeluaran yang sudah ada"
+  },
+  "Pilih kategori pengeluaran yang sudah ada": {
+    "en": "Choose an existing expense category",
+    "id": "Pilih kategori pengeluaran yang sudah ada"
+  },
+  "This category already has an allocation for this month. Edit that allocation.": {
+    "en": "This category already has an allocation for this month. Edit that allocation.",
+    "id": "Kategori ini sudah memiliki alokasi bulan ini. Edit alokasi tersebut."
+  },
+  "Kategori ini sudah memiliki alokasi bulan ini. Edit alokasi tersebut.": {
+    "en": "This category already has an allocation for this month. Edit that allocation.",
+    "id": "Kategori ini sudah memiliki alokasi bulan ini. Edit alokasi tersebut."
+  },
+  "Choose different categories and a positive amount": {
+    "en": "Choose different categories and a positive amount",
+    "id": "Pilih kategori yang berbeda dan nominal lebih dari nol"
+  },
+  "Pilih kategori yang berbeda dan nominal lebih dari nol": {
+    "en": "Choose different categories and a positive amount",
+    "id": "Pilih kategori yang berbeda dan nominal lebih dari nol"
+  },
+  "Source envelope doesn't have enough available funds": {
+    "en": "Source envelope doesn't have enough available funds",
+    "id": "Dana tersedia pada anggaran sumber tidak mencukupi"
+  },
+  "Dana tersedia pada anggaran sumber tidak mencukupi": {
+    "en": "Source envelope doesn't have enough available funds",
+    "id": "Dana tersedia pada anggaran sumber tidak mencukupi"
+  },
+  "Choose a savings account for this goal": {
+    "en": "Choose a savings account for this goal",
+    "id": "Pilih akun tabungan untuk tujuan ini"
+  },
+  "Pilih akun tabungan untuk tujuan ini": {
+    "en": "Choose a savings account for this goal",
+    "id": "Pilih akun tabungan untuk tujuan ini"
+  },
+  "Enter a name, amount and account": {
+    "en": "Enter a name, amount and account",
+    "id": "Masukkan nama, nominal, dan akun"
+  },
+  "Masukkan nama, nominal, dan akun": {
+    "en": "Enter a name, amount and account",
+    "id": "Masukkan nama, nominal, dan akun"
+  },
+  "Check the recurrence and due day": {
+    "en": "Check the recurrence and due day",
+    "id": "Periksa pengulangan dan tanggal jatuh tempo"
+  },
+  "Periksa pengulangan dan tanggal jatuh tempo": {
+    "en": "Check the recurrence and due day",
+    "id": "Periksa pengulangan dan tanggal jatuh tempo"
+  },
+  "Only the payment account can change on a scheduled installment": {
+    "en": "Only the payment account can change on a scheduled installment",
+    "id": "Hanya akun pembayaran yang dapat diubah pada cicilan terjadwal"
+  },
+  "Hanya akun pembayaran yang dapat diubah pada cicilan terjadwal": {
+    "en": "Only the payment account can change on a scheduled installment",
+    "id": "Hanya akun pembayaran yang dapat diubah pada cicilan terjadwal"
+  },
+  "Similar category exists. Check the list or allow a similar name.": {
+    "en": "Similar category exists. Check the list or allow a similar name.",
+    "id": "Ada kategori dengan nama serupa. Periksa daftar atau izinkan nama serupa."
+  },
+  "Ada kategori dengan nama serupa. Periksa daftar atau izinkan nama serupa.": {
+    "en": "Similar category exists. Check the list or allow a similar name.",
+    "id": "Ada kategori dengan nama serupa. Periksa daftar atau izinkan nama serupa."
+  },
+  "This goal has linked transactions. Remove their goal links before deleting it.": {
+    "en": "This goal has linked transactions. Remove their goal links before deleting it.",
+    "id": "Tujuan ini terhubung dengan transaksi. Lepaskan hubungan tersebut sebelum menghapusnya."
+  },
+  "Tujuan ini terhubung dengan transaksi. Lepaskan hubungan tersebut sebelum menghapusnya.": {
+    "en": "This goal has linked transactions. Remove their goal links before deleting it.",
+    "id": "Tujuan ini terhubung dengan transaksi. Lepaskan hubungan tersebut sebelum menghapusnya."
+  },
+  "This transaction records a bill payment. Open the bill to review it.": {
+    "en": "This transaction records a bill payment. Open the bill to review it.",
+    "id": "Transaksi ini mencatat pembayaran tagihan. Buka tagihannya untuk meninjau."
+  },
+  "Transaksi ini mencatat pembayaran tagihan. Buka tagihannya untuk meninjau.": {
+    "en": "This transaction records a bill payment. Open the bill to review it.",
+    "id": "Transaksi ini mencatat pembayaran tagihan. Buka tagihannya untuk meninjau."
+  },
+  "Payment date cannot be in the future": {
+    "en": "Payment date cannot be in the future",
+    "id": "Tanggal pembayaran tidak boleh di masa mendatang"
+  },
+  "Tanggal pembayaran tidak boleh di masa mendatang": {
+    "en": "Payment date cannot be in the future",
+    "id": "Tanggal pembayaran tidak boleh di masa mendatang"
+  },
+  "Bill changed. Review the updated details.": {
+    "en": "Bill changed. Review the updated details.",
+    "id": "Tagihan berubah. Tinjau rincian terbaru."
+  },
+  "Tagihan berubah. Tinjau rincian terbaru.": {
+    "en": "Bill changed. Review the updated details.",
+    "id": "Tagihan berubah. Tinjau rincian terbaru."
+  },
+  "This occurrence has already been processed": {
+    "en": "This occurrence has already been processed",
+    "id": "Tagihan pada jadwal ini sudah diproses"
+  },
+  "Tagihan pada jadwal ini sudah diproses": {
+    "en": "This occurrence has already been processed",
+    "id": "Tagihan pada jadwal ini sudah diproses"
+  },
+  "Choose an existing payment account": {
+    "en": "Choose an existing payment account",
+    "id": "Pilih akun pembayaran yang sudah ada"
+  },
+  "Pilih akun pembayaran yang sudah ada": {
+    "en": "Choose an existing payment account",
+    "id": "Pilih akun pembayaran yang sudah ada"
+  },
+  "Bill exceeds remaining loan. Review the loan balance first.": {
+    "en": "Bill exceeds remaining loan. Review the loan balance first.",
+    "id": "Tagihan melebihi sisa pinjaman. Tinjau saldo pinjaman terlebih dahulu."
+  },
+  "Tagihan melebihi sisa pinjaman. Tinjau saldo pinjaman terlebih dahulu.": {
+    "en": "Bill exceeds remaining loan. Review the loan balance first.",
+    "id": "Tagihan melebihi sisa pinjaman. Tinjau saldo pinjaman terlebih dahulu."
+  },
+  "Installment principal cannot be skipped. Cancel its unpaid plan to reschedule.": {
+    "en": "Installment principal cannot be skipped. Cancel its unpaid plan to reschedule.",
+    "id": "Pokok cicilan tidak dapat dilewati. Batalkan rencana yang belum dibayar untuk menjadwalkan ulang."
+  },
+  "Pokok cicilan tidak dapat dilewati. Batalkan rencana yang belum dibayar untuk menjadwalkan ulang.": {
+    "en": "Installment principal cannot be skipped. Cancel its unpaid plan to reschedule.",
+    "id": "Pokok cicilan tidak dapat dilewati. Batalkan rencana yang belum dibayar untuk menjadwalkan ulang."
+  },
+  "Payment plan and its linked bills and transactions deleted": {
+    "en": "Payment plan and its linked bills and transactions deleted",
+    "id": "Rencana cicilan beserta tagihan dan transaksi terkait telah dihapus"
+  },
+  "Rencana cicilan beserta tagihan dan transaksi terkait telah dihapus": {
+    "en": "Payment plan and its linked bills and transactions deleted",
+    "id": "Rencana cicilan beserta tagihan dan transaksi terkait telah dihapus"
+  },
+  "Payment plan no longer exists": {
+    "en": "Payment plan no longer exists",
+    "id": "Rencana cicilan sudah tidak tersedia"
+  },
+  "Rencana cicilan sudah tidak tersedia": {
+    "en": "Payment plan no longer exists",
+    "id": "Rencana cicilan sudah tidak tersedia"
+  },
+  "Cannot open model": {
+    "en": "Cannot open model",
+    "id": "Model tidak dapat dibuka"
+  },
+  "Model tidak dapat dibuka": {
+    "en": "Cannot open model",
+    "id": "Model tidak dapat dibuka"
+  },
+  "Answer too long. Ask a shorter question.": {
+    "en": "Answer too long. Ask a shorter question.",
+    "id": "Jawaban terlalu panjang. Coba pertanyaan yang lebih singkat."
+  },
+  "Jawaban terlalu panjang. Coba pertanyaan yang lebih singkat.": {
+    "en": "Answer too long. Ask a shorter question.",
+    "id": "Jawaban terlalu panjang. Coba pertanyaan yang lebih singkat."
+  },
+  "Model already installed": {
+    "en": "Model already installed",
+    "id": "Model sudah terpasang"
+  },
+  "Model sudah terpasang": {
+    "en": "Model already installed",
+    "id": "Model sudah terpasang"
+  },
+  "Download already in progress": {
+    "en": "Download already in progress",
+    "id": "Unduhan masih berlangsung"
+  },
+  "Unduhan masih berlangsung": {
+    "en": "Download already in progress",
+    "id": "Unduhan masih berlangsung"
+  },
+  "Could not install model": {
+    "en": "Could not install model",
+    "id": "Model tidak dapat dipasang"
+  },
+  "Model tidak dapat dipasang": {
+    "en": "Could not install model",
+    "id": "Model tidak dapat dipasang"
+  },
+  "Wrong model size": {
+    "en": "Wrong model size",
+    "id": "Ukuran model tidak sesuai"
+  },
+  "Ukuran model tidak sesuai": {
+    "en": "Wrong model size",
+    "id": "Ukuran model tidak sesuai"
+  },
+  "Wrong model checksum": {
+    "en": "Wrong model checksum",
+    "id": "Hasil verifikasi model tidak sesuai"
+  },
+  "Hasil verifikasi model tidak sesuai": {
+    "en": "Wrong model checksum",
+    "id": "Hasil verifikasi model tidak sesuai"
+  },
+  "Wait for the current AI task": {
+    "en": "Wait for the current AI task",
+    "id": "Tunggu proses AI yang sedang berjalan"
+  },
+  "Tunggu proses AI yang sedang berlangsung": {
+    "en": "Wait for the current AI task",
+    "id": "Tunggu proses AI yang sedang berlangsung"
+  },
+  "Cancel download first": {
+    "en": "Cancel download first",
+    "id": "Batalkan unduhan terlebih dahulu"
+  },
+  "Batalkan unduhan terlebih dahulu": {
+    "en": "Cancel download first",
+    "id": "Batalkan unduhan terlebih dahulu"
+  },
+  "Wrong model file": {
+    "en": "Wrong model file",
+    "id": "Berkas model tidak sesuai"
+  },
+  "Berkas model tidak sesuai": {
+    "en": "Wrong model file",
+    "id": "Berkas model tidak sesuai"
+  },
+  "Couldn't transcribe clearly. Try a shorter recording.": {
+    "en": "Couldn't transcribe clearly. Try a shorter recording.",
+    "id": "Ucapan belum terbaca jelas. Coba rekaman yang lebih singkat."
+  },
+  "Ucapan belum terbaca jelas. Coba rekaman yang lebih singkat.": {
+    "en": "Couldn't transcribe clearly. Try a shorter recording.",
+    "id": "Ucapan belum terbaca jelas. Coba rekaman yang lebih singkat."
+  },
+  "Amount too large to migrate safely": {
+    "en": "Amount too large to migrate safely",
+    "id": "Nominal terlalu besar untuk dimigrasikan dengan aman"
+  },
+  "Nominal terlalu besar untuk dimigrasikan dengan aman": {
+    "en": "Amount too large to migrate safely",
+    "id": "Nominal terlalu besar untuk dimigrasikan dengan aman"
+  },
+  "This schedule changed. Reopen it before editing.": {
+    "en": "This schedule changed. Reopen it before editing.",
+    "id": "Jadwal berubah. Buka kembali sebelum mengedit."
+  },
+  "Jadwal berubah. Buka kembali sebelum mengedit.": {
+    "en": "This schedule changed. Reopen it before editing.",
+    "id": "Jadwal berubah. Buka kembali sebelum mengedit."
+  },
+  "This plan has paid history. Edit its unpaid payments individually.": {
+    "en": "This plan has paid history. Edit its unpaid payments individually.",
+    "id": "Rencana ini memiliki riwayat pembayaran. Edit pembayaran yang belum lunas satu per satu."
+  },
+  "Rencana ini memiliki riwayat pembayaran. Edit pembayaran yang belum lunas satu per satu.": {
+    "en": "This plan has paid history. Edit its unpaid payments individually.",
+    "id": "Rencana ini memiliki riwayat pembayaran. Edit pembayaran yang belum lunas satu per satu."
+  },
+  "Choose a payment account": {
+    "en": "Choose a payment account",
+    "id": "Pilih akun pembayaran"
+  },
+  "Pilih akun pembayaran": {
+    "en": "Choose a payment account",
+    "id": "Pilih akun pembayaran"
+  },
+  "Payments changed. Reopen the plan.": {
+    "en": "Payments changed. Reopen the plan.",
+    "id": "Pembayaran berubah. Buka kembali rencananya."
+  },
+  "Pembayaran berubah. Buka kembali rencananya.": {
+    "en": "Payments changed. Reopen the plan.",
+    "id": "Pembayaran berubah. Buka kembali rencananya."
+  },
+  "Payment details changed. Reopen the plan.": {
+    "en": "Payment details changed. Reopen the plan.",
+    "id": "Rincian pembayaran berubah. Buka kembali rencananya."
+  },
+  "Rincian pembayaran berubah. Buka kembali rencananya.": {
+    "en": "Payment details changed. Reopen the plan.",
+    "id": "Rincian pembayaran berubah. Buka kembali rencananya."
+  },
+  "Plan changed. Reopen it.": {
+    "en": "Plan changed. Reopen it.",
+    "id": "Rencana berubah. Buka kembali rencananya."
+  },
+  "Rencana berubah. Buka kembali rencananya.": {
+    "en": "Plan changed. Reopen it.",
+    "id": "Rencana berubah. Buka kembali rencananya."
+  },
+  "Couldn't unlock backup. Check the password and file.": {
+    "en": "Couldn't unlock backup. Check the password and file.",
+    "id": "Cadangan tidak dapat dibuka. Periksa kata sandi dan berkasnya."
+  },
+  "Cadangan tidak dapat dibuka. Periksa kata sandi dan berkasnya.": {
+    "en": "Couldn't unlock backup. Check the password and file.",
+    "id": "Cadangan tidak dapat dibuka. Periksa kata sandi dan berkasnya."
+  },
+  "File exceeds the supported size limit": {
+    "en": "File exceeds the supported size limit",
+    "id": "Berkas melebihi batas ukuran yang didukung"
+  },
+  "Berkas melebihi batas ukuran yang didukung": {
+    "en": "File exceeds the supported size limit",
+    "id": "Berkas melebihi batas ukuran yang didukung"
+  },
+  "Use a backup password with at least 10 characters": {
+    "en": "Use a backup password with at least 10 characters",
+    "id": "Gunakan kata sandi cadangan dengan minimal 10 karakter"
+  },
+  "Gunakan kata sandi cadangan dengan minimal 10 karakter": {
+    "en": "Use a backup password with at least 10 characters",
+    "id": "Gunakan kata sandi cadangan dengan minimal 10 karakter"
+  },
+  "This isn't a supported arq. / Ledger backup": {
+    "en": "This isn't a supported arq. / Ledger backup",
+    "id": "Berkas ini bukan cadangan arq. / Ledger yang didukung"
+  },
+  "Berkas ini bukan cadangan arq. / Ledger yang didukung": {
+    "en": "This isn't a supported arq. / Ledger backup",
+    "id": "Berkas ini bukan cadangan arq. / Ledger yang didukung"
+  },
+  "Unsupported backup version or currency": {
+    "en": "Unsupported backup version or currency",
+    "id": "Versi cadangan atau mata uang tidak didukung"
+  },
+  "Versi cadangan atau mata uang tidak didukung": {
+    "en": "Unsupported backup version or currency",
+    "id": "Versi cadangan atau mata uang tidak didukung"
+  },
+  "Backup contains duplicate category allocations for the same month": {
+    "en": "Backup contains duplicate category allocations for the same month",
+    "id": "Cadangan berisi alokasi kategori ganda untuk bulan yang sama"
+  },
+  "Cadangan berisi alokasi kategori ganda untuk bulan yang sama": {
+    "en": "Backup contains duplicate category allocations for the same month",
+    "id": "Cadangan berisi alokasi kategori ganda untuk bulan yang sama"
+  },
+  "CSV is too large (maximum 5 MB)": {
+    "en": "CSV is too large (maximum 5 MB)",
+    "id": "CSV terlalu besar, maksimal 5 MB"
+  },
+  "CSV terlalu besar, maksimal 5 MB": {
+    "en": "CSV is too large (maximum 5 MB)",
+    "id": "CSV terlalu besar, maksimal 5 MB"
+  },
+  "Unclosed quoted CSV field": {
+    "en": "Unclosed quoted CSV field",
+    "id": "Tanda kutip pada kolom CSV belum ditutup"
+  },
+  "Tanda kutip pada kolom CSV belum ditutup": {
+    "en": "Unclosed quoted CSV field",
+    "id": "Tanda kutip pada kolom CSV belum ditutup"
+  },
+  "Schedule not found": {
+    "en": "Schedule not found",
+    "id": "Jadwal tidak ditemukan"
+  },
+  "Jadwal tidak ditemukan": {
+    "en": "Schedule not found",
+    "id": "Jadwal tidak ditemukan"
+  },
+  "Paid bill amounts are preserved. Edit an upcoming bill to change the price.": {
+    "en": "Paid bill amounts are preserved. Edit an upcoming bill to change the price.",
+    "id": "Nominal tagihan yang sudah dibayar dipertahankan. Edit tagihan mendatang untuk mengubah harga."
+  },
+  "Nominal tagihan yang sudah dibayar dipertahankan. Edit tagihan mendatang untuk mengubah harga.": {
+    "en": "Paid bill amounts are preserved. Edit an upcoming bill to change the price.",
+    "id": "Nominal tagihan yang sudah dibayar dipertahankan. Edit tagihan mendatang untuk mengubah harga."
+  },
+  "Manage linked credit bills from Loans": {
+    "en": "Manage linked credit bills from Loans",
+    "id": "Kelola tagihan kredit terkait melalui Pinjaman"
+  },
+  "Kelola tagihan kredit terkait melalui Pinjaman": {
+    "en": "Manage linked credit bills from Loans",
+    "id": "Kelola tagihan kredit terkait melalui Pinjaman"
+  },
+  "Paid history is preserved": {
+    "en": "Paid history is preserved",
+    "id": "Riwayat pembayaran dipertahankan"
+  },
+  "Riwayat pembayaran dipertahankan": {
+    "en": "Paid history is preserved",
+    "id": "Riwayat pembayaran dipertahankan"
+  },
+  "This request was already saved with different details.": {
+    "en": "This request was already saved with different details.",
+    "id": "Permintaan ini sudah disimpan dengan rincian yang berbeda."
+  },
+  "Permintaan ini sudah disimpan dengan rincian yang berbeda.": {
+    "en": "This request was already saved with different details.",
+    "id": "Permintaan ini sudah disimpan dengan rincian yang berbeda."
+  },
+  "Reward no longer exists": {
+    "en": "Reward no longer exists",
+    "id": "Cashback sudah tidak tersedia"
+  },
+  "Cashback sudah tidak tersedia": {
+    "en": "Reward no longer exists",
+    "id": "Cashback sudah tidak tersedia"
+  },
+  "Reward changed or already received": {
+    "en": "Reward changed or already received",
+    "id": "Cashback berubah atau sudah diterima"
+  },
+  "Cashback berubah atau sudah diterima": {
+    "en": "Reward changed or already received",
+    "id": "Cashback berubah atau sudah diterima"
+  },
+  "Purchase no longer exists": {
+    "en": "Purchase no longer exists",
+    "id": "Pembelian sudah tidak tersedia"
+  },
+  "Pembelian sudah tidak tersedia": {
+    "en": "Purchase no longer exists",
+    "id": "Pembelian sudah tidak tersedia"
+  },
+  "Choose the bank or wallet that received the cashback": {
+    "en": "Choose the bank or wallet that received the cashback",
+    "id": "Pilih bank atau dompet digital yang menerima cashback"
+  },
+  "Pilih bank atau dompet digital yang menerima cashback": {
+    "en": "Choose the bank or wallet that received the cashback",
+    "id": "Pilih bank atau dompet digital yang menerima cashback"
+  },
+  "Cashback is pending until it has arrived": {
+    "en": "Cashback is pending until it has arrived",
+    "id": "Cashback tetap tertunda sampai benar-benar diterima"
+  },
+  "Cashback tetap tertunda sampai benar-benar diterima": {
+    "en": "Cashback is pending until it has arrived",
+    "id": "Cashback tetap tertunda sampai benar-benar diterima"
+  },
+  "Cashback already recorded": {
+    "en": "Cashback already recorded",
+    "id": "Cashback sudah dicatat"
+  },
+  "Cashback sudah dicatat": {
+    "en": "Cashback already recorded",
+    "id": "Cashback sudah dicatat"
+  },
+  "Choose a non-credit payment account": {
+    "en": "Choose a non-credit payment account",
+    "id": "Pilih akun pembayaran selain kredit"
+  },
+  "Pilih akun pembayaran selain kredit": {
+    "en": "Choose a non-credit payment account",
+    "id": "Pilih akun pembayaran selain kredit"
+  },
+  "Choose a lender": {
+    "en": "Choose a lender",
+    "id": "Pilih pemberi pinjaman"
+  },
+  "Pilih pemberi pinjaman": {
+    "en": "Choose a lender",
+    "id": "Pilih pemberi pinjaman"
+  },
+  "Plan principal exceeds the debt not already assigned to installments": {
+    "en": "Plan principal exceeds the debt not already assigned to installments",
+    "id": "Pokok rencana melebihi pinjaman yang belum masuk cicilan"
+  },
+  "Pokok rencana melebihi pinjaman yang belum masuk cicilan": {
+    "en": "Plan principal exceeds the debt not already assigned to installments",
+    "id": "Pokok rencana melebihi pinjaman yang belum masuk cicilan"
+  },
+  "Outstanding principal changed. Review the plan before paying.": {
+    "en": "Outstanding principal changed. Review the plan before paying.",
+    "id": "Sisa pokok berubah. Tinjau rencana sebelum membayar."
+  },
+  "Sisa pokok berubah. Tinjau rencana sebelum membayar.": {
+    "en": "Outstanding principal changed. Review the plan before paying.",
+    "id": "Sisa pokok berubah. Tinjau rencana sebelum membayar."
+  },
+  "CSV needs a header and at least one row": {
+    "en": "CSV needs a header and at least one row",
+    "id": "CSV memerlukan judul kolom dan minimal satu baris data"
+  },
+  "CSV memerlukan judul kolom dan minimal satu baris data": {
+    "en": "CSV needs a header and at least one row",
+    "id": "CSV memerlukan judul kolom dan minimal satu baris data"
+  },
+  "Only Expense and Income can be imported here. Transfers and principal movements need manual review.": {
+    "en": "Only Expense and Income can be imported here. Transfers and principal movements need manual review.",
+    "id": "Hanya Pengeluaran dan Pemasukan yang dapat diimpor di sini. Transfer dan perpindahan pokok memerlukan review manual."
+  },
+  "Hanya Pengeluaran dan Pemasukan yang dapat diimpor di sini. Transfer dan perpindahan pokok memerlukan review manual.": {
+    "en": "Only Expense and Income can be imported here. Transfers and principal movements need manual review.",
+    "id": "Hanya Pengeluaran dan Pemasukan yang dapat diimpor di sini. Transfer dan perpindahan pokok memerlukan review manual."
+  },
+  "Ledger changed: preview this import again": {
+    "en": "Ledger changed: preview this import again",
+    "id": "Catatan berubah. Tinjau kembali pratinjau impor ini"
+  },
+  "Catatan berubah. Tinjau kembali pratinjau impor ini": {
+    "en": "Ledger changed: preview this import again",
+    "id": "Catatan berubah. Tinjau kembali pratinjau impor ini"
+  },
+  "Cannot read this file": {
+    "en": "Cannot read this file",
+    "id": "Berkas ini tidak dapat dibaca"
+  },
+  "Berkas ini tidak dapat dibaca": {
+    "en": "Cannot read this file",
+    "id": "Berkas ini tidak dapat dibaca"
+  },
+  "Choose CSV, TSV, XLSX, PDF or a receipt image": {
+    "en": "Choose CSV, TSV, XLSX, PDF or a receipt image",
+    "id": "Pilih CSV, TSV, XLSX, PDF, atau gambar struk"
+  },
+  "Pilih CSV, TSV, XLSX, PDF, atau gambar struk": {
+    "en": "Choose CSV, TSV, XLSX, PDF or a receipt image",
+    "id": "Pilih CSV, TSV, XLSX, PDF, atau gambar struk"
+  },
+  "Cannot open PDF": {
+    "en": "Cannot open PDF",
+    "id": "PDF tidak dapat dibuka"
+  },
+  "PDF tidak dapat dibuka": {
+    "en": "Cannot open PDF",
+    "id": "PDF tidak dapat dibuka"
+  },
+  "Convert workbook dates to ISO yyyy-MM-dd before importing": {
+    "en": "Convert workbook dates to ISO yyyy-MM-dd before importing",
+    "id": "Ubah tanggal lembar kerja ke format yyyy-MM-dd sebelum mengimpor"
+  },
+  "Ubah tanggal lembar kerja ke format yyyy-MM-dd sebelum mengimpor": {
+    "en": "Convert workbook dates to ISO yyyy-MM-dd before importing",
+    "id": "Ubah tanggal lembar kerja ke format yyyy-MM-dd sebelum mengimpor"
+  },
+  "Import up to 40 pages at a time": {
+    "en": "Import up to 40 pages at a time",
+    "id": "Impor maksimal 40 halaman sekaligus"
+  },
+  "Impor maksimal 40 halaman sekaligus": {
+    "en": "Import up to 40 pages at a time",
+    "id": "Impor maksimal 40 halaman sekaligus"
+  },
+  "Use at most 12 scanned pages per import": {
+    "en": "Use at most 12 scanned pages per import",
+    "id": "Gunakan maksimal 12 halaman pindai per impor"
+  },
+  "Gunakan maksimal 12 halaman pindai per impor": {
+    "en": "Use at most 12 scanned pages per import",
+    "id": "Gunakan maksimal 12 halaman pindai per impor"
+  },
+  "Workbook is too complex": {
+    "en": "Workbook is too complex",
+    "id": "Lembar kerja terlalu kompleks"
+  },
+  "Lembar kerja terlalu kompleks": {
+    "en": "Workbook is too complex",
+    "id": "Lembar kerja terlalu kompleks"
+  },
+  "Workbook is too large": {
+    "en": "Workbook is too large",
+    "id": "Lembar kerja terlalu besar"
+  },
+  "Lembar kerja terlalu besar": {
+    "en": "Workbook is too large",
+    "id": "Lembar kerja terlalu besar"
+  },
+  "Use a smaller workbook": {
+    "en": "Use a smaller workbook",
+    "id": "Gunakan lembar kerja yang lebih kecil"
+  },
+  "Gunakan lembar kerja yang lebih kecil": {
+    "en": "Use a smaller workbook",
+    "id": "Gunakan lembar kerja yang lebih kecil"
+  },
+  "Use a compact table": {
+    "en": "Use a compact table",
+    "id": "Gunakan tabel yang lebih ringkas"
+  },
+  "Gunakan tabel yang lebih ringkas": {
+    "en": "Use a compact table",
+    "id": "Gunakan tabel yang lebih ringkas"
+  },
+  "Formula has no saved value. Recalculate and save the workbook, or export CSV.": {
+    "en": "Formula has no saved value. Recalculate and save the workbook, or export CSV.",
+    "id": "Rumus belum memiliki hasil tersimpan. Hitung ulang dan simpan lembar kerja, atau ekspor sebagai CSV."
+  },
+  "Rumus belum memiliki hasil tersimpan. Hitung ulang dan simpan lembar kerja, atau ekspor sebagai CSV.": {
+    "en": "Formula has no saved value. Recalculate and save the workbook, or export CSV.",
+    "id": "Rumus belum memiliki hasil tersimpan. Hitung ulang dan simpan lembar kerja, atau ekspor sebagai CSV."
+  },
+  "A header and at least one row are required": {
+    "en": "A header and at least one row are required",
+    "id": "Diperlukan judul kolom dan minimal satu baris data"
+  },
+  "Diperlukan judul kolom dan minimal satu baris data": {
+    "en": "A header and at least one row are required",
+    "id": "Diperlukan judul kolom dan minimal satu baris data"
+  },
+  "Import up to 1,000 rows at a time": {
+    "en": "Import up to 1,000 rows at a time",
+    "id": "Impor maksimal 1.000 baris sekaligus"
+  },
+  "Impor maksimal 1.000 baris sekaligus": {
+    "en": "Import up to 1,000 rows at a time",
+    "id": "Impor maksimal 1.000 baris sekaligus"
+  },
+  "Enable imports in Local AI settings": {
+    "en": "Enable imports in Local AI settings",
+    "id": "Aktifkan impor di pengaturan AI Lokal"
+  },
+  "Aktifkan impor di pengaturan AI Lokal": {
+    "en": "Enable imports in Local AI settings",
+    "id": "Aktifkan impor di pengaturan AI Lokal"
+  },
+  "Unsupported conversation context": {
+    "en": "Unsupported conversation context",
+    "id": "Konteks percakapan tidak didukung"
+  },
+  "Konteks percakapan tidak didukung": {
+    "en": "Unsupported conversation context",
+    "id": "Konteks percakapan tidak didukung"
+  },
+  "Draft belongs to a different conversation": {
+    "en": "Draft belongs to a different conversation",
+    "id": "Draft berasal dari percakapan lain"
+  },
+  "Draft berasal dari percakapan lain": {
+    "en": "Draft belongs to a different conversation",
+    "id": "Draft berasal dari percakapan lain"
+  },
+  "Statement changed. Review the updated total.": {
+    "en": "Statement changed. Review the updated total.",
+    "id": "Tagihan rekening berubah. Tinjau total terbaru."
+  },
+  "Tagihan rekening berubah. Tinjau total terbaru.": {
+    "en": "Statement changed. Review the updated total.",
+    "id": "Tagihan rekening berubah. Tinjau total terbaru."
+  },
+  "Record unassigned opening-balance payments individually.": {
+    "en": "Record unassigned opening-balance payments individually.",
+    "id": "Catat pembayaran saldo awal yang belum dialokasikan satu per satu."
+  },
+  "Catat pembayaran saldo awal yang belum dialokasikan satu per satu.": {
+    "en": "Record unassigned opening-balance payments individually.",
+    "id": "Catat pembayaran saldo awal yang belum dialokasikan satu per satu."
+  },
+  "Pasang model AI dulu untuk membaca foto.": {
+    "en": "Install an AI model to read this image.",
+    "id": "Pasang model AI dulu untuk membaca foto."
+  },
+  "Install an AI model to read this image.": {
+    "en": "Install an AI model to read this image.",
+    "id": "Pasang model AI dulu untuk membaca foto."
+  },
+  "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia.": {
+    "en": "Install an AI model to use Ask arq.; manual entry remains available.",
+    "id": "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia."
+  },
+  "Install an AI model to use Ask arq.; manual entry remains available.": {
+    "en": "Install an AI model to use Ask arq.; manual entry remains available.",
+    "id": "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia."
+  },
+  "Bagian mana yang ingin kamu bantu bereskan?": {
+    "en": "What would you like help with?",
+    "id": "Bagian mana yang ingin kamu bantu bereskan?"
+  },
+  "What would you like help with?": {
+    "en": "What would you like help with?",
+    "id": "Bagian mana yang ingin kamu bantu bereskan?"
+  },
+  "Jawaban tidak terstruktur": {
+    "en": "The response format could not be read",
+    "id": "Jawaban tidak terstruktur"
+  },
+  "The response format could not be read": {
+    "en": "The response format could not be read",
+    "id": "Jawaban tidak terstruktur"
+  },
+  "Rekomendasi diterapkan": {
+    "en": "Recommendation applied",
+    "id": "Rekomendasi diterapkan"
+  },
+  "Recommendation applied": {
+    "en": "Recommendation applied",
+    "id": "Rekomendasi diterapkan"
+  },
+  "Tidak bisa membuka file": {
+    "en": "Cannot open this file",
+    "id": "Tidak bisa membuka file"
+  },
+  "Cannot open this file": {
+    "en": "Cannot open this file",
+    "id": "Tidak bisa membuka file"
+  },
+  "Log jawaban terlalu besar": {
+    "en": "The response log is too large",
+    "id": "Log jawaban terlalu besar"
+  },
+  "The response log is too large": {
+    "en": "The response log is too large",
+    "id": "Log jawaban terlalu besar"
+  },
+  "Log lama tidak bisa dibersihkan": {
+    "en": "Older logs could not be cleared",
+    "id": "Log lama tidak bisa dibersihkan"
+  },
+  "Older logs could not be cleared": {
+    "en": "Older logs could not be cleared",
+    "id": "Log lama tidak bisa dibersihkan"
+  },
+  "Log tidak bisa dihapus": {
+    "en": "The log could not be deleted",
+    "id": "Log tidak bisa dihapus"
+  },
+  "The log could not be deleted": {
+    "en": "The log could not be deleted",
+    "id": "Log tidak bisa dihapus"
+  },
+  "Pengaturan AI disimpan": {
+    "en": "AI settings saved",
+    "id": "Pengaturan AI disimpan"
+  },
+  "AI settings saved": {
+    "en": "AI settings saved",
+    "id": "Pengaturan AI disimpan"
+  },
+  "Periksa rentang pengaturan model.": {
+    "en": "Check the model setting ranges.",
+    "id": "Periksa rentang pengaturan model."
+  },
+  "Check the model setting ranges.": {
+    "en": "Check the model setting ranges.",
+    "id": "Periksa rentang pengaturan model."
+  },
+  "Tunggu proses AI yang sedang berjalan": {
+    "en": "Wait for the current AI task",
+    "id": "Tunggu proses AI yang sedang berjalan"
+  },
+  "Penilaian belum tersimpan. Coba lagi.": {
+    "en": "Feedback was not saved. Try again.",
+    "id": "Penilaian belum tersimpan. Coba lagi."
+  },
+  "Feedback was not saved. Try again.": {
+    "en": "Feedback was not saved. Try again.",
+    "id": "Penilaian belum tersimpan. Coba lagi."
+  },
+  "Catatan feedback belum tersimpan. Coba lagi.": {
+    "en": "The feedback note was not saved. Try again.",
+    "id": "Catatan feedback belum tersimpan. Coba lagi."
+  },
+  "The feedback note was not saved. Try again.": {
+    "en": "The feedback note was not saved. Try again.",
+    "id": "Catatan feedback belum tersimpan. Coba lagi."
+  },
+  "Log AI dihapus": {
+    "en": "AI log deleted",
+    "id": "Log AI dihapus"
+  },
+  "AI log deleted": {
+    "en": "AI log deleted",
+    "id": "Log AI dihapus"
+  },
+  "Log belum bisa dihapus": {
+    "en": "The log could not be deleted yet",
+    "id": "Log belum bisa dihapus"
+  },
+  "The log could not be deleted yet": {
+    "en": "The log could not be deleted yet",
+    "id": "Log belum bisa dihapus"
+  },
+  "Log AI belum tersimpan. Periksa ruang penyimpanan.": {
+    "en": "The AI log was not saved. Check available storage.",
+    "id": "Log AI belum tersimpan. Periksa ruang penyimpanan."
+  },
+  "The AI log was not saved. Check available storage.": {
+    "en": "The AI log was not saved. Check available storage.",
+    "id": "Log AI belum tersimpan. Periksa ruang penyimpanan."
+  },
+  "AI belum menyelesaikan pesan ini. Catatanmu belum diubah.": {
+    "en": "AI could not complete this message. Your records were not changed.",
+    "id": "AI belum menyelesaikan pesan ini. Catatanmu belum diubah."
+  },
+  "AI could not complete this message. Your records were not changed.": {
+    "en": "AI could not complete this message. Your records were not changed.",
+    "id": "AI belum menyelesaikan pesan ini. Catatanmu belum diubah."
+  },
+  "Tunggu proses model selesai dulu": {
+    "en": "Wait for the model task to finish",
+    "id": "Tunggu proses model selesai dulu"
+  },
+  "Wait for the model task to finish": {
+    "en": "Wait for the model task to finish",
+    "id": "Tunggu proses model selesai dulu"
+  },
+  "HP sedang panas. Tunggu sebentar sebelum memakai AI.": {
+    "en": "Your phone is warm. Let it cool before using AI.",
+    "id": "HP sedang panas. Tunggu sebentar sebelum memakai AI."
+  },
+  "Your phone is warm. Let it cool before using AI.": {
+    "en": "Your phone is warm. Let it cool before using AI.",
+    "id": "HP sedang panas. Tunggu sebentar sebelum memakai AI."
+  },
+  "Coba satu pertanyaan dulu, ya.": {
+    "en": "Try one question at a time.",
+    "id": "Coba satu pertanyaan dulu, ya."
+  },
+  "Try one question at a time.": {
+    "en": "Try one question at a time.",
+    "id": "Coba satu pertanyaan dulu, ya."
+  },
+  "Use 1–120 payments with at least Rp.0,01 principal per payment": {
+    "en": "Use 1–120 payments with at least Rp.0,01 principal per payment",
+    "id": "Gunakan 1–120 pembayaran dengan pokok minimal Rp0,01 per pembayaran"
+  },
+  "Gunakan 1–120 pembayaran dengan pokok minimal Rp0,01 per pembayaran": {
+    "en": "Use 1–120 payments with at least Rp.0,01 principal per payment",
+    "id": "Gunakan 1–120 pembayaran dengan pokok minimal Rp0,01 per pembayaran"
+  },
+  "Use 1–120 schedule rows": {
+    "en": "Use 1–120 schedule rows",
+    "id": "Gunakan 1–120 baris jadwal"
+  },
+  "Gunakan 1–120 baris jadwal": {
+    "en": "Use 1–120 schedule rows",
+    "id": "Gunakan 1–120 baris jadwal"
+  },
+  "Use 1–120 months and at least one rupiah of principal per month": {
+    "en": "Use 1–120 months and at least one rupiah of principal per month",
+    "id": "Gunakan 1–120 bulan dengan pokok minimal satu rupiah per bulan"
+  },
+  "Gunakan 1–120 bulan dengan pokok minimal satu rupiah per bulan": {
+    "en": "Use 1–120 months and at least one rupiah of principal per month",
+    "id": "Gunakan 1–120 bulan dengan pokok minimal satu rupiah per bulan"
+  },
+  "Choose a due date": {
+    "en": "Choose a due date",
+    "id": "Pilih tanggal jatuh tempo"
+  },
+  "Pilih tanggal jatuh tempo": {
+    "en": "Choose a due date",
+    "id": "Pilih tanggal jatuh tempo"
+  },
+  "This merchant rule already exists": {
+    "en": "This merchant rule already exists",
+    "id": "Aturan merchant ini sudah ada"
+  },
+  "Aturan merchant ini sudah ada": {
+    "en": "This merchant rule already exists",
+    "id": "Aturan merchant ini sudah ada"
+  },
+  "Backup contains duplicate or missing record IDs": {
+    "en": "Backup contains duplicate or missing record IDs",
+    "id": "Cadangan berisi ID catatan yang duplikat atau kosong"
+  },
+  "Cadangan berisi ID catatan yang duplikat atau kosong": {
+    "en": "Backup contains duplicate or missing record IDs",
+    "id": "Cadangan berisi ID catatan yang duplikat atau kosong"
   }
 }

@@ -23,6 +23,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     private val aiSessionMutex=Mutex()
     val aiSessions=MutableStateFlow<List<ChatSession>>(emptyList())
     val aiChat=MutableStateFlow(if(aiUxV2)emptyList()else AiChatJournal.read(app))
+    val aiTranscriptDraft=MutableStateFlow<String?>(null)
     private suspend fun persistChat() {
         val id=aiSessionId;val rows=aiChat.value
         val context=ActiveTaskContext(lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()&&it.requestId !in aiAppliedDrafts.value}?.requestId)
@@ -41,6 +42,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         val history=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).load()}}
         val selected=history.firstOrNull {it.id==resume}
         aiSessionId=selected?.id?:uid();aiChat.value=selected?.messages?:emptyList()
+        aiTranscriptDraft.value=null
         aiConversation.clear();aiLastEntryId="";aiRequestError.value=""
         aiChat.value.forEach {row->if(row.role=="You")aiConversation.detectLanguage(row.text,UiCopy.language);aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {"\nUNSAVED REVIEW DRAFT: "+com.google.gson.Gson().toJson(it)}.orEmpty())))}
         selected?.let {session->withContext(Dispatchers.IO){SqlChatSessions(getApplication(),db).context(session.id)}?.let {context->aiConversation.restore(context);aiLastEntryId=context.lastSavedEntryId}}
@@ -157,6 +159,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     var lastDeleted:Entry?=null
     init {
         UiCopy.initialize(app)
+        viewModelScope.launch {db.agentState().commitKeys().collect {keys->aiAppliedDrafts.value=keys.toSet()}}
         DisplayMoney.decimals=prefs.getBoolean("moneyDecimals",true)
         viewModelScope.launch {
             aiFeedbackMutex.withLock {runCatching {aiFeedback.value=withContext(Dispatchers.IO){AiFeedbackLog.summary(getApplication())}}}
@@ -260,11 +263,12 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         if(chatProposal==null)save(normalized,allowDuplicate,installment,pendingCashback,rememberCategory,grant,onDone)
         else run {persistChat();save(normalized,allowDuplicate,installment,pendingCashback,rememberCategory,grant,onDone)}
     }
-    fun save(account:Account,onDone:()->Unit={})=run { require(account.name.isNotBlank()) { "Enter an account name" }; require(accounts.value.none { it.id!=account.id && it.name.equals(account.name,true) }) { "This account name already exists" }; require(account.opening in -Money.MAX..Money.MAX)
+    private suspend fun putAccount(account:Account) { require(account.name.isNotBlank()) { "Enter an account name" }; require(accounts.value.none { it.id!=account.id && it.name.equals(account.name,true) }) { "This account name already exists" }; require(account.opening in -Money.MAX..Money.MAX)
         require(listOf(account.monthlyInterest,account.adminFee,account.cardFee).all {it in 0..Money.MAX} && account.interestTaxBps in 0..10000)
         if(account.interestMode=="Daily annual"){CreditEngine.rate(account.annualRate);require(LocalDate.parse(account.interestStart)<LocalDate.parse(account.nextPosting)){"Interest start must precede posting date"}}
         if(account.monthlyEnabled){require(account.type in listOf("Bank","E-wallet","Savings"));LocalDate.parse(account.nextPosting);require(account.postingDay in 1..31)}
         db.withTransaction {
+            require(dao.currentAccounts().none {it.id!=account.id&&it.name.equals(account.name,true)}) {"This account name already exists"}
             val old=dao.allAccounts().firstOrNull {it.id==account.id}
             if(old!=null) {
                 require(old.opening==account.opening) {"Use Reconcile balance to correct an existing balance"}
@@ -272,12 +276,17 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 if(account.type!="Savings")require(dao.currentGoals().none {it.account==old.id}) {"A savings goal is linked to this account"}
             }
             dao.put(account);syncCreditBills(setOf(account.id))
-        };ScheduledFinance.postDue(db); onDone() }
-    fun save(budget:Budget,onDone:()->Unit={})=run {
+        };ScheduledFinance.postDue(db) }
+    fun save(account:Account,onDone:()->Unit={})=run {putAccount(account);onDone()}
+    fun saveReviewed(account:Account,requestId:String,onDone:()->Unit={})=run {
+        ReviewedMutation.commit(db,requestId,"account",account.id,account){putAccount(account)};onDone()
+    }
+    private suspend fun putBudget(budget:Budget) {
         require(YearMonth.parse(budget.month)<=YearMonth.now()){ "New budgets are created when the month starts" };require(budget.amount in 0..Money.MAX && budget.category.isNotBlank()) { "Enter a category and a nonnegative allocation" }
         YearMonth.parse(budget.month)
         db.withTransaction {
             val before=dao.currentBudgets()
+            require(dao.currentCategories().any {!it.archived&&it.group=="Expense"&&it.name==Taxonomy.canonical(budget.category)}){"Choose an existing expense category"}
             require(before.none {it.id!=budget.id && Taxonomy.canonical(it.category)==Taxonomy.canonical(budget.category) && it.month==budget.month}) { "This category already has an allocation for this month. Edit that allocation." }
             val after=before.filter {it.id!=budget.id}+budget
             if(envelope.value) {
@@ -287,7 +296,11 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 require(next>=0 || next>=previous) { "Not enough unassigned cash. Available: ${Money.format(previous)}. Savings and investments are excluded." }
             }
             dao.put(budget.copy(category=Taxonomy.canonical(budget.category)))
-        };onDone()
+        }
+    }
+    fun save(budget:Budget,onDone:()->Unit={})=run {putBudget(budget);onDone()}
+    fun saveReviewed(budget:Budget,requestId:String,onDone:()->Unit={})=run {
+        ReviewedMutation.commit(db,requestId,"budget",budget.id,budget){putBudget(budget)};onDone()
     }
     fun availableToAssign():Long = Finance.availableToAssign(accounts.value,entries.value,budgets.value)
     fun moveBudget(source:String,destination:String,amount:Long,onDone:()->Unit)=run {
@@ -304,10 +317,22 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
             dao.put(Allocation(source=source,destination=destination,amount=amount))
         };onDone()
     }
-    fun save(goal:Goal,onDone:()->Unit={})=run { require(goal.name.isNotBlank() && goal.target>0 && goal.saved>=0); LocalDate.parse(goal.due); require(goal.account.isEmpty() || accounts.value.any {it.id==goal.account && it.type=="Savings"}) {"Choose a savings account for this goal"}; dao.put(goal); onDone() }
-    fun save(bill:Bill,onDone:()->Unit={})=run { require(bill.name.isNotBlank() && bill.amount>0 && accounts.value.any { it.id==bill.account }) { "Enter a name, amount and account" }; LocalDate.parse(bill.due)
+    private suspend fun putGoal(goal:Goal) { require(goal.name.isNotBlank() && goal.target in 1..Money.MAX && goal.saved in 0..Money.MAX); LocalDate.parse(goal.due); require(goal.account.isEmpty() || dao.currentAccounts().any {it.id==goal.account && it.type=="Savings"}) {"Choose a savings account for this goal"}; dao.put(goal) }
+    private suspend fun putBill(bill:Bill) { require(bill.name.isNotBlank() && bill.amount in 1..Money.MAX && dao.currentAccounts().any { it.id==bill.account }) { "Enter a name, amount and account" }; LocalDate.parse(bill.due)
+        require(bill.recurrence in listOf("Once","Monthly","Yearly","Weekly")&&bill.anchor in 1..31){"Check the recurrence and due day"}
         if(bill.installmentId.isNotEmpty()){val before=dao.bill(bill.id)?:error("Installment not found");require(bill.copy(account=before.account)==before) {"Only the payment account can change on a scheduled installment"}}
-        if(bill.installmentId.isNotEmpty())dao.put(bill) else BillOccurrences.save(db,bill);onDone() }
+        if(bill.installmentId.isNotEmpty())dao.put(bill) else BillOccurrences.save(db,bill) }
+    fun save(goal:Goal,onDone:()->Unit={})=run {putGoal(goal);onDone()}
+    fun save(bill:Bill,onDone:()->Unit={})=run {putBill(bill);onDone()}
+    fun saveReviewed(goal:Goal,requestId:String,onDone:()->Unit={})=run {
+        ReviewedMutation.commit(db,requestId,"goal",goal.id,goal){putGoal(goal)};onDone()
+    }
+    fun saveReviewed(bill:Bill,requestId:String,onDone:()->Unit={})=run {
+        ReviewedMutation.commit(db,requestId,"bill",bill.id,bill){
+            require(dao.currentBills().none {it.id!=bill.id&&it.name.equals(bill.name,true)&&it.account==bill.account&&it.due==bill.due}){"A matching bill exists"}
+            putBill(bill)
+        };onDone()
+    }
     fun deleteBill(bill:Bill,done:()->Unit)=run {
         if(bill.installmentId.isNotEmpty()) {
             done();openLoanPlan(bill.installmentId);message.value="Delete this bill from its installment plan."
@@ -320,7 +345,15 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun openLoans(){requestedPage.value="Loans"}
     val requestedPlan=MutableStateFlow<String?>(null)
     fun openLoanPlan(planId:String){requestedPlan.value=planId;requestedPage.value="Loans"}
-    fun save(rule:Rule,onDone:()->Unit={})=run { require(rule.contains.isNotBlank());require(categories.value.any {it.name==rule.category}){"Choose an existing category"};dao.put(rule); onDone() }
+    private suspend fun putRule(rule:Rule) {
+        require(rule.contains.isNotBlank());require(dao.currentCategories().any {!it.archived&&it.name==rule.category}){"Choose an existing category"}
+        val existing=dao.currentRules().firstOrNull {it.id!=rule.id&&Taxonomy.normalized(it.contains)==Taxonomy.normalized(rule.contains)}
+        require(existing==null){"This merchant rule already exists"};dao.put(rule)
+    }
+    fun save(rule:Rule,onDone:()->Unit={})=run {db.withTransaction {putRule(rule)};onDone()}
+    fun saveReviewed(rule:Rule,requestId:String,onDone:()->Unit={})=run {
+        ReviewedMutation.commit(db,requestId,"rule",rule.id,rule){putRule(rule)};onDone()
+    }
     fun category(name:String,allowSimilar:Boolean=false)=run {
         require(name.isNotBlank() && !name.contains('|') && !name.contains(';'))
         val canonical=Taxonomy.canonical(name)

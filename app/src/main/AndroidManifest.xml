@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>
-    <application android:name=".LedgerApplication" android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:usesCleartextTraffic="false" android:label="${appLabel}" android:icon="@mipmap/ic_arq" android:theme="@style/Theme.Ledger" android:supportsRtl="true">
+    <application android:name=".LedgerApplication" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules" android:usesCleartextTraffic="false" android:label="${appLabel}" android:icon="@mipmap/ic_arq" android:theme="@style/Theme.Ledger" android:supportsRtl="true">
         <uses-native-library android:name="libOpenCL.so" android:required="false"/>
         <service android:name=".AiTaskService" android:exported="false" android:foregroundServiceType="shortService"/>
         <uses-native-library android:name="libvndksupport.so" android:required="false"/>

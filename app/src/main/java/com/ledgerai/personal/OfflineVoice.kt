@@ -25,7 +25,7 @@ import androidx.core.content.ContextCompat
         onTranscript={result->textCallback(result.text)},onListening={listening=it},onError={code->
             val unavailable=code==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED||code==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
             if(unavailable&&nativeAudio)modelFallback=true
-            errorCallback(UiCopy.key(if(unavailable)R.string.aiux_speech_unavailable else R.string.aiux_speech_retry))
+            errorCallback(UiCopy.key(if(unavailable&&nativeAudio)R.string.aiux_speech_unavailable else if(unavailable)R.string.aiux_speech_language_missing else R.string.aiux_speech_retry))
         })}
     DisposableEffect(recognizer){onDispose {recognizer.close()}}
     fun begin(){if(listening){recognizer.stop();return};runCatching {recognizer.start(if(UiCopy.language=="en")"en-US"else"id-ID")}.onFailure {listening=false;errorCallback(UiCopy.key(R.string.aiux_speech_retry))}}

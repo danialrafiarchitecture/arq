@@ -692,4 +692,192 @@
     <string name="ui_your_recent_transactions_will_appear_here_fd97b48a" formatted="false">Transaksi terbarumu akan muncul di sini</string>
     <string name="ui_your_repayments_clearly_planned_138ee2a1" formatted="false">Pembayaran yang terencana</string>
     <string name="ui_your_searches_will_appear_here_a0cbda5c" formatted="false">Riwayat pencarian akan muncul di sini.</string>
+    <string name="ui_choose_different_accounts_b2d495de" formatted="false">Pilih akun yang berbeda</string>
+    <string name="ui_chat_changed_send_the_message_again_e2cf97dd" formatted="false">Percakapan berubah. Kirim ulang pesanmu.</string>
+    <string name="ui_install_an_ai_model_to_read_this_receipt_f7f9b63a" formatted="false">Pasang model AI untuk membaca struk ini</string>
+    <string name="ui_choose_a_bill_945afdaf" formatted="false">Pilih tagihan</string>
+    <string name="ui_enable_this_skill_in_ai_settings_c5588a7a" formatted="false">Aktifkan kemampuan ini di Pengaturan AI</string>
+    <string name="ui_try_asking_about_this_month_s_spending_03979261" formatted="false">Coba tanyakan pengeluaran bulan ini.</string>
+    <string name="ui_a_matching_bill_exists_800daeac" formatted="false">Tagihan yang sama sudah ada</string>
+    <string name="ui_open_the_loan_plan_to_change_this_bill_626ec0bd" formatted="false">Buka rencana cicilan untuk mengubah tagihan ini</string>
+    <string name="ui_enter_a_positive_amount_b3284370" formatted="false">Masukkan nominal lebih dari nol</string>
+    <string name="ui_no_unpaid_bill_in_this_period_dd90ffd9" formatted="false">Tidak ada tagihan belum dibayar pada periode ini</string>
+    <string name="ui_image_unreadable_a6be6158" formatted="false">Gambar tidak terbaca</string>
+    <string name="ui_recording_too_short_431cefd4" formatted="false">Rekaman terlalu singkat</string>
+    <string name="ui_allow_microphone_access_to_speak_06c8fe0e" formatted="false">Izinkan mikrofon untuk input suara</string>
+    <string name="ui_microphone_unavailable_f8c4acaa" formatted="false">Mikrofon tidak tersedia</string>
+    <string name="ui_microphone_read_failed_95140a2a" formatted="false">Suara dari mikrofon tidak terbaca</string>
+    <string name="ui_add_a_reason_for_this_adjustment_6393b486" formatted="false">Tambahkan alasan koreksi saldo</string>
+    <string name="ui_balance_already_matches_or_adjustment_exceeds_the_limit_b564f755" formatted="false">Saldo sudah sesuai atau koreksi melebihi batas</string>
+    <string name="ui_review_changed_start_a_new_adjustment_68f34936" formatted="false">Rincian berubah. Buat koreksi baru.</string>
+    <string name="ui_adjust_credit_balances_through_loan_payments_7f5b2c41" formatted="false">Sesuaikan saldo kredit melalui pembayaran pinjaman</string>
+    <string name="ui_balance_changed_review_the_current_balance_again_264aa5d0" formatted="false">Saldo berubah. Tinjau kembali saldo terkini.</string>
+    <string name="ui_enter_a_category_name_without_or_80316602" formatted="false">Masukkan nama kategori tanpa tanda ; atau |</string>
+    <string name="ui_this_category_already_exists_f9fd92cf" formatted="false">Kategori ini sudah ada</string>
+    <string name="ui_choose_a_replacement_in_the_same_group_f5357400" formatted="false">Pilih pengganti dari kelompok yang sama</string>
+    <string name="ui_use_a_rate_from_0_to_100_e794414f" formatted="false">Gunakan suku bunga antara 0 sampai 100%</string>
+    <string name="ui_set_the_credit_account_s_statement_day_and_due_day_firs_54b6d732" formatted="false">Atur tanggal cetak dan jatuh tempo akun kredit terlebih dahulu</string>
+    <string name="ui_each_payment_must_have_nonnegative_components_and_a_pos_9feca414" formatted="false">Komponen pembayaran tidak boleh negatif dan total harus lebih dari nol</string>
+    <string name="ui_payment_dates_must_be_in_increasing_order_49a294e1" formatted="false">Tanggal pembayaran harus berurutan</string>
+    <string name="ui_interest_period_must_be_between_one_day_and_two_years_a2a62a04" formatted="false">Periode bunga harus antara satu hari dan dua tahun</string>
+    <string name="ui_include_an_amount_such_as_65k_0966a31c" formatted="false">Sertakan nominal, misalnya 65rb</string>
+    <string name="ui_create_an_account_first_860e038d" formatted="false">Buat akun terlebih dahulu</string>
+    <string name="ui_enter_an_amount_e_g_150_000_or_125000_45000_d1f234a9" formatted="false">Masukkan nominal, misalnya 150.000 atau 125000 + 45000</string>
+    <string name="ui_incomplete_calculation_7485cf9e" formatted="false">Perhitungan belum lengkap</string>
+    <string name="ui_use_an_amount_with_at_most_two_decimal_places_398b8a15" formatted="false">Gunakan nominal dengan maksimal dua angka desimal</string>
+    <string name="ui_unsupported_transaction_type_91484c54" formatted="false">Jenis transaksi tidak didukung</string>
+    <string name="ui_invalid_balance_adjustment_2e08413e" formatted="false">Koreksi saldo tidak valid</string>
+    <string name="ui_fees_can_only_be_attached_to_transfers_c1fb4cc8" formatted="false">Biaya admin terpisah hanya berlaku untuk transfer</string>
+    <string name="ui_use_days_between_1_and_31_65232f4d" formatted="false">Gunakan tanggal antara 1 sampai 31</string>
+    <string name="ui_import_the_purchase_plan_first_then_choose_it_here_74067ccd" formatted="false">Impor pembelian atau rencana terlebih dahulu, lalu pilih di sini</string>
+    <string name="ui_paid_rows_are_preserved_import_only_unpaid_schedule_row_0379c839" formatted="false">Pembayaran terdahulu dipertahankan. Impor hanya jadwal yang belum dibayar.</string>
+    <string name="ui_payment_numbers_must_be_consecutive_915943b5" formatted="false">Nomor pembayaran harus berurutan</string>
+    <string name="ui_choose_one_plan_per_schedule_18a58922" formatted="false">Pilih satu rencana untuk setiap jadwal</string>
+    <string name="ui_paid_history_is_fixed_match_the_remaining_payment_count_f2fbb4f6" formatted="false">Riwayat pembayaran dipertahankan. Sesuaikan jumlah pembayaran tersisa</string>
+    <string name="ui_map_date_amount_and_merchant_8449866c" formatted="false">Tentukan kolom tanggal, nominal, dan merchant</string>
+    <string name="ui_review_a_calculated_schedule_first_f67a9cd0" formatted="false">Tinjau hasil perhitungan jadwal terlebih dahulu</string>
+    <string name="ui_correct_invalid_amount_fields_before_saving_a7d59709" formatted="false">Perbaiki nominal yang tidak valid sebelum menyimpan</string>
+    <string name="ui_choose_an_existing_goal_567b821d" formatted="false">Pilih tujuan yang sudah ada</string>
+    <string name="ui_installment_not_found_942ac200" formatted="false">Cicilan tidak ditemukan</string>
+    <string name="ui_bill_not_found_f33d55eb" formatted="false">Tagihan tidak ditemukan</string>
+    <string name="ui_could_not_open_your_encrypted_database_your_files_have__beaef221" formatted="false">Basis data terenkripsi tidak dapat dibuka. Berkasmu tetap disimpan.</string>
+    <string name="ui_scheduled_updates_will_retry_later_cac2532a" formatted="false">Pembaruan terjadwal akan dicoba kembali nanti.</string>
+    <string name="ui_transaction_saved_aea2ddf2" formatted="false">Transaksi tersimpan</string>
+    <string name="ui_delete_this_bill_from_its_installment_plan_54463e22" formatted="false">Hapus tagihan ini melalui rencana cicilannya.</string>
+    <string name="ui_delete_this_transaction_from_its_installment_plan_85179a15" formatted="false">Hapus transaksi ini melalui rencana cicilannya.</string>
+    <string name="ui_transaction_deleted_undo_is_available_in_transactions_318a3b60" formatted="false">Transaksi dihapus. Batalkan penghapusan melalui menu Transaksi.</string>
+    <string name="ui_payment_recorded_in_your_ledger_5805bad6" formatted="false">Pembayaran tercatat</string>
+    <string name="ui_the_conversation_changed_review_it_again_a99e16eb" formatted="false">Percakapan berubah. Tinjau kembali rinciannya.</string>
+    <string name="ui_the_draft_changed_review_it_again_e0d5a9b6" formatted="false">Draft berubah. Tinjau kembali rinciannya.</string>
+    <string name="ui_the_previously_saved_record_changed_or_was_removed_15a3c927" formatted="false">Catatan yang sebelumnya disimpan sudah berubah atau dihapus.</string>
+    <string name="ui_enter_the_person_or_lender_name_8401b732" formatted="false">Masukkan nama orang atau pemberi pinjaman</string>
+    <string name="ui_record_loan_principal_against_a_cash_bank_or_wallet_acc_689fb78c" formatted="false">Catat pokok pinjaman pada akun tunai, bank, atau dompet digital</string>
+    <string name="ui_principal_payment_exceeds_the_recorded_outstanding_amou_2835025a" formatted="false">Pembayaran pokok melebihi sisa pinjaman yang tercatat untuk orang ini</string>
+    <string name="ui_possible_duplicate_same_date_account_amount_and_merchan_f3e43850" formatted="false">Kemungkinan duplikat: tanggal, akun, nominal, dan merchant sama. Edit catatan yang ada atau izinkan duplikat.</string>
+    <string name="ui_set_the_goal_s_savings_account_first_7e3ecb9d" formatted="false">Atur akun tabungan untuk tujuan ini terlebih dahulu</string>
+    <string name="ui_choose_the_goal_linked_to_this_savings_account_bf8a291d" formatted="false">Pilih tujuan yang terhubung ke akun tabungan ini</string>
+    <string name="ui_payment_exceeds_outstanding_loan_21163462" formatted="false">Pembayaran melebihi sisa pinjaman</string>
+    <string name="ui_possible_duplicate_review_before_saving_again_7749886d" formatted="false">Kemungkinan duplikat. Tinjau sebelum menyimpan kembali.</string>
+    <string name="ui_this_change_would_make_a_goal_s_saved_amount_negative_28ac2425" formatted="false">Perubahan ini akan membuat saldo tujuan menjadi negatif</string>
+    <string name="ui_use_reconcile_balance_for_another_adjustment_fe9fe3c1" formatted="false">Gunakan Koreksi saldo untuk penyesuaian berikutnya</string>
+    <string name="ui_a_posted_bill_payment_s_amount_and_accounts_are_fixed_a_f105820e" formatted="false">Nominal dan akun pembayaran tagihan yang tercatat dipertahankan. Tambahkan transaksi koreksi terpisah.</string>
+    <string name="ui_this_transaction_has_an_installment_plan_keep_its_princ_2e65acd2" formatted="false">Transaksi ini memiliki rencana cicilan. Pokok, akun, dan pemberi pinjaman harus tetap sama.</string>
+    <string name="ui_some_principal_is_in_an_installment_plan_pay_its_bill_o_7741297e" formatted="false">Sebagian pokok sudah masuk rencana cicilan. Bayar tagihannya atau batalkan rencana yang belum dibayar sebelum melunasi tambahan.</string>
+    <string name="ui_installments_require_a_credit_purchase_or_borrowed_loan_b1847fb5" formatted="false">Cicilan memerlukan pembelian kredit atau pinjaman yang diterima</string>
+    <string name="ui_this_plan_has_recorded_payments_open_it_in_loans_to_adj_c184723c" formatted="false">Rencana ini memiliki riwayat pembayaran. Buka di Pinjaman untuk mengubah cicilan yang belum dibayar.</string>
+    <string name="ui_enter_an_account_name_0e21d878" formatted="false">Masukkan nama akun</string>
+    <string name="ui_this_account_name_already_exists_99a7c30e" formatted="false">Nama akun ini sudah digunakan</string>
+    <string name="ui_interest_start_must_precede_posting_date_46254461" formatted="false">Awal periode bunga harus sebelum tanggal pencatatan</string>
+    <string name="ui_this_account_has_linked_credit_activity_keep_its_classi_d116eb50" formatted="false">Akun ini terhubung dengan aktivitas kredit. Klasifikasinya harus dipertahankan.</string>
+    <string name="ui_a_savings_goal_is_linked_to_this_account_3353b0ba" formatted="false">Ada tujuan tabungan yang terhubung ke akun ini</string>
+    <string name="ui_new_budgets_are_created_when_the_month_starts_63649933" formatted="false">Anggaran baru dibuat saat bulan dimulai</string>
+    <string name="ui_enter_a_category_and_a_nonnegative_allocation_f6c23924" formatted="false">Masukkan kategori dan alokasi nol atau lebih</string>
+    <string name="ui_choose_an_existing_expense_category_cd2d8ef2" formatted="false">Pilih kategori pengeluaran yang sudah ada</string>
+    <string name="ui_this_category_already_has_an_allocation_for_this_month__170363e4" formatted="false">Kategori ini sudah memiliki alokasi bulan ini. Edit alokasi tersebut.</string>
+    <string name="ui_choose_different_categories_and_a_positive_amount_2048172a" formatted="false">Pilih kategori yang berbeda dan nominal lebih dari nol</string>
+    <string name="ui_source_envelope_doesn_t_have_enough_available_funds_bba7f6c7" formatted="false">Dana tersedia pada anggaran sumber tidak mencukupi</string>
+    <string name="ui_choose_a_savings_account_for_this_goal_24abe913" formatted="false">Pilih akun tabungan untuk tujuan ini</string>
+    <string name="ui_enter_a_name_amount_and_account_5da53aea" formatted="false">Masukkan nama, nominal, dan akun</string>
+    <string name="ui_check_the_recurrence_and_due_day_898a97df" formatted="false">Periksa pengulangan dan tanggal jatuh tempo</string>
+    <string name="ui_only_the_payment_account_can_change_on_a_scheduled_inst_b1a9a0ef" formatted="false">Hanya akun pembayaran yang dapat diubah pada cicilan terjadwal</string>
+    <string name="ui_similar_category_exists_check_the_list_or_allow_a_simil_664a07f2" formatted="false">Ada kategori dengan nama serupa. Periksa daftar atau izinkan nama serupa.</string>
+    <string name="ui_this_goal_has_linked_transactions_remove_their_goal_lin_37bdbc4f" formatted="false">Tujuan ini terhubung dengan transaksi. Lepaskan hubungan tersebut sebelum menghapusnya.</string>
+    <string name="ui_this_transaction_records_a_bill_payment_open_the_bill_t_c76ce429" formatted="false">Transaksi ini mencatat pembayaran tagihan. Buka tagihannya untuk meninjau.</string>
+    <string name="ui_payment_date_cannot_be_in_the_future_bec50f41" formatted="false">Tanggal pembayaran tidak boleh di masa mendatang</string>
+    <string name="ui_bill_changed_review_the_updated_details_ff8d7f74" formatted="false">Tagihan berubah. Tinjau rincian terbaru.</string>
+    <string name="ui_this_occurrence_has_already_been_processed_63440ef8" formatted="false">Tagihan pada jadwal ini sudah diproses</string>
+    <string name="ui_choose_an_existing_payment_account_99e46351" formatted="false">Pilih akun pembayaran yang sudah ada</string>
+    <string name="ui_bill_exceeds_remaining_loan_review_the_loan_balance_fir_37349110" formatted="false">Tagihan melebihi sisa pinjaman. Tinjau saldo pinjaman terlebih dahulu.</string>
+    <string name="ui_installment_principal_cannot_be_skipped_cancel_its_unpa_a535d021" formatted="false">Pokok cicilan tidak dapat dilewati. Batalkan rencana yang belum dibayar untuk menjadwalkan ulang.</string>
+    <string name="ui_payment_plan_and_its_linked_bills_and_transactions_dele_6c9068b1" formatted="false">Rencana cicilan beserta tagihan dan transaksi terkait telah dihapus</string>
+    <string name="ui_payment_plan_no_longer_exists_1576abf7" formatted="false">Rencana cicilan sudah tidak tersedia</string>
+    <string name="ui_cannot_open_model_97416926" formatted="false">Model tidak dapat dibuka</string>
+    <string name="ui_answer_too_long_ask_a_shorter_question_c94aec87" formatted="false">Jawaban terlalu panjang. Coba pertanyaan yang lebih singkat.</string>
+    <string name="ui_model_already_installed_0284a417" formatted="false">Model sudah terpasang</string>
+    <string name="ui_download_already_in_progress_662d56e5" formatted="false">Unduhan masih berlangsung</string>
+    <string name="ui_could_not_install_model_bcce198f" formatted="false">Model tidak dapat dipasang</string>
+    <string name="ui_wrong_model_size_864f2f74" formatted="false">Ukuran model tidak sesuai</string>
+    <string name="ui_wrong_model_checksum_4665d7b5" formatted="false">Hasil verifikasi model tidak sesuai</string>
+    <string name="ui_wait_for_the_current_ai_task_2ced818a" formatted="false">Tunggu proses AI yang sedang berjalan</string>
+    <string name="ui_wait_for_the_current_ai_task_cbf21721" formatted="false">Tunggu proses AI yang sedang berlangsung</string>
+    <string name="ui_cancel_download_first_094a4164" formatted="false">Batalkan unduhan terlebih dahulu</string>
+    <string name="ui_wrong_model_file_6ad4ed3a" formatted="false">Berkas model tidak sesuai</string>
+    <string name="ui_couldn_t_transcribe_clearly_try_a_shorter_recording_f071bc9a" formatted="false">Ucapan belum terbaca jelas. Coba rekaman yang lebih singkat.</string>
+    <string name="ui_amount_too_large_to_migrate_safely_1f6adc63" formatted="false">Nominal terlalu besar untuk dimigrasikan dengan aman</string>
+    <string name="ui_this_schedule_changed_reopen_it_before_editing_092733fb" formatted="false">Jadwal berubah. Buka kembali sebelum mengedit.</string>
+    <string name="ui_this_plan_has_paid_history_edit_its_unpaid_payments_ind_5c6ff175" formatted="false">Rencana ini memiliki riwayat pembayaran. Edit pembayaran yang belum lunas satu per satu.</string>
+    <string name="ui_choose_a_payment_account_2a3ba160" formatted="false">Pilih akun pembayaran</string>
+    <string name="ui_payments_changed_reopen_the_plan_ba8230e5" formatted="false">Pembayaran berubah. Buka kembali rencananya.</string>
+    <string name="ui_payment_details_changed_reopen_the_plan_24aa9265" formatted="false">Rincian pembayaran berubah. Buka kembali rencananya.</string>
+    <string name="ui_plan_changed_reopen_it_fa5c4149" formatted="false">Rencana berubah. Buka kembali rencananya.</string>
+    <string name="ui_couldn_t_unlock_backup_check_the_password_and_file_e87fc1c2" formatted="false">Cadangan tidak dapat dibuka. Periksa kata sandi dan berkasnya.</string>
+    <string name="ui_file_exceeds_the_supported_size_limit_773d2a71" formatted="false">Berkas melebihi batas ukuran yang didukung</string>
+    <string name="ui_use_a_backup_password_with_at_least_10_characters_96a7a0ed" formatted="false">Gunakan kata sandi cadangan dengan minimal 10 karakter</string>
+    <string name="ui_this_isn_t_a_supported_arq_ledger_backup_40518395" formatted="false">Berkas ini bukan cadangan arq. / Ledger yang didukung</string>
+    <string name="ui_unsupported_backup_version_or_currency_7812e0ca" formatted="false">Versi cadangan atau mata uang tidak didukung</string>
+    <string name="ui_backup_contains_duplicate_category_allocations_for_the__cbb9c17d" formatted="false">Cadangan berisi alokasi kategori ganda untuk bulan yang sama</string>
+    <string name="ui_csv_is_too_large_maximum_5_mb_fb8a3512" formatted="false">CSV terlalu besar, maksimal 5 MB</string>
+    <string name="ui_unclosed_quoted_csv_field_cd44be8c" formatted="false">Tanda kutip pada kolom CSV belum ditutup</string>
+    <string name="ui_schedule_not_found_54f9551a" formatted="false">Jadwal tidak ditemukan</string>
+    <string name="ui_paid_bill_amounts_are_preserved_edit_an_upcoming_bill_t_4c1f314b" formatted="false">Nominal tagihan yang sudah dibayar dipertahankan. Edit tagihan mendatang untuk mengubah harga.</string>
+    <string name="ui_manage_linked_credit_bills_from_loans_3a212aeb" formatted="false">Kelola tagihan kredit terkait melalui Pinjaman</string>
+    <string name="ui_paid_history_is_preserved_6908153c" formatted="false">Riwayat pembayaran dipertahankan</string>
+    <string name="ui_this_request_was_already_saved_with_different_details_812db2e9" formatted="false">Permintaan ini sudah disimpan dengan rincian yang berbeda.</string>
+    <string name="ui_reward_no_longer_exists_8ae7fefc" formatted="false">Cashback sudah tidak tersedia</string>
+    <string name="ui_reward_changed_or_already_received_2b73890f" formatted="false">Cashback berubah atau sudah diterima</string>
+    <string name="ui_purchase_no_longer_exists_403d3502" formatted="false">Pembelian sudah tidak tersedia</string>
+    <string name="ui_choose_the_bank_or_wallet_that_received_the_cashback_99670343" formatted="false">Pilih bank atau dompet digital yang menerima cashback</string>
+    <string name="ui_cashback_is_pending_until_it_has_arrived_14496c0e" formatted="false">Cashback tetap tertunda sampai benar-benar diterima</string>
+    <string name="ui_cashback_already_recorded_ba2b9c12" formatted="false">Cashback sudah dicatat</string>
+    <string name="ui_choose_a_non_credit_payment_account_2e61d441" formatted="false">Pilih akun pembayaran selain kredit</string>
+    <string name="ui_choose_a_lender_f1abcba8" formatted="false">Pilih pemberi pinjaman</string>
+    <string name="ui_plan_principal_exceeds_the_debt_not_already_assigned_to_1d7e904d" formatted="false">Pokok rencana melebihi pinjaman yang belum masuk cicilan</string>
+    <string name="ui_outstanding_principal_changed_review_the_plan_before_pa_77194b86" formatted="false">Sisa pokok berubah. Tinjau rencana sebelum membayar.</string>
+    <string name="ui_csv_needs_a_header_and_at_least_one_row_d2ff32c7" formatted="false">CSV memerlukan judul kolom dan minimal satu baris data</string>
+    <string name="ui_only_expense_and_income_can_be_imported_here_transfers__50ad8588" formatted="false">Hanya Pengeluaran dan Pemasukan yang dapat diimpor di sini. Transfer dan perpindahan pokok memerlukan review manual.</string>
+    <string name="ui_ledger_changed_preview_this_import_again_6e008880" formatted="false">Catatan berubah. Tinjau kembali pratinjau impor ini</string>
+    <string name="ui_cannot_read_this_file_83f6fb4b" formatted="false">Berkas ini tidak dapat dibaca</string>
+    <string name="ui_choose_csv_tsv_xlsx_pdf_or_a_receipt_image_ae7f9888" formatted="false">Pilih CSV, TSV, XLSX, PDF, atau gambar struk</string>
+    <string name="ui_cannot_open_pdf_0606f890" formatted="false">PDF tidak dapat dibuka</string>
+    <string name="ui_convert_workbook_dates_to_iso_yyyy_mm_dd_before_importi_8f372ccb" formatted="false">Ubah tanggal lembar kerja ke format yyyy-MM-dd sebelum mengimpor</string>
+    <string name="ui_import_up_to_40_pages_at_a_time_01defcf3" formatted="false">Impor maksimal 40 halaman sekaligus</string>
+    <string name="ui_use_at_most_12_scanned_pages_per_import_39c325b6" formatted="false">Gunakan maksimal 12 halaman pindai per impor</string>
+    <string name="ui_workbook_is_too_complex_4d70a7f9" formatted="false">Lembar kerja terlalu kompleks</string>
+    <string name="ui_workbook_is_too_large_8f480bde" formatted="false">Lembar kerja terlalu besar</string>
+    <string name="ui_use_a_smaller_workbook_242af86f" formatted="false">Gunakan lembar kerja yang lebih kecil</string>
+    <string name="ui_use_a_compact_table_5d813be4" formatted="false">Gunakan tabel yang lebih ringkas</string>
+    <string name="ui_formula_has_no_saved_value_recalculate_and_save_the_wor_f766ee73" formatted="false">Rumus belum memiliki hasil tersimpan. Hitung ulang dan simpan lembar kerja, atau ekspor sebagai CSV.</string>
+    <string name="ui_a_header_and_at_least_one_row_are_required_56d97529" formatted="false">Diperlukan judul kolom dan minimal satu baris data</string>
+    <string name="ui_import_up_to_1_000_rows_at_a_time_ac0c6c6c" formatted="false">Impor maksimal 1.000 baris sekaligus</string>
+    <string name="ui_enable_imports_in_local_ai_settings_5772b7ba" formatted="false">Aktifkan impor di pengaturan AI Lokal</string>
+    <string name="ui_unsupported_conversation_context_2c65c5b5" formatted="false">Konteks percakapan tidak didukung</string>
+    <string name="ui_draft_belongs_to_a_different_conversation_fc29668b" formatted="false">Draft berasal dari percakapan lain</string>
+    <string name="ui_statement_changed_review_the_updated_total_300fbcc4" formatted="false">Tagihan rekening berubah. Tinjau total terbaru.</string>
+    <string name="ui_record_unassigned_opening_balance_payments_individually_cfcfd625" formatted="false">Catat pembayaran saldo awal yang belum dialokasikan satu per satu.</string>
+    <string name="ui_install_an_ai_model_to_read_this_image_38d9f563" formatted="false">Pasang model AI dulu untuk membaca foto.</string>
+    <string name="ui_install_an_ai_model_to_use_ask_arq_manual_entry_remains_acbc44d6" formatted="false">Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia.</string>
+    <string name="ui_what_would_you_like_help_with_07aef648" formatted="false">Bagian mana yang ingin kamu bantu bereskan?</string>
+    <string name="ui_the_response_format_could_not_be_read_e941dc59" formatted="false">Jawaban tidak terstruktur</string>
+    <string name="ui_recommendation_applied_35ac429b" formatted="false">Rekomendasi diterapkan</string>
+    <string name="ui_cannot_open_this_file_3b45cf4a" formatted="false">Tidak bisa membuka file</string>
+    <string name="ui_the_response_log_is_too_large_f4fa6801" formatted="false">Log jawaban terlalu besar</string>
+    <string name="ui_older_logs_could_not_be_cleared_9487b54c" formatted="false">Log lama tidak bisa dibersihkan</string>
+    <string name="ui_the_log_could_not_be_deleted_fc754f49" formatted="false">Log tidak bisa dihapus</string>
+    <string name="ui_ai_settings_saved_9e768b03" formatted="false">Pengaturan AI disimpan</string>
+    <string name="ui_check_the_model_setting_ranges_472b69be" formatted="false">Periksa rentang pengaturan model.</string>
+    <string name="ui_feedback_was_not_saved_try_again_f260b1e9" formatted="false">Penilaian belum tersimpan. Coba lagi.</string>
+    <string name="ui_the_feedback_note_was_not_saved_try_again_0a15215a" formatted="false">Catatan feedback belum tersimpan. Coba lagi.</string>
+    <string name="ui_ai_log_deleted_dc885017" formatted="false">Log AI dihapus</string>
+    <string name="ui_the_log_could_not_be_deleted_yet_f0f321e5" formatted="false">Log belum bisa dihapus</string>
+    <string name="ui_the_ai_log_was_not_saved_check_available_storage_43e12d88" formatted="false">Log AI belum tersimpan. Periksa ruang penyimpanan.</string>
+    <string name="ui_ai_could_not_complete_this_message_your_records_were_no_b743ab26" formatted="false">AI belum menyelesaikan pesan ini. Catatanmu belum diubah.</string>
+    <string name="ui_wait_for_the_model_task_to_finish_45607ac6" formatted="false">Tunggu proses model selesai dulu</string>
+    <string name="ui_your_phone_is_warm_let_it_cool_before_using_ai_c9a679c9" formatted="false">HP sedang panas. Tunggu sebentar sebelum memakai AI.</string>
+    <string name="ui_try_one_question_at_a_time_038a4f39" formatted="false">Coba satu pertanyaan dulu, ya.</string>
+    <string name="ui_use_1_120_payments_with_at_least_rp_0_01_principal_per__b992e772" formatted="false">Gunakan 1–120 pembayaran dengan pokok minimal Rp0,01 per pembayaran</string>
+    <string name="ui_use_1_120_schedule_rows_d6160a78" formatted="false">Gunakan 1–120 baris jadwal</string>
+    <string name="ui_use_1_120_months_and_at_least_one_rupiah_of_principal_p_967ec03c" formatted="false">Gunakan 1–120 bulan dengan pokok minimal satu rupiah per bulan</string>
+    <string name="ui_choose_a_due_date_a7aea39f" formatted="false">Pilih tanggal jatuh tempo</string>
+    <string name="ui_this_merchant_rule_already_exists_3d3b4350" formatted="false">Aturan merchant ini sudah ada</string>
+    <string name="ui_backup_contains_duplicate_or_missing_record_ids_6b431b39" formatted="false">Cadangan berisi ID catatan yang duplikat atau kosong</string>
 </resources>

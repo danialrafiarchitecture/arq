@@ -7,6 +7,15 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class AgentConversationTest {
+    @Test fun largeToolEvidenceDoesNotEraseVisibleFollowupContext() {
+        val memory=AgentConversation()
+        memory.append(listOf(Message.user("Pengeluaran minggu ini dari semua akun?"),Message.model(Contents.of(""),listOf(ToolCall("read_ledger",mapOf("scope" to "spending","period" to "this_week")))),Message.tool(Contents.of(Content.ToolResponse("read_ledger",mapOf("large_sample" to "x".repeat(20000))))),Message.model("Pengeluaran tercatat melalui BCA dan GoPay.")))
+        assertTrue(memory.history(1500).isEmpty())
+        val visible=memory.dialogue(1500)
+        assertEquals(listOf(Role.USER,Role.MODEL),visible.map {it.role})
+        assertTrue(visible.first().toString().contains("semua akun"));assertTrue(visible.last().toString().contains("GoPay"))
+        assertFalse(visible.any {it.toString().contains("large_sample")})
+    }
     private val day=LocalDate.of(2026,10,3)
     private val accounts=listOf(Account(id="bca",name="BCA"),Account(id="gp",name="GoPay"))
     private val s=FinancialSnapshot(accounts,listOf(Entry(merchant="PLN",amount=34900000,account="bca",category="Home & Utilities",date="2026-10-02"),Entry(merchant="Tobys",amount=3450000,account="gp",category="Food & Dining",date="2026-09-30"),Entry(type="Income",amount=600000000,account="bca",category="Salary",date="2026-10-01")),listOf(Bill(name="SD Maid 2",amount=1622800,due="2026-09-20"),Bill(name="BPJS",amount=15150000,due="2026-10-10")),emptyList(),emptyList(),emptyList(),day)

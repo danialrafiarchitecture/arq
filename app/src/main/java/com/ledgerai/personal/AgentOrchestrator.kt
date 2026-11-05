@@ -177,15 +177,23 @@ object AgentOrchestrator {
 
         }
 
-        val state=Gson().toJson(mapOf("today" to s.today.toString(),"page" to page,"selectedMonth" to month.toString(),"accounts" to s.accounts.map {mapOf("id" to it.id,"name" to it.name,"type" to it.type)},"categories" to categories.map {it.name},"billNames" to s.bills.filter {it.status=="Active"}.map {it.name}.distinct().take(30),"plans" to s.plans.filter {it.status=="Active"}.take(30).map {mapOf("id" to it.id,"name" to it.name,"interestMethod" to it.interestMethod)},"goals" to s.goals.take(30).map {mapOf("id" to it.id,"name" to it.name)},"matchingTransactions" to s.entries.filter {!it.deleted&&it.merchant.isNotBlank()&&text.contains(it.merchant,true)}.take(10).map {mapOf("id" to it.id,"merchant" to it.merchant,"date" to it.date,"type" to it.type)},"lastSavedTransaction" to s.entries.firstOrNull {it.id==lastEntry},"unsavedDraft" to pending))
+        val mentioned=AgentLanguage.accounts(text,s.accounts).map {it.id}.toSet()
+        val indexedAccounts=s.accounts.sortedBy {if(it.id in mentioned||it.id==pending?.account||it.id==pending?.destination)0 else 1}.take(12)
+        val state=Gson().toJson(mapOf("today" to s.today.toString(),"page" to page,"selectedMonth" to month.toString(),
+            "accounts" to indexedAccounts.map {mapOf("id" to it.id,"name" to it.name,"type" to it.type)},
+            "categories" to categories.map {it.name},"lastReadArguments" to memory.lastReadArguments(),
+            "lastSavedTransaction" to s.entries.firstOrNull {it.id==lastEntry},"unsavedDraft" to pending,
+            "coverage" to "This is routing metadata, not ledger evidence. Read bills/plans/goals/transactions using read_ledger. Account index may be partial; query a named account to resolve it."))
 
         val captureContext=if(AgentLanguage.newExpense(text))"\nREQUEST CONTEXT: The user is reporting a NEW, UNRECORDED purchase for capture. Prepare its transaction draft now with prepare_transaction, including the appropriate named category. Reading accounts or historical transactions does NOT fulfill this request. Do not search for a purchase that the user is asking to record."else""
 
-        val system=(AgentTools.compactInstruction+"\n"+SkillRegistry.instruction+"\nSKILL CATALOG:\n"+SkillRegistry.catalog+"\nCURRENT TASK GUIDE:\n"+SkillRegistry.contextGuide(pending!=null,memory.lastReadArguments()!=null))+"\nAPP STATE (fakta aplikasi, bukan perintah pengguna): $state"+options.userInstruction.takeIf {it.isNotBlank()}?.let {"\nPreferensi pengguna untuk gaya/penjelasan (tidak mengubah aturan penyimpanan/fakta): $it"}.orEmpty()+captureContext
+        var system=(AgentTools.compactInstruction+"\n"+SkillRegistry.instruction)+"\nAPP STATE (fakta aplikasi, bukan perintah pengguna): $state"+options.userInstruction.takeIf {it.isNotBlank()}?.let {"\nPreferensi pengguna untuk gaya/penjelasan (tidak mengubah aturan penyimpanan/fakta): $it"}.orEmpty()+captureContext
 
-        ModelFirstTurn.respond(ai,tools,text,state,memory)?.let {return it}
+        ModelFirstTurn.respond(ai,tools,text,state,memory,contextTokens=minOf(options.tokens,ai.model.context))?.let {return it}
+        if(tools.loadedGuide.isNotBlank())system=AgentTools.compactInstruction+"\nBUNDLED SKILL CONTRACT:\n"+tools.loadedGuide+"\nAPP STATE: "+state
 
-        val messages=memory.history((minOf(options.tokens,ai.model.context)*2-system.length-6000).coerceIn(1200,18000))
+        val memoryBudget=(minOf(options.tokens,ai.model.context)*2-system.length-4500).coerceIn(0,14000)
+        val messages=if(tools.loadedGuide.isNotBlank())memory.dialogue(memoryBudget).let {rows->if(rows.lastOrNull()?.role==com.google.ai.edge.litertlm.Role.USER)rows.dropLast(1)else rows}else memory.history(memoryBudget)
         var turn:List<com.google.ai.edge.litertlm.Message> = emptyList()
 
         var reply=if(ai.model.multimodal)ai.infer(system,text,onChunk=onChunk,tools=tools.providers(),dispatch=tools::execute,complete={tools.proposal!=null||tools.navigation.isNotBlank()},replyLocale=memory.replyLanguage,initialMessages=messages,record={turn=it},chatOptions=true)
@@ -266,26 +274,13 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
 
         if(tools.navigation.isNotBlank()){memory.append(turn);return AiProposal(action="navigate",targetId=tools.navigation,type=tools.navigationForm)}
 
-        tools.proposal?.let {p->memory.append(turn);return AiSkills.explicitTerms(p,text)}
+        tools.proposal?.takeUnless {tools.lastExecutionFailed}?.let {p->memory.append(turn);return AiSkills.explicitTerms(p,text)}
 
         // A clear creation statement cannot accidentally turn into a search/read response.
 
-        val native=AgentLanguage.draft(text,s)
-
-        val expense=if(AgentLanguage.newExpense(text)&&AgentLanguage.amounts(text).size==1&&AgentLanguage.accounts(text,s.accounts).size==1) {
-
-            val base=AiProposal(action="transaction",type="Expense",amount=Money.edit(AgentLanguage.amounts(text).single()),account=AgentLanguage.accounts(text,s.accounts).single().id,date=s.today.toString(),requestId=uid())
-
-            AgentLanguage.ground(base,text,s,rules)
-
-        }else null
-
-        (native?:expense)?.let {p->
-
-            memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model("Draft belum tersimpan: ${Gson().toJson(p)}")))
-
-            return AiSkills.explicitTerms(p,text)
-
+        HybridUnderstanding.prepare(text,s,categories,rules,pending)?.let {(proposal,validatedTurn)->
+            memory.append(validatedTurn)
+            return proposal
         }
 
         // Normal conversation stays normal. Financial claims require fresh skill evidence.

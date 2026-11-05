@@ -18,10 +18,15 @@ import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Form(title:String,dismiss:()->Unit,content:@Composable ColumnScope.()->Unit) {
+    val feedback=LocalFormFeedback.current
+    LaunchedEffect(Unit){feedback?.clear?.invoke()}
     ModalBottomSheet(onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=MaterialTheme.colorScheme.surface,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)) {
         Column(Modifier.fillMaxWidth().imePadding(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Row(Modifier.padding(horizontal=22.dp),verticalAlignment=Alignment.CenterVertically) {Text(UiCopy.text(title),Modifier.weight(1f),fontSize=23.sp,fontWeight=FontWeight.Bold);IconButton(dismiss){Icon(ArqIcons.Close,UiCopy.key(R.string.ui_close_69a5ee39))}}
-            Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(bottom=30.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {content()}
+            Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(bottom=30.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                content()
+                feedback?.let {val error by it.error.collectAsState();InlineValidationMessage(error)}
+            }
         }
     }
 }
@@ -44,8 +49,8 @@ import java.time.LocalDate
 @Composable fun ErrorText(error:String?)=InlineValidationMessage(error)
 @Composable fun SaveButton(text:String="Save",save:()->Unit) { Button(save,Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(50)) {Text(UiCopy.text(text),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} }
 
-@Composable fun TransactionDialog(vm:LedgerViewModel,original:Entry?,dismiss:()->Unit,scan:()->Unit={},typeIt:()->Unit={},onSaved:(Entry)->Unit={},initialType:String="Expense") {
-    val manualDraftId=remember {uid()}; val baseEntry=remember(original?.id){original?:Entry()}
+@Composable fun TransactionDialog(vm:LedgerViewModel,original:Entry?,dismiss:()->Unit,scan:()->Unit={},typeIt:()->Unit={},onSaved:(Entry)->Unit={},initialType:String="Expense",reviewRequestId:String?=null) {
+    val manualDraftId=remember {reviewRequestId?:uid()}; val baseEntry=remember(original?.id){original?:Entry()}
     val goals by vm.goals.collectAsState(); var goalId by remember {mutableStateOf(original?.goalId.orEmpty())}
     val accounts by vm.accounts.collectAsState(); val categories by vm.categories.collectAsState(); val entries by vm.entries.collectAsState()
     val plans by vm.installments.collectAsState();val bills by vm.bills.collectAsState()
@@ -117,6 +122,7 @@ import java.time.LocalDate
 }
 
 @Composable fun AccountDialog(vm:LedgerViewModel,dismiss:()->Unit,original:Account?=null) {
+    val reviewId=remember {uid()};val baseAccount=remember(original?.id){original?:Account()}
     var name by remember {mutableStateOf(original?.name.orEmpty())};var type by remember {mutableStateOf(original?.type?:"Bank")};var opening by remember {mutableStateOf(original?.opening?.let {Money.edit(kotlin.math.abs(it))}?:"0")};var error by remember {mutableStateOf<String?>(null)}
     var provider by remember {mutableStateOf(original?.provider.orEmpty())};var limit by remember {mutableStateOf(original?.creditLimit?.let(Money::edit)?:"0")};var kind by remember {mutableStateOf(original?.loanKind?:"Credit card")};var statement by remember {mutableStateOf(original?.statementDay?.takeIf {it>0}?.toString().orEmpty())};var due by remember {mutableStateOf(original?.dueDay?.takeIf {it>0}?.toString().orEmpty())}
     var more by remember {mutableStateOf(false)}
@@ -157,12 +163,13 @@ import java.time.LocalDate
         }
         ErrorText(error);SaveButton(if(original==null)"Create account" else "Save account") {runCatching {
             require(name.isNotBlank()){ "Enter a name" };val statementDay=if(statement.isBlank())0 else statement.toInt();val dueDay=if(due.isBlank())0 else due.toInt();require(statementDay in 0..31 && dueDay in 0..31){"Use days between 1 and 31"}
-            vm.save((original?:Account()).copy(name=name.trim(),type=type,icon=icon,opening=original?.opening?:(Money.parse(opening)*(if(type=="Credit")-1 else 1)),provider=provider,creditLimit=Money.parse(limit),loanKind=kind,statementDay=statementDay,dueDay=dueDay,monthlyEnabled=monthly && type in listOf("Bank","E-wallet","Savings"),included=included,annualRate=CreditEngine.rate(interest).toPlainString(),interestStart=LocalDate.parse(interestStart).toString(),interestMode=interestMode,monthlyInterest=original?.monthlyInterest?:0,interestTaxBps=tax.replace(',','.').toBigDecimal().multiply(100.toBigDecimal()).intValueExact(),adminFee=Money.parse(admin),cardFee=Money.parse(card),nextPosting=posting,postingDay=if(original?.nextPosting==posting)original.postingDay else LocalDate.parse(posting).dayOfMonth),dismiss)
+            vm.saveReviewed(baseAccount.copy(name=name.trim(),type=type,icon=icon,opening=original?.opening?:(Money.parse(opening)*(if(type=="Credit")-1 else 1)),provider=provider,creditLimit=Money.parse(limit),loanKind=kind,statementDay=statementDay,dueDay=dueDay,monthlyEnabled=monthly && type in listOf("Bank","E-wallet","Savings"),included=included,annualRate=CreditEngine.rate(interest).toPlainString(),interestStart=LocalDate.parse(interestStart).toString(),interestMode=interestMode,monthlyInterest=original?.monthlyInterest?:0,interestTaxBps=tax.replace(',','.').toBigDecimal().multiply(100.toBigDecimal()).intValueExact(),adminFee=Money.parse(admin),cardFee=Money.parse(card),nextPosting=posting,postingDay=if(original?.nextPosting==posting)original.postingDay else LocalDate.parse(posting).dayOfMonth),reviewId,dismiss)
         }.onFailure {error=it.message}}
     }
 }
 
-@Composable fun BudgetDialog(vm:LedgerViewModel,original:Budget?,dismiss:()->Unit,initialMonth:java.time.YearMonth=java.time.YearMonth.now()) {
+@Composable fun BudgetDialog(vm:LedgerViewModel,original:Budget?,dismiss:()->Unit,initialMonth:java.time.YearMonth=java.time.YearMonth.now(),reviewRequestId:String?=null) {
+    val reviewId=remember {reviewRequestId?:uid()};val baseBudget=remember(original?.id){original?:Budget()}
     val cats by vm.categories.collectAsState()
     var category by remember {mutableStateOf(original?.category?:"Food & Dining")}
     var amount by remember {mutableStateOf(original?.amount?.let(Money::edit).orEmpty())}
@@ -178,11 +185,12 @@ import java.time.LocalDate
         Caption(R.string.ui_this_allocation_belongs_to_the_selected_month_rollover_carries_a5e85d6c)
         Caption(R.string.ui_budgets_track_gross_expenses_returned_money_does_not_increase__4e749ca8)
         ErrorText(error)
-        SaveButton {runCatching {vm.save((original?:Budget()).copy(category=category,amount=Money.parse(amount),rollover=rollover,month=month.toString()),dismiss)}.onFailure {error=it.message}}
+        SaveButton {runCatching {vm.saveReviewed(baseBudget.copy(category=category,amount=Money.parse(amount),rollover=rollover,month=month.toString()),reviewId,dismiss)}.onFailure {error=it.message}}
         if(original!=null)TextButton({vm.remove(original);dismiss()}){Text(UiCopy.key(R.string.ui_remove_this_month_s_allocation_ea6227cb))}
     }
 }
-@Composable fun GoalDialog(vm:LedgerViewModel,original:Goal?,dismiss:()->Unit) {
+@Composable fun GoalDialog(vm:LedgerViewModel,original:Goal?,dismiss:()->Unit,reviewRequestId:String?=null) {
+    val reviewId=remember {reviewRequestId?:uid()};val baseGoal=remember(original?.id){original?:Goal()}
     val accounts by vm.accounts.collectAsState();val savings=accounts.filter {it.type=="Savings"}
     var account by remember {mutableStateOf(original?.account.orEmpty())}
     var name by remember {mutableStateOf(original?.name.orEmpty())};var target by remember {mutableStateOf(original?.target?.let(Money::edit).orEmpty())};var saved by remember {mutableStateOf(original?.saved?.let(Money::edit)?:"0")};var due by remember {mutableStateOf(original?.due?:LocalDate.now().plusYears(1).toString())};var error by remember {mutableStateOf<String?>(null)}
@@ -191,12 +199,13 @@ import java.time.LocalDate
         Caption(if(savings.isEmpty())"Create a Savings account in Accounts first." else "Choosing this goal in a Savings transaction automatically selects this destination account. Changing it affects future contributions only.")
         Field(R.string.ui_target_idr_4d49bf15,target,{target=it});Field(R.string.ui_starting_amount_idr_6babf89d,saved,{saved=it});DateField(R.string.ui_target_date_ed3b93eb,due){due=it}
         Caption(R.string.ui_starting_amount_preserves_your_existing_progress_new_linked_sa_9c5f5a84)
-        ErrorText(error);SaveButton {runCatching {require(account.isNotEmpty()){ "Choose a savings account" };vm.save((original?:Goal()).copy(name=name,account=account,target=Money.parse(target),saved=Money.parse(saved),due=LocalDate.parse(due).toString()),dismiss)}.onFailure {error=it.message}}
+        ErrorText(error);SaveButton {runCatching {require(account.isNotEmpty()){ "Choose a savings account" };vm.saveReviewed(baseGoal.copy(name=name,account=account,target=Money.parse(target),saved=Money.parse(saved),due=LocalDate.parse(due).toString()),reviewId,dismiss)}.onFailure {error=it.message}}
         if(original!=null)TextButton({vm.remove(original);dismiss()}){Text(UiCopy.key(R.string.ui_remove_goal_0080f06e))}
     }
 }
 
 @Composable fun BillDialog(vm:LedgerViewModel,dismiss:()->Unit,original:Bill?=null) {
+    val reviewId=remember {uid()};val baseBill=remember(original?.id){original?:Bill()}
     if(original?.installmentId?.isNotEmpty()==true){InstallmentBillDialog(vm,original,dismiss);return}
     val hidden by vm.hidden.collectAsState()
     if(original?.status=="Paid"){Form(R.string.ui_paid_bill_868fe5cc,dismiss){Text(original.name);Text(visibleMoney(hidden,original.amount));Caption("Paid amount for ${original.due} is preserved. Edit an upcoming bill to change future prices.")};return}
@@ -207,7 +216,7 @@ import java.time.LocalDate
         Choice(R.string.ui_repeats_f221e3f5,recurrence,listOf("Once","Weekly","Monthly","Yearly")){recurrence=it};Choice(R.string.ui_pay_from_8da1cae8,accounts.find {it.id==account}?.name?:"Choose",accounts.filter {original?.loanAccount.isNullOrEmpty() || it.type!="Credit"}.map {it.name}){n->account=accounts.first {it.name==n}.id};Choice(R.string.ui_category_ef14a663,category,cats.map {it.name}){category=it}
         Caption(if(original?.loanAccount.isNullOrEmpty())"A bill becomes an expense only when you record payment." else "This bill repays recorded loan principal; it does not create a second expense.")
         if(original?.templateId?.isNotEmpty()==true)Caption(R.string.ui_changes_apply_from_this_bill_onward_earlier_paid_amounts_stay__f4691edb)
-        ErrorText(error);SaveButton(R.string.ui_save_bill_11135eb2){runCatching {val date=LocalDate.parse(due);vm.save((original?:Bill()).copy(name=name,plan=plan,amount=Money.parse(amount),account=account,category=category,due=date.toString(),recurrence=recurrence,anchor=date.dayOfMonth),dismiss)}.onFailure {error=it.message}}
+        ErrorText(error);SaveButton(R.string.ui_save_bill_11135eb2){runCatching {val date=LocalDate.parse(due);vm.saveReviewed(baseBill.copy(name=name,plan=plan,amount=Money.parse(amount),account=account,category=category,due=date.toString(),recurrence=recurrence,anchor=if(original!=null&&original.due==due)original.anchor else date.dayOfMonth),reviewId,dismiss)}.onFailure {error=it.message}}
         if(original!=null) {
             if(original.status=="Active")OutlinedButton({confirmPay=true},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_record_payment_1b53bbaf))}
             TextButton({if(original.loanAccount.isNotEmpty()){dismiss();vm.openLoans()}else confirmErase=true}){Text(UiCopy.text(if(original.loanAccount.isNotEmpty())"Manage / delete in Loans" else "Delete bill schedule"))}

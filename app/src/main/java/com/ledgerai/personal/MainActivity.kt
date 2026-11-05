@@ -46,7 +46,9 @@ class MainActivity:FragmentActivity() {
                 androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightNavigationBars=!dark
             }
             LedgerTheme(dark) {
-                if(lock && !unlocked) LockScreen {unlock()} else LedgerApp(vm,intent.getStringExtra("page")?:"Home")
+                CompositionLocalProvider(LocalFormFeedback provides if(vm.aiUxV2)FormFeedback(vm.actionError){vm.actionError.value=null;vm.message.value=null}else null) {
+                    if(lock && !unlocked) LockScreen {unlock()} else LedgerApp(vm,intent.getStringExtra("page")?:"Home")
+                }
             }
         }
     }
@@ -86,10 +88,12 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
 
 @Composable fun LedgerApp(vm:LedgerViewModel,initialPage:String="Home") {
     val accounts by vm.accounts.collectAsState(); val ready by vm.ready.collectAsState()
-    var history by rememberSaveable { mutableStateOf(listOf("Home").let {if(initialPage=="Home")it else it+initialPage}) }
+    val initialAssistant=vm.aiUxV2&&initialPage in listOf("Assistant","Scan")
+    var history by rememberSaveable { mutableStateOf(listOf("Home").let {if(initialPage=="Home"||initialAssistant)it else it+initialPage}) }
     val page=history.last()
-    var ask by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf(false)}
-    val navigate:(String)->Unit={if(it=="Assistant"||it=="Scan")ask=true else if(it!=page)history=history+it}
+    var ask by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf(initialAssistant)}
+    var startCamera by rememberSaveable {mutableStateOf(initialAssistant&&initialPage=="Scan")}
+    val navigate:(String)->Unit={if(it=="Assistant"||it=="Scan"){startCamera=it=="Scan";ask=true}else if(it!=page)history=history+it}
     val requested by vm.requestedPage.collectAsState();LaunchedEffect(requested){requested?.let {navigate(it);vm.requestedPage.value=null}}
     var transactionType by remember {mutableStateOf("Expense")}
     var modal by remember { mutableStateOf("") }; var editing by remember { mutableStateOf<Entry?>(null) }
@@ -153,7 +157,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             }
         }
     }
-    if(ask)AskArq(vm,page){ask=false}
+    if(ask)AskArq(vm,page,startCamera=startCamera){ask=false;startCamera=false}
     when(modal) {
         "Transaction" -> TransactionDialog(vm,editing,{modal=""},{modal="";navigate("Scan")},{modal="";navigate("Assistant")},initialType=transactionType)
         "Account" -> AccountDialog(vm,{modal=""})
@@ -161,7 +165,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
         "Bill" -> BillDialog(vm,{modal=""})
         "Goal" -> GoalDialog(vm,null,{modal=""})
     }
-    if(message!=null && modal.isNotEmpty()) AlertDialog(onDismissRequest={vm.message.value=null},title={Text(UiCopy.key(R.string.ui_please_check_this_entry_2542acae))},text={Text(UiCopy.text(message.orEmpty()))},confirmButton={TextButton({vm.message.value=null}){Text(UiCopy.key(R.string.ui_ok_2b2821ec))}})
+    if(!vm.aiUxV2&&message!=null && modal.isNotEmpty()) AlertDialog(onDismissRequest={vm.message.value=null},title={Text(UiCopy.key(R.string.ui_please_check_this_entry_2542acae))},text={Text(UiCopy.text(message.orEmpty()))},confirmButton={TextButton({vm.message.value=null}){Text(UiCopy.key(R.string.ui_ok_2b2821ec))}})
 }
 
 @Composable fun PageTitle(title:String,subtitle:String,action:(@Composable ()->Unit)?=null) {

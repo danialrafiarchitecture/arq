@@ -18,6 +18,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
+    bundle { language { enableSplit=false } } // Both UI languages remain available offline.
     sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
     // Prefer the user's existing debug key so locally delivered APKs remain upgrade-compatible.
     signingConfigs.getByName("debug") {

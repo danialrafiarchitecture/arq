@@ -207,6 +207,8 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
     var lastExecutionFailed=false;private set
 
     var proposal:AiProposal?=null;private set
+    var loadedGuide:String="";private set
+    var loadedSkillName:String="";private set
 
     var navigation:String="";private set
 
@@ -422,7 +424,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
             proposal=pending.copy(amount=amount.ifBlank {pending.amount},account=account("source",pending.account),destination=account("destination",pending.destination),type=s("type").ifBlank {pending.type},fee=s("fee").ifBlank {pending.fee},category=s("category").ifBlank {pending.category},date=s("date").ifBlank {pending.date},months=s("months").toDoubleOrNull()?.toInt()?:pending.months,rate=s("rate").ifBlank {pending.rate},interestMethod=s("interestMethod").ifBlank {pending.interestMethod})
 
-        } else proposal=AiProposal(action=action,targetId=id,amount=amount,merchant=original?.merchant?:snapshot.goals.firstOrNull {it.id==id}?.name?:target,type=s("type").ifBlank {original?.type?:"Expense"},account=account("source",original?.account.orEmpty()),destination=account("destination",original?.destination.orEmpty()),fee=s("fee").ifBlank {original?.transferFee?.let(Money::edit)?:"0"},category=s("category").ifBlank {if(kind=="budget")categories.firstOrNull {it.name.equals(target,true)}?.name.orEmpty()else ""},date=s("date"),effectiveFrom=s("date"),rate=s("rate"),months=s("months").toDoubleOrNull()?.toInt()?:0,interestMethod=s("interestMethod").ifBlank {plan?.interestMethod?:"Monthly flat"})
+        } else proposal=AiProposal(requestId=uid(),action=action,targetId=id,amount=amount,merchant=original?.merchant?:snapshot.goals.firstOrNull {it.id==id}?.name?:target,type=s("type").ifBlank {original?.type?:"Expense"},account=account("source",original?.account.orEmpty()),destination=account("destination",original?.destination.orEmpty()),fee=s("fee").ifBlank {original?.transferFee?.let(Money::edit)?:"0"},category=s("category").ifBlank {if(kind=="budget")categories.firstOrNull {it.name.equals(target,true)}?.name.orEmpty()else ""},date=s("date"),effectiveFrom=s("date"),rate=s("rate"),months=s("months").toDoubleOrNull()?.toInt()?:0,interestMethod=s("interestMethod").ifBlank {plan?.interestMethod?:"Monthly flat"})
 
         return mapOf("status" to "review_required","saved" to false,"draft" to requireNotNull(proposal))
 
@@ -435,7 +437,13 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         lastExecutionFailed=false
 
         return runCatching {val skill=SkillRegistry.decode(call);when(skill.kind){
-            SkillKind.LOAD_SKILL->mapOf("skill" to skill.slots["name"].orEmpty(),"contract_version" to 2,"instructions" to SkillRegistry.guide(skill.slots["name"].orEmpty()),"saved" to false)
+            SkillKind.LOAD_SKILL->{
+                val name=skill.slots["name"].orEmpty()
+                val guide=SkillRegistry.guide(name)
+                loadedSkillName=SkillKind.entries.first {it.wireName==name||it.wireName.replace('_','-')==name}.wireName
+                loadedGuide=guide
+                mapOf("skill" to loadedSkillName,"contract_version" to 2,"instructions" to guide,"saved" to false)
+            }
 
             SkillKind.READ_LEDGER->read(call.arguments["scope"]?.toString()?:"transactions",AgentLanguage.requestedPeriod(request)?:call.arguments["period"]?.toString()?:"selected",call.arguments["query"]?.toString().orEmpty())
 
@@ -454,7 +462,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
 
 
-        }}.getOrElse {lastExecutionFailed=true;mapOf("error" to (it.message?:"Belum bisa disiapkan."),"recovery" to "Correct the indicated field and call the skill again, or ask only for the missing information. Do not claim it was saved.","saved" to false)}
+        }}.getOrElse {lastExecutionFailed=true;proposal=null;navigation="";navigationForm="";mapOf("error" to (it.message?:"Belum bisa disiapkan."),"recovery" to "Correct the indicated field and call the skill again, or ask only for the missing information. Do not claim it was saved.","saved" to false)}
 
     }
 
@@ -490,13 +498,16 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
     fun providers():List<ToolProvider> = specs.map {(name,description,fields)->tool(object:OpenApiTool {
 
-        override fun getToolDescriptionJsonString()=Gson().toJson(mapOf("name" to name,"description" to description,"parameters" to mapOf("type" to "object","properties" to fields.mapValues {(field,desc)->buildMap<String,Any>{put("type","string");put("description",desc);when(field){"type"->put("enum",listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Borrow","Repay","Lend","Collect"));"page"->put("enum",pages);"form"->put("enum",listOf("Expense","Income","Transfer","Savings","Refund"));"scope"->put("enum",listOf("transactions","spending","income","bills","accounts","budgets","goals","loans"));"kind"->put("enum",listOf("transaction","delete_transaction","bill","loan","budget","goal","rule"))}}},"required" to when(name){"read_ledger"->listOf("scope");"prepare_transaction"->listOf("type");"change_record"->listOf("kind","target");"prepare_bill"->listOf("name");"prepare_bill_payment"->listOf("target");"calculate_money"->listOf("expression");"cancel_draft"->emptyList<String>();"load_skill"->listOf("name");else->listOf("page")})))
+        override fun getToolDescriptionJsonString()=Gson().toJson(mapOf("name" to name,"description" to description.take(180),"parameters" to mapOf("type" to "object","properties" to fields.mapValues {(field,desc)->buildMap<String,Any>{put("type","string");put("description",desc.take(85));when(field){"type"->put("enum",listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Borrow","Repay","Lend","Collect"));"page"->put("enum",pages);"form"->put("enum",listOf("Expense","Income","Transfer","Savings","Refund"));"scope"->put("enum",listOf("transactions","spending","income","bills","accounts","budgets","goals","loans"));"kind"->put("enum",listOf("transaction","delete_transaction","bill","loan","budget","goal","rule"))}}},"required" to when(name){"read_ledger"->listOf("scope");"prepare_transaction"->listOf("type");"change_record"->listOf("kind","target");"prepare_bill"->listOf("name");"prepare_bill_payment"->listOf("target");"calculate_money"->listOf("expression");"cancel_draft"->emptyList<String>();"load_skill"->listOf("name");else->listOf("page")})))
 
         override fun execute(paramsJsonString:String):String=error("Manual dispatch only")
 
     })}
 
-    fun plannerDescription(compact:Boolean=false)=if(compact)Gson().toJson(specs.map {(name,description,fields)->mapOf("name" to name,"description" to description.take(160),"arguments" to fields.mapValues {it.value.take(130)})})else Gson().toJson(specs.map {(name,description,fields)->mapOf("name" to name,"description" to description,"arguments" to fields)})
+    fun plannerDescription(compact:Boolean=false,focused:String=""):String {
+        val available=if(focused.isBlank())specs else specs.filter {it.first in setOf(focused,"read_ledger","load_skill")}
+        return if(compact)Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description.take(110),"arguments" to fields.keys.toList())})else Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description,"arguments" to fields)})
+    }
 
     companion object {
 

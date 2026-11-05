@@ -23,3 +23,11 @@ Private 2026-11-05 export has 50 events: 13 negative, 7 positive, 30 unrated. Ra
 User requested detailed task skills using skill-creator / Gallery examples. Eight per-task guides plus a shared routing contract were authored, structurally validated with skill-creator and connected to bounded native load_skill discovery. This is prompting/tool-contract work, not fine-tuning model weights or proof of improved device accuracy.
 
 User requested automatic continuation after account limit reset. Durable resume notes are provided; no quota bypass or automatic-reset guarantee is claimed. No recurring automation was created to watch this task.
+
+## Continued implementation — 6 November
+
+ReviewedMutation extends durable atomic request logging to account, bill, budget, goal, merchant-rule and bill-change reviews while preserving old save APIs. Review IDs/entities remain stable for a form/session. Saved proposal state reloads from the commit log. Global coverage for plan edits/deletions/rewards still needs its final audit.
+
+Shared FormFeedback displays native validation within review forms under the master flag. Unknown bill due dates remain unselected and cannot be saved. Voice drafts survive configuration recreation, with local transcription results owned by the ViewModel. Scan/Assistant routing now distinguishes opening the capture interface from opening ordinary chat; final camera routing QA remains pending.
+
+A concrete context bug was fixed: visible-dialogue extraction previously applied a budget to the entire tool turn before filtering tool data, so a large result could erase the human question/answer. The new budget filters visible dialogue first. Initial routing metadata is leaner and contains last-read arguments; full ledger data must be retrieved through native reads. Detailed skill loading remains allowlisted and focused. Context estimates are character heuristics because the installed SDK surface does not expose a token-count API; device validation remains essential.

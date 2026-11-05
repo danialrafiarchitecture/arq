@@ -80,11 +80,12 @@ val HeroForeground:Color @Composable get()=if(MaterialTheme.colorScheme.backgrou
 
     var open by remember {mutableStateOf(false)}
 
-    val date=runCatching {LocalDate.parse(value)}.getOrDefault(LocalDate.now())
+    val parsedDate=runCatching {LocalDate.parse(value)}.getOrNull()
+    val date=parsedDate?:LocalDate.now()
 
     Surface(onClick={open=true},shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.45f),modifier=Modifier.fillMaxWidth()) {
 
-        Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Icon(ArqIcons.CalendarMonth,null);Column(Modifier.weight(1f)){Caption(label);Text(date.format(DateTimeFormatter.ofPattern("d MMM yyyy").withLocale(UiCopy.locale)),fontWeight=FontWeight.Medium)};Icon(ArqIcons.ChevronRight,null)}
+        Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Icon(ArqIcons.CalendarMonth,null);Column(Modifier.weight(1f)){Caption(label);Text(if(parsedDate==null)UiCopy.key(R.string.ui_choose_3d0e4d30)else date.format(DateTimeFormatter.ofPattern("d MMM yyyy").withLocale(UiCopy.locale)),fontWeight=FontWeight.Medium)};Icon(ArqIcons.ChevronRight,null)}
 
     }
 

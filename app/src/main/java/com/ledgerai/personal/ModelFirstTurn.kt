@@ -5,12 +5,12 @@ import com.google.gson.Gson
 
 /** Model-first intent and skill selection for unfamiliar phrasing as well as ordinary requests. */
 object ModelFirstTurn {
-    suspend fun respond(ai:LocalAi,tools:AgentTools,text:String,state:String,memory:AgentConversation):AiProposal? {
-        val instruction=AgentTools.compactInstruction+"\nSKILL CATALOG:\n"+SkillRegistry.catalog+"\n"+SkillRegistry.contextGuide(pending=state.contains("\"unsavedDraft\":{"),lastRead=memory.lastReadArguments()!=null)+
+    suspend fun respond(ai:LocalAi,tools:AgentTools,text:String,state:String,memory:AgentConversation,contextTokens:Int=minOf(ai.model.context,8192)):AiProposal? {
+        val instruction=AgentTools.compactInstruction+
             "\nClassify the latest request by MEANING, not its first verb or merchant familiarity. Recognize requests to record completed financial events even with unfamiliar wording. Never ask again for amount/account/date present in the message; today is the default date. Category can be inferred from purpose, not just merchant popularity."+
             "\nReturn exactly one JSON object {\"name\":\"function_name\",\"arguments\":{}} or {\"name\":\"answer\",\"reply\":\"...\"}. Available functions: "+tools.plannerDescription(true)+
             "\nAPP STATE: "+state
-        val raw=ai.infer(instruction,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(5000),thinking=false,outputTokens=512)
+        val raw=ai.infer(instruction,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue((contextTokens*2-instruction.length-text.length-1600).coerceIn(0,5000)),thinking=false,outputTokens=512)
         val obj=AgentPlanCodec.objectFrom(raw)?:return null
         val call=AgentPlanCodec.call(raw)
         if(call==null) {
@@ -38,9 +38,10 @@ object ModelFirstTurn {
             return AiProposal(action="navigate",targetId=tools.navigation,type=tools.navigationForm)
         }
         if(tools.lastRead.isEmpty())return null
-        val reply=ai.infer(AgentTools.narrationInstruction,
-            "PERTANYAAN ASLI: "+text+"\nFAKTA APLIKASI: "+Gson().toJson(tools.lastRead),
-            replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(3000),thinking=false,outputTokens=512)
+        val narrationInput="PERTANYAAN ASLI: "+text+"\nFAKTA APLIKASI: "+Gson().toJson(tools.lastRead)
+        val narrationHistory=(contextTokens*2-AgentTools.narrationInstruction.length-narrationInput.length-1600).coerceIn(0,3000)
+        val reply=ai.infer(AgentTools.narrationInstruction,narrationInput,
+            replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(narrationHistory),thinking=false,outputTokens=512)
         val checked=runCatching {tools.render(reply)}.getOrNull()?:return null
         turn+=Message.model(checked);memory.append(turn);ai.recordToolExecution(tools.called)
         return AiProposal(reply=checked)

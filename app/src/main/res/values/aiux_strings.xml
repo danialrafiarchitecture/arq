@@ -6,4 +6,5 @@
     <string name="aiux_speech_permission">Allow microphone access for voice input</string>
     <string name="aiux_speech_stop">Finish speaking</string>
     <string name="aiux_speech_start">Offline voice input</string>
+    <string name="aiux_speech_language_missing">Offline speech is unavailable for this language. Use text or install the device\'s offline language pack.</string>
 </resources>

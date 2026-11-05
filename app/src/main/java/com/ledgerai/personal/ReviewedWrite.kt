@@ -8,13 +8,14 @@ class ReviewedWrite private constructor(val requestId:String,val payloadHash:Str
     fun verify(entry:Entry,installment:InstallmentDraft?,reward:Long,rememberCategory:Boolean) {
         require(payloadHash==fingerprint(entry,installment,reward,rememberCategory)){"The draft changed. Review it again."}
     }
-    fun matches(commit:FinancialCommit) {require(commit.payloadHash==payloadHash){"This request was already saved with different details."}}
+    fun matches(commit:FinancialCommit) {require(commit.actionType=="transaction"&&commit.payloadHash==payloadHash){"This request was already saved with different details."}}
     fun verifyDraft(row:StoredActionDraft?) {
         if(draftKey!=null)require(row!=null&&row.requestId==draftKey&&row.version>0&&row.status=="pending"&&row.payload==draftPayload){"The draft changed. Review it again."}
     }
     companion object {
         fun fingerprint(entry:Entry,installment:InstallmentDraft?,reward:Long,rememberCategory:Boolean):String {
-            val payload=Gson().toJson(listOf(entry.copy(created=0),installment,reward,rememberCategory))
+            val schedule=installment?.let {listOf(it.months,it.interest,it.firstDue.toString(),it.source,it.method,it.rate)}
+            val payload=Gson().toJson(listOf(entry.copy(created=0),schedule,reward,rememberCategory))
             return MessageDigest.getInstance("SHA-256").digest(payload.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it)}
         }
         fun confirm(requestId:String,entry:Entry,installment:InstallmentDraft?,reward:Long,rememberCategory:Boolean,session:String?=null,proposal:AiProposal?=null):ReviewedWrite {

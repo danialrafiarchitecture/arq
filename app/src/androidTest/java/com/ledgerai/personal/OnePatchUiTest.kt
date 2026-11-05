@@ -2,6 +2,7 @@ package com.ledgerai.personal
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
@@ -37,16 +38,20 @@ class OnePatchUiTest {
         compose.onNodeWithTag("ask-arq-fullscreen").assertIsDisplayed()
         val original=vm.activeChatSessionId
         compose.runOnIdle {vm.aiChat.value=listOf(AiChatMessage("You","Synthetic session message"))}
+        compose.runOnIdle {vm.aiTranscriptDraft.value="Synthetic unsent transcript"}
+        compose.onNode(hasSetTextAction()).assertTextEquals("Synthetic unsent transcript")
         compose.activityRule.scenario.recreate()
         compose.activityRule.scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
         compose.waitUntil(10000){vm.aiChatActive.value}
         compose.onNodeWithText("Synthetic session message").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).assertTextEquals("Synthetic unsent transcript")
         assertEquals(original,vm.activeChatSessionId)
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 4").close()
         compose.waitUntil(10000){!vm.aiChatActive.value}
         compose.runOnIdle {vm.requestedPage.value="Assistant"}
         compose.waitUntil(10000){vm.aiChatActive.value&&vm.activeChatSessionId!=original}
         assertTrue(vm.aiChat.value.isEmpty());assertTrue(vm.aiSessions.value.any {it.id==original})
+        compose.onNode(hasSetTextAction()).assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.EditableText,androidx.compose.ui.text.AnnotatedString("")))
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 4").close()
         compose.waitUntil(10000){!vm.aiChatActive.value}
         compose.runOnIdle {vm.requestedTransactionType.value="Expense"}
@@ -55,5 +60,13 @@ class OnePatchUiTest {
         compose.onNodeWithText("More transaction types").assertIsDisplayed()
         compose.onNodeWithText("Save transaction").performScrollTo().assertIsDisplayed()
         assertEquals("Account",UiCopy.original(R.string.ui_account_9a4a5c23))
+        val before=runBlocking {vm.db.ledger().currentBills().size}
+        compose.runOnIdle {
+            compose.activity.setContent {LedgerTheme(true){AiNewBillReview(vm,AiProposal(action="bill_new",type="Once",merchant="Synthetic unknown due",amount="25000",account=account.id,category="Food & Dining",requestId="ui-unknown-due")) {}}}
+        }
+        compose.onNodeWithText("Choose").assertExists()
+        compose.onNodeWithText("Apply").performScrollTo().performClick()
+        compose.onNodeWithText("Choose a due date").assertExists()
+        assertEquals(before,runBlocking {vm.db.ledger().currentBills().size})
     }
 }

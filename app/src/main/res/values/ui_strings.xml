@@ -692,4 +692,192 @@
     <string name="ui_your_recent_transactions_will_appear_here_fd97b48a" formatted="false">Your recent transactions will appear here</string>
     <string name="ui_your_repayments_clearly_planned_138ee2a1" formatted="false">Your repayments, clearly planned</string>
     <string name="ui_your_searches_will_appear_here_a0cbda5c" formatted="false">Your searches will appear here.</string>
+    <string name="ui_choose_different_accounts_b2d495de" formatted="false">Choose different accounts</string>
+    <string name="ui_chat_changed_send_the_message_again_e2cf97dd" formatted="false">Chat changed. Send the message again.</string>
+    <string name="ui_install_an_ai_model_to_read_this_receipt_f7f9b63a" formatted="false">Install an AI model to read this receipt</string>
+    <string name="ui_choose_a_bill_945afdaf" formatted="false">Choose a bill</string>
+    <string name="ui_enable_this_skill_in_ai_settings_c5588a7a" formatted="false">Enable this skill in AI Settings</string>
+    <string name="ui_try_asking_about_this_month_s_spending_03979261" formatted="false">Try asking about this month\'s spending.</string>
+    <string name="ui_a_matching_bill_exists_800daeac" formatted="false">A matching bill exists</string>
+    <string name="ui_open_the_loan_plan_to_change_this_bill_626ec0bd" formatted="false">Open the loan plan to change this bill</string>
+    <string name="ui_enter_a_positive_amount_b3284370" formatted="false">Enter a positive amount</string>
+    <string name="ui_no_unpaid_bill_in_this_period_dd90ffd9" formatted="false">No unpaid bill in this period</string>
+    <string name="ui_image_unreadable_a6be6158" formatted="false">Image unreadable</string>
+    <string name="ui_recording_too_short_431cefd4" formatted="false">Recording too short</string>
+    <string name="ui_allow_microphone_access_to_speak_06c8fe0e" formatted="false">Allow microphone access to speak</string>
+    <string name="ui_microphone_unavailable_f8c4acaa" formatted="false">Microphone unavailable</string>
+    <string name="ui_microphone_read_failed_95140a2a" formatted="false">Microphone read failed</string>
+    <string name="ui_add_a_reason_for_this_adjustment_6393b486" formatted="false">Add a reason for this adjustment</string>
+    <string name="ui_balance_already_matches_or_adjustment_exceeds_the_limit_b564f755" formatted="false">Balance already matches or adjustment exceeds the limit</string>
+    <string name="ui_review_changed_start_a_new_adjustment_68f34936" formatted="false">Review changed. Start a new adjustment.</string>
+    <string name="ui_adjust_credit_balances_through_loan_payments_7f5b2c41" formatted="false">Adjust credit balances through loan payments</string>
+    <string name="ui_balance_changed_review_the_current_balance_again_264aa5d0" formatted="false">Balance changed. Review the current balance again.</string>
+    <string name="ui_enter_a_category_name_without_or_80316602" formatted="false">Enter a category name without ; or |</string>
+    <string name="ui_this_category_already_exists_f9fd92cf" formatted="false">This category already exists</string>
+    <string name="ui_choose_a_replacement_in_the_same_group_f5357400" formatted="false">Choose a replacement in the same group</string>
+    <string name="ui_use_a_rate_from_0_to_100_e794414f" formatted="false">Use a rate from 0 to 100%</string>
+    <string name="ui_set_the_credit_account_s_statement_day_and_due_day_firs_54b6d732" formatted="false">Set the credit account\'s statement day and due day first</string>
+    <string name="ui_each_payment_must_have_nonnegative_components_and_a_pos_9feca414" formatted="false">Each payment must have nonnegative components and a positive total</string>
+    <string name="ui_payment_dates_must_be_in_increasing_order_49a294e1" formatted="false">Payment dates must be in increasing order</string>
+    <string name="ui_interest_period_must_be_between_one_day_and_two_years_a2a62a04" formatted="false">Interest period must be between one day and two years</string>
+    <string name="ui_include_an_amount_such_as_65k_0966a31c" formatted="false">Include an amount, such as 65k</string>
+    <string name="ui_create_an_account_first_860e038d" formatted="false">Create an account first</string>
+    <string name="ui_enter_an_amount_e_g_150_000_or_125000_45000_d1f234a9" formatted="false">Enter an amount, e.g. 150.000 or 125000 + 45000</string>
+    <string name="ui_incomplete_calculation_7485cf9e" formatted="false">Incomplete calculation</string>
+    <string name="ui_use_an_amount_with_at_most_two_decimal_places_398b8a15" formatted="false">Use an amount with at most two decimal places</string>
+    <string name="ui_unsupported_transaction_type_91484c54" formatted="false">Unsupported transaction type</string>
+    <string name="ui_invalid_balance_adjustment_2e08413e" formatted="false">Invalid balance adjustment</string>
+    <string name="ui_fees_can_only_be_attached_to_transfers_c1fb4cc8" formatted="false">Fees can only be attached to transfers</string>
+    <string name="ui_use_days_between_1_and_31_65232f4d" formatted="false">Use days between 1 and 31</string>
+    <string name="ui_import_the_purchase_plan_first_then_choose_it_here_74067ccd" formatted="false">Import the purchase/plan first, then choose it here</string>
+    <string name="ui_paid_rows_are_preserved_import_only_unpaid_schedule_row_0379c839" formatted="false">Paid rows are preserved. Import only unpaid schedule rows.</string>
+    <string name="ui_payment_numbers_must_be_consecutive_915943b5" formatted="false">Payment numbers must be consecutive</string>
+    <string name="ui_choose_one_plan_per_schedule_18a58922" formatted="false">Choose one plan per schedule</string>
+    <string name="ui_paid_history_is_fixed_match_the_remaining_payment_count_f2fbb4f6" formatted="false">Paid history is fixed. Match the remaining payment count</string>
+    <string name="ui_map_date_amount_and_merchant_8449866c" formatted="false">Map date, amount and merchant</string>
+    <string name="ui_review_a_calculated_schedule_first_f67a9cd0" formatted="false">Review a calculated schedule first</string>
+    <string name="ui_correct_invalid_amount_fields_before_saving_a7d59709" formatted="false">Correct invalid amount fields before saving</string>
+    <string name="ui_choose_an_existing_goal_567b821d" formatted="false">Choose an existing goal</string>
+    <string name="ui_installment_not_found_942ac200" formatted="false">Installment not found</string>
+    <string name="ui_bill_not_found_f33d55eb" formatted="false">Bill not found</string>
+    <string name="ui_could_not_open_your_encrypted_database_your_files_have__beaef221" formatted="false">Could not open your encrypted database. Your files have been preserved.</string>
+    <string name="ui_scheduled_updates_will_retry_later_cac2532a" formatted="false">Scheduled updates will retry later.</string>
+    <string name="ui_transaction_saved_aea2ddf2" formatted="false">Transaction saved</string>
+    <string name="ui_delete_this_bill_from_its_installment_plan_54463e22" formatted="false">Delete this bill from its installment plan.</string>
+    <string name="ui_delete_this_transaction_from_its_installment_plan_85179a15" formatted="false">Delete this transaction from its installment plan.</string>
+    <string name="ui_transaction_deleted_undo_is_available_in_transactions_318a3b60" formatted="false">Transaction deleted. Undo is available in Transactions.</string>
+    <string name="ui_payment_recorded_in_your_ledger_5805bad6" formatted="false">Payment recorded in your ledger</string>
+    <string name="ui_the_conversation_changed_review_it_again_a99e16eb" formatted="false">The conversation changed. Review it again.</string>
+    <string name="ui_the_draft_changed_review_it_again_e0d5a9b6" formatted="false">The draft changed. Review it again.</string>
+    <string name="ui_the_previously_saved_record_changed_or_was_removed_15a3c927" formatted="false">The previously saved record changed or was removed.</string>
+    <string name="ui_enter_the_person_or_lender_name_8401b732" formatted="false">Enter the person or lender name</string>
+    <string name="ui_record_loan_principal_against_a_cash_bank_or_wallet_acc_689fb78c" formatted="false">Record loan principal against a cash, bank or wallet account</string>
+    <string name="ui_principal_payment_exceeds_the_recorded_outstanding_amou_2835025a" formatted="false">Principal payment exceeds the recorded outstanding amount for this person</string>
+    <string name="ui_possible_duplicate_same_date_account_amount_and_merchan_f3e43850" formatted="false">Possible duplicate: same date, account, amount and merchant. Edit the existing entry or explicitly allow duplicate.</string>
+    <string name="ui_set_the_goal_s_savings_account_first_7e3ecb9d" formatted="false">Set the goal\'s savings account first</string>
+    <string name="ui_choose_the_goal_linked_to_this_savings_account_bf8a291d" formatted="false">Choose the goal linked to this savings account</string>
+    <string name="ui_payment_exceeds_outstanding_loan_21163462" formatted="false">Payment exceeds outstanding loan</string>
+    <string name="ui_possible_duplicate_review_before_saving_again_7749886d" formatted="false">Possible duplicate. Review before saving again.</string>
+    <string name="ui_this_change_would_make_a_goal_s_saved_amount_negative_28ac2425" formatted="false">This change would make a goal\'s saved amount negative</string>
+    <string name="ui_use_reconcile_balance_for_another_adjustment_fe9fe3c1" formatted="false">Use Reconcile balance for another adjustment</string>
+    <string name="ui_a_posted_bill_payment_s_amount_and_accounts_are_fixed_a_f105820e" formatted="false">A posted bill payment\'s amount and accounts are fixed. Add a separate correction transaction.</string>
+    <string name="ui_this_transaction_has_an_installment_plan_keep_its_princ_2e65acd2" formatted="false">This transaction has an installment plan. Keep its principal, account and lender unchanged.</string>
+    <string name="ui_some_principal_is_in_an_installment_plan_pay_its_bill_o_7741297e" formatted="false">Some principal is in an installment plan. Pay its bill or cancel the unpaid plan before making an extra repayment.</string>
+    <string name="ui_installments_require_a_credit_purchase_or_borrowed_loan_b1847fb5" formatted="false">Installments require a credit purchase or borrowed loan</string>
+    <string name="ui_this_plan_has_recorded_payments_open_it_in_loans_to_adj_c184723c" formatted="false">This plan has recorded payments. Open it in Loans to adjust only unpaid installments.</string>
+    <string name="ui_enter_an_account_name_0e21d878" formatted="false">Enter an account name</string>
+    <string name="ui_this_account_name_already_exists_99a7c30e" formatted="false">This account name already exists</string>
+    <string name="ui_interest_start_must_precede_posting_date_46254461" formatted="false">Interest start must precede posting date</string>
+    <string name="ui_this_account_has_linked_credit_activity_keep_its_classi_d116eb50" formatted="false">This account has linked credit activity. Keep its classification.</string>
+    <string name="ui_a_savings_goal_is_linked_to_this_account_3353b0ba" formatted="false">A savings goal is linked to this account</string>
+    <string name="ui_new_budgets_are_created_when_the_month_starts_63649933" formatted="false">New budgets are created when the month starts</string>
+    <string name="ui_enter_a_category_and_a_nonnegative_allocation_f6c23924" formatted="false">Enter a category and a nonnegative allocation</string>
+    <string name="ui_choose_an_existing_expense_category_cd2d8ef2" formatted="false">Choose an existing expense category</string>
+    <string name="ui_this_category_already_has_an_allocation_for_this_month__170363e4" formatted="false">This category already has an allocation for this month. Edit that allocation.</string>
+    <string name="ui_choose_different_categories_and_a_positive_amount_2048172a" formatted="false">Choose different categories and a positive amount</string>
+    <string name="ui_source_envelope_doesn_t_have_enough_available_funds_bba7f6c7" formatted="false">Source envelope doesn\'t have enough available funds</string>
+    <string name="ui_choose_a_savings_account_for_this_goal_24abe913" formatted="false">Choose a savings account for this goal</string>
+    <string name="ui_enter_a_name_amount_and_account_5da53aea" formatted="false">Enter a name, amount and account</string>
+    <string name="ui_check_the_recurrence_and_due_day_898a97df" formatted="false">Check the recurrence and due day</string>
+    <string name="ui_only_the_payment_account_can_change_on_a_scheduled_inst_b1a9a0ef" formatted="false">Only the payment account can change on a scheduled installment</string>
+    <string name="ui_similar_category_exists_check_the_list_or_allow_a_simil_664a07f2" formatted="false">Similar category exists. Check the list or allow a similar name.</string>
+    <string name="ui_this_goal_has_linked_transactions_remove_their_goal_lin_37bdbc4f" formatted="false">This goal has linked transactions. Remove their goal links before deleting it.</string>
+    <string name="ui_this_transaction_records_a_bill_payment_open_the_bill_t_c76ce429" formatted="false">This transaction records a bill payment. Open the bill to review it.</string>
+    <string name="ui_payment_date_cannot_be_in_the_future_bec50f41" formatted="false">Payment date cannot be in the future</string>
+    <string name="ui_bill_changed_review_the_updated_details_ff8d7f74" formatted="false">Bill changed. Review the updated details.</string>
+    <string name="ui_this_occurrence_has_already_been_processed_63440ef8" formatted="false">This occurrence has already been processed</string>
+    <string name="ui_choose_an_existing_payment_account_99e46351" formatted="false">Choose an existing payment account</string>
+    <string name="ui_bill_exceeds_remaining_loan_review_the_loan_balance_fir_37349110" formatted="false">Bill exceeds remaining loan. Review the loan balance first.</string>
+    <string name="ui_installment_principal_cannot_be_skipped_cancel_its_unpa_a535d021" formatted="false">Installment principal cannot be skipped. Cancel its unpaid plan to reschedule.</string>
+    <string name="ui_payment_plan_and_its_linked_bills_and_transactions_dele_6c9068b1" formatted="false">Payment plan and its linked bills and transactions deleted</string>
+    <string name="ui_payment_plan_no_longer_exists_1576abf7" formatted="false">Payment plan no longer exists</string>
+    <string name="ui_cannot_open_model_97416926" formatted="false">Cannot open model</string>
+    <string name="ui_answer_too_long_ask_a_shorter_question_c94aec87" formatted="false">Answer too long. Ask a shorter question.</string>
+    <string name="ui_model_already_installed_0284a417" formatted="false">Model already installed</string>
+    <string name="ui_download_already_in_progress_662d56e5" formatted="false">Download already in progress</string>
+    <string name="ui_could_not_install_model_bcce198f" formatted="false">Could not install model</string>
+    <string name="ui_wrong_model_size_864f2f74" formatted="false">Wrong model size</string>
+    <string name="ui_wrong_model_checksum_4665d7b5" formatted="false">Wrong model checksum</string>
+    <string name="ui_wait_for_the_current_ai_task_2ced818a" formatted="false">Wait for the current AI task</string>
+    <string name="ui_wait_for_the_current_ai_task_cbf21721" formatted="false">Wait for the current AI task</string>
+    <string name="ui_cancel_download_first_094a4164" formatted="false">Cancel download first</string>
+    <string name="ui_wrong_model_file_6ad4ed3a" formatted="false">Wrong model file</string>
+    <string name="ui_couldn_t_transcribe_clearly_try_a_shorter_recording_f071bc9a" formatted="false">Couldn\'t transcribe clearly. Try a shorter recording.</string>
+    <string name="ui_amount_too_large_to_migrate_safely_1f6adc63" formatted="false">Amount too large to migrate safely</string>
+    <string name="ui_this_schedule_changed_reopen_it_before_editing_092733fb" formatted="false">This schedule changed. Reopen it before editing.</string>
+    <string name="ui_this_plan_has_paid_history_edit_its_unpaid_payments_ind_5c6ff175" formatted="false">This plan has paid history. Edit its unpaid payments individually.</string>
+    <string name="ui_choose_a_payment_account_2a3ba160" formatted="false">Choose a payment account</string>
+    <string name="ui_payments_changed_reopen_the_plan_ba8230e5" formatted="false">Payments changed. Reopen the plan.</string>
+    <string name="ui_payment_details_changed_reopen_the_plan_24aa9265" formatted="false">Payment details changed. Reopen the plan.</string>
+    <string name="ui_plan_changed_reopen_it_fa5c4149" formatted="false">Plan changed. Reopen it.</string>
+    <string name="ui_couldn_t_unlock_backup_check_the_password_and_file_e87fc1c2" formatted="false">Couldn\'t unlock backup. Check the password and file.</string>
+    <string name="ui_file_exceeds_the_supported_size_limit_773d2a71" formatted="false">File exceeds the supported size limit</string>
+    <string name="ui_use_a_backup_password_with_at_least_10_characters_96a7a0ed" formatted="false">Use a backup password with at least 10 characters</string>
+    <string name="ui_this_isn_t_a_supported_arq_ledger_backup_40518395" formatted="false">This isn\'t a supported arq. / Ledger backup</string>
+    <string name="ui_unsupported_backup_version_or_currency_7812e0ca" formatted="false">Unsupported backup version or currency</string>
+    <string name="ui_backup_contains_duplicate_category_allocations_for_the__cbb9c17d" formatted="false">Backup contains duplicate category allocations for the same month</string>
+    <string name="ui_csv_is_too_large_maximum_5_mb_fb8a3512" formatted="false">CSV is too large (maximum 5 MB)</string>
+    <string name="ui_unclosed_quoted_csv_field_cd44be8c" formatted="false">Unclosed quoted CSV field</string>
+    <string name="ui_schedule_not_found_54f9551a" formatted="false">Schedule not found</string>
+    <string name="ui_paid_bill_amounts_are_preserved_edit_an_upcoming_bill_t_4c1f314b" formatted="false">Paid bill amounts are preserved. Edit an upcoming bill to change the price.</string>
+    <string name="ui_manage_linked_credit_bills_from_loans_3a212aeb" formatted="false">Manage linked credit bills from Loans</string>
+    <string name="ui_paid_history_is_preserved_6908153c" formatted="false">Paid history is preserved</string>
+    <string name="ui_this_request_was_already_saved_with_different_details_812db2e9" formatted="false">This request was already saved with different details.</string>
+    <string name="ui_reward_no_longer_exists_8ae7fefc" formatted="false">Reward no longer exists</string>
+    <string name="ui_reward_changed_or_already_received_2b73890f" formatted="false">Reward changed or already received</string>
+    <string name="ui_purchase_no_longer_exists_403d3502" formatted="false">Purchase no longer exists</string>
+    <string name="ui_choose_the_bank_or_wallet_that_received_the_cashback_99670343" formatted="false">Choose the bank or wallet that received the cashback</string>
+    <string name="ui_cashback_is_pending_until_it_has_arrived_14496c0e" formatted="false">Cashback is pending until it has arrived</string>
+    <string name="ui_cashback_already_recorded_ba2b9c12" formatted="false">Cashback already recorded</string>
+    <string name="ui_choose_a_non_credit_payment_account_2e61d441" formatted="false">Choose a non-credit payment account</string>
+    <string name="ui_choose_a_lender_f1abcba8" formatted="false">Choose a lender</string>
+    <string name="ui_plan_principal_exceeds_the_debt_not_already_assigned_to_1d7e904d" formatted="false">Plan principal exceeds the debt not already assigned to installments</string>
+    <string name="ui_outstanding_principal_changed_review_the_plan_before_pa_77194b86" formatted="false">Outstanding principal changed. Review the plan before paying.</string>
+    <string name="ui_csv_needs_a_header_and_at_least_one_row_d2ff32c7" formatted="false">CSV needs a header and at least one row</string>
+    <string name="ui_only_expense_and_income_can_be_imported_here_transfers__50ad8588" formatted="false">Only Expense and Income can be imported here. Transfers and principal movements need manual review.</string>
+    <string name="ui_ledger_changed_preview_this_import_again_6e008880" formatted="false">Ledger changed: preview this import again</string>
+    <string name="ui_cannot_read_this_file_83f6fb4b" formatted="false">Cannot read this file</string>
+    <string name="ui_choose_csv_tsv_xlsx_pdf_or_a_receipt_image_ae7f9888" formatted="false">Choose CSV, TSV, XLSX, PDF or a receipt image</string>
+    <string name="ui_cannot_open_pdf_0606f890" formatted="false">Cannot open PDF</string>
+    <string name="ui_convert_workbook_dates_to_iso_yyyy_mm_dd_before_importi_8f372ccb" formatted="false">Convert workbook dates to ISO yyyy-MM-dd before importing</string>
+    <string name="ui_import_up_to_40_pages_at_a_time_01defcf3" formatted="false">Import up to 40 pages at a time</string>
+    <string name="ui_use_at_most_12_scanned_pages_per_import_39c325b6" formatted="false">Use at most 12 scanned pages per import</string>
+    <string name="ui_workbook_is_too_complex_4d70a7f9" formatted="false">Workbook is too complex</string>
+    <string name="ui_workbook_is_too_large_8f480bde" formatted="false">Workbook is too large</string>
+    <string name="ui_use_a_smaller_workbook_242af86f" formatted="false">Use a smaller workbook</string>
+    <string name="ui_use_a_compact_table_5d813be4" formatted="false">Use a compact table</string>
+    <string name="ui_formula_has_no_saved_value_recalculate_and_save_the_wor_f766ee73" formatted="false">Formula has no saved value. Recalculate and save the workbook, or export CSV.</string>
+    <string name="ui_a_header_and_at_least_one_row_are_required_56d97529" formatted="false">A header and at least one row are required</string>
+    <string name="ui_import_up_to_1_000_rows_at_a_time_ac0c6c6c" formatted="false">Import up to 1,000 rows at a time</string>
+    <string name="ui_enable_imports_in_local_ai_settings_5772b7ba" formatted="false">Enable imports in Local AI settings</string>
+    <string name="ui_unsupported_conversation_context_2c65c5b5" formatted="false">Unsupported conversation context</string>
+    <string name="ui_draft_belongs_to_a_different_conversation_fc29668b" formatted="false">Draft belongs to a different conversation</string>
+    <string name="ui_statement_changed_review_the_updated_total_300fbcc4" formatted="false">Statement changed. Review the updated total.</string>
+    <string name="ui_record_unassigned_opening_balance_payments_individually_cfcfd625" formatted="false">Record unassigned opening-balance payments individually.</string>
+    <string name="ui_install_an_ai_model_to_read_this_image_38d9f563" formatted="false">Install an AI model to read this image.</string>
+    <string name="ui_install_an_ai_model_to_use_ask_arq_manual_entry_remains_acbc44d6" formatted="false">Install an AI model to use Ask arq.; manual entry remains available.</string>
+    <string name="ui_what_would_you_like_help_with_07aef648" formatted="false">What would you like help with?</string>
+    <string name="ui_the_response_format_could_not_be_read_e941dc59" formatted="false">The response format could not be read</string>
+    <string name="ui_recommendation_applied_35ac429b" formatted="false">Recommendation applied</string>
+    <string name="ui_cannot_open_this_file_3b45cf4a" formatted="false">Cannot open this file</string>
+    <string name="ui_the_response_log_is_too_large_f4fa6801" formatted="false">The response log is too large</string>
+    <string name="ui_older_logs_could_not_be_cleared_9487b54c" formatted="false">Older logs could not be cleared</string>
+    <string name="ui_the_log_could_not_be_deleted_fc754f49" formatted="false">The log could not be deleted</string>
+    <string name="ui_ai_settings_saved_9e768b03" formatted="false">AI settings saved</string>
+    <string name="ui_check_the_model_setting_ranges_472b69be" formatted="false">Check the model setting ranges.</string>
+    <string name="ui_feedback_was_not_saved_try_again_f260b1e9" formatted="false">Feedback was not saved. Try again.</string>
+    <string name="ui_the_feedback_note_was_not_saved_try_again_0a15215a" formatted="false">The feedback note was not saved. Try again.</string>
+    <string name="ui_ai_log_deleted_dc885017" formatted="false">AI log deleted</string>
+    <string name="ui_the_log_could_not_be_deleted_yet_f0f321e5" formatted="false">The log could not be deleted yet</string>
+    <string name="ui_the_ai_log_was_not_saved_check_available_storage_43e12d88" formatted="false">The AI log was not saved. Check available storage.</string>
+    <string name="ui_ai_could_not_complete_this_message_your_records_were_no_b743ab26" formatted="false">AI could not complete this message. Your records were not changed.</string>
+    <string name="ui_wait_for_the_model_task_to_finish_45607ac6" formatted="false">Wait for the model task to finish</string>
+    <string name="ui_your_phone_is_warm_let_it_cool_before_using_ai_c9a679c9" formatted="false">Your phone is warm. Let it cool before using AI.</string>
+    <string name="ui_try_one_question_at_a_time_038a4f39" formatted="false">Try one question at a time.</string>
+    <string name="ui_use_1_120_payments_with_at_least_rp_0_01_principal_per__b992e772" formatted="false">Use 1–120 payments with at least Rp.0,01 principal per payment</string>
+    <string name="ui_use_1_120_schedule_rows_d6160a78" formatted="false">Use 1–120 schedule rows</string>
+    <string name="ui_use_1_120_months_and_at_least_one_rupiah_of_principal_p_967ec03c" formatted="false">Use 1–120 months and at least one rupiah of principal per month</string>
+    <string name="ui_choose_a_due_date_a7aea39f" formatted="false">Choose a due date</string>
+    <string name="ui_this_merchant_rule_already_exists_3d3b4350" formatted="false">This merchant rule already exists</string>
+    <string name="ui_backup_contains_duplicate_or_missing_record_ids_6b431b39" formatted="false">Backup contains duplicate or missing record IDs</string>
 </resources>

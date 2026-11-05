@@ -51,7 +51,18 @@ class AgentConversation {
 
     /** Extraction has no tool definitions; preserve dialogue without replaying orphan tool calls. */
 
-    fun dialogue(characterBudget:Int):List<Message> = history(characterBudget).filter {it.role!=Role.TOOL && it.toolCalls.isEmpty()}
+    fun dialogue(characterBudget:Int):List<Message> {
+        // Budget the visible dialogue itself. A large receipt/tool result must not erase the
+        // preceding human question and answer from intent extraction's context.
+        val selected=mutableListOf<List<Message>>();var size=0
+        for(turn in turns.asReversed()) {
+            val visible=turn.filter {it.role!=Role.TOOL&&it.toolCalls.isEmpty()}
+            val cost=visible.sumOf {it.toString().length+32}
+            if(size+cost>characterBudget)break
+            selected.add(0,visible);size+=cost
+        }
+        return selected.flatten()
+    }
 
     fun lastReadArguments():Map<String,Any?>?=turns.asReversed().flatMap {it.asReversed()}.flatMap {it.toolCalls.asReversed()}.firstOrNull {it.name=="read_ledger"}?.arguments?:restoredReadArguments
 

@@ -51,6 +51,9 @@ object Backup {
     }
     fun validate(s:Snapshot) {
         require(s.version in 2..4 && s.currency=="IDR") {"Unsupported backup version or currency"}
+        fun unique(ids:List<String>){require(ids.none {it.isBlank()}&&ids.distinct().size==ids.size){"Backup contains duplicate or missing record IDs"}}
+        listOf(s.accounts.map {it.id},s.entries.map {it.id},s.bills.map {it.id},s.goals.map {it.id},s.budgets.map {it.id},s.rules.map {it.id},s.allocations.map {it.id},s.templates.map {it.id},s.histories.map {it.id},s.categories.map {it.name}).forEach(::unique)
+        unique(s.categories.filterNot {it.archived}.map {it.key})
         require(s.rewards.map {it.id}.distinct().size==s.rewards.size);s.rewards.forEach {r->require(r.amount in 1..Money.MAX && r.status in listOf("Pending","Received"));require(s.entries.any {it.id==r.entryId});if(r.status=="Received")require(s.entries.any {it.id==r.receivedEntry && it.type=="Income"})}
         require(s.merchantAliases.map {it.alias}.distinct().size==s.merchantAliases.size)
         s.merchantAliases.forEach {alias->require(alias.alias.isNotBlank()&&alias.canonicalName.isNotBlank()&&s.categories.any {it.key==alias.categoryKey})}

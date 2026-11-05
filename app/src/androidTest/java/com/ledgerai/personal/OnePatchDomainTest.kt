@@ -60,12 +60,15 @@ class OnePatchDomainTest {
             repository.save("s5",listOf(AiChatMessage("arq.","",proposal.copy(amount="15000"))),contextState)
             assertEquals(2,db.agentState().draft("s5|draft")?.version)
             assertEquals(contextState,SqlChatSessions(context,db).context("s5"))
+            db.agentState().insertCommit(FinancialCommit("draft","transaction","confirmed-hash",entry.id,2))
+            val recovered=SqlChatSessions(context,db).context("s5")!!
+            assertEquals(entry.id,recovered.lastSavedEntryId);assertNull(recovered.pendingRequestId)
             val retained=SqlChatSessions(context,db).load()
             assertEquals(5,retained.size);assertFalse(retained.any {it.id=="legacy-journal"||it.id=="s0"})
             retained.forEach {repository.delete(it.id)}
             assertTrue(repository.load().isEmpty())
             assertEquals(entry,db.ledger().entry(entry.id))
-            assertEquals("kept-audit",db.agentState().commits().single().requestId)
+            assertEquals(setOf("kept-audit","draft"),db.agentState().commits().map {it.requestId}.toSet())
             db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM ai_messages").use {assertTrue(it.moveToFirst());assertEquals(0,it.getInt(0))}
             assertNull(db.agentState().task("s5"));assertNull(db.agentState().draft("s5|draft"))
         } finally {db.close();legacy.delete();intermediate.delete()}
