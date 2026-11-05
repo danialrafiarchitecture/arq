@@ -192,7 +192,7 @@ class LocalAi(private val context:Context) {
 
     suspend fun transcribe(audio:ByteArray):String {
 
-        val text=infer("Transcribe the supplied audio verbatim in its original language. Output only the spoken words. Do not answer, format JSON, add facts or complete unfinished speech.","Transcribe this recording.",audio=audio).trim()
+        val text=infer("Transcribe the supplied audio verbatim in its original language. Output only the spoken words. Do not answer, format JSON, add facts or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false).trim()
 
         require(text.isNotBlank()&&text.length<=3000){"Couldn't transcribe clearly. Try a shorter recording."}
 
@@ -202,7 +202,7 @@ class LocalAi(private val context:Context) {
 
     suspend fun release(){cancel();mutex.withLock {engine?.close();engine=null;lastAnswer=""}}
 
-    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null):String=mutex.withLock {
+    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true):String=mutex.withLock {
 
         withContext(Dispatchers.IO) {
 
@@ -286,7 +286,7 @@ class LocalAi(private val context:Context) {
 
                 ensureActive();if(generation!=cancelledGeneration)throw CancellationException("AI task cancelled")
 
-                val config=ConversationConfig(systemInstruction=Contents.of(system+UiCopy.assistantInstruction),initialMessages=initialMessages,tools=tools,samplerConfig=if(chatOptions)options.sampler()else SamplerConfig(64,.95,.3),automaticToolCalling=false,thinkingConfig=thoughtConfig,maxOutputToken=outputBudget)
+                val config=ConversationConfig(systemInstruction=Contents.of(system+(if(localizeProse)UiCopy.assistantInstruction else "")),initialMessages=initialMessages,tools=tools,samplerConfig=if(chatOptions)options.sampler()else SamplerConfig(64,.95,.3),automaticToolCalling=false,thinkingConfig=thoughtConfig,maxOutputToken=outputBudget)
 
                 generationStarted=android.os.SystemClock.elapsedRealtime()
 

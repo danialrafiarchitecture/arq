@@ -16,7 +16,7 @@ import java.math.RoundingMode
 
 data class AiSplit(val category:String="",val amount:String="")
 
-data class AiProposal(val action:String="answer",val reply:String="",val type:String="Expense",val amount:String="",val merchant:String="",val account:String="",val destination:String="",val category:String="",val date:String="",val months:Int=0,val rate:String="",val interestMethod:String="Monthly flat",val cashbackPercent:String="0",val targetId:String="",val effectiveFrom:String="",val query:String="",val fee:String="0",val externalId:String="",val splits:List<AiSplit> = emptyList(),val requestId:String="",val accountEvidence:String="",val viewPageForTools:String="")
+data class AiProposal(val action:String="answer",val reply:String="",val type:String="Expense",val amount:String="",val merchant:String="",val account:String="",val destination:String="",val category:String="",val date:String="",val months:Int=0,val rate:String="",val interestMethod:String="Monthly flat",val cashbackPercent:String="0",val targetId:String="",val effectiveFrom:String="",val query:String="",val fee:String="0",val externalId:String="",val splits:List<AiSplit> = emptyList(),val requestId:String="",val accountEvidence:String="",val viewPageForTools:String="",val recurrenceDay:Int?=null)
 
 
 
@@ -116,7 +116,7 @@ object AiSkills {
 
         val termText=Regex("(?i)\\b(?:cicil(?:an|nya)?|dicicil|installments?)(?:\\s+sebanyak)?[^\\d\\n]{0,40}?(\\d{1,3}|dua belas|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)\\s*(?:bulan|bln|months?|payments?)").find(text)?.groupValues?.get(1)?.lowercase()
 
-        val terms=termText?.toIntOrNull()?:numberWords[termText]
+        val terms=ExplicitFinancialTerms.paymentCount(text)?:termText?.toIntOrNull()?:numberWords[termText]
 
         require(terms==null || terms in 1..120){"Use 1–120 payments"}
 
@@ -126,7 +126,7 @@ object AiSkills {
 
         val method=when {rate==null->p.interestMethod;Regex("(?i)flat").containsMatchIn(text)->"Monthly flat";Regex("(?i)reducing|menurun").containsMatchIn(text)->"Monthly reducing";else->p.interestMethod}
 
-        return p.copy(months=terms?:p.months,rate=rate?:p.rate,cashbackPercent=cashback?:p.cashbackPercent,interestMethod=method)
+        return p.copy(months=terms?:p.months,rate=rate?:p.rate,cashbackPercent=cashback?:p.cashbackPercent,interestMethod=method,fee=if(p.type in SavingsTransfers.movementTypes)ExplicitFinancialTerms.transferFee(text)?.let(Money::edit)?:p.fee else p.fee)
 
     }
 

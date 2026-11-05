@@ -234,7 +234,8 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
         val nearest=kind=="bills"&&Regex("(?i)paling dekat|terdekat|next bill|nearest|soonest").containsMatchIn(request)
 
-        val (start,end)=AgentLanguage.range(if(nearest)"upcoming"else period,selected,snapshot.today)
+        val defaultBillMonth=kind=="bills"&&Regex("(?i)total|berapa|how much").containsMatchIn(request)&&AgentLanguage.requestedPeriod(request)==null
+        val (start,end)=AgentLanguage.range(if(nearest)"upcoming"else if(defaultBillMonth)selected.toString()else period,selected,snapshot.today)
 
         fun matches(name:String,amount:Long)=filterQuery.isBlank()||Taxonomy.normalized(name).contains(Taxonomy.normalized(filterQuery))||FinancialAgent.amount(filterQuery)==amount
 
@@ -357,9 +358,11 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
         val date=s("date");require(date.isBlank()||runCatching {LocalDate.parse(date)}.isSuccess){"Tanggal jatuh tempo harus lengkap."}
 
-        val recurrence=s("recurrence").ifBlank {"Once"};require(recurrence in listOf("Once","Monthly","Yearly","Weekly"))
+        val explicitDay=ExplicitFinancialTerms.recurringDay(request)
+        val recurrence=if(explicitDay!=null)"Monthly"else s("recurrence").ifBlank {"Once"};require(recurrence in listOf("Once","Monthly","Yearly","Weekly"))
 
-        proposal=AiProposal(action="bill_new",type=recurrence,merchant=s("name"),amount=amount,date=date,account=resolve(s("source"))?.id.orEmpty(),category=categories.firstOrNull {it.name.equals(s("category"),true)}?.name.orEmpty(),requestId=uid())
+        val due=explicitDay?.let {ExplicitFinancialTerms.nextDue(it,snapshot.today).toString()}?:date
+        proposal=AiProposal(action="bill_new",recurrenceDay=explicitDay,type=recurrence,merchant=s("name"),amount=amount,date=due,account=resolve(s("source"))?.id.orEmpty(),category=categories.firstOrNull {it.name.equals(s("category"),true)}?.name.orEmpty(),requestId=uid())
 
         return mapOf("status" to "review_required","saved" to false,"draft" to requireNotNull(proposal))
 

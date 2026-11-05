@@ -4998,5 +4998,65 @@
   "Wujudkan setiap tujuan.": {
     "en": "Give every goal room.",
     "id": "Wujudkan setiap tujuan."
+  },
+  "Chat history": {
+    "en": "Chat history",
+    "id": "Riwayat chat"
+  },
+  "Riwayat chat": {
+    "en": "Chat history",
+    "id": "Riwayat chat"
+  },
+  "No saved chats": {
+    "en": "No saved chats",
+    "id": "Belum ada riwayat chat"
+  },
+  "Belum ada riwayat chat": {
+    "en": "No saved chats",
+    "id": "Belum ada riwayat chat"
+  },
+  "Delete chat": {
+    "en": "Delete chat",
+    "id": "Hapus chat"
+  },
+  "Hapus chat": {
+    "en": "Delete chat",
+    "id": "Hapus chat"
+  },
+  "Chat could not be saved": {
+    "en": "Chat could not be saved",
+    "id": "Chat belum bisa disimpan"
+  },
+  "Chat belum bisa disimpan": {
+    "en": "Chat could not be saved",
+    "id": "Chat belum bisa disimpan"
+  },
+  "Receipt photo": {
+    "en": "Receipt photo",
+    "id": "Foto struk"
+  },
+  "Foto struk": {
+    "en": "Receipt photo",
+    "id": "Foto struk"
+  },
+  "Monthly due day": {
+    "en": "Monthly due day",
+    "id": "Tanggal tagihan bulanan"
+  },
+  "Tanggal tagihan bulanan": {
+    "en": "Monthly due day",
+    "id": "Tanggal tagihan bulanan"
+  },
+  "Pengeluaranku minggu ini gimana?": {
+    "en": "How is my spending this week?",
+    "id": "Pengeluaranku minggu ini gimana?"
+  },
+  "Tagihan mana yang paling dekat?": {
+    "id": "Tagihan mana yang paling dekat?",
+    "en": "Which bill is due next?"
+  },
+  "makan Bu Pur 25.5k gopay": {
+    "id": "makan Bu Pur 25.5k gopay",
+    "en": "Lunch at Bu Pur 25.5k using GoPay"
   }
 }

@@ -16,7 +16,34 @@ import java.time.YearMonth
 class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val ai=LocalAi(app)
     val aiConversation=AgentConversation()
-    val aiChat=MutableStateFlow(AiChatJournal.read(app))
+    val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("agentUxV2",false)
+    private var aiSessionId=uid()
+    private val aiSessionMutex=Mutex()
+    val aiSessions=MutableStateFlow<List<ChatSession>>(emptyList())
+    val aiChat=MutableStateFlow(if(aiUxV2)emptyList()else AiChatJournal.read(app))
+    private suspend fun persistChat() {
+        val id=aiSessionId;val rows=aiChat.value
+        withContext(Dispatchers.IO) {
+            aiSessionMutex.withLock {
+                if(aiUxV2)aiSessions.value=ChatSessionStore.save(getApplication(),id,rows)
+                else AiChatJournal.save(getApplication(),rows)
+            }
+        }
+    }
+    suspend fun openChatSession(resume:String?=null) {
+        if(!aiUxV2)return
+        cancelAiRequest();aiRequestJob?.join()
+        persistChat()
+        val history=withContext(Dispatchers.IO){aiSessionMutex.withLock {ChatSessionStore.read(getApplication())}}
+        val selected=history.firstOrNull {it.id==resume}
+        aiSessionId=selected?.id?:uid();aiChat.value=selected?.messages?:emptyList()
+        aiConversation.clear();aiLastEntryId="";aiRequestError.value=""
+        aiChat.value.forEach {row->aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {"\nUNSAVED REVIEW DRAFT: "+com.google.gson.Gson().toJson(it)}.orEmpty())))}
+        aiSessions.value=history
+    }
+    fun closeChatSession() {if(aiUxV2){val closingJob=aiRequestJob;cancelAiRequest();viewModelScope.launch {closingJob?.join();runCatching {persistChat()}.onFailure {message.value=UiCopy.text("Chat could not be saved")}}}}
+    fun deleteChatSession(id:String) {viewModelScope.launch {aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {ChatSessionStore.delete(getApplication(),id)}};if(id==aiSessionId){aiChat.value=emptyList();aiConversation.clear()}}}
+
     val aiWorking=MutableStateFlow(false)
     val aiForeground=MutableStateFlow(false)
     val aiRequestError=MutableStateFlow("")
@@ -27,7 +54,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun clearAiFeedback(){viewModelScope.launch {aiFeedbackMutex.withLock {try {withContext(Dispatchers.IO){AiFeedbackLog.clear(getApplication())};aiFeedback.value=AiFeedbackSummary();message.value="Log AI dihapus"}catch(e:Exception){message.value="Log belum bisa dihapus"}}}}
     private var aiRequestJob:Job?=null
     fun cancelAiRequest(){ai.cancel();aiRequestJob?.cancel()}
-    fun clearAiChat(){cancelAiRequest();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";AiChatJournal.save(getApplication(),emptyList())}
+    fun clearAiChat(){cancelAiRequest();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";if(aiUxV2)deleteChatSession(aiSessionId)else AiChatJournal.save(getApplication(),emptyList())}
     fun launchAiRequest(captureFailure:Boolean=false,action:suspend ()->Unit) {
         if(aiWorking.value)return
         aiWorking.value=true;aiRequestError.value=""
@@ -41,7 +68,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
             finally {
                 withContext(NonCancellable) {
                     try {
-                        withContext(Dispatchers.IO){runCatching {AiChatJournal.save(getApplication(),aiChat.value)}}
+                        runCatching {persistChat()}.onFailure {message.value=UiCopy.text("Chat could not be saved")}
                         if(lease!=0L)AiTaskService.finish(getApplication(),lease)
                         if(!aiForeground.value)ai.release()
                     } finally {aiWorking.value=false}
@@ -133,8 +160,8 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 catch(e:Exception){android.util.Log.w("ArqFeedback","Feedback log could not be persisted");message.value="Log AI belum tersimpan. Periksa ruang penyimpanan."}
             }}
         }
-        if(aiChat.value.isNotEmpty())viewModelScope.launch(Dispatchers.IO){runCatching {AiChatJournal.save(getApplication(),aiChat.value)}}
-        viewModelScope.launch {aiChat.drop(1).debounce(300).collect {messages->withContext(Dispatchers.IO){runCatching {AiChatJournal.save(getApplication(),messages)}}}}
+        if(aiChat.value.isNotEmpty())viewModelScope.launch {runCatching {persistChat()}}
+        viewModelScope.launch {aiChat.drop(1).debounce(300).collect {messages->runCatching {persistChat()}.onFailure {message.value=UiCopy.text("Chat could not be saved")}}}
         val restored=aiChat.value
         restored.forEach {message->aiConversation.append(listOf(if(message.role=="You")com.google.ai.edge.litertlm.Message.user(message.text)else com.google.ai.edge.litertlm.Message.model(message.text+message.proposal?.let {"\nDraft belum tersimpan: "+com.google.gson.Gson().toJson(it)}.orEmpty())))}
         viewModelScope.launch {
