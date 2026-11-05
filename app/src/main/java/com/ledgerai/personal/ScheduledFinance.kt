@@ -64,7 +64,7 @@ suspend fun LedgerViewModel.createInstallmentInTransaction(plan:InstallmentPlan)
     schedule.forEachIndexed {i,part->dao.put(Bill(id="${plan.id}-${i+1}",name=plan.name,plan="Installment ${i+1}/${plan.months}",amount=part.total,account=plan.sourceAccount,category="Debt Payments",due=part.due.toString(),recurrence="Once",loanAccount=plan.loanAccount,installmentId=plan.id,principalAmount=part.principal,interestAmount=part.interest))}
     syncCreditBills(setOf(plan.loanAccount))
 }
-fun LedgerViewModel.saveInstallment(plan:InstallmentPlan,done:()->Unit={})=run {db.withTransaction {createInstallmentInTransaction(plan)};done()}
+fun LedgerViewModel.saveInstallment(plan:InstallmentPlan,done:()->Unit={})=run {commitReviewedMutation("plan-create-${plan.id}","plan_create",plan.id,plan) {require(db.ledger().currentInstallments().none {it.id==plan.id}) {"This schedule changed. Reopen it before editing."};createInstallmentInTransaction(plan)};done()}
 suspend fun LedgerViewModel.payInstallmentInTransaction(bill:Bill,paidOn:String=LocalDate.now().toString()) {
     val dao=db.ledger();val plan=dao.currentInstallments().first {it.id==bill.installmentId}
     val entries=dao.currentEntries();val accounts=dao.currentAccounts()

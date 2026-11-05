@@ -8,6 +8,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LocalizationResourcesTest {
+    @Test fun dynamicTranslationsKeepAllSlotsAndHaveNoDuplicateEnglishTemplates() {
+        val file=File("src/main/assets/ui-copy-templates.json").takeIf {it.exists()}?:File("app/src/main/assets/ui-copy-templates.json")
+        val rows:List<Map<String,String>> = Gson().fromJson(file.readText(Charsets.UTF_8),object:TypeToken<List<Map<String,String>>>(){}.type)
+        val slots=Regex("\\{[0-9]+\\}")
+        assertEquals(rows.size,rows.map {it.getValue("en")}.distinct().size)
+        rows.forEach {row->
+            assertEquals(setOf("en","id"),row.keys)
+            assertEquals(row.getValue("en"),slots.findAll(row.getValue("en")).map {it.value}.toList(),slots.findAll(row.getValue("id")).map {it.value}.toList())
+        }
+    }
     private fun resources(locale:String):Map<String,String> {
         val dir=File("src/main/res/$locale").takeIf {it.isDirectory}?:File("app/src/main/res/$locale")
         val factory=DocumentBuilderFactory.newInstance().apply {setFeature("http://apache.org/xml/features/disallow-doctype-decl",true)}

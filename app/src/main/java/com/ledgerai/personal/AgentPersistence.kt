@@ -33,6 +33,7 @@ data class BalanceAdjustment(@PrimaryKey val id:String,val accountId:String,val 
     @Insert suspend fun insertCommit(row:FinancialCommit)
     @Query("SELECT * FROM ai_commit_log") suspend fun commits():List<FinancialCommit>
     @Query("SELECT requestId FROM ai_commit_log") fun commitKeys():kotlinx.coroutines.flow.Flow<List<String>>
+    @Query("SELECT requestId FROM ai_commit_log WHERE requestId IN (:requests)") suspend fun committedRequests(requests:List<String>):List<String>
     @Insert suspend fun insertAdjustment(row:BalanceAdjustment)
     @Upsert suspend fun putMerchant(row:MerchantAlias)
     @Query("SELECT * FROM merchant_aliases") suspend fun merchants():List<MerchantAlias>

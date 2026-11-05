@@ -1,32 +1,32 @@
 # Resume ARQ-ONEPATCH-AIUX-01
 
-Read AGENTS.md, these reports and git status first. Reuse branch integration/ARQ-ONEPATCH-AIUX-01. Do not restart from baseline or rerun ignored onepatch generator scripts blindly.
+Read AGENTS.md, reports and git status first. Reuse integration/ARQ-ONEPATCH-AIUX-01; main remains unchanged. Do not restart from baseline or run ignored historical generator scripts.
 
-User wants one integrated release. All mandatory blueprint sections 9–15 are in this chat. Latest additions: detailed exact task skills using skill-creator; checkpoint progress for continuation after account limits. No quota reset/autoresume guarantee.
+## Authorization and boundaries
 
-## Safety and scope
+- Ask the user before USB/phone access. No USB device has been accessed in this continuation. Finish code/local checks, then request S25 Edge QA consent. Tablet validation is also required.
+- Only emulator-5580 was used. Explicit serial required; only com.ledgerai.personal.benchmark and its .test package may be removed. Clean temporary emulator/phone QA artifacts when each stage ends; preserve primary ledger/model assets.
+- Financial schema9→10 is additive and already migration-tested. Never destructive-migrate or regenerate signing keys. Personal ledgers, feedback exports, media, passwords, keys, models and build caches stay out of Git.
+- Master arqAgentV2Enabled (legacy agentUxV2) defaults false; unfinished integration stays gated. No production release or merge until gates pass.
 
-- Do NOT access USB/phone until user confirms at the device-test stage; finish code/local QA first.
-- Local emulator emulator-5580 is authorized; always specify its serial. QA package com.ledgerai.personal.benchmark only. Never clear primary app data. Remove temporary device test apps/files after approved device QA.
-- Preserve finances, existing model files and signing credentials. No destructive migration. Raw feedback/receipts/backups/secrets/models stay out of Git.
-- Master new-UX flag arqAgentV2Enabled defaults false (legacy alias agentUxV2). Do not enable release while gates fail.
+## Checked history
 
-## Last evidence and next actions
+78af9c1 foundations and 0c656da reviewed edits/context/localization are pushed and verified. Current continuation expands typed edit fields, native audit/retry handling for plans/rewards/deletion/allocation moves, active-draft review checks, session generation/clear recovery, numeric conceptual grounding, background/dynamic localization, decimal display, wider-screen chat constraints, process recovery and seeded actual-model evaluation. Check git for the latest commit and pending work.
 
-196 JVM tests and 6 emulator tests passed before the latest detailed-skill changes. Skill-creator validation passed nine skill folders. Loader integration build and 196 JVM tests passed; subsequent 4-test emulator guide/lifecycle run passed. Check current worktree before choosing further tests.
+206 JVM tests passed. Ten-test local native/UI suite passed; separate prepare→host force-stop→recover phases passed with a new PID. Last lint: no errors, 495 warnings +1 hint. Most warnings are resource lookups/KTX/dependencies. Latest budget-allocation double-confirm fix passed its focused test (18.617s), and the final Build phase passed with 206 JVM tests and the same lint counts. Both emulator QA apps/data were uninstalled, absence verified, and emulator shut down. User was asked for USB QA consent via async question; do not access phone without the reply.
 
-Next: validate native guide loader, preserve actual interestMethod slot, then update this checkpoint and selectively commit/push checked source/docs. Verify remote SHA. Finish remaining global reviewed-edit coverage, durable task completeness, localization/deep UX/motion, model/ASR regression harness and reliability before requesting phone QA. No verified final release APK yet.
+Local QA helper: tools/onepatch_qa.ps1 -Phase Build / Emulator / Cleanup. Logs are ignored under .tools/onepatch-local-qa. Build uses .tools/java21, .tools/android-sdk, .tools/gradle-home and Gradle8.10.2. No broad connectedAndroidTest command: it might select a USB phone.
 
-Build uses .tools/java21, .tools/android-sdk, .tools/gradle-home and Gradle 8.10.2. Local verification tasks: :app:testDebugUnitTest :app:assembleDeviceTest :app:assembleDeviceTestAndroidTest -ParqTestBuildType=deviceTest --offline. Set JAVA_HOME/ANDROID_HOME/GRADLE_USER_HOME to those local paths.
+Modified skill guides calculate-money/change-record passed skill-creator validation using .tools/ai-training-env/Scripts/python.exe and C:/Users/Dani/.codex/skills/.system/skill-creator/scripts/quick_validate.py. Skill work is prompting/native contract design, not weight fine-tuning.
 
-The eight asset guides are in app/src/main/assets/agent-skills; loader is native allowlisted, not arbitrary Gallery scripts. Skill-creator validator runs with .tools/ai-training-env/Scripts/python.exe -X utf8 because the bundled document Python lacks PyYAML.
+Old delivered APK certificate matches the existing key; SHA256 fd27dee49148f69db74ea1b1268f859355624df6049a1113b9da65a7e445cc87. Keep deliverables/arq-v0.3.0.7.apk untouched. Build version remains0.3.0.7/code19 until a separately versioned RC is prepared. No verified final new release APK yet.
 
-## Continuation status, 6 November
+## Next
 
-Current local suite: 200 JVM tests pass. lintDebug passed (495 warnings; no errors) before the final pure agent context/error-state tweaks. Native domain/mutation tests passed; the corrected extended UI rerun passed. Focused account-compatibility test passed. Latest checked source is ready for the next checkpoint after 78af9c1: stage selectively, secret scan, commit/push and verify remote SHA.
+1. Inspect git status and the latest checkpoint SHA. Latest code/build/test/report changes are ready for selective commit/push; verify remote. No new source changes require another broad test run unless new failures/edits arise.
+2. Emulator cleanup is complete. Create/update one draft integration PR if absent; keep it draft and do not merge while release gates remain.
+3. Request user confirmation before phone QA. OnePatchAgentEvaluationTest has six groups capture/transfer/bills/credit/queries/conversation, arq_eval_seed and arq_eval_group. It uses the actual selected verified local model and production chat orchestration, no financial writes. It is compile-checked only; it stops on thermal elevation and writes synthetic QA results for exact cleanup. No model download or run has happened in this continuation.
+4. Evaluate unfamiliar phrasing, corrections, general percentage concepts, language changes, bills/financing, real media recognition, latency/CPU/GPU/RAM/heat, offline/screen-off/service shutdown and interrupted requests. Do not claim the median/P90 targets achieved.
+5. Finish actual upgrade/backup/restore, phone/tablet/all-screen motion/layout/localization checks, signed/versioned release APK and final reports. No final completion claim before all mandatory gates pass.
 
-Changes after 78af9c1 include ReviewedMutation for more edit domains, stable form IDs, inline native errors, persisted commit recovery, a 1,702-alias resource catalog with tools/sync_ui_resources.py, date-unknown review, unsent voice preservation, offline language packaging, Scan routing, portable installment fingerprints, lean agent metadata, progressive guide focus, visible dialogue independent of raw tool size, and clearing failed tool proposals.
-
-Remaining programming/QA audit: expand V2 typed edit contracts beyond ExistingChange if needed for full blueprint, review plan/delete/reward commit coverage, finish dynamic localization/notification/accessibility and camera/navigation visual gates, prepare diverse actual-model regression evaluation. General explanatory chat with numbers may still be overconstrained by money-evidence guards; evaluate concepts as well as ledger questions on the real model. Do not claim fully functional LLM behavior from JVM tests.
-
-Then build/sign a separately named release candidate with the existing certificate (do not regenerate credentials), confirm compatibility, and ask user for USB QA authorization. S25 Edge model/ASR/thermal/latency, tablet validation, real upgrade/restore, offline/process-death and final release remain pending. Stable old delivered APK remains untouched. Emulator QA apps must be cleaned when emulator testing ends; no USB phone has been accessed.
+User asked to resume after quota reset: durable notes are provided; no guarantee of automatic quota-reset resumption and no monitoring automation/goal was created.

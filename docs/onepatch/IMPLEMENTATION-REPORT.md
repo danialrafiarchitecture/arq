@@ -31,3 +31,13 @@ ReviewedMutation extends durable atomic request logging to account, bill, budget
 Shared FormFeedback displays native validation within review forms under the master flag. Unknown bill due dates remain unselected and cannot be saved. Voice drafts survive configuration recreation, with local transcription results owned by the ViewModel. Scan/Assistant routing now distinguishes opening the capture interface from opening ordinary chat; final camera routing QA remains pending.
 
 A concrete context bug was fixed: visible-dialogue extraction previously applied a budget to the entire tool turn before filtering tool data, so a large result could erase the human question/answer. The new budget filters visible dialogue first. Initial routing metadata is leaner and contains last-read arguments; full ledger data must be retrieved through native reads. Detailed skill loading remains allowlisted and focused. Context estimates are character heuristics because the installed SDK surface does not expose a token-count API; device validation remains essential.
+
+## Latest continuation
+
+The checked 0c656da checkpoint is synchronized with GitHub. Additional work expands typed edits and guards invalid or unknown fields; extends atomic audit/retry handling to plan edits, reward receipt and deletion; blocks superseded AI reviews; fixes queued-chat resurrection and committed-draft context; localizes background notifications/biometrics and dynamic finance copy; and fixes remaining transaction/assistant decimal rendering.
+
+The numerical-evidence recovery path now uses semantic model tool selection rather than blindly reading a monthly ledger for general percentage questions. A real-model harness has six small, thermally guarded groups with seeded unfamiliar names, amounts, language variants and follow-ups. It has compiled, but has NOT been executed on a model/device.
+
+The last local integration run passed 206 JVM tests, lint with no errors, ten native/UI tests and two process-recovery phases. A subsequent audit found allocation moves could execute twice after a rapid repeated confirmation; the composer now has a stable request ID and the move is audited/idempotent. Its final focused validation is recorded in QA-REPORT.md.
+
+No final release APK or on-device performance/accuracy claim is made. Full real-model, speech/photo, actual upgrade/restore, all-menu visual/motion, tablet and release validation remain required.

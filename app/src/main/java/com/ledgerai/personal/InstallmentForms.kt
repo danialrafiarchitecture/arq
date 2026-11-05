@@ -35,7 +35,7 @@ import java.time.LocalDate
     Form(bill.name,dismiss) {
         Caption(R.string.ui_this_bill_belongs_to_an_installment_plan_deleting_that_plan_al_3939d240)
         TextButton({dismiss();vm.openLoanPlan(bill.installmentId)}){Text(UiCopy.key(R.string.ui_delete_this_bill_from_its_installment_plan_d2f4d177))}
-        Text(bill.plan,fontWeight=FontWeight.Bold);Caption("Due ${bill.due} · ${bill.status}")
+        Text(UiCopy.text(bill.plan),fontWeight=FontWeight.Bold);Caption("Due ${bill.due} · ${bill.status}")
         Text(visibleMoney(hidden,bill.amount),style=MaterialTheme.typography.headlineMedium)
         Caption("Principal ${visibleMoney(hidden,bill.principalAmount)} · interest ${visibleMoney(hidden,bill.interestAmount)} · fees ${visibleMoney(hidden,bill.feeAmount)}")
         if(bill.status=="Active") {
@@ -45,5 +45,5 @@ import java.time.LocalDate
             Caption(R.string.ui_edit_unpaid_amounts_or_the_monthly_rate_in_the_installment_pla_4ebd39d4)
         }
     }
-    if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text(UiCopy.key(R.string.ui_record_this_installment_92517604))},text={Text("Record ${visibleMoney(hidden,bill.amount)} from ${accounts.find {it.id==bill.account}?.name}. Save a changed payment account first. This records payment; it does not send money to the lender.")},confirmButton={TextButton({vm.pay(bill);confirm=false;dismiss()}){Text(UiCopy.key(R.string.ui_confirm_payment_bd6ba5d6))}},dismissButton={TextButton({confirm=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})
+    if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text(UiCopy.key(R.string.ui_record_this_installment_92517604))},text={Text(UiCopy.text("Record ${visibleMoney(hidden,bill.amount)} from ${accounts.find {it.id==bill.account}?.name}. Save a changed payment account first. This records payment; it does not send money to the lender."))},confirmButton={TextButton({vm.pay(bill);confirm=false;dismiss()}){Text(UiCopy.key(R.string.ui_confirm_payment_bd6ba5d6))}},dismissButton={TextButton({confirm=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})
 }

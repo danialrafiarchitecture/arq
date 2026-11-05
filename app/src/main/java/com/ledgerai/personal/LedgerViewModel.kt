@@ -17,23 +17,26 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val ai=LocalAi(app)
     val aiConversation=AgentConversation()
     val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("arqAgentV2Enabled",app.getSharedPreferences("settings",0).getBoolean("agentUxV2",false))
-    private var aiSessionId=uid()
+    @Volatile private var aiSessionId=uid()
     private var aiSessionOpen=false
+    @Volatile private var aiSessionEpoch=0L
     val activeChatSessionId:String get()=aiSessionId
     private val aiSessionMutex=Mutex()
     val aiSessions=MutableStateFlow<List<ChatSession>>(emptyList())
     val aiChat=MutableStateFlow(if(aiUxV2)emptyList()else AiChatJournal.read(app))
     val aiTranscriptDraft=MutableStateFlow<String?>(null)
     private suspend fun persistChat() {
-        val id=aiSessionId;val rows=aiChat.value
+        val id=aiSessionId;val rows=aiChat.value;val epoch=aiSessionEpoch
         val context=ActiveTaskContext(lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()&&it.requestId !in aiAppliedDrafts.value}?.requestId)
         withContext(Dispatchers.IO) {
             aiSessionMutex.withLock {
+                if(aiUxV2&&(id!=aiSessionId||epoch!=aiSessionEpoch))return@withLock
                 if(aiUxV2)aiSessions.value=SqlChatSessions(getApplication(),db).save(id,rows,context)
                 else AiChatJournal.save(getApplication(),rows)
             }
         }
     }
+    internal suspend fun persistPendingReview()=persistChat()
     suspend fun openChatSession(resume:String?=null,ensureOpen:Boolean=false) {
         if(!aiUxV2)return
         if(ensureOpen&&aiSessionOpen)return
@@ -41,15 +44,24 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         persistChat()
         val history=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).load()}}
         val selected=history.firstOrNull {it.id==resume}
-        aiSessionId=selected?.id?:uid();aiChat.value=selected?.messages?:emptyList()
+        aiSessionEpoch++;aiSessionId=selected?.id?:uid();aiChat.value=selected?.messages?:emptyList()
         aiTranscriptDraft.value=null
         aiConversation.clear();aiLastEntryId="";aiRequestError.value=""
-        aiChat.value.forEach {row->if(row.role=="You")aiConversation.detectLanguage(row.text,UiCopy.language);aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {"\nUNSAVED REVIEW DRAFT: "+com.google.gson.Gson().toJson(it)}.orEmpty())))}
+        val committed=withContext(Dispatchers.IO){db.agentState().committedRequests(aiChat.value.mapNotNull {it.proposal?.requestId}).toSet()}
+        aiChat.value.forEach {row->if(row.role=="You")aiConversation.detectLanguage(row.text,UiCopy.language);aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {proposal->"\nREVIEW PROPOSAL (${if(proposal.requestId in committed)"already committed; do not repeat"else"not saved; review required"}): "+com.google.gson.Gson().toJson(proposal)}.orEmpty())))}
         selected?.let {session->withContext(Dispatchers.IO){SqlChatSessions(getApplication(),db).context(session.id)}?.let {context->aiConversation.restore(context);aiLastEntryId=context.lastSavedEntryId}}
         aiSessions.value=history;aiSessionOpen=true
     }
     fun closeChatSession() {if(aiUxV2){aiSessionOpen=false;val closingJob=aiRequestJob;cancelAiRequest();viewModelScope.launch {closingJob?.join();runCatching {persistChat()}.onFailure {message.value=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}}}
-    fun deleteChatSession(id:String) {viewModelScope.launch {aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).delete(id)}};if(id==aiSessionId){aiChat.value=emptyList();aiConversation.clear()}}}
+    fun deleteChatSession(id:String) {viewModelScope.launch {
+        if(id==aiSessionId) {
+            cancelAiRequest();aiRequestJob?.join()
+            if(id==aiSessionId) {
+                aiSessionEpoch++;aiSessionId=uid();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";aiTranscriptDraft.value=null;aiRequestError.value=""
+            }
+        }
+        aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).delete(id)}}
+    }}
 
     val aiWorking=MutableStateFlow(false)
     val aiForeground=MutableStateFlow(false)
@@ -61,7 +73,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun clearAiFeedback(){viewModelScope.launch {aiFeedbackMutex.withLock {try {withContext(Dispatchers.IO){AiFeedbackLog.clear(getApplication())};aiFeedback.value=AiFeedbackSummary();message.value="Log AI dihapus"}catch(e:Exception){message.value="Log belum bisa dihapus"}}}}
     private var aiRequestJob:Job?=null
     fun cancelAiRequest(){ai.cancel();aiRequestJob?.cancel()}
-    fun clearAiChat(){cancelAiRequest();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";if(aiUxV2)deleteChatSession(aiSessionId)else AiChatJournal.save(getApplication(),emptyList())}
+    fun clearAiChat(){if(aiUxV2)deleteChatSession(aiSessionId)else {cancelAiRequest();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";AiChatJournal.save(getApplication(),emptyList())}}
     fun launchAiRequest(captureFailure:Boolean=false,action:suspend ()->Unit) {
         if(aiWorking.value)return
         aiWorking.value=true;aiRequestError.value=""
@@ -279,7 +291,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         };ScheduledFinance.postDue(db) }
     fun save(account:Account,onDone:()->Unit={})=run {putAccount(account);onDone()}
     fun saveReviewed(account:Account,requestId:String,onDone:()->Unit={})=run {
-        ReviewedMutation.commit(db,requestId,"account",account.id,account){putAccount(account)};onDone()
+        commitReviewedMutation(requestId,"account",account.id,account){putAccount(account)};onDone()
     }
     private suspend fun putBudget(budget:Budget) {
         require(YearMonth.parse(budget.month)<=YearMonth.now()){ "New budgets are created when the month starts" };require(budget.amount in 0..Money.MAX && budget.category.isNotBlank()) { "Enter a category and a nonnegative allocation" }
@@ -300,13 +312,15 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     }
     fun save(budget:Budget,onDone:()->Unit={})=run {putBudget(budget);onDone()}
     fun saveReviewed(budget:Budget,requestId:String,onDone:()->Unit={})=run {
-        ReviewedMutation.commit(db,requestId,"budget",budget.id,budget){putBudget(budget)};onDone()
+        commitReviewedMutation(requestId,"budget",budget.id,budget){putBudget(budget)};onDone()
     }
     fun availableToAssign():Long = Finance.availableToAssign(accounts.value,entries.value,budgets.value)
-    fun moveBudget(source:String,destination:String,amount:Long,onDone:()->Unit)=run {
+    fun moveBudget(source:String,destination:String,amount:Long,onDone:()->Unit)=moveBudgetReviewed(source,destination,amount,uid(),onDone)
+    fun moveBudgetReviewed(source:String,destination:String,amount:Long,requestId:String,onDone:()->Unit)=run {
         require(source!=destination && amount>0) { "Choose different categories and a positive amount" }
-        db.withTransaction {
-            val all=dao.currentBudgets();val month=YearMonth.now()
+        val month=YearMonth.now()
+        commitReviewedMutation(requestId,"budget_move",requestId,listOf(source,destination,amount,month.toString())) {
+            val all=dao.currentBudgets()
             val states=Finance.budgetMonths(all,dao.currentEntries(),month)
             val from=states.first {it.category==source};val to=states.first {it.category==destination}
             require(amount<=from.remaining) { "Source envelope doesn't have enough available funds" }
@@ -314,7 +328,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
             val fromRecord=from.allocation?:Budget(category=source,month=month.toString(),rollover=from.rollover)
             val toRecord=to.allocation?:Budget(category=destination,month=month.toString(),rollover=to.rollover)
             dao.put(fromRecord.copy(adjustment=fromRecord.adjustment-amount));dao.put(toRecord.copy(adjustment=Math.addExact(toRecord.adjustment,amount)))
-            dao.put(Allocation(source=source,destination=destination,amount=amount))
+            dao.put(Allocation(id=requestId,source=source,destination=destination,amount=amount))
         };onDone()
     }
     private suspend fun putGoal(goal:Goal) { require(goal.name.isNotBlank() && goal.target in 1..Money.MAX && goal.saved in 0..Money.MAX); LocalDate.parse(goal.due); require(goal.account.isEmpty() || dao.currentAccounts().any {it.id==goal.account && it.type=="Savings"}) {"Choose a savings account for this goal"}; dao.put(goal) }
@@ -325,10 +339,10 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun save(goal:Goal,onDone:()->Unit={})=run {putGoal(goal);onDone()}
     fun save(bill:Bill,onDone:()->Unit={})=run {putBill(bill);onDone()}
     fun saveReviewed(goal:Goal,requestId:String,onDone:()->Unit={})=run {
-        ReviewedMutation.commit(db,requestId,"goal",goal.id,goal){putGoal(goal)};onDone()
+        commitReviewedMutation(requestId,"goal",goal.id,goal){putGoal(goal)};onDone()
     }
     fun saveReviewed(bill:Bill,requestId:String,onDone:()->Unit={})=run {
-        ReviewedMutation.commit(db,requestId,"bill",bill.id,bill){
+        commitReviewedMutation(requestId,"bill",bill.id,bill){
             require(dao.currentBills().none {it.id!=bill.id&&it.name.equals(bill.name,true)&&it.account==bill.account&&it.due==bill.due}){"A matching bill exists"}
             putBill(bill)
         };onDone()
@@ -352,7 +366,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     }
     fun save(rule:Rule,onDone:()->Unit={})=run {db.withTransaction {putRule(rule)};onDone()}
     fun saveReviewed(rule:Rule,requestId:String,onDone:()->Unit={})=run {
-        ReviewedMutation.commit(db,requestId,"rule",rule.id,rule){putRule(rule)};onDone()
+        commitReviewedMutation(requestId,"rule",rule.id,rule){putRule(rule)};onDone()
     }
     fun category(name:String,allowSimilar:Boolean=false)=run {
         require(name.isNotBlank() && !name.contains('|') && !name.contains(';'))
@@ -365,14 +379,19 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun remove(rule:Rule)=run { dao.remove(rule) }
     fun remove(budget:Budget)=run { dao.remove(budget) }
     fun remove(goal:Goal)=run { require(entries.value.none {it.goalId==goal.id}) { "This goal has linked transactions. Remove their goal links before deleting it." };dao.remove(goal) }
-    fun delete(entry:Entry,onDone:()->Unit)=run {
+    fun delete(entry:Entry,onDone:()->Unit)=deleteReviewed(entry,uid(),onDone)
+    fun deleteReviewed(entry:Entry,requestId:String,onDone:()->Unit)=run {
         require(entry.type!="Balance adjustment") {"Use Reconcile balance for another adjustment"}
         val plans=dao.currentInstallments();val bill=entry.billId.takeIf {it.isNotEmpty()}?.let {dao.bill(it)}
         val linked=plans.firstOrNull {it.originEntry==entry.id || it.id==bill?.installmentId}
         if(linked!=null) {onDone();openLoanPlan(linked.id);message.value="Delete this transaction from its installment plan."}
         else {
             require(entry.billId.isEmpty()) { "This transaction records a bill payment. Open the bill to review it." }
-            db.withTransaction {dao.deleteEntry(entry.id,true);dao.entry("transfer-fee-${entry.id}")?.let {dao.deleteEntry(it.id,true)};syncCreditBills(setOf(entry.account,entry.destination))}
+            commitReviewedMutation(requestId,"transaction_delete",entry.id,entry.copy(created=0)) {
+                val current=dao.entry(entry.id)
+                require(current!=null&&current==entry&&!current.deleted){"The draft changed. Review it again."}
+                dao.deleteEntry(entry.id,true);dao.entry("transfer-fee-${entry.id}")?.let {dao.deleteEntry(it.id,true)};syncCreditBills(setOf(entry.account,entry.destination))
+            }
             lastDeleted=entry;message.value="Transaction deleted. Undo is available in Transactions.";onDone()
         }
     }

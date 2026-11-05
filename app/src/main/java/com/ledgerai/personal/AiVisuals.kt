@@ -120,7 +120,7 @@ import kotlinx.coroutines.launch
 
             Row(verticalAlignment=Alignment.CenterVertically){Icon(ArqIcons.AutoAwesome,null,Modifier.size(19.dp),tint=MaterialTheme.colorScheme.primary);Spacer(Modifier.width(8.dp));Text(UiCopy.text(if(generated||loading)"arq. insight"else"Ringkasan catatan"),Modifier.weight(1f),style=MaterialTheme.typography.titleSmall);Icon(ArqIcons.ChevronRight,UiCopy.key(R.string.ui_discuss_insight_1c5487de),Modifier.size(18.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
 
-            Text(UiCopy.text(if(text.isBlank())"Sedang membaca pola keuanganmu…"else if(hidden)OverviewNarrative.hideAmounts(text)else text),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(UiCopy.text(if(text.isBlank())"Sedang membaca pola keuanganmu…"else if(hidden)OverviewNarrative.hideAmounts(text)else DisplayMoney.prose(text)),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 
             if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp))
 

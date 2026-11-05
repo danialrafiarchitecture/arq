@@ -21,3 +21,15 @@ Baseline: commit 0ee3dbc, Room/SQLCipher schema 9, Kotlin/Compose modular monoli
 This is not a completed release. Global idempotency for every legacy edit domain, complete localization of dynamic/deep states, multimodal/noise evaluation, actual model quality/performance, process-death recovery and all release gates still need work. No new model training has been claimed. Actual device QA requires user confirmation first.
 
 Skill design follows progressive disclosure from skill-creator and the official AI Edge Gallery [skill format](https://github.com/google-ai-edge/gallery/blob/main/skills/README.md), implemented with ARQ native contracts rather than Gallery JavaScript execution.
+
+## Continued checkpoint — reviewed edits and recovery
+
+Typed edit proposals now retain changed money, fee, accounts, category identity, date/effective date, installment count and interest slots. Unknown is distinct from zero; zero allocation is supported. Malformed amounts, unsupported methods, invalid dates, equal transfer accounts and unresolved changed accounts fail native validation. V1 contracts remain adapters.
+
+ReviewedMutation now coordinates account/bill/budget/goal/rule changes, creation/revision/correction of installment schedules, budget allocation moves, transaction deletion and reward receipt. Native helpers retain existing public APIs. A confirmed AI edit checks its persisted active draft state; superseded reviews cannot write. Audit and financial changes share a Room transaction, while retries with identical payloads return without repeating writes.
+
+Session persistence carries a generation boundary so queued writes cannot resurrect an explicitly deleted active chat. Clearing a session also clears transcript and task references. Restored committed proposals are labelled already committed in model context. Process-recovery verification uses separate prepare/recover instrumentation invocations with a host force-stop between them.
+
+Numerical explanations no longer trigger an automatic unrelated ledger summary. A bounded model evidence-repair step selects a calculation, a relevant ledger read, or a qualitative answer. Calculator-reported rates stated in the request remain labelled hypothetical assumptions, not provider/account facts. Actual model behavior is still unverified.
+
+BackgroundCopy selects saved ID/EN resources without requiring an Activity. Task, bill, check-in, download and biometric copy use the chosen language. Amount rendering respects the decimal preference in transaction rows, metric cards and canonical assistant prose without changing stored money/tool evidence. Ask arq. content has a 720dp width cap for larger screens.

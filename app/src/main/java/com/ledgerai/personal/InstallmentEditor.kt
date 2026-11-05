@@ -6,7 +6,9 @@ import androidx.compose.ui.text.font.FontWeight
 import java.time.LocalDate
 import com.google.gson.Gson
 
-@Composable fun InstallmentDialog(vm:LedgerViewModel,initial:InstallmentPlan,dismiss:()->Unit) {
+@Composable fun InstallmentDialog(vm:LedgerViewModel,initial:InstallmentPlan,dismiss:()->Unit)=InstallmentDialog(vm,initial,dismiss,null)
+@Composable fun InstallmentDialog(vm:LedgerViewModel,initial:InstallmentPlan,dismiss:()->Unit,reviewRequestId:String?) {
+    val reviewRequest=remember(initial.id,initial.scheduleVersion){reviewRequestId?:uid()}
     val accounts by vm.accounts.collectAsState();val bills by vm.bills.collectAsState();val plans by vm.installments.collectAsState()
     val existing=plans.any {it.id==initial.id};val current=bills.filter {it.installmentId==initial.id && it.status in listOf("Active","Paid")}.sortedBy {it.due}
     val paid=current.any {it.status=="Paid"};val active=current.filter {it.status=="Active"}
@@ -47,9 +49,9 @@ import com.google.gson.Gson
             SaveButton(R.string.ui_save_payment_plan_d83ec038){runCatching {
                 require(invalidFields.values.none {it}){"Correct invalid amount fields before saving"};CreditEngine.validate(principal,parts)
                 val encoded=CreditEngine.encode(calculated.ifEmpty {parts})
-                if(paid)vm.correctUnpaid(initial,active.zip(parts),dismiss,method,rate,CreditEngine.encode(CreditEngine.decode(initial.calculatedSchedule).dropLast(active.size)+calculated.ifEmpty {parts}))
-                else if(existing)vm.revisePlan(initial,parts,source,method,rate,encoded,dismiss)
-                else vm.saveManualPlan(initial.copy(months=parts.size,firstDue=parts.first().due.toString(),sourceAccount=source,interestMethod=method,monthlyRate=rate,calculatedSchedule=encoded),parts,dismiss)
+                if(paid)vm.correctReviewedUnpaid(initial,active.zip(parts),method,rate,CreditEngine.encode(CreditEngine.decode(initial.calculatedSchedule).dropLast(active.size)+calculated.ifEmpty {parts}),reviewRequest,dismiss)
+                else if(existing)vm.reviseReviewedPlan(initial,parts,source,method,rate,encoded,reviewRequest,dismiss)
+                else vm.saveReviewedPlan(initial.copy(months=parts.size,firstDue=parts.first().due.toString(),sourceAccount=source,interestMethod=method,monthlyRate=rate,calculatedSchedule=encoded),parts,reviewRequest,dismiss)
             }.onFailure {error=it.message}}
         }
         ErrorText(error)

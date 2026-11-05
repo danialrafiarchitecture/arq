@@ -17,7 +17,7 @@ object ModelFirstTurn {
             if(obj.get("name")?.asString!="answer")return null
             val reply=obj.get("reply")?.asString.orEmpty()
             // Money claims need ledger evidence, and an offer is not an executed action.
-            if(reply.isBlank()||AgentLanguage.unexecutedOffer(reply)||Regex("(?i)sudah dicatat|berhasil dicatat|sudah tersimpan|aku catat ya|recorded successfully|I have saved").containsMatchIn(reply)||Regex("(?i)rp\\.?\\s*\\d|\\d+\\s*%").containsMatchIn(reply))return null
+            if(reply.isBlank()||AgentLanguage.unexecutedOffer(reply)||Regex("(?i)sudah dicatat|berhasil dicatat|sudah tersimpan|aku catat ya|recorded successfully|I have saved").containsMatchIn(reply)||AgentTools.hasNumericClaims(reply))return null
             memory.append(listOf(Message.user(text),Message.model(reply)))
             ai.recordToolExecution(emptyList())
             return AiProposal(reply=reply)

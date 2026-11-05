@@ -7,4 +7,22 @@
     <string name="aiux_speech_stop">Finish speaking</string>
     <string name="aiux_speech_start">Offline voice input</string>
     <string name="aiux_speech_language_missing">Offline speech is unavailable for this language. Use text or install the device\'s offline language pack.</string>
+    <string name="aiux_task_channel">Ask arq. processing</string>
+    <string name="aiux_task_title">Ask arq. is working</string>
+    <string name="aiux_task_body">Stops automatically when finished</string>
+    <string name="aiux_task_stop">Stop</string>
+    <string name="aiux_bills_channel">Bill due dates</string>
+    <string name="aiux_tracking_channel">Transaction check-ins</string>
+    <string name="aiux_reminder_title">arq. reminder</string>
+    <string name="aiux_reminder_locked">Unlock to review your ledger</string>
+    <string name="aiux_payment_label">Payment %1$s/%2$s</string>
+    <string name="aiux_due_today">Due today: %1$s</string>
+    <string name="aiux_due_tomorrow">Due tomorrow: %1$s</string>
+    <string name="aiux_tracking_title">A quick money check-in</string>
+    <string name="aiux_tracking_body">No new transaction recorded in the last six hours. Anything to add?</string>
+    <string name="aiux_download_body">Offline AI model · %1$d MB</string>
+    <string name="aiux_flashlight_on">Turn on flashlight</string>
+    <string name="aiux_flashlight_off">Turn off flashlight</string>
+    <string name="aiux_unlock_title">Unlock arq.</string>
+    <string name="aiux_unlock_body">Use your device biometric or screen lock</string>
 </resources>

@@ -56,7 +56,7 @@ class MainActivity:FragmentActivity() {
         val prompt=BiometricPrompt(this,ContextCompat.getMainExecutor(this),object:BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult) { unlocked=true }
         })
-        prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Unlock arq.").setSubtitle("Use your device biometric or screen lock").setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG or androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build())
+        prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(arqText(R.string.aiux_unlock_title)).setSubtitle(arqText(R.string.aiux_unlock_body)).setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG or androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build())
     }
     override fun onStop() { super.onStop(); backgroundAt=System.currentTimeMillis(); if(::vm.isInitialized)vm.aiForeground.value=false; if(::vm.isInitialized&&!AiTaskService.active()){vm.ai.cancel();vm.run {vm.ai.release()}} }
     override fun onWindowFocusChanged(hasFocus:Boolean) {
@@ -181,10 +181,10 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick=onClick).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         TileIcon(categoryIcon(if(entry.type=="Transfer") "Transfer" else entry.category),if(entry.type in listOf("Income","Refund")) Mint else Lavender)
         Column(Modifier.weight(1f)) { Text(entry.merchant.ifBlank { entry.category },fontSize=14.sp,fontWeight=FontWeight.Medium,maxLines=2); Caption(if(entry.destination.isNotEmpty()) "${accounts.find {it.id==entry.account}?.name.orEmpty()} → ${accounts.find {it.id==entry.destination}?.name.orEmpty()} · ${UiCopy.text(entry.type)}" else "${accounts.find { it.id==entry.account }?.name.orEmpty()} · ${UiCopy.text(entry.category)}") }
-        Text(UiCopy.text(if(hidden) "••••" else (if(entry.type in listOf("Income","Refund")) "+" else if(entry.destination.isNotEmpty()) "" else "−")+Money.format(entry.amount)),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=if(entry.type in listOf("Income","Refund")) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
+        Text(UiCopy.text(if(hidden) "••••" else (if(entry.type in listOf("Income","Refund")) "+" else if(entry.destination.isNotEmpty()) "" else "−")+DisplayMoney.format(entry.amount)),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=if(entry.type in listOf("Income","Refund")) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
     }
 }
-@Composable fun Metric(title:String,amount:Long,icon:ImageVector,color:Color,hidden:Boolean,modifier:Modifier) { Panel(modifier) { Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {Icon(icon,null,Modifier.size(17.dp),tint=color);Caption(title)};Text(UiCopy.text(if(hidden) "••••" else Money.format(amount)),fontSize=18.sp,fontWeight=FontWeight.SemiBold) } }
+@Composable fun Metric(title:String,amount:Long,icon:ImageVector,color:Color,hidden:Boolean,modifier:Modifier) { Panel(modifier) { Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {Icon(icon,null,Modifier.size(17.dp),tint=color);Caption(title)};Text(UiCopy.text(if(hidden) "••••" else DisplayMoney.format(amount)),fontSize=18.sp,fontWeight=FontWeight.SemiBold) } }
 @Composable fun QuickAction(title:String,icon:ImageVector,action:()->Unit) { Column(Modifier.padding(4.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {Surface(onClick=action,modifier=Modifier.size(70.dp),shape=CircleShape,color=MaterialTheme.colorScheme.surface,border=androidx.compose.foundation.BorderStroke(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.3f))){Box(contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurface)}};Text(UiCopy.text(title),fontSize=12.sp)} }
 
 @Composable fun MoreScreen(navigate:(String)->Unit) {

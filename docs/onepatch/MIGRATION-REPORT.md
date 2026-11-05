@@ -18,3 +18,9 @@ The expanded fixture initially failed due to an unquoted SQL group column in tes
 ## Required before release
 
 No actual user database, USB phone or tablet has been accessed for this patch. Real upgrade/backup/restore verification on an anonymized copy and signed installed-version compatibility remain pending. Do not describe synthetic migration evidence as verification of the user's real ledger or safe database downgrade. Feature flags are not a rollback strategy.
+
+## Additional compatibility evidence
+
+No schema change was needed for this continuation; schema remains 10. Existing public plan/edit APIs are retained as adapters. The old delivered v0.3.0.7 APK and existing signing key have matching public SHA-256 certificate fingerprints (fd27dee49148f69db74ea1b1268f859355624df6049a1113b9da65a7e445cc87); no credential was regenerated. This is not yet verification against the phone-installed app or the final new release.
+
+The isolated emulator process-recovery pair confirms SQLCipher records, a committed reviewed transaction and chat context can be reopened in a different process. All process-test fixture rows were removed afterward. No user backup/phone/model was read or changed.

@@ -9,6 +9,8 @@ Call `calculate_money` with expression, at most 300 characters, using numbers, +
 
 Read relevant balances/obligations first when required. Translate a stated percentage into arithmetic; 5% of 50000 is 50000*5/100. Never invent missing operands.
 
+A definition or hypothetical example is not a request to inspect personal finances. Explain concepts naturally. When a numeric example is requested, calculate the supplied assumptions rather than substituting a monthly ledger summary. `user_supplied_rates` reports percentages literally stated in this request; these are assumptions, not verified loan/provider terms. Do not infer that such a rate exists on the user's accounts.
+
 Examples:
 - Hemat 20rb per hari selama 30 hari → 20000*30; describe 600000 as an assumed scenario, not already-saved money.
 - Cashback 5% dari 50rb berapa → 50000*5/100; estimate 2500, no income record or purchase discount.

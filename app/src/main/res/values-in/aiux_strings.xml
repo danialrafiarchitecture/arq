@@ -7,4 +7,22 @@
     <string name="aiux_speech_stop">Selesai bicara</string>
     <string name="aiux_speech_start">Input suara offline</string>
     <string name="aiux_speech_language_missing">Suara offline belum tersedia untuk bahasa ini. Gunakan teks atau pasang paket bahasa offline perangkat.</string>
+    <string name="aiux_task_channel">Proses Ask arq.</string>
+    <string name="aiux_task_title">Ask arq. sedang memproses</string>
+    <string name="aiux_task_body">Berhenti otomatis saat selesai</string>
+    <string name="aiux_task_stop">Hentikan</string>
+    <string name="aiux_bills_channel">Jatuh tempo tagihan</string>
+    <string name="aiux_tracking_channel">Pengingat pencatatan</string>
+    <string name="aiux_reminder_title">Pengingat arq.</string>
+    <string name="aiux_reminder_locked">Buka kunci untuk melihat catatan</string>
+    <string name="aiux_payment_label">Cicilan %1$s/%2$s</string>
+    <string name="aiux_due_today">Jatuh tempo hari ini: %1$s</string>
+    <string name="aiux_due_tomorrow">Jatuh tempo besok: %1$s</string>
+    <string name="aiux_tracking_title">Cek catatan keuanganmu</string>
+    <string name="aiux_tracking_body">Belum ada transaksi baru dalam enam jam terakhir. Ada yang ingin dicatat?</string>
+    <string name="aiux_download_body">Model AI lokal · %1$d MB</string>
+    <string name="aiux_flashlight_on">Nyalakan senter</string>
+    <string name="aiux_flashlight_off">Matikan senter</string>
+    <string name="aiux_unlock_title">Buka kunci arq.</string>
+    <string name="aiux_unlock_body">Gunakan biometrik atau kunci layar perangkat</string>
 </resources>

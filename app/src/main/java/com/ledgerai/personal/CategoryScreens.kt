@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
     Section(R.string.ui_categories_6ba95bb5,"Add"){create=true}
     listOf("Expense","Income").forEach {group->
         Section(group)
-        cats.filter {it.group==group}.forEach {c->Panel {Row {Icon(categoryIcon(c.name),null,Modifier.size(24.dp));Spacer(Modifier.width(10.dp));Text(UiCopy.text(c.name),fontWeight=FontWeight.Medium)};val aliases=Taxonomy.aliasesFor(c.name);if(aliases.isNotEmpty())Caption("Includes: ${aliases.joinToString()}");Row {TextButton({category=c}){Text(UiCopy.key(R.string.ui_edit_d063e592))};TextButton({deleting=c}){Text(UiCopy.key(R.string.ui_delete_merge_11ba9d51))}}}}
+        cats.filter {it.group==group}.forEach {c->Panel {Row {Icon(categoryIcon(c.name),null,Modifier.size(24.dp));Spacer(Modifier.width(10.dp));Text(UiCopy.text(c.name),fontWeight=FontWeight.Medium)};val aliases=Taxonomy.aliasesFor(c.name);if(aliases.isNotEmpty())Caption("Includes: ${aliases.joinToString {UiCopy.text(it)}}");Row {TextButton({category=c}){Text(UiCopy.key(R.string.ui_edit_d063e592))};TextButton({deleting=c}){Text(UiCopy.key(R.string.ui_delete_merge_11ba9d51))}}}}
     }
     rule?.let {original->var text by remember(original.id){mutableStateOf(original.contains)};var target by remember(original.id){mutableStateOf(original.category)}
         Form(R.string.ui_merchant_rule_f2b49c15,{rule=null}){Field(R.string.ui_description_contains_e39ea702,text,{text=it});Choice(R.string.ui_category_ef14a663,target,cats.map {it.name}){target=it};SaveButton(R.string.ui_save_rule_f97b2405){vm.save(original.copy(contains=text.trim(),category=target)){rule=null}}}
@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.sp
 @Composable fun CategoryIconPicker(selected:String,select:(String)->Unit) {
     CategoryIcons.choices.entries.toList().chunked(4).forEach {row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){row.forEach {(key,vector)->
         TextButton({select(key)},Modifier.weight(1f),colors=ButtonDefaults.textButtonColors(contentColor=if(key==selected)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)){
-            Column(horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally){Icon(vector,"$key category icon",Modifier.size(24.dp));Text(UiCopy.text(if(key==selected)"✓ $key" else key),fontSize=10.sp,maxLines=1)}
+            Column(horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally){Icon(vector,UiCopy.text("$key category icon"),Modifier.size(24.dp));Text(UiCopy.text(if(key==selected)"✓ $key" else key),fontSize=10.sp,maxLines=1)}
         }
     }}}
 }

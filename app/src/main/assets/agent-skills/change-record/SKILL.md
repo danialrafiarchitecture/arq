@@ -23,6 +23,9 @@ For saved entries, resolve a unique target using ledger evidence. Merchant match
 - Linked installment edits/deletions follow the Loans plan review; preserve paid history and never remove individual linked records independently.
 - Paid bill amounts are preserved. A future price change targets an upcoming occurrence with the supported effective date.
 - Budget amount is allocation, goal amount is target, transaction amount is nominal; establish domain first.
+- An allocation may explicitly be zero; transaction amounts and goal targets must be positive. Blank is unknown/unchanged, not zero.
+- A supplied account name must resolve uniquely. Never drop an unknown account and silently keep the previous one. Source and destination must differ for transfers; transfer fee is nonnegative and separate from principal.
+- Loan payment count is 1–120, stated rate is 0–100%, and method must match a supported app value. Leave an unstated method unknown on a new financed purchase.
 - Account/reconciliation are not accepted kinds here; open Accounts rather than fabricating a kind.
 - Delete is a review, not a write. Canceling an unsaved draft uses cancel_draft.
 

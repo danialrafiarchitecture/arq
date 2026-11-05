@@ -18,3 +18,19 @@ object ReviewedMutation {
         true
     }
 }
+
+/** Manual forms have no AI row. An AI review must still belong to the active conversation
+ * and must not have been superseded; completed identical requests remain idempotent.
+ */
+internal suspend fun LedgerViewModel.commitReviewedMutation(requestId:String,kind:String,entityId:String,payload:Any,write:suspend ()->Unit):Boolean {
+    val session=activeChatSessionId
+    if(aiUxV2)persistPendingReview()
+    require(!aiUxV2||session==activeChatSessionId){"The conversation changed. Review it again."}
+    return ReviewedMutation.commit(db,requestId,kind,entityId,payload) {
+        require(!aiUxV2||session==activeChatSessionId){"The conversation changed. Review it again."}
+        if(aiUxV2)db.agentState().draft("$session|$requestId")?.let {draft->
+            require(draft.status=="pending"){"The draft changed. Review it again."}
+        }
+        write()
+    }
+}

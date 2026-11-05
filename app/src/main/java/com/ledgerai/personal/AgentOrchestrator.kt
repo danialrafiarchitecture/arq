@@ -127,13 +127,14 @@ object AgentOrchestrator {
 
                     changes["kind"]="transaction";changes["target"]="last"
 
-                    val result=tools.change(changes);val proposal=AiSkills.explicitTerms(requireNotNull(tools.proposal),text)
-
                     val call=com.google.ai.edge.litertlm.ToolCall("change_record",changes)
-
+                    val result=tools.execute(call)
+                    val proposal=tools.proposal?.takeUnless {tools.lastExecutionFailed}?.let {AiSkills.explicitTerms(it,text)}
+                    if(proposal!=null) {
                     memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model(com.google.ai.edge.litertlm.Contents.of(""),listOf(call)),com.google.ai.edge.litertlm.Message.tool(com.google.ai.edge.litertlm.Contents.of(com.google.ai.edge.litertlm.Content.ToolResponse(call.name,result))),com.google.ai.edge.litertlm.Message.model("Draft belum tersimpan: "+Gson().toJson(proposal))))
 
                     ai.recordToolExecution(listOf("change_record"));return proposal
+                    }
 
                 }
 
@@ -283,20 +284,21 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
             return proposal
         }
 
-        // Normal conversation stays normal. Financial claims require fresh skill evidence.
-
-        if(tools.evidence.isEmpty()&&Regex("(?i)rp\\.?\\s*\\d|\\d+[.,]?\\d*\\s*%").containsMatchIn(reply)) {
-
-            val previous=memory.lastReadArguments()
-
-            val requested=FinancialAgent.scope(text,previous?.get("scope")?.toString().orEmpty())
-
-            val scope=when(requested){"Bills"->"bills";"Income"->"income";"Accounts"->"accounts";"Goals"->"goals";"Loans"->"loans";"Monthly Budgets"->"budgets";"Spending"->"spending";else->previous?.get("scope")?.toString()?:"transactions"}
-
-            val period=AgentLanguage.requestedPeriod(text)?:previous?.get("period")?.toString()?:month.toString()
-
-            tools.read(scope,period)
-
+        // A numerical explanation is not automatically a question about the user's ledger.
+        // Ask the same model for the appropriate evidence operation; never silently replace
+        // a conceptual question with an unrelated monthly transaction summary.
+        if(tools.evidence.isEmpty()&&AgentTools.hasNumericClaims(reply)) {
+            val repair=ai.infer(AgentTools.compactInstruction+
+                "\nGround the ORIGINAL request. Output one JSON function call or {\"name\":\"answer\",\"reply\":\"qualitative explanation without amounts or percentages\"}. Use calculate_money for a hypothetical example, read_ledger ONLY for actual recorded finances. A general definition does not require reading the ledger. FUNCTIONS: "+tools.plannerDescription(true),
+                text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(3000),thinking=false,outputTokens=384)
+            val call=AgentPlanCodec.call(repair)?.takeIf {it.name in setOf("calculate_money","read_ledger")}
+            if(call!=null) {
+                val result=tools.execute(call)
+                val evidenceTurn=listOf(com.google.ai.edge.litertlm.Message.model(com.google.ai.edge.litertlm.Contents.of(""),listOf(call)),com.google.ai.edge.litertlm.Message.tool(com.google.ai.edge.litertlm.Contents.of(com.google.ai.edge.litertlm.Content.ToolResponse(call.name,result))))
+                turn=(if(turn.isEmpty())listOf(com.google.ai.edge.litertlm.Message.user(text))else if(turn.lastOrNull()?.role==com.google.ai.edge.litertlm.Role.MODEL)turn.dropLast(1)else turn)+evidenceTurn
+                reply=if(!tools.lastExecutionFailed)ai.infer(AgentTools.narrationInstruction,"ORIGINAL REQUEST: $text\nVERIFIED FACTS OR HYPOTHETICAL CALCULATION: ${Gson().toJson(tools.lastRead)}",replyLocale=memory.replyLanguage,initialMessages=messages,thinking=false,outputTokens=512)else ""
+            } else reply=AgentPlanCodec.objectFrom(repair)?.takeIf {it.get("name")?.asString=="answer"}?.get("reply")?.asString.orEmpty()
+            if(tools.evidence.isEmpty()&&(reply.isBlank()||AgentTools.hasNumericClaims(reply)))reply=if(memory.replyLanguage=="en")"I couldn't verify those figures. Could you clarify what you'd like calculated?"else"Angkanya belum bisa kupastikan. Bagian mana yang ingin kamu hitung?"
         }
 
         val rendered=if(tools.evidence.isNotEmpty())runCatching {tools.render(reply)}.getOrElse {
@@ -307,7 +309,7 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
 
         }else reply.ifBlank {"Bagian mana yang ingin kamu bantu bereskan?"}
 
-        val finalTurn=if(turn.isEmpty())listOf(com.google.ai.edge.litertlm.Message.user(text))else turn.dropLast(1)
+        val finalTurn=if(turn.isEmpty())listOf(com.google.ai.edge.litertlm.Message.user(text))else if(turn.last().role==com.google.ai.edge.litertlm.Role.MODEL&&turn.last().toolCalls.isEmpty())turn.dropLast(1)else turn
 
         memory.append(finalTurn+com.google.ai.edge.litertlm.Message.model(rendered))
 

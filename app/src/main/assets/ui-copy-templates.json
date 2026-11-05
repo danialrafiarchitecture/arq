@@ -1,5 +1,117 @@
 [
   {
+    "en": "Statement day {0} · Due day {1}",
+    "id": "Tanggal cetak {0} · Jatuh tempo {1}"
+  },
+  {
+    "en": "Record {0} from {1}. This records your payment; it does not send money.",
+    "id": "Catat {0} dari {1}. Ini mencatat pembayaran, bukan mengirim uang."
+  },
+  {
+    "en": "Record {0} from {1}. Save a changed payment account first. This records payment; it does not send money to the lender.",
+    "id": "Catat {0} dari {1}. Simpan perubahan rekening pembayaran dahulu. Ini mencatat pembayaran, bukan mengirim uang ke pemberi pinjaman."
+  },
+  {
+    "en": "Principal {0} + interest {1}",
+    "id": "Pokok {0} + bunga {1}"
+  },
+  {
+    "en": "{0} monthly payments · first {1} · last {2}",
+    "id": "{0} cicilan bulanan · pertama {1} · terakhir {2}"
+  },
+  {
+    "en": "Principal {0}",
+    "id": "Pokok {0}"
+  },
+  {
+    "en": "interest {0}",
+    "id": "bunga {0}"
+  },
+  {
+    "en": "fees {0}",
+    "id": "biaya {0}"
+  },
+  {
+    "en": "Principal difference: {0}",
+    "id": "Selisih pokok: {0}"
+  },
+  {
+    "en": "Total {0}",
+    "id": "Total {0}"
+  },
+  {
+    "en": "In {0} days",
+    "id": "Dalam {0} hari"
+  },
+  {
+    "en": "{0} days overdue",
+    "id": "Terlambat {0} hari"
+  },
+  {
+    "en": "Payment {0}/{1}",
+    "id": "Cicilan {0}/{1}"
+  },
+  {
+    "en": "Installment {0}/{1}",
+    "id": "Cicilan {0}/{1}"
+  },
+  {
+    "en": "Category {0}",
+    "id": "Kategori {0}"
+  },
+  {
+    "en": "Split amount {0} · IDR",
+    "id": "Nominal bagian {0} · IDR"
+  },
+  {
+    "en": "{0} linked transactions",
+    "id": "{0} transaksi terkait"
+  },
+  {
+    "en": "Limit {0}",
+    "id": "Limit {0}"
+  },
+  {
+    "en": "available {0}",
+    "id": "tersedia {0}"
+  },
+  {
+    "en": "Unplanned balance · {0}",
+    "id": "Saldo tanpa rencana · {0}"
+  },
+  {
+    "en": "Outstanding principal · {0} in installment plans",
+    "id": "Pokok terutang · {0} dalam rencana cicilan"
+  },
+  {
+    "en": "Opening {0} + money in − money out = {1}. Internal transfers are included in account balances, not income or expenses.",
+    "id": "Saldo awal {0} + uang masuk − uang keluar = {1}. Transfer internal masuk dalam saldo rekening, bukan pemasukan atau pengeluaran."
+  },
+  {
+    "en": "Existing fixed interest: {0} monthly. Kept until you convert it.",
+    "id": "Bunga tetap saat ini: {0} per bulan. Tetap berlaku hingga kamu mengubahnya."
+  },
+  {
+    "en": "Allocation moves this month: {0}. These are separate from the amount above.",
+    "id": "Pemindahan alokasi bulan ini: {0}. Terpisah dari nominal di atas."
+  },
+  {
+    "en": "Bill added · {0}",
+    "id": "Tagihan ditambahkan · {0}"
+  },
+  {
+    "en": "Updated · {0}",
+    "id": "Diperbarui · {0}"
+  },
+  {
+    "en": "Use {0}",
+    "id": "Gunakan {0}"
+  },
+  {
+    "en": "{0} category icon",
+    "id": "Ikon kategori {0}"
+  },
+  {
     "en": "This backup contains {0} accounts and {1} transactions. Restoring replaces your current records. Export a backup first if you want to keep them.",
     "id": "Cadangan berisi {0} akun dan {1} transaksi. Pemulihan mengganti catatan saat ini. Ekspor cadangan dahulu untuk menyimpannya."
   },

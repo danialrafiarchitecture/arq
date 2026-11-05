@@ -35,12 +35,12 @@ class AiTaskService:Service() {
         super.onCreate()
         serviceRunning=true
         val manager=getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel("ai-task","Proses Ask arq.",NotificationManager.IMPORTANCE_LOW).apply {setShowBadge(false);lockscreenVisibility=Notification.VISIBILITY_PRIVATE})
+        manager.createNotificationChannel(NotificationChannel("ai-task",arqText(R.string.aiux_task_channel),NotificationManager.IMPORTANCE_LOW).apply {setShowBadge(false);lockscreenVisibility=Notification.VISIBILITY_PRIVATE})
         val stop=PendingIntent.getService(this,0,Intent(this,AiTaskService::class.java).setAction("STOP"),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val notification=Notification.Builder(this,"ai-task").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Ask arq. sedang memproses")
-            .setContentText("Berhenti otomatis saat selesai").setContentIntent(open).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .addAction(Notification.Action.Builder(null,"Hentikan",stop).build()).build()
+        val notification=Notification.Builder(this,"ai-task").setSmallIcon(R.drawable.ic_arq_foreground).setContentTitle(arqText(R.string.aiux_task_title))
+            .setContentText(arqText(R.string.aiux_task_body)).setContentIntent(open).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE)
+            .addAction(Notification.Action.Builder(null,arqText(R.string.aiux_task_stop),stop).build()).build()
         if(Build.VERSION.SDK_INT>=34)startForeground(ID,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)else startForeground(ID,notification)
         // Android can deliver a queued start after its request has already been cancelled.
         if(!active()){stopSelf();return}

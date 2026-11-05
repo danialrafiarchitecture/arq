@@ -108,7 +108,7 @@ class LocalAi(private val context:Context) {
 
         partial.delete()
 
-        val request=DownloadManager.Request(Uri.parse(pack.url)).setTitle("arq. · ${pack.name}").setDescription("Model AI offline · ${pack.size/1_000_000} MB")
+        val request=DownloadManager.Request(Uri.parse(pack.url)).setTitle("arq. · ${pack.name}").setDescription(context.arqText(R.string.aiux_download_body,pack.size/1_000_000))
 
             .setDestinationUri(Uri.fromFile(partial)).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
 
