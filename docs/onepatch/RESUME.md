@@ -11,7 +11,7 @@ Read AGENTS.md, reports and git status first. Reuse integration/ARQ-ONEPATCH-AIU
 
 ## Checked history
 
-78af9c1 foundations and 0c656da reviewed edits/context/localization are pushed and verified. Current continuation expands typed edit fields, native audit/retry handling for plans/rewards/deletion/allocation moves, active-draft review checks, session generation/clear recovery, numeric conceptual grounding, background/dynamic localization, decimal display, wider-screen chat constraints, process recovery and seeded actual-model evaluation. Check git for the latest commit and pending work.
+78af9c1 foundations, 0c656da reviewed edits/context/localization and 8bbe694 current recovery/UX checkpoint are pushed and verified. Draft integration PR: https://github.com/danialrafiarchitecture/arq/pull/1 (keep draft, no merge before release gates). Current continuation expands typed edit fields, native audit/retry handling for plans/rewards/deletion/allocation moves, active-draft review checks, session generation/clear recovery, numeric conceptual grounding, background/dynamic localization, decimal display, wider-screen chat constraints, process recovery and seeded actual-model evaluation. Check git for the latest commit and pending work.
 
 206 JVM tests passed. Ten-test local native/UI suite passed; separate prepare→host force-stop→recover phases passed with a new PID. Last lint: no errors, 495 warnings +1 hint. Most warnings are resource lookups/KTX/dependencies. Latest budget-allocation double-confirm fix passed its focused test (18.617s), and the final Build phase passed with 206 JVM tests and the same lint counts. Both emulator QA apps/data were uninstalled, absence verified, and emulator shut down. User was asked for USB QA consent via async question; do not access phone without the reply.
 
@@ -23,8 +23,8 @@ Old delivered APK certificate matches the existing key; SHA256 fd27dee49148f69db
 
 ## Next
 
-1. Inspect git status and the latest checkpoint SHA. Latest code/build/test/report changes are ready for selective commit/push; verify remote. No new source changes require another broad test run unless new failures/edits arise.
-2. Emulator cleanup is complete. Create/update one draft integration PR if absent; keep it draft and do not merge while release gates remain.
+1. Inspect git status and the latest checkpoint SHA. Source checkpoint 8bbe694 was pushed and remote SHA verified. No new source changes require another broad test run unless new failures/edits arise.
+2. Emulator cleanup is complete and draft integration PR #1 exists. Keep it draft and do not merge while release gates remain.
 3. Request user confirmation before phone QA. OnePatchAgentEvaluationTest has six groups capture/transfer/bills/credit/queries/conversation, arq_eval_seed and arq_eval_group. It uses the actual selected verified local model and production chat orchestration, no financial writes. It is compile-checked only; it stops on thermal elevation and writes synthetic QA results for exact cleanup. No model download or run has happened in this continuation.
 4. Evaluate unfamiliar phrasing, corrections, general percentage concepts, language changes, bills/financing, real media recognition, latency/CPU/GPU/RAM/heat, offline/screen-off/service shutdown and interrupted requests. Do not claim the median/P90 targets achieved.
 5. Finish actual upgrade/backup/restore, phone/tablet/all-screen motion/layout/localization checks, signed/versioned release APK and final reports. No final completion claim before all mandatory gates pass.
