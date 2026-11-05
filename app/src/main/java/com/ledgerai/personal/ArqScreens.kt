@@ -1,0 +1,156 @@
+package com.ledgerai.personal
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.*
+import java.time.*
+import java.time.format.DateTimeFormatter
+
+@Composable fun LedgerScreen(vm:LedgerViewModel,edit:(Entry)->Unit,search:()->Unit,settings:()->Unit,add:()->Unit={},ask:()->Unit={}) {
+    val index by vm.entryIndex.collectAsState();val accounts by vm.accounts.collectAsState();val hidden by vm.hidden.collectAsState()
+    var month by remember {mutableStateOf(YearMonth.now())};var filter by remember {mutableStateOf("All")}
+    var visibleCount by remember(month,filter) { mutableIntStateOf(60) }
+    val months=remember(index){index.months}
+    val rows=remember(index,month,filter){index.month(month).filter {filter=="All" || it.type==filter || (filter=="Savings"&&it.type=="Savings withdrawal") || (filter=="Loans"&&it.type in listOf("Borrow","Repay","Lend","Collect","Loan payment"))}}
+    LazyColumn(Modifier.widthIn(max=650.dp).fillMaxSize(),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=12.dp,bottom=90.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item {BrandHeader(settings)}
+        item {PageTitle("Transactions","Track your money, day by day.")}
+        item {Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
+            Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton(add){Icon(ArqIcons.Add,"Add transaction")}}
+            Spacer(Modifier.width(8.dp))
+            Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton(search){Icon(ArqIcons.Search,"Search transactions")}}
+            Spacer(Modifier.width(8.dp))
+            Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){MoneyVisibilityButton(hidden){vm.setting("hidden",!hidden)}}
+        }}
+        item {PillTabs(listOf("All","Expense","Income","Refund","Transfer","Savings","Loans"),filter){filter=it}}
+        item {ContextInsight(vm,"Transactions",month,ask=ask)}
+        item {MonthPicker(month,months){month=it}}
+        if(vm.lastDeleted!=null)item {TextButton({vm.undo()}){Text(UiCopy.text("Undo last deletion"))}}
+        if(rows.isEmpty())item {Empty("No transactions this month","Choose another month or add a transaction.")}
+        rows.take(visibleCount).groupBy {it.date}.forEach {(date,entries)->
+            item(key="date-$date") {Caption(LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale)))}
+            items(entries,key={it.id}) {e->Surface(shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surface){Box(Modifier.padding(horizontal=16.dp,vertical=5.dp)){EntryRow(e,accounts,hidden){edit(e)}}}}
+        }
+        if(rows.size>visibleCount)item {TextButton({visibleCount+=60}){Text(UiCopy.text("Show more · ${rows.size-visibleCount} remaining"))}}
+    }
+}
+
+@Composable fun TransactionSearch(vm:LedgerViewModel,edit:(Entry)->Unit,back:()->Unit) {
+    val tx by vm.entries.collectAsState();val accounts by vm.accounts.collectAsState();val hidden by vm.hidden.collectAsState()
+    var query by remember {mutableStateOf("")};var account by remember {mutableStateOf("All accounts")};var period by remember {mutableStateOf("This month")};var date by remember {mutableStateOf(LocalDate.now().toString())}
+    var recent by remember {mutableStateOf(vm.prefs.getString("recentSearches","").orEmpty().split('\n').filter {it.isNotBlank()})}
+    val focus=remember {FocusRequester()};val keyboard=LocalSoftwareKeyboardController.current
+    fun record(){if(query.isNotBlank()){recent=(listOf(query.trim())+recent).distinct().take(6);vm.prefs.edit().putString("recentSearches",recent.joinToString("\n")).apply()}}
+    LaunchedEffect(Unit){focus.requestFocus();keyboard?.show()}
+    BackHandler {back()}
+    Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding().padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically){IconButton(back){Icon(ArqIcons.ArrowBack,"Back from search")};Text(UiCopy.text("Search transactions"),fontSize=20.sp,fontWeight=FontWeight.SemiBold)}
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(15.dp)) {
+            Text(UiCopy.text("Popular searches"),fontWeight=FontWeight.Medium)
+            Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {(listOf("Coffee","Groceries")+accounts.take(2).map {it.name}).forEach {term->SuggestionChip({if(accounts.any {it.name==term})account=term else query=term},label={Text(term)},shape=CircleShape)}}
+            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Column(Modifier.weight(1f)){Caption("Account");Choice("",account,listOf("All accounts")+accounts.map {it.name}){account=it}};Column(Modifier.weight(1f)){Caption("Date");Choice("",period,listOf("This month","Last month","All dates","Pick a date")){period=it}}}
+            if(period=="Pick a date")DateField("Transaction date",date){date=it}
+            if(query.isBlank()){Text(UiCopy.text("Recent searches"),fontWeight=FontWeight.Medium);if(recent.isEmpty())Caption("Your searches will appear here.");recent.forEach {term->Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable {query=term}.padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){Icon(ArqIcons.History,null);Text(term,Modifier.weight(1f));Icon(ArqIcons.NorthWest,null)}};if(recent.isNotEmpty())TextButton({recent=emptyList();vm.prefs.edit().remove("recentSearches").apply()}){Text(UiCopy.text("Clear recent searches"))}}
+            else {
+                val filtered=tx.filter {e->(e.merchant+e.category+e.note+e.amount+DisplayMoney.format(e.amount)).contains(query,true) && (account=="All accounts" || accounts.any {it.name==account&&(it.id==e.account||it.id==e.destination)}) && when(period){"This month"->e.date.startsWith(YearMonth.now().toString());"Last month"->e.date.startsWith(YearMonth.now().minusMonths(1).toString());"Pick a date"->e.date==date;else->true}}
+                Text(UiCopy.text("${filtered.size} results"),fontWeight=FontWeight.Medium)
+                filtered.take(80).forEach {e->Panel {EntryRow(e,accounts,hidden){record();keyboard?.hide();edit(e)}}}
+                if(filtered.size>80)Caption("Showing the first 80 matches. Refine your search for more.")
+                if(filtered.isEmpty())Caption("Try another word, account or date.")
+            }
+        }
+        OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().focusRequester(focus).padding(bottom=8.dp),placeholder={Text(UiCopy.text("Search transactions"))},leadingIcon={Icon(ArqIcons.Search,null)},trailingIcon={if(query.isNotEmpty())IconButton({query=""}){Icon(ArqIcons.Close,"Clear search")}},singleLine=true,shape=CircleShape,keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={record();keyboard?.hide()}))
+    }
+}
+
+@Composable fun ReportsScreen(vm:LedgerViewModel,ask:()->Unit={}) {
+    val index by vm.entryIndex.collectAsState();val tab by vm.insightTab.collectAsState();val month by vm.insightMonth.collectAsState()
+    val hidden by vm.hidden.collectAsState();val accounts by vm.accounts.collectAsState()
+    PageTitle("Insight","Make sense of your money.")
+    val months=remember(index){index.months}
+    MonthPicker(month,months){vm.insightMonth.value=it}
+    PillTabs(listOf("Overview","Spending","Income"),tab){vm.insightTab.value=it}
+    val rows=remember(index,month){index.month(month).filter {it.date<=LocalDate.now().toString()}}
+    val income=remember(rows,month){Finance.total(rows,"Income",month)};val expense=remember(rows,month){Finance.total(rows,"Expense",month)}
+    if(tab=="Overview") {
+        GradientSummaryCard("CASH FLOW",hidden,{vm.setting("hidden",!hidden)}) {
+            Text(visibleMoney(hidden,income-expense),color=HeroForeground,fontSize=32.sp,fontWeight=FontWeight.Bold);Caption("Income minus spending · ${month.format(DateTimeFormatter.ofPattern("MMMM").withLocale(UiCopy.locale))}")
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Column{Caption("Income");Text(visibleMoney(hidden,income),color=HeroForeground,fontWeight=FontWeight.Bold)};Column{Caption("Spending");Text(visibleMoney(hidden,expense),fontWeight=FontWeight.Bold)}}
+        }
+        ContextInsight(vm,"Overview",month,ask)
+        Panel {
+            Text(UiCopy.text("Income & spending"),fontWeight=FontWeight.SemiBold)
+            val max=maxOf(income,expense,1)
+            listOf(Triple("Income",income,Mint),Triple("Spending",expense,Lavender)).forEach {(label,value,color)->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(UiCopy.text(label));Text(visibleMoney(hidden,value))};LinearProgressIndicator(progress={(value.toFloat()/max).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth().height(10.dp),color=color)}
+            Caption(if(income>0)"${String.format(java.util.Locale.US,"%.1f",expense.toDouble()/income*100)}% of income spent" else "Record income to compare your spending with earnings.")
+        }
+        val prior=month.minusMonths(1);val previous=remember(index,prior){val past=index.month(prior);Finance.total(past,"Income",prior) to Finance.total(past,"Expense",prior)}
+        Panel {Text(UiCopy.text("Compared with last month"),fontWeight=FontWeight.SemiBold);Caption("Income: ${visibleMoney(hidden,income-previous.first)}");Caption("Spending: ${visibleMoney(hidden,expense-previous.second)}");Caption("Net cash flow excludes transfers, savings movements and loan principal.")}
+    } else {
+        val isIncome=tab=="Income";val total=if(isIncome)income else expense
+        val categoryTotals=remember(rows,month,isIncome){Finance.categoryTotals(rows,month,isIncome).toList().sortedByDescending {it.second}}
+        val groups=categoryTotals.filter {it.second>0};val chartTotal=groups.sumOf {it.second}.coerceAtLeast(1)
+        var selectedCategory by remember(month,tab){mutableStateOf<String?>(null)}
+        selectedCategory?.let {name->Form(name,{selectedCategory=null}){Text(visibleMoney(hidden,categoryTotals.firstOrNull {it.first==name}?.second?:0),fontSize=25.sp,fontWeight=FontWeight.Bold);Caption("${month.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale))} · ${String.format(java.util.Locale.US,"%.1f%%",(categoryTotals.firstOrNull {it.first==name}?.second?:0).toDouble()/chartTotal*100)}");rows.filter {if(isIncome)Taxonomy.canonical(it.category)==name&&it.type=="Income"else Finance.spent(listOf(it),name,month)!=0L}.take(60).forEach {e->EntryRow(if(isIncome)e else e.copy(amount=kotlin.math.abs(Finance.spent(listOf(e),name,month)),category=name),accounts,hidden){vm.openEntry(e.id);selectedCategory=null}}}}
+        val colors=listOf(Lavender,Color(0xFF819247),Color(0xFF606466),Color(0xFFFFE7A9),Color(0xFFB6B7B4))
+        Panel {
+            CategorySummary(total,groups,isIncome,hidden){selectedCategory=groups.getOrNull(it)?.first}
+            categoryTotals.filter {it.second<0}.forEach {Caption("${it.first}: ${visibleMoney(hidden,it.second)} net refund")}
+            if(categoryTotals.any {it.second<0})Caption("Donut shares show positive net amounts; refunds are listed separately.")
+            if(groups.isEmpty())Caption("No ${if(isIncome)"income"else"expenses"} recorded in this month.")
+        }
+        ContextInsight(vm,if(isIncome)"Income"else"Spending",month,ask)
+        Panel {
+            Text(UiCopy.text(if(isIncome)"Income trend"else"Spending trend"),fontWeight=FontWeight.SemiBold)
+            Caption("Daily ${if(isIncome)"income"else"net spending"} · ${month.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale))}")
+            val chart=remember(index,month,isIncome){ChartData.month(index.month(month)+index.month(month.minusMonths(1)),month,isIncome)}
+            ComparisonChart(chart,currentLabel=month.format(DateTimeFormatter.ofPattern("MMM").withLocale(UiCopy.locale)),previousLabel=month.minusMonths(1).format(DateTimeFormatter.ofPattern("MMM").withLocale(UiCopy.locale)),hidden=hidden)
+            
+        }
+    }
+}
+
+@Composable fun BudgetScreen(vm:LedgerViewModel,add:()->Unit,ask:()->Unit={}) {
+    val budgets by vm.budgets.collectAsState();val tx by vm.entries.collectAsState();val bills by vm.bills.collectAsState();val envelope by vm.envelope.collectAsState();val hidden by vm.hidden.collectAsState();val metrics by vm.homeMetrics.collectAsState()
+    var month by remember {mutableStateOf(YearMonth.now())};var editing by remember {mutableStateOf<Budget?>(null)};var move by remember {mutableStateOf(false)};var creating by remember {mutableStateOf(false)}
+    PageTitle("Monthly Budgets","Give every category room.")
+    MonthPicker(month,(-6L..0L).map {YearMonth.now().plusMonths(it)}){month=it}
+    val active=if(month==YearMonth.now() && metrics.ready)metrics.budgets else remember(budgets,tx,month){Finance.budgetMonths(budgets,tx,month)}
+    val assigned=active.sumOf {it.available};val spent=active.sumOf {it.spent}
+    GradientSummaryCard("BUDGET OVERVIEW",hidden,{vm.setting("hidden",!hidden)}) {
+        Text(UiCopy.text("${visibleMoney(hidden,assigned-spent)} left"),fontSize=29.sp,fontWeight=FontWeight.Bold,color=HeroForeground)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(UiCopy.text("${visibleMoney(hidden,spent)} of ${visibleMoney(hidden,assigned)} used"),fontSize=12.sp,color=HeroForeground);Text(UiCopy.text(if(assigned>0)"${spent*100/assigned}%"else"—"),color=HeroForeground)}
+        LinearProgressIndicator(progress={if(assigned>0)(spent.toFloat()/assigned).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth().height(8.dp),color=Lavender)
+        Text(UiCopy.text(Finance.budgetStatus(spent,assigned,active.isNotEmpty())),fontSize=12.sp,color=HeroForeground)
+    }
+    ContextInsight(vm,"Monthly Budgets",month,ask)
+    if(envelope)Caption("Available to assign now: ${visibleMoney(hidden,vm.availableToAssign())} · excludes savings and investments. Future allocations are plans, not cash reservations.")
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(UiCopy.text("Categories"),Modifier.weight(1f),fontSize=19.sp,fontWeight=FontWeight.SemiBold);Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton({creating=true}){Icon(ArqIcons.Add,"Create budget")}}}
+    if(active.isEmpty())Empty("No budget for this month","Tap + to assign a category budget.")
+    active.forEach {b->val used=b.spent;Surface(onClick={if(b.allocation!=null)editing=b.allocation else editing=Budget(category=b.category,month=month.toString(),rollover=b.rollover)},shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth()){Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){TileIcon(categoryIcon(b.category),MaterialTheme.colorScheme.onSurfaceVariant);Column(Modifier.weight(1f)){Text(UiCopy.text(b.category),fontSize=14.sp,fontWeight=FontWeight.Medium);Caption("${visibleMoney(hidden,b.remaining)} available");Caption("${visibleMoney(hidden,b.assigned)} assigned · ${visibleMoney(hidden,b.carried)} carried")};Column(Modifier.width(55.dp),horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(if(b.available>0)"${used*100/b.available}%"else"—"),fontSize=12.sp);LinearProgressIndicator(progress={if(b.available>0)(used.toFloat()/b.available).coerceIn(0f,1f)else 0f},color=if(used>=b.available)Coral else Lavender,modifier=Modifier.fillMaxWidth())};Icon(ArqIcons.ChevronRight,null)}}}
+    val commitment=remember(bills,month){bills.filter {it.status=="Active"}.sumOf {Finance.occurrences(it,month.atEndOfMonth()).count {d->YearMonth.from(d)==month}*it.amount}}
+    Caption("${visibleMoney(hidden,commitment)} in scheduled bills this month · unpaid bills are not recorded spending.")
+    if(active.size>=2 && month==YearMonth.now())OutlinedButton({move=true},Modifier.fillMaxWidth().height(54.dp),shape=CircleShape){Icon(ArqIcons.Tune,null);Spacer(Modifier.width(12.dp));Text(UiCopy.text("Move allocation"))}
+    if(creating)BudgetDialog(vm,null,{creating=false},month)
+    editing?.let {BudgetDialog(vm,it,{editing=null})}
+    if(move){var source by remember {mutableStateOf(active.first().category)};var destination by remember {mutableStateOf(active[1].category)};var amount by remember {mutableStateOf("")};var error by remember {mutableStateOf<String?>(null)};Form("Move allocation",{move=false}){Choice("From",source,active.map {it.category}){source=it};Choice("To",destination,active.map {it.category}){destination=it};Field("Amount · IDR",amount,{amount=it});Caption("Moves assigned funds between categories, not between bank accounts.");ErrorText(error);SaveButton("Move allocation"){runCatching {vm.moveBudget(source,destination,Money.parse(amount)){move=false}}.onFailure {error=it.message}}}}
+}

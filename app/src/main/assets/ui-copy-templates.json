@@ -1,0 +1,218 @@
+[
+  {
+    "en": "This backup contains {0} accounts and {1} transactions. Restoring replaces your current records. Export a backup first if you want to keep them.",
+    "id": "Cadangan berisi {0} akun dan {1} transaksi. Pemulihan mengganti catatan saat ini. Ekspor cadangan dahulu untuk menyimpannya."
+  },
+  {
+    "en": "Paid amount for {0} is preserved. Edit an upcoming bill to change future prices.",
+    "id": "Nominal lunas {0} tetap. Ubah tagihan mendatang untuk harga berikutnya."
+  },
+  {
+    "en": "Record {0} using the saved bill details. Save any edits before paying.",
+    "id": "Catat {0} memakai detail tagihan tersimpan. Simpan perubahan sebelum membayar."
+  },
+  {
+    "en": "unpaid bills are not recorded spending.",
+    "id": "tagihan belum lunas belum dihitung sebagai pengeluaran."
+  },
+  {
+    "en": "No expenses recorded in this month.",
+    "id": "Belum ada pengeluaran bulan ini."
+  },
+  {
+    "en": "No income recorded in this month.",
+    "id": "Belum ada pemasukan bulan ini."
+  },
+  {
+    "en": "{0} MB · offline after installation",
+    "id": "{0} MB · lokal setelah dipasang"
+  },
+  {
+    "en": "{0} in scheduled bills this month",
+    "id": "{0} tagihan terjadwal bulan ini"
+  },
+  {
+    "en": "{0} / month to reach your target",
+    "id": "{0} / bulan untuk mencapai target"
+  },
+  {
+    "en": "Upcoming scheduled payments {0}",
+    "id": "Pembayaran mendatang {0}"
+  },
+  {
+    "en": "{0} matching transactions",
+    "id": "{0} transaksi cocok"
+  },
+  {
+    "en": "Outstanding principal",
+    "id": "Sisa pokok"
+  },
+  {
+    "en": "Income minus spending",
+    "id": "Pemasukan dikurangi pengeluaran"
+  },
+  {
+    "en": "Account liabilities {0}",
+    "id": "Kewajiban akun {0}"
+  },
+  {
+    "en": "Daily net spending",
+    "id": "Pengeluaran bersih harian"
+  },
+  {
+    "en": "Unplanned balance",
+    "id": "Saldo belum terjadwal"
+  },
+  {
+    "en": "Imported {0} records",
+    "id": "{0} catatan diimpor"
+  },
+  {
+    "en": "Paid principal {0}",
+    "id": "Pokok terbayar {0}"
+  },
+  {
+    "en": "total interest {0}",
+    "id": "total bunga {0}"
+  },
+  {
+    "en": "Account assets {0}",
+    "id": "Aset akun {0}"
+  },
+  {
+    "en": "Similar names: {0}",
+    "id": "Nama serupa: {0}"
+  },
+  {
+    "en": "Bill updated · {0}",
+    "id": "Tagihan diperbarui · {0}"
+  },
+  {
+    "en": "{0} active plans",
+    "id": "{0} cicilan aktif"
+  },
+  {
+    "en": "{0} transactions",
+    "id": "{0} transaksi"
+  },
+  {
+    "en": "Term {0} months",
+    "id": "Tenor {0} bulan"
+  },
+  {
+    "en": "Owed to you {0}",
+    "id": "Piutangmu {0}"
+  },
+  {
+    "en": "Daily income",
+    "id": "Pemasukan harian"
+  },
+  {
+    "en": "{0} net refund",
+    "id": "{0} pengembalian bersih"
+  },
+  {
+    "en": "Remaining {0}",
+    "id": "Sisa {0}"
+  },
+  {
+    "en": "{0} remaining",
+    "id": "Sisa {0}"
+  },
+  {
+    "en": "Statement {0}",
+    "id": "Tagihan terbit {0}"
+  },
+  {
+    "en": "First due {0}",
+    "id": "Jatuh tempo awal {0}"
+  },
+  {
+    "en": "This month",
+    "id": "Bulan ini"
+  },
+  {
+    "en": "Includes: {0}",
+    "id": "Termasuk: {0}"
+  },
+  {
+    "en": "Interest {0}",
+    "id": "Bunga {0}"
+  },
+  {
+    "en": "{0} payments",
+    "id": "{0} cicilan"
+  },
+  {
+    "en": "Overdue {0}",
+    "id": "Terlambat {0}"
+  },
+  {
+    "en": "{0} entries",
+    "id": "{0} catatan"
+  },
+  {
+    "en": "Created {0}",
+    "id": "Dibuat {0}"
+  },
+  {
+    "en": "You owe {0}",
+    "id": "Utangmu {0}"
+  },
+  {
+    "en": "{0} payment",
+    "id": "{0} cicilan"
+  },
+  {
+    "en": "Saved · {0}",
+    "id": "Tersimpan · {0}"
+  },
+  {
+    "en": "Unpaid {0}",
+    "id": "Belum dibayar {0}"
+  },
+  {
+    "en": "Target {0}",
+    "id": "Target {0}"
+  },
+  {
+    "en": "{0} goals",
+    "id": "{0} tujuan"
+  },
+  {
+    "en": "Paid {0}",
+    "id": "Dibayar {0}"
+  },
+  {
+    "en": "Fees {0}",
+    "id": "Biaya {0}"
+  },
+  {
+    "en": "{0} of {1}",
+    "id": "{0} dari {1}"
+  },
+  {
+    "en": "{0} assigned",
+    "id": "{0} dialokasikan"
+  },
+  {
+    "en": "{0} carried",
+    "id": "{0} terbawa"
+  },
+  {
+    "en": "{0} responses exported",
+    "id": "{0} jawaban diekspor"
+  },
+  {
+    "en": "{0} responses",
+    "id": "{0} jawaban"
+  },
+  {
+    "en": "{0} helpful",
+    "id": "{0} membantu"
+  },
+  {
+    "en": "{0} unhelpful",
+    "id": "{0} kurang membantu"
+  }
+]

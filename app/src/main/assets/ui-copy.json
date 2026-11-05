@@ -1,0 +1,5002 @@
+{
+  "Cek performa perangkat": {
+    "en": "Check device performance",
+    "id": "Cek performa perangkat"
+  },
+  "Check device performance": {
+    "en": "Check device performance",
+    "id": "Cek performa perangkat"
+  },
+  "Menguji model yang sudah dipasang dengan data contoh. Catatanmu tidak diubah.": {
+    "en": "Test installed models with sample data. Your records stay unchanged.",
+    "id": "Menguji model yang sudah dipasang dengan data contoh. Catatanmu tidak diubah."
+  },
+  "Test installed models with sample data. Your records stay unchanged.": {
+    "en": "Test installed models with sample data. Your records stay unchanged.",
+    "id": "Menguji model yang sudah dipasang dengan data contoh. Catatanmu tidak diubah."
+  },
+  "Hentikan": {
+    "en": "Stop",
+    "id": "Hentikan"
+  },
+  "Stop": {
+    "en": "Stop",
+    "id": "Hentikan"
+  },
+  "Mulai benchmark": {
+    "en": "Start benchmark",
+    "id": "Mulai benchmark"
+  },
+  "Start benchmark": {
+    "en": "Start benchmark",
+    "id": "Mulai benchmark"
+  },
+  "Catatan": {
+    "en": "Notes",
+    "id": "Catatan"
+  },
+  "Notes": {
+    "en": "Notes",
+    "id": "Catatan"
+  },
+  "Catatan feedback": {
+    "en": "Feedback notes",
+    "id": "Catatan feedback"
+  },
+  "Feedback notes": {
+    "en": "Feedback notes",
+    "id": "Catatan feedback"
+  },
+  "Apa yang perlu diperbaiki? (opsional)": {
+    "en": "What needs improvement? (optional)",
+    "id": "Apa yang perlu diperbaiki? (opsional)"
+  },
+  "What needs improvement? (optional)": {
+    "en": "What needs improvement? (optional)",
+    "id": "Apa yang perlu diperbaiki? (opsional)"
+  },
+  "Jawaban atau draft yang benar (opsional)": {
+    "en": "Correct answer or draft (optional)",
+    "id": "Jawaban atau draft yang benar (opsional)"
+  },
+  "Correct answer or draft (optional)": {
+    "en": "Correct answer or draft (optional)",
+    "id": "Jawaban atau draft yang benar (opsional)"
+  },
+  "Simpan catatan": {
+    "en": "Save notes",
+    "id": "Simpan catatan"
+  },
+  "Save notes": {
+    "en": "Save notes",
+    "id": "Simpan catatan"
+  },
+  "Log & feedback AI": {
+    "en": "AI logs & feedback",
+    "id": "Log & feedback AI"
+  },
+  "AI logs & feedback": {
+    "en": "AI logs & feedback",
+    "id": "Log & feedback AI"
+  },
+  "Ekspor log AI": {
+    "en": "Export AI logs",
+    "id": "Ekspor log AI"
+  },
+  "Export AI logs": {
+    "en": "Export AI logs",
+    "id": "Ekspor log AI"
+  },
+  "Hapus log AI": {
+    "en": "Clear AI logs",
+    "id": "Hapus log AI"
+  },
+  "Clear AI logs": {
+    "en": "Clear AI logs",
+    "id": "Hapus log AI"
+  },
+  "Hapus log AI?": {
+    "en": "Clear AI logs?",
+    "id": "Hapus log AI?"
+  },
+  "Clear AI logs?": {
+    "en": "Clear AI logs?",
+    "id": "Hapus log AI?"
+  },
+  "Penilaian dan catatan log akan dihapus. Chat dan transaksi tetap tersedia.": {
+    "en": "Ratings and log notes will be removed. Chat and transactions remain.",
+    "id": "Penilaian dan catatan log akan dihapus. Chat dan transaksi tetap tersedia."
+  },
+  "Ratings and log notes will be removed. Chat and transactions remain.": {
+    "en": "Ratings and log notes will be removed. Chat and transactions remain.",
+    "id": "Penilaian dan catatan log akan dihapus. Chat dan transaksi tetap tersedia."
+  },
+  "Hapus": {
+    "en": "Delete",
+    "id": "Hapus"
+  },
+  "Delete": {
+    "en": "Delete",
+    "id": "Hapus"
+  },
+  "Batal": {
+    "en": "Cancel",
+    "id": "Batal"
+  },
+  "Cancel": {
+    "en": "Cancel",
+    "id": "Batal"
+  },
+  "Ada yang ingin\nkamu bereskan?": {
+    "en": "What can I\nhelp you with?",
+    "id": "Ada yang ingin\nkamu bereskan?"
+  },
+  "What can I\nhelp you with?": {
+    "en": "What can I\nhelp you with?",
+    "id": "Ada yang ingin\nkamu bereskan?"
+  },
+  "View": {
+    "en": "View",
+    "id": "Lihat"
+  },
+  "Lihat": {
+    "en": "View",
+    "id": "Lihat"
+  },
+  "Tanya atau ceritakan transaksimu…": {
+    "en": "Ask or describe a transaction…",
+    "id": "Tanya atau ceritakan transaksimu…"
+  },
+  "Ask or describe a transaction…": {
+    "en": "Ask or describe a transaction…",
+    "id": "Tanya atau ceritakan transaksimu…"
+  },
+  "Local AI": {
+    "en": "Local AI",
+    "id": "AI Lokal"
+  },
+  "AI Lokal": {
+    "en": "Local AI",
+    "id": "AI Lokal"
+  },
+  "Check your review": {
+    "en": "Check your review",
+    "id": "Periksa perubahan"
+  },
+  "Periksa perubahan": {
+    "en": "Check your review",
+    "id": "Periksa perubahan"
+  },
+  "Continue editing": {
+    "en": "Continue editing",
+    "id": "Lanjutkan edit"
+  },
+  "Lanjutkan edit": {
+    "en": "Continue editing",
+    "id": "Lanjutkan edit"
+  },
+  "Linked installment": {
+    "en": "Linked installment",
+    "id": "Cicilan terkait"
+  },
+  "Cicilan terkait": {
+    "en": "Linked installment",
+    "id": "Cicilan terkait"
+  },
+  "Open payment plan": {
+    "en": "Open payment plan",
+    "id": "Buka rencana cicilan"
+  },
+  "Buka rencana cicilan": {
+    "en": "Open payment plan",
+    "id": "Buka rencana cicilan"
+  },
+  "Transaction unavailable": {
+    "en": "Transaction unavailable",
+    "id": "Transaksi tidak tersedia"
+  },
+  "Transaksi tidak tersedia": {
+    "en": "Transaction unavailable",
+    "id": "Transaksi tidak tersedia"
+  },
+  "This record was removed. Refresh your request.": {
+    "en": "This record was removed. Refresh your request.",
+    "id": "Catatan ini sudah dihapus. Perbarui permintaanmu."
+  },
+  "Catatan ini sudah dihapus. Perbarui permintaanmu.": {
+    "en": "This record was removed. Refresh your request.",
+    "id": "Catatan ini sudah dihapus. Perbarui permintaanmu."
+  },
+  "Confirm deletion": {
+    "en": "Confirm deletion",
+    "id": "Konfirmasi hapus"
+  },
+  "Konfirmasi hapus": {
+    "en": "Confirm deletion",
+    "id": "Konfirmasi hapus"
+  },
+  "This record was removed.": {
+    "en": "This record was removed.",
+    "id": "Catatan ini sudah dihapus."
+  },
+  "Catatan ini sudah dihapus.": {
+    "en": "This record was removed.",
+    "id": "Catatan ini sudah dihapus."
+  },
+  "Choose a plan": {
+    "en": "Choose a plan",
+    "id": "Pilih rencana"
+  },
+  "Pilih rencana": {
+    "en": "Choose a plan",
+    "id": "Pilih rencana"
+  },
+  "Pending cashback": {
+    "en": "Pending cashback",
+    "id": "Cashback tertunda"
+  },
+  "Cashback tertunda": {
+    "en": "Pending cashback",
+    "id": "Cashback tertunda"
+  },
+  "Specify which reward has arrived.": {
+    "en": "Specify which reward has arrived.",
+    "id": "Pilih cashback yang sudah diterima."
+  },
+  "Pilih cashback yang sudah diterima.": {
+    "en": "Specify which reward has arrived.",
+    "id": "Pilih cashback yang sudah diterima."
+  },
+  "Review merchant rule": {
+    "en": "Review merchant rule",
+    "id": "Tinjau aturan merchant"
+  },
+  "Tinjau aturan merchant": {
+    "en": "Review merchant rule",
+    "id": "Tinjau aturan merchant"
+  },
+  "Apply": {
+    "en": "Apply",
+    "id": "Terapkan"
+  },
+  "Terapkan": {
+    "en": "Apply",
+    "id": "Terapkan"
+  },
+  "Matching transactions": {
+    "en": "Matching transactions",
+    "id": "Transaksi yang cocok"
+  },
+  "Transaksi yang cocok": {
+    "en": "Matching transactions",
+    "id": "Transaksi yang cocok"
+  },
+  "No matching records": {
+    "en": "No matching records",
+    "id": "Tidak ada catatan yang cocok"
+  },
+  "Tidak ada catatan yang cocok": {
+    "en": "No matching records",
+    "id": "Tidak ada catatan yang cocok"
+  },
+  "Review": {
+    "en": "Review",
+    "id": "Tinjau"
+  },
+  "Tinjau": {
+    "en": "Review",
+    "id": "Tinjau"
+  },
+  "Review bill": {
+    "en": "Review bill",
+    "id": "Tinjau tagihan"
+  },
+  "Tinjau tagihan": {
+    "en": "Review bill",
+    "id": "Tinjau tagihan"
+  },
+  "Service": {
+    "en": "Service",
+    "id": "Layanan"
+  },
+  "Layanan": {
+    "en": "Service",
+    "id": "Layanan"
+  },
+  "Amount · IDR": {
+    "en": "Amount · IDR",
+    "id": "Jumlah · IDR"
+  },
+  "Nominal · IDR": {
+    "en": "Amount · IDR",
+    "id": "Nominal · IDR"
+  },
+  "Repeats": {
+    "en": "Repeats",
+    "id": "Pengulangan"
+  },
+  "Pengulangan": {
+    "en": "Repeats",
+    "id": "Pengulangan"
+  },
+  "Pay from": {
+    "en": "Pay from",
+    "id": "Bayar dari"
+  },
+  "Bayar dari": {
+    "en": "Pay from",
+    "id": "Bayar dari"
+  },
+  "Category": {
+    "en": "Category",
+    "id": "Kategori"
+  },
+  "Kategori": {
+    "en": "Category",
+    "id": "Kategori"
+  },
+  "Cashback": {
+    "en": "Cashback",
+    "id": "Cashback"
+  },
+  "No pending cashback": {
+    "en": "No pending cashback",
+    "id": "Tidak ada cashback tertunda"
+  },
+  "Tidak ada cashback tertunda": {
+    "en": "No pending cashback",
+    "id": "Tidak ada cashback tertunda"
+  },
+  "Draf · belum tersimpan": {
+    "en": "Draft · not saved",
+    "id": "Draf · belum tersimpan"
+  },
+  "Draft · not saved": {
+    "en": "Draft · not saved",
+    "id": "Draf · belum tersimpan"
+  },
+  "Jenis": {
+    "en": "Type",
+    "id": "Jenis"
+  },
+  "Type": {
+    "en": "Type",
+    "id": "Jenis"
+  },
+  "Nama transaksi": {
+    "en": "Transaction name",
+    "id": "Nama transaksi"
+  },
+  "Transaction name": {
+    "en": "Transaction name",
+    "id": "Nama transaksi"
+  },
+  "Jumlah · IDR": {
+    "en": "Amount · IDR",
+    "id": "Jumlah · IDR"
+  },
+  "Ke": {
+    "en": "To",
+    "id": "Ke"
+  },
+  "To": {
+    "en": "To",
+    "id": "Ke"
+  },
+  "Biaya admin · IDR": {
+    "en": "Admin fee · IDR",
+    "id": "Biaya admin · IDR"
+  },
+  "Admin fee · IDR": {
+    "en": "Admin fee · IDR",
+    "id": "Biaya admin · IDR"
+  },
+  "Biaya admin ": {
+    "en": "Admin fee ",
+    "id": "Biaya admin "
+  },
+  "Admin fee ": {
+    "en": "Admin fee ",
+    "id": "Biaya admin "
+  },
+  "Tujuan tabungan": {
+    "en": "Worth saving for",
+    "id": "Tujuan tabungan"
+  },
+  "Savings goal": {
+    "en": "Savings goal",
+    "id": "Tujuan tabungan"
+  },
+  "Installments": {
+    "en": "Installments",
+    "id": "Cicilan"
+  },
+  "Cicilan": {
+    "en": "Installment",
+    "id": "Cicilan"
+  },
+  "Pending cashback · %": {
+    "en": "Pending cashback · %",
+    "id": "Cashback tertunda · %"
+  },
+  "Cashback tertunda · %": {
+    "en": "Pending cashback · %",
+    "id": "Cashback tertunda · %"
+  },
+  "Remember merchant category": {
+    "en": "Remember merchant category",
+    "id": "Ingat kategori merchant"
+  },
+  "Ingat kategori merchant": {
+    "en": "Remember merchant category",
+    "id": "Ingat kategori merchant"
+  },
+  "Remove split": {
+    "en": "Remove split",
+    "id": "Hapus bagian"
+  },
+  "Hapus bagian": {
+    "en": "Remove split",
+    "id": "Hapus bagian"
+  },
+  "Add split": {
+    "en": "Add split",
+    "id": "Tambah bagian"
+  },
+  "Tambah bagian": {
+    "en": "Add split",
+    "id": "Tambah bagian"
+  },
+  "Review with arq.": {
+    "en": "Review with arq.",
+    "id": "Tinjau dengan arq."
+  },
+  "Tinjau dengan arq.": {
+    "en": "Review with arq.",
+    "id": "Tinjau dengan arq."
+  },
+  "Tersimpan": {
+    "en": "Saved",
+    "id": "Tersimpan"
+  },
+  "Saved": {
+    "en": "Saved",
+    "id": "Tersimpan"
+  },
+  "Review bill change": {
+    "en": "Review bill change",
+    "id": "Tinjau perubahan tagihan"
+  },
+  "Tinjau perubahan tagihan": {
+    "en": "Review bill change",
+    "id": "Tinjau perubahan tagihan"
+  },
+  "Bill": {
+    "en": "Bill",
+    "id": "Tagihan"
+  },
+  "Tagihan": {
+    "en": "Bills",
+    "id": "Tagihan"
+  },
+  "New amount · IDR": {
+    "en": "New amount · IDR",
+    "id": "Nominal baru · IDR"
+  },
+  "Nominal baru · IDR": {
+    "en": "New amount · IDR",
+    "id": "Nominal baru · IDR"
+  },
+  "Past paid bills stay unchanged": {
+    "en": "Past paid bills stay unchanged",
+    "id": "Tagihan yang sudah dibayar tetap utuh"
+  },
+  "Tagihan yang sudah dibayar tetap utuh": {
+    "en": "Past paid bills stay unchanged",
+    "id": "Tagihan yang sudah dibayar tetap utuh"
+  },
+  "Cashback received": {
+    "en": "Cashback received",
+    "id": "Cashback diterima"
+  },
+  "Cashback diterima": {
+    "en": "Cashback received",
+    "id": "Cashback diterima"
+  },
+  "Received into": {
+    "en": "Received into",
+    "id": "Diterima di"
+  },
+  "Diterima di": {
+    "en": "Received into",
+    "id": "Diterima di"
+  },
+  "Model AI": {
+    "en": "AI model",
+    "id": "Model AI"
+  },
+  "AI model": {
+    "en": "AI model",
+    "id": "Model AI"
+  },
+  "Model percobaan. Periksa akurasi melalui benchmark sebelum menjadikannya pilihan utama.": {
+    "en": "Experimental model. Check benchmark accuracy before making it your primary model.",
+    "id": "Model percobaan. Periksa akurasi melalui benchmark sebelum menjadikannya pilihan utama."
+  },
+  "Experimental model. Check benchmark accuracy before making it your primary model.": {
+    "en": "Experimental model. Check benchmark accuracy before making it your primary model.",
+    "id": "Model percobaan. Periksa akurasi melalui benchmark sebelum menjadikannya pilihan utama."
+  },
+  "Wi-Fi download only": {
+    "en": "Wi-Fi download only",
+    "id": "Unduh lewat Wi-Fi saja"
+  },
+  "Unduh lewat Wi-Fi saja": {
+    "en": "Wi-Fi download only",
+    "id": "Unduh lewat Wi-Fi saja"
+  },
+  "Download model": {
+    "en": "Download model",
+    "id": "Unduh model"
+  },
+  "Unduh model": {
+    "en": "Download model",
+    "id": "Unduh model"
+  },
+  "Import verified .litertlm model": {
+    "en": "Import verified .litertlm model",
+    "id": "Impor model .litertlm terverifikasi"
+  },
+  "Impor model .litertlm terverifikasi": {
+    "en": "Import verified .litertlm model",
+    "id": "Impor model .litertlm terverifikasi"
+  },
+  "Acceleration": {
+    "en": "Acceleration",
+    "id": "Akselerasi"
+  },
+  "Akselerasi": {
+    "en": "Acceleration",
+    "id": "Akselerasi"
+  },
+  "Thinking": {
+    "en": "Thinking",
+    "id": "Penalaran"
+  },
+  "Penalaran": {
+    "en": "Thinking",
+    "id": "Penalaran"
+  },
+  "Kedalaman analisis": {
+    "en": "Analysis depth",
+    "id": "Kedalaman analisis"
+  },
+  "Analysis depth": {
+    "en": "Analysis depth",
+    "id": "Kedalaman analisis"
+  },
+  "Analisis AI otomatis": {
+    "en": "Automatic AI analysis",
+    "id": "Analisis AI otomatis"
+  },
+  "Automatic AI analysis": {
+    "en": "Automatic AI analysis",
+    "id": "Analisis AI otomatis"
+  },
+  "Clear conversation": {
+    "en": "Clear conversation",
+    "id": "Hapus percakapan"
+  },
+  "Hapus percakapan": {
+    "en": "Clear conversation",
+    "id": "Hapus percakapan"
+  },
+  "Remove model / cancel download": {
+    "en": "Remove model / cancel download",
+    "id": "Hapus model / batalkan unduhan"
+  },
+  "Hapus model / batalkan unduhan": {
+    "en": "Remove model / cancel download",
+    "id": "Hapus model / batalkan unduhan"
+  },
+  "Chat disimpan terenkripsi di HP. Foto dan audio tidak disimpan.": {
+    "en": "Chat is encrypted on your phone. Photos and audio are not retained.",
+    "id": "Chat disimpan terenkripsi di HP. Foto dan audio tidak disimpan."
+  },
+  "Chat is encrypted on your phone. Photos and audio are not retained.": {
+    "en": "Chat is encrypted on your phone. Photos and audio are not retained.",
+    "id": "Chat disimpan terenkripsi di HP. Foto dan audio tidak disimpan."
+  },
+  "Ruang konteks": {
+    "en": "Context space",
+    "id": "Ruang konteks"
+  },
+  "Context space": {
+    "en": "Context space",
+    "id": "Ruang konteks"
+  },
+  "Konteks lebih besar memakai lebih banyak RAM. Termasuk percakapan, data skills, dan jawaban.": {
+    "en": "Larger context uses more RAM for conversation, tool data and responses.",
+    "id": "Konteks lebih besar memakai lebih banyak RAM. Termasuk percakapan, data skills, dan jawaban."
+  },
+  "Larger context uses more RAM for conversation, tool data and responses.": {
+    "en": "Larger context uses more RAM for conversation, tool data and responses.",
+    "id": "Konteks lebih besar memakai lebih banyak RAM. Termasuk percakapan, data skills, dan jawaban."
+  },
+  "Top K · 1–100": {
+    "en": "Top K · 1–100",
+    "id": "Top K · 1–100"
+  },
+  "Top P · 0.05–1": {
+    "en": "Top P · 0.05–1",
+    "id": "Top P · 0,05–1"
+  },
+  "Top P · 0,05–1": {
+    "en": "Top P · 0.05–1",
+    "id": "Top P · 0,05–1"
+  },
+  "Temperature · 0–2": {
+    "en": "Temperature · 0–2",
+    "id": "Suhu · 0–2"
+  },
+  "Suhu · 0–2": {
+    "en": "Temperature · 0–2",
+    "id": "Suhu · 0–2"
+  },
+  "Instruksi tambahan": {
+    "en": "Additional instructions",
+    "id": "Instruksi tambahan"
+  },
+  "Additional instructions": {
+    "en": "Additional instructions",
+    "id": "Instruksi tambahan"
+  },
+  "Atur gaya bahasa dan cara menjelaskan. Konfirmasi perubahan dan akurasi catatan tetap berlaku.": {
+    "en": "Set tone and explanation style. Reviews and financial accuracy still apply.",
+    "id": "Atur gaya bahasa dan cara menjelaskan. Konfirmasi perubahan dan akurasi catatan tetap berlaku."
+  },
+  "Set tone and explanation style. Reviews and financial accuracy still apply.": {
+    "en": "Set tone and explanation style. Reviews and financial accuracy still apply.",
+    "id": "Atur gaya bahasa dan cara menjelaskan. Konfirmasi perubahan dan akurasi catatan tetap berlaku."
+  },
+  "Simpan pengaturan AI": {
+    "en": "Save AI settings",
+    "id": "Simpan pengaturan AI"
+  },
+  "Save AI settings": {
+    "en": "Save AI settings",
+    "id": "Simpan pengaturan AI"
+  },
+  "Isi nilai rekomendasi": {
+    "en": "Fill recommended values",
+    "id": "Isi nilai rekomendasi"
+  },
+  "Fill recommended values": {
+    "en": "Fill recommended values",
+    "id": "Isi nilai rekomendasi"
+  },
+  "Choose date": {
+    "en": "Choose date",
+    "id": "Pilih tanggal"
+  },
+  "Pilih tanggal": {
+    "en": "Pick a date",
+    "id": "Pilih tanggal"
+  },
+  "More": {
+    "en": "More",
+    "id": "Lainnya"
+  },
+  "Lainnya": {
+    "en": "Other",
+    "id": "Lainnya"
+  },
+  "Anggaran Bulanan": {
+    "en": "Monthly Budgets",
+    "id": "Anggaran Bulanan"
+  },
+  "Monthly Budget": {
+    "en": "Monthly Budget",
+    "id": "Anggaran Bulanan"
+  },
+  "Sisa anggaran tersedia": {
+    "en": "Budget remaining",
+    "id": "Sisa anggaran tersedia"
+  },
+  "Budget remaining": {
+    "en": "Budget remaining",
+    "id": "Sisa anggaran tersedia"
+  },
+  "dari ": {
+    "en": "of ",
+    "id": "dari "
+  },
+  "of ": {
+    "en": "of ",
+    "id": "dari "
+  },
+  "Buat alokasi pertamamu": {
+    "en": "Create your first allocation",
+    "id": "Buat alokasi pertamamu"
+  },
+  "Create your first allocation": {
+    "en": "Create your first allocation",
+    "id": "Buat alokasi pertamamu"
+  },
+  "Tujuan Finansial": {
+    "en": "Savings Goals",
+    "id": "Tujuan Finansial"
+  },
+  "Savings Goals": {
+    "en": "Savings Goals",
+    "id": "Tujuan Finansial"
+  },
+  "+  Beri tujuan untuk tabunganmu": {
+    "en": "+  Beri tujuan untuk tabunganmu",
+    "id": "+  Give your savings a purpose"
+  },
+  "+  Give your savings a purpose": {
+    "en": "+  Beri tujuan untuk tabunganmu",
+    "id": "+  Give your savings a purpose"
+  },
+  "Tagihan Mendatang": {
+    "en": "Upcoming Bills",
+    "id": "Tagihan Mendatang"
+  },
+  "Upcoming Bills": {
+    "en": "Upcoming Bills",
+    "id": "Tagihan Mendatang"
+  },
+  "All clear. Add a bill to plan what's next.": {
+    "en": "All clear. Add a bill to plan what's next.",
+    "id": "Semua beres. Tambahkan tagihan berikutnya."
+  },
+  "Semua beres. Tambahkan tagihan berikutnya.": {
+    "en": "All clear. Add a bill to plan what's next.",
+    "id": "Semua beres. Tambahkan tagihan berikutnya."
+  },
+  "Aktivitas Terbaru": {
+    "en": "Recent Activity",
+    "id": "Aktivitas Terbaru"
+  },
+  "Recent Activity": {
+    "en": "Recent Activity",
+    "id": "Aktivitas Terbaru"
+  },
+  "A fresh start": {
+    "en": "A fresh start",
+    "id": "Awal yang baru"
+  },
+  "Awal yang baru": {
+    "en": "A fresh start",
+    "id": "Awal yang baru"
+  },
+  "Transactions": {
+    "en": "Transactions",
+    "id": "Transaksi"
+  },
+  "Transaksi": {
+    "en": "Transactions",
+    "id": "Transaksi"
+  },
+  "Undo last deletion": {
+    "en": "Undo last deletion",
+    "id": "Urungkan hapus terakhir"
+  },
+  "Urungkan hapus terakhir": {
+    "en": "Undo last deletion",
+    "id": "Urungkan hapus terakhir"
+  },
+  "No transactions this month": {
+    "en": "No transactions this month",
+    "id": "Belum ada transaksi bulan ini"
+  },
+  "Belum ada transaksi bulan ini": {
+    "en": "No transactions this month",
+    "id": "Belum ada transaksi bulan ini"
+  },
+  "Search transactions": {
+    "en": "Search transactions",
+    "id": "Cari transaksi"
+  },
+  "Cari transaksi": {
+    "en": "Search transactions",
+    "id": "Cari transaksi"
+  },
+  "Popular searches": {
+    "en": "Popular searches",
+    "id": "Pencarian populer"
+  },
+  "Pencarian populer": {
+    "en": "Popular searches",
+    "id": "Pencarian populer"
+  },
+  "Account": {
+    "en": "Account",
+    "id": "Akun"
+  },
+  "Akun": {
+    "en": "Accounts",
+    "id": "Akun"
+  },
+  "Date": {
+    "en": "Date",
+    "id": "Tanggal"
+  },
+  "Tanggal": {
+    "en": "Date",
+    "id": "Tanggal"
+  },
+  "Recent searches": {
+    "en": "Recent searches",
+    "id": "Pencarian terakhir"
+  },
+  "Pencarian terakhir": {
+    "en": "Recent searches",
+    "id": "Pencarian terakhir"
+  },
+  "Your searches will appear here.": {
+    "en": "Your searches will appear here.",
+    "id": "Riwayat pencarian akan muncul di sini."
+  },
+  "Riwayat pencarian akan muncul di sini.": {
+    "en": "Your searches will appear here.",
+    "id": "Riwayat pencarian akan muncul di sini."
+  },
+  "Clear recent searches": {
+    "en": "Clear recent searches",
+    "id": "Hapus riwayat pencarian"
+  },
+  "Hapus riwayat pencarian": {
+    "en": "Clear recent searches",
+    "id": "Hapus riwayat pencarian"
+  },
+  "Showing the first 80 matches. Refine your search for more.": {
+    "en": "Showing the first 80 matches. Refine your search for more.",
+    "id": "Menampilkan 80 hasil pertama. Persempit pencarianmu."
+  },
+  "Menampilkan 80 hasil pertama. Persempit pencarianmu.": {
+    "en": "Showing the first 80 matches. Refine your search for more.",
+    "id": "Menampilkan 80 hasil pertama. Persempit pencarianmu."
+  },
+  "Try another word, account or date.": {
+    "en": "Try another word, account or date.",
+    "id": "Coba kata, akun, atau tanggal lain."
+  },
+  "Coba kata, akun, atau tanggal lain.": {
+    "en": "Try another word, account or date.",
+    "id": "Coba kata, akun, atau tanggal lain."
+  },
+  "Insight": {
+    "en": "Insight",
+    "id": "Wawasan"
+  },
+  "Wawasan": {
+    "en": "Insight",
+    "id": "Wawasan"
+  },
+  "Income": {
+    "en": "Income",
+    "id": "Pemasukan"
+  },
+  "Pemasukan": {
+    "en": "Income",
+    "id": "Pemasukan"
+  },
+  "Spending": {
+    "en": "Spending",
+    "id": "Pengeluaran"
+  },
+  "Pengeluaran": {
+    "en": "Spending",
+    "id": "Pengeluaran"
+  },
+  "Income & spending": {
+    "en": "Income & spending",
+    "id": "Pemasukan & pengeluaran"
+  },
+  "Pemasukan & pengeluaran": {
+    "en": "Income & spending",
+    "id": "Pemasukan & pengeluaran"
+  },
+  "Compared with last month": {
+    "en": "Compared with last month",
+    "id": "Dibanding bulan lalu"
+  },
+  "Dibanding bulan lalu": {
+    "en": "Compared with last month",
+    "id": "Dibanding bulan lalu"
+  },
+  "Net cash flow excludes transfers, savings movements and loan principal.": {
+    "en": "Net cash flow excludes transfers, savings movements and loan principal.",
+    "id": "Arus kas bersih tidak mencakup transfer, tabungan, dan pokok pinjaman."
+  },
+  "Arus kas bersih tidak mencakup transfer, tabungan, dan pokok pinjaman.": {
+    "en": "Net cash flow excludes transfers, savings movements and loan principal.",
+    "id": "Arus kas bersih tidak mencakup transfer, tabungan, dan pokok pinjaman."
+  },
+  "Donut shares show positive net amounts; refunds are listed separately.": {
+    "en": "Donut shares show positive net amounts; refunds are listed separately.",
+    "id": "Grafik memakai nominal bersih positif; pengembalian ditampilkan terpisah."
+  },
+  "Grafik memakai nominal bersih positif; pengembalian ditampilkan terpisah.": {
+    "en": "Donut shares show positive net amounts; refunds are listed separately.",
+    "id": "Grafik memakai nominal bersih positif; pengembalian ditampilkan terpisah."
+  },
+  "Monthly Budgets": {
+    "en": "Monthly Budgets",
+    "id": "Anggaran Bulanan"
+  },
+  "Categories": {
+    "en": "Categories",
+    "id": "Kategori"
+  },
+  "No budget for this month": {
+    "en": "No budget for this month",
+    "id": "Belum ada anggaran bulan ini"
+  },
+  "Belum ada anggaran bulan ini": {
+    "en": "No budget for this month",
+    "id": "Belum ada anggaran bulan ini"
+  },
+  "Move allocation": {
+    "en": "Move allocation",
+    "id": "Pindah alokasi"
+  },
+  "Pindah alokasi": {
+    "en": "Move allocation",
+    "id": "Pindah alokasi"
+  },
+  "From": {
+    "en": "From",
+    "id": "Dari"
+  },
+  "Dari": {
+    "en": "From",
+    "id": "Dari"
+  },
+  "Moves assigned funds between categories, not between bank accounts.": {
+    "en": "Moves assigned funds between categories, not between bank accounts.",
+    "id": "Memindahkan alokasi antarkategori, bukan saldo antarbank."
+  },
+  "Memindahkan alokasi antarkategori, bukan saldo antarbank.": {
+    "en": "Moves assigned funds between categories, not between bank accounts.",
+    "id": "Memindahkan alokasi antarkategori, bukan saldo antarbank."
+  },
+  "Rules & categories": {
+    "en": "Rules & categories",
+    "id": "Aturan & kategori"
+  },
+  "Aturan & kategori": {
+    "en": "Rules & categories",
+    "id": "Aturan & kategori"
+  },
+  "Merchant rules": {
+    "en": "Merchant rules",
+    "id": "Aturan merchant"
+  },
+  "Aturan merchant": {
+    "en": "Merchant rule",
+    "id": "Aturan merchant"
+  },
+  "The first matching rule suggests a category for receipts and Type It. Manual choices always win.": {
+    "en": "The first matching rule suggests a category for receipts and Type It. Manual choices always win.",
+    "id": "Aturan pertama yang cocok memberi saran kategori. Pilihan manual tetap diutamakan."
+  },
+  "Aturan pertama yang cocok memberi saran kategori. Pilihan manual tetap diutamakan.": {
+    "en": "The first matching rule suggests a category for receipts and Type It. Manual choices always win.",
+    "id": "Aturan pertama yang cocok memberi saran kategori. Pilihan manual tetap diutamakan."
+  },
+  "Edit": {
+    "en": "Edit",
+    "id": "Edit"
+  },
+  "Delete / merge": {
+    "en": "Delete / merge",
+    "id": "Hapus / gabung"
+  },
+  "Hapus / gabung": {
+    "en": "Delete / merge",
+    "id": "Hapus / gabung"
+  },
+  "Merchant rule": {
+    "en": "Merchant rule",
+    "id": "Aturan merchant"
+  },
+  "Description contains": {
+    "en": "Description contains",
+    "id": "Deskripsi mengandung"
+  },
+  "Deskripsi mengandung": {
+    "en": "Description contains",
+    "id": "Deskripsi mengandung"
+  },
+  "Save rule": {
+    "en": "Save rule",
+    "id": "Simpan aturan"
+  },
+  "Simpan aturan": {
+    "en": "Save rule",
+    "id": "Simpan aturan"
+  },
+  "Category name": {
+    "en": "Category name",
+    "id": "Nama kategori"
+  },
+  "Nama kategori": {
+    "en": "Category name",
+    "id": "Nama kategori"
+  },
+  "Group": {
+    "en": "Group",
+    "id": "Kelompok"
+  },
+  "Kelompok": {
+    "en": "Group",
+    "id": "Kelompok"
+  },
+  "Category icon": {
+    "en": "Category icon",
+    "id": "Ikon kategori"
+  },
+  "Ikon kategori": {
+    "en": "Category icon",
+    "id": "Ikon kategori"
+  },
+  "Renaming updates linked transactions, budgets, bills and rules. Their monetary amounts stay the same.": {
+    "en": "Renaming updates linked transactions, budgets, bills and rules. Their monetary amounts stay the same.",
+    "id": "Nama diperbarui pada transaksi, anggaran, tagihan, dan aturan terkait. Nominal tetap sama."
+  },
+  "Nama diperbarui pada transaksi, anggaran, tagihan, dan aturan terkait. Nominal tetap sama.": {
+    "en": "Renaming updates linked transactions, budgets, bills and rules. Their monetary amounts stay the same.",
+    "id": "Nama diperbarui pada transaksi, anggaran, tagihan, dan aturan terkait. Nominal tetap sama."
+  },
+  "Save category": {
+    "en": "Save category",
+    "id": "Simpan kategori"
+  },
+  "Simpan kategori": {
+    "en": "Save category",
+    "id": "Simpan kategori"
+  },
+  "Choose where its transactions, budgets, bills and rules should go. Financial records are preserved.": {
+    "en": "Choose where its transactions, budgets, bills and rules should go. Financial records are preserved.",
+    "id": "Pilih kategori pengganti untuk catatan terkait. Data keuangan tetap disimpan."
+  },
+  "Pilih kategori pengganti untuk catatan terkait. Data keuangan tetap disimpan.": {
+    "en": "Choose where its transactions, budgets, bills and rules should go. Financial records are preserved.",
+    "id": "Pilih kategori pengganti untuk catatan terkait. Data keuangan tetap disimpan."
+  },
+  "Move to": {
+    "en": "Move to",
+    "id": "Pindahkan ke"
+  },
+  "Pindahkan ke": {
+    "en": "Move to",
+    "id": "Pindahkan ke"
+  },
+  "Move records & delete category": {
+    "en": "Move records & delete category",
+    "id": "Pindahkan & hapus kategori"
+  },
+  "Pindahkan & hapus kategori": {
+    "en": "Move records & delete category",
+    "id": "Pindahkan & hapus kategori"
+  },
+  "TOTAL BALANCE": {
+    "en": "TOTAL BALANCE",
+    "id": "TOTAL SALDO"
+  },
+  "TOTAL SALDO": {
+    "en": "TOTAL BALANCE",
+    "id": "TOTAL SALDO"
+  },
+  "Mon–Sun": {
+    "en": "Mon–Sun",
+    "id": "Sen–Min"
+  },
+  "Sen–Min": {
+    "en": "Mon–Sun",
+    "id": "Sen–Min"
+  },
+  "Week to date": {
+    "en": "Week to date",
+    "id": "Pekan berjalan"
+  },
+  "Pekan berjalan": {
+    "en": "Week to date",
+    "id": "Pekan berjalan"
+  },
+  "LATEST TRANSACTIONS": {
+    "en": "LATEST TRANSACTIONS",
+    "id": "TRANSAKSI TERBARU"
+  },
+  "TRANSAKSI TERBARU": {
+    "en": "LATEST TRANSACTIONS",
+    "id": "TRANSAKSI TERBARU"
+  },
+  "Recently recorded": {
+    "en": "Recently recorded",
+    "id": "Baru dicatat"
+  },
+  "Baru dicatat": {
+    "en": "Recently recorded",
+    "id": "Baru dicatat"
+  },
+  "Your recent transactions will appear here": {
+    "en": "Your recent transactions will appear here",
+    "id": "Transaksi terbarumu akan muncul di sini"
+  },
+  "Transaksi terbarumu akan muncul di sini": {
+    "en": "Your recent transactions will appear here",
+    "id": "Transaksi terbarumu akan muncul di sini"
+  },
+  "Recent transactions": {
+    "en": "Recent transactions",
+    "id": "Transaksi terbaru"
+  },
+  "Transaksi terbaru": {
+    "en": "Recent transactions",
+    "id": "Transaksi terbaru"
+  },
+  "No transactions for this account yet.": {
+    "en": "No transactions for this account yet.",
+    "id": "Belum ada transaksi pada akun ini."
+  },
+  "Belum ada transaksi pada akun ini.": {
+    "en": "No transactions for this account yet.",
+    "id": "Belum ada transaksi pada akun ini."
+  },
+  "Bills": {
+    "en": "Bills",
+    "id": "Tagihan"
+  },
+  "Nothing due this month": {
+    "en": "Nothing due this month",
+    "id": "Tidak ada tagihan bulan ini"
+  },
+  "Tidak ada tagihan bulan ini": {
+    "en": "Nothing due this month",
+    "id": "Tidak ada tagihan bulan ini"
+  },
+  "Record statement payment?": {
+    "en": "Record statement payment?",
+    "id": "Catat pembayaran tagihan?"
+  },
+  "Catat pembayaran tagihan?": {
+    "en": "Record statement payment?",
+    "id": "Catat pembayaran tagihan?"
+  },
+  "Confirm payment": {
+    "en": "Confirm payment",
+    "id": "Konfirmasi pembayaran"
+  },
+  "Konfirmasi pembayaran": {
+    "en": "Confirm payment",
+    "id": "Konfirmasi pembayaran"
+  },
+  "Pay the full statement above, or open an individual payment below. Principal is never counted twice as spending.": {
+    "en": "Pay the full statement above, or open an individual payment below. Principal is never counted twice as spending.",
+    "id": "Bayar seluruh tagihan atau pilih pembayaran di bawah. Pokok tidak dihitung dua kali sebagai pengeluaran."
+  },
+  "Bayar seluruh tagihan atau pilih pembayaran di bawah. Pokok tidak dihitung dua kali sebagai pengeluaran.": {
+    "en": "Pay the full statement above, or open an individual payment below. Principal is never counted twice as spending.",
+    "id": "Bayar seluruh tagihan atau pilih pembayaran di bawah. Pokok tidak dihitung dua kali sebagai pengeluaran."
+  },
+  "Loans": {
+    "en": "Loans",
+    "id": "Pinjaman"
+  },
+  "Pinjaman": {
+    "en": "Loans",
+    "id": "Pinjaman"
+  },
+  "No settled loans recently": {
+    "en": "No settled loans recently",
+    "id": "Belum ada pinjaman lunas terbaru"
+  },
+  "Belum ada pinjaman lunas terbaru": {
+    "en": "No settled loans recently",
+    "id": "Belum ada pinjaman lunas terbaru"
+  },
+  "Plan remaining principal": {
+    "en": "Plan remaining principal",
+    "id": "Atur sisa pokok"
+  },
+  "Atur sisa pokok": {
+    "en": "Plan remaining principal",
+    "id": "Atur sisa pokok"
+  },
+  "Delete bill reminder": {
+    "en": "Delete bill reminder",
+    "id": "Hapus pengingat tagihan"
+  },
+  "Hapus pengingat tagihan": {
+    "en": "Delete bill reminder",
+    "id": "Hapus pengingat tagihan"
+  },
+  "Plan installments": {
+    "en": "Plan installments",
+    "id": "Atur cicilan"
+  },
+  "Atur cicilan": {
+    "en": "Plan installments",
+    "id": "Atur cicilan"
+  },
+  "Payment plan": {
+    "en": "Payment plan",
+    "id": "Rencana cicilan"
+  },
+  "Rencana cicilan": {
+    "en": "Payment plan",
+    "id": "Rencana cicilan"
+  },
+  "Payment schedule": {
+    "en": "Payment schedule",
+    "id": "Jadwal pembayaran"
+  },
+  "Jadwal pembayaran": {
+    "en": "Payment schedule",
+    "id": "Jadwal pembayaran"
+  },
+  "No active or paid schedule rows remain for this plan.": {
+    "en": "No active or paid schedule rows remain for this plan.",
+    "id": "Tidak ada jadwal aktif atau lunas pada rencana ini."
+  },
+  "Tidak ada jadwal aktif atau lunas pada rencana ini.": {
+    "en": "No active or paid schedule rows remain for this plan.",
+    "id": "Tidak ada jadwal aktif atau lunas pada rencana ini."
+  },
+  "Edit payment plan": {
+    "en": "Edit payment plan",
+    "id": "Edit rencana cicilan"
+  },
+  "Edit rencana cicilan": {
+    "en": "Edit payment plan",
+    "id": "Edit rencana cicilan"
+  },
+  "Delete entire plan": {
+    "en": "Delete entire plan",
+    "id": "Hapus seluruh rencana"
+  },
+  "Hapus seluruh rencana": {
+    "en": "Delete entire plan",
+    "id": "Hapus seluruh rencana"
+  },
+  "Delete bill reminder?": {
+    "en": "Delete bill reminder?",
+    "id": "Hapus pengingat tagihan?"
+  },
+  "Hapus pengingat tagihan?": {
+    "en": "Delete bill reminder?",
+    "id": "Hapus pengingat tagihan?"
+  },
+  "Remove this account's unassigned-debt bill. Its outstanding balance and financial history are preserved.": {
+    "en": "Remove this account's unassigned-debt bill. Its outstanding balance and financial history are preserved.",
+    "id": "Hapus pengingat utang akun ini. Sisa utang dan riwayat tetap disimpan."
+  },
+  "Hapus pengingat utang akun ini. Sisa utang dan riwayat tetap disimpan.": {
+    "en": "Remove this account's unassigned-debt bill. Its outstanding balance and financial history are preserved.",
+    "id": "Hapus pengingat utang akun ini. Sisa utang dan riwayat tetap disimpan."
+  },
+  "Delete reminder": {
+    "en": "Delete reminder",
+    "id": "Hapus pengingat"
+  },
+  "Hapus pengingat": {
+    "en": "Delete reminder",
+    "id": "Hapus pengingat"
+  },
+  "Goal": {
+    "en": "Goal",
+    "id": "Tujuan"
+  },
+  "Tujuan": {
+    "en": "Goals",
+    "id": "Tujuan"
+  },
+  "Principal only. Record interest as a separate expense. Use the same person name to link repayments.": {
+    "en": "Principal only. Record interest as a separate expense. Use the same person name to link repayments.",
+    "id": "Khusus pokok. Catat bunga sebagai pengeluaran terpisah. Gunakan nama orang yang sama untuk pembayaran."
+  },
+  "Khusus pokok. Catat bunga sebagai pengeluaran terpisah. Gunakan nama orang yang sama untuk pembayaran.": {
+    "en": "Principal only. Record interest as a separate expense. Use the same person name to link repayments.",
+    "id": "Khusus pokok. Catat bunga sebagai pengeluaran terpisah. Gunakan nama orang yang sama untuk pembayaran."
+  },
+  "Refunds explicitly reduce category spending in reports. Budget envelopes continue to track gross expenses. Use Income for an unlinked reimbursement.": {
+    "en": "Refunds explicitly reduce category spending in reports. Budget envelopes continue to track gross expenses. Use Income for an unlinked reimbursement.",
+    "id": "Pengembalian mengurangi pengeluaran bersih di laporan. Anggaran tetap memakai pengeluaran kotor."
+  },
+  "Pengembalian mengurangi pengeluaran bersih di laporan. Anggaran tetap memakai pengeluaran kotor.": {
+    "en": "Refunds explicitly reduce category spending in reports. Budget envelopes continue to track gross expenses. Use Income for an unlinked reimbursement.",
+    "id": "Pengembalian mengurangi pengeluaran bersih di laporan. Anggaran tetap memakai pengeluaran kotor."
+  },
+  "Credit purchase · the expense is recorded today; installments become bills on their due dates.": {
+    "en": "Credit purchase · the expense is recorded today; installments become bills on their due dates.",
+    "id": "Pembelian kredit dicatat hari ini. Cicilan menjadi tagihan sesuai jatuh tempo."
+  },
+  "Pembelian kredit dicatat hari ini. Cicilan menjadi tagihan sesuai jatuh tempo.": {
+    "en": "Credit purchase · the expense is recorded today; installments become bills on their due dates.",
+    "id": "Pembelian kredit dicatat hari ini. Cicilan menjadi tagihan sesuai jatuh tempo."
+  },
+  "Pay in installments": {
+    "en": "Pay in installments",
+    "id": "Bayar dengan cicilan"
+  },
+  "Bayar dengan cicilan": {
+    "en": "Pay in installments",
+    "id": "Bayar dengan cicilan"
+  },
+  "The existing plan remains. To remove it and its linked records, open the plan in Loans.": {
+    "en": "The existing plan remains. To remove it and its linked records, open the plan in Loans.",
+    "id": "Rencana lama tetap ada. Hapus rencana dan catatan terkait melalui Pinjaman."
+  },
+  "Rencana lama tetap ada. Hapus rencana dan catatan terkait melalui Pinjaman.": {
+    "en": "The existing plan remains. To remove it and its linked records, open the plan in Loans.",
+    "id": "Rencana lama tetap ada. Hapus rencana dan catatan terkait melalui Pinjaman."
+  },
+  "Adjust unpaid installments in Loans": {
+    "en": "Adjust unpaid installments in Loans",
+    "id": "Atur cicilan belum dibayar"
+  },
+  "Atur cicilan belum dibayar": {
+    "en": "Adjust unpaid installments in Loans",
+    "id": "Atur cicilan belum dibayar"
+  },
+  "Category splits (optional)": {
+    "en": "Category splits (optional)",
+    "id": "Pembagian kategori (opsional)"
+  },
+  "Pembagian kategori (opsional)": {
+    "en": "Category splits (optional)",
+    "id": "Pembagian kategori (opsional)"
+  },
+  "Format: Groceries|75000;Shopping|25000. Split amounts must equal the total.": {
+    "en": "Format: Groceries|75000;Shopping|25000. Split amounts must equal the total.",
+    "id": "Format: Groceries|75000;Shopping|25000. Jumlah bagian harus sama dengan total."
+  },
+  "Format: Groceries|75000;Shopping|25000. Jumlah bagian harus sama dengan total.": {
+    "en": "Format: Groceries|75000;Shopping|25000. Split amounts must equal the total.",
+    "id": "Format: Groceries|75000;Shopping|25000. Jumlah bagian harus sama dengan total."
+  },
+  "Allow a possible duplicate": {
+    "en": "Allow a possible duplicate",
+    "id": "Izinkan kemungkinan duplikat"
+  },
+  "Izinkan kemungkinan duplikat": {
+    "en": "Allow a possible duplicate",
+    "id": "Izinkan kemungkinan duplikat"
+  },
+  "Scan receipt": {
+    "en": "Scan receipt",
+    "id": "Pindai struk"
+  },
+  "Pindai struk": {
+    "en": "Scan receipt",
+    "id": "Pindai struk"
+  },
+  "Type it": {
+    "en": "Type it",
+    "id": "Ketik transaksi"
+  },
+  "Ketik transaksi": {
+    "en": "Type it",
+    "id": "Ketik transaksi"
+  },
+  "Deleting this purchase also deletes its installment plan and all related bills and payments.": {
+    "en": "Deleting this purchase also deletes its installment plan and all related bills and payments.",
+    "id": "Menghapus pembelian ini juga menghapus rencana cicilan, tagihan, dan pembayaran terkait."
+  },
+  "Menghapus pembelian ini juga menghapus rencana cicilan, tagihan, dan pembayaran terkait.": {
+    "en": "Deleting this purchase also deletes its installment plan and all related bills and payments.",
+    "id": "Menghapus pembelian ini juga menghapus rencana cicilan, tagihan, dan pembayaran terkait."
+  },
+  "Delete this transaction?": {
+    "en": "Delete this transaction?",
+    "id": "Hapus transaksi ini?"
+  },
+  "Hapus transaksi ini?": {
+    "en": "Delete this transaction?",
+    "id": "Hapus transaksi ini?"
+  },
+  "The balance will update. You can undo from Transactions.": {
+    "en": "The balance will update. You can undo from Transactions.",
+    "id": "Saldo akan diperbarui. Kamu bisa mengurungkan dari Transaksi."
+  },
+  "Saldo akan diperbarui. Kamu bisa mengurungkan dari Transaksi.": {
+    "en": "The balance will update. You can undo from Transactions.",
+    "id": "Saldo akan diperbarui. Kamu bisa mengurungkan dari Transaksi."
+  },
+  "Keep": {
+    "en": "Keep",
+    "id": "Pertahankan"
+  },
+  "Pertahankan": {
+    "en": "Keep",
+    "id": "Pertahankan"
+  },
+  "Account name": {
+    "en": "Account name",
+    "id": "Nama akun"
+  },
+  "Nama akun": {
+    "en": "Account name",
+    "id": "Nama akun"
+  },
+  "Provider": {
+    "en": "Provider",
+    "id": "Penyedia"
+  },
+  "Penyedia": {
+    "en": "Provider",
+    "id": "Penyedia"
+  },
+  "Loan type": {
+    "en": "Loan type",
+    "id": "Jenis pinjaman"
+  },
+  "Jenis pinjaman": {
+    "en": "Loan type",
+    "id": "Jenis pinjaman"
+  },
+  "Credit / spending limit · IDR": {
+    "en": "Credit / spending limit · IDR",
+    "id": "Batas kredit · IDR"
+  },
+  "Batas kredit · IDR": {
+    "en": "Credit / spending limit · IDR",
+    "id": "Batas kredit · IDR"
+  },
+  "Credit is a liability, never an asset. Purchases count as spending once; principal repayments do not.": {
+    "en": "Credit is a liability, never an asset. Purchases count as spending once; principal repayments do not.",
+    "id": "Kredit adalah kewajiban. Pembelian dihitung sekali; pembayaran pokok bukan pengeluaran baru."
+  },
+  "Kredit adalah kewajiban. Pembelian dihitung sekali; pembayaran pokok bukan pengeluaran baru.": {
+    "en": "Credit is a liability, never an asset. Purchases count as spending once; principal repayments do not.",
+    "id": "Kredit adalah kewajiban. Pembelian dihitung sekali; pembayaran pokok bukan pengeluaran baru."
+  },
+  "Start with today's cleared balance. Record future income when received.": {
+    "en": "Start with today's cleared balance. Record future income when received.",
+    "id": "Mulai dari saldo yang sudah tersedia. Catat pemasukan saat diterima."
+  },
+  "Mulai dari saldo yang sudah tersedia. Catat pemasukan saat diterima.": {
+    "en": "Start with today's cleared balance. Record future income when received.",
+    "id": "Mulai dari saldo yang sudah tersedia. Catat pemasukan saat diterima."
+  },
+  "Include in net worth": {
+    "en": "Include in net worth",
+    "id": "Sertakan di kekayaan bersih"
+  },
+  "Sertakan di kekayaan bersih": {
+    "en": "Include in net worth",
+    "id": "Sertakan di kekayaan bersih"
+  },
+  "Statement day · 1–31": {
+    "en": "Statement day · 1–31",
+    "id": "Tanggal cetak · 1–31"
+  },
+  "Tanggal cetak · 1–31": {
+    "en": "Statement day · 1–31",
+    "id": "Tanggal cetak · 1–31"
+  },
+  "Payment due day · 1–31": {
+    "en": "Payment due day · 1–31",
+    "id": "Tanggal jatuh tempo · 1–31"
+  },
+  "Tanggal jatuh tempo · 1–31": {
+    "en": "Payment due day · 1–31",
+    "id": "Tanggal jatuh tempo · 1–31"
+  },
+  "Purchases follow this statement cycle; due dates are the first configured day after closing.": {
+    "en": "Purchases follow this statement cycle; due dates are the first configured day after closing.",
+    "id": "Pembelian mengikuti siklus tagihan; jatuh tempo mengikuti tanggal setelah penutupan."
+  },
+  "Pembelian mengikuti siklus tagihan; jatuh tempo mengikuti tanggal setelah penutupan.": {
+    "en": "Purchases follow this statement cycle; due dates are the first configured day after closing.",
+    "id": "Pembelian mengikuti siklus tagihan; jatuh tempo mengikuti tanggal setelah penutupan."
+  },
+  "Monthly interest & fees": {
+    "en": "Monthly interest & fees",
+    "id": "Bunga & biaya bulanan"
+  },
+  "Bunga & biaya bulanan": {
+    "en": "Monthly interest & fees",
+    "id": "Bunga & biaya bulanan"
+  },
+  "Use annual percentage": {
+    "en": "Use annual percentage",
+    "id": "Gunakan persentase tahunan"
+  },
+  "Gunakan persentase tahunan": {
+    "en": "Use annual percentage",
+    "id": "Gunakan persentase tahunan"
+  },
+  "Annual savings interest · %": {
+    "en": "Annual savings interest · %",
+    "id": "Bunga tabungan tahunan · %"
+  },
+  "Bunga tabungan tahunan · %": {
+    "en": "Annual savings interest · %",
+    "id": "Bunga tabungan tahunan · %"
+  },
+  "Interest tax · %": {
+    "en": "Interest tax · %",
+    "id": "Pajak bunga · %"
+  },
+  "Pajak bunga · %": {
+    "en": "Interest tax · %",
+    "id": "Pajak bunga · %"
+  },
+  "Monthly admin fee · IDR": {
+    "en": "Monthly admin fee · IDR",
+    "id": "Biaya admin bulanan · IDR"
+  },
+  "Biaya admin bulanan · IDR": {
+    "en": "Monthly admin fee · IDR",
+    "id": "Biaya admin bulanan · IDR"
+  },
+  "Monthly card fee · IDR": {
+    "en": "Monthly card fee · IDR",
+    "id": "Biaya kartu bulanan · IDR"
+  },
+  "Biaya kartu bulanan · IDR": {
+    "en": "Monthly card fee · IDR",
+    "id": "Biaya kartu bulanan · IDR"
+  },
+  "Interest sums daily closing balance × annual rate ÷ 365 (366 in leap years), from the period start through the day before posting. Tax and fees are Fees & Taxes. Missed postings catch up offline.": {
+    "en": "Interest sums daily closing balance × annual rate ÷ 365 (366 in leap years), from the period start through the day before posting. Tax and fees are Fees & Taxes. Missed postings catch up offline.",
+    "id": "Bunga memakai saldo akhir harian dan tarif tahunan. Pajak dan biaya dicatat terpisah; pencatatan yang terlewat diproses secara lokal."
+  },
+  "Bunga memakai saldo akhir harian dan tarif tahunan. Pajak dan biaya dicatat terpisah; pencatatan yang terlewat diproses secara lokal.": {
+    "en": "Interest sums daily closing balance × annual rate ÷ 365 (366 in leap years), from the period start through the day before posting. Tax and fees are Fees & Taxes. Missed postings catch up offline.",
+    "id": "Bunga memakai saldo akhir harian dan tarif tahunan. Pajak dan biaya dicatat terpisah; pencatatan yang terlewat diproses secara lokal."
+  },
+  "Allocation month": {
+    "en": "Allocation month",
+    "id": "Bulan alokasi"
+  },
+  "Bulan alokasi": {
+    "en": "Allocation month",
+    "id": "Bulan alokasi"
+  },
+  "Assigned · IDR": {
+    "en": "Assigned · IDR",
+    "id": "Dialokasikan · IDR"
+  },
+  "Dialokasikan · IDR": {
+    "en": "Assigned · IDR",
+    "id": "Dialokasikan · IDR"
+  },
+  "Roll remaining money forward": {
+    "en": "Roll remaining money forward",
+    "id": "Bawa sisa ke bulan berikutnya"
+  },
+  "Bawa sisa ke bulan berikutnya": {
+    "en": "Roll remaining money forward",
+    "id": "Bawa sisa ke bulan berikutnya"
+  },
+  "This allocation belongs to the selected month. Rollover carries its remaining balance, including overspending, into the next month. New monthly allocations add to that balance.": {
+    "en": "This allocation belongs to the selected month. Rollover carries its remaining balance, including overspending, into the next month. New monthly allocations add to that balance.",
+    "id": "Sisa alokasi, termasuk kelebihan belanja, dibawa ke bulan berikutnya jika diaktifkan."
+  },
+  "Sisa alokasi, termasuk kelebihan belanja, dibawa ke bulan berikutnya jika diaktifkan.": {
+    "en": "This allocation belongs to the selected month. Rollover carries its remaining balance, including overspending, into the next month. New monthly allocations add to that balance.",
+    "id": "Sisa alokasi, termasuk kelebihan belanja, dibawa ke bulan berikutnya jika diaktifkan."
+  },
+  "Budgets track gross expenses. Returned money does not increase your budget allocation automatically.": {
+    "en": "Budgets track gross expenses. Returned money does not increase your budget allocation automatically.",
+    "id": "Anggaran memakai pengeluaran kotor. Pengembalian tidak otomatis menambah alokasi."
+  },
+  "Anggaran memakai pengeluaran kotor. Pengembalian tidak otomatis menambah alokasi.": {
+    "en": "Budgets track gross expenses. Returned money does not increase your budget allocation automatically.",
+    "id": "Anggaran memakai pengeluaran kotor. Pengembalian tidak otomatis menambah alokasi."
+  },
+  "Remove this month's allocation": {
+    "en": "Remove this month's allocation",
+    "id": "Hapus alokasi bulan ini"
+  },
+  "Hapus alokasi bulan ini": {
+    "en": "Remove this month's allocation",
+    "id": "Hapus alokasi bulan ini"
+  },
+  "What are you saving for?": {
+    "en": "What are you saving for?",
+    "id": "Untuk apa kamu menabung?"
+  },
+  "Untuk apa kamu menabung?": {
+    "en": "What are you saving for?",
+    "id": "Untuk apa kamu menabung?"
+  },
+  "Savings account": {
+    "en": "Savings account",
+    "id": "Akun tabungan"
+  },
+  "Akun tabungan": {
+    "en": "Savings account",
+    "id": "Akun tabungan"
+  },
+  "Target · IDR": {
+    "en": "Target · IDR",
+    "id": "Target · IDR"
+  },
+  "Starting amount · IDR": {
+    "en": "Starting amount · IDR",
+    "id": "Nominal awal · IDR"
+  },
+  "Nominal awal · IDR": {
+    "en": "Starting amount · IDR",
+    "id": "Nominal awal · IDR"
+  },
+  "Starting amount preserves your existing progress. New linked savings contributions and withdrawals update it automatically.": {
+    "en": "Starting amount preserves your existing progress. New linked savings contributions and withdrawals update it automatically.",
+    "id": "Nominal awal mempertahankan progres lama. Setoran dan penarikan terkait memperbaruinya otomatis."
+  },
+  "Nominal awal mempertahankan progres lama. Setoran dan penarikan terkait memperbaruinya otomatis.": {
+    "en": "Starting amount preserves your existing progress. New linked savings contributions and withdrawals update it automatically.",
+    "id": "Nominal awal mempertahankan progres lama. Setoran dan penarikan terkait memperbaruinya otomatis."
+  },
+  "Remove goal": {
+    "en": "Remove goal",
+    "id": "Hapus tujuan"
+  },
+  "Hapus tujuan": {
+    "en": "Remove goal",
+    "id": "Hapus tujuan"
+  },
+  "Paid bill": {
+    "en": "Paid bill",
+    "id": "Tagihan lunas"
+  },
+  "Tagihan lunas": {
+    "en": "Paid bill",
+    "id": "Tagihan lunas"
+  },
+  "Service / provider": {
+    "en": "Service / provider",
+    "id": "Layanan / penyedia"
+  },
+  "Layanan / penyedia": {
+    "en": "Service / provider",
+    "id": "Layanan / penyedia"
+  },
+  "Subscription / plan": {
+    "en": "Subscription / plan",
+    "id": "Langganan / paket"
+  },
+  "Langganan / paket": {
+    "en": "Subscription / plan",
+    "id": "Langganan / paket"
+  },
+  "Changes apply from this bill onward. Earlier paid amounts stay unchanged.": {
+    "en": "Changes apply from this bill onward. Earlier paid amounts stay unchanged.",
+    "id": "Perubahan berlaku mulai tagihan ini. Pembayaran sebelumnya tetap utuh."
+  },
+  "Perubahan berlaku mulai tagihan ini. Pembayaran sebelumnya tetap utuh.": {
+    "en": "Changes apply from this bill onward. Earlier paid amounts stay unchanged.",
+    "id": "Perubahan berlaku mulai tagihan ini. Pembayaran sebelumnya tetap utuh."
+  },
+  "Save bill": {
+    "en": "Save bill",
+    "id": "Simpan tagihan"
+  },
+  "Simpan tagihan": {
+    "en": "Save bill",
+    "id": "Simpan tagihan"
+  },
+  "Record payment": {
+    "en": "Record payment",
+    "id": "Catat pembayaran"
+  },
+  "Catat pembayaran": {
+    "en": "Record payment",
+    "id": "Catat pembayaran"
+  },
+  "Skip this occurrence": {
+    "en": "Skip this occurrence",
+    "id": "Lewati tagihan ini"
+  },
+  "Lewati tagihan ini": {
+    "en": "Skip this occurrence",
+    "id": "Lewati tagihan ini"
+  },
+  "Pause schedule": {
+    "en": "Pause schedule",
+    "id": "Jeda jadwal"
+  },
+  "Jeda jadwal": {
+    "en": "Pause schedule",
+    "id": "Jeda jadwal"
+  },
+  "Resume schedule": {
+    "en": "Resume schedule",
+    "id": "Lanjutkan jadwal"
+  },
+  "Lanjutkan jadwal": {
+    "en": "Resume schedule",
+    "id": "Lanjutkan jadwal"
+  },
+  "Add to calendar": {
+    "en": "Add to calendar",
+    "id": "Tambah ke kalender"
+  },
+  "Tambah ke kalender": {
+    "en": "Add to calendar",
+    "id": "Tambah ke kalender"
+  },
+  "Delete bill schedule?": {
+    "en": "Delete bill schedule?",
+    "id": "Hapus jadwal tagihan?"
+  },
+  "Hapus jadwal tagihan?": {
+    "en": "Delete bill schedule?",
+    "id": "Hapus jadwal tagihan?"
+  },
+  "Remove this schedule and its unpaid bills. Paid records remain in history.": {
+    "en": "Remove this schedule and its unpaid bills. Paid records remain in history.",
+    "id": "Hapus jadwal dan tagihan belum dibayar. Riwayat pembayaran tetap ada."
+  },
+  "Hapus jadwal dan tagihan belum dibayar. Riwayat pembayaran tetap ada.": {
+    "en": "Remove this schedule and its unpaid bills. Paid records remain in history.",
+    "id": "Hapus jadwal dan tagihan belum dibayar. Riwayat pembayaran tetap ada."
+  },
+  "Record payment?": {
+    "en": "Record payment?",
+    "id": "Catat pembayaran?"
+  },
+  "Catat pembayaran?": {
+    "en": "Record payment?",
+    "id": "Catat pembayaran?"
+  },
+  "Review provider schedule": {
+    "en": "Review provider schedule",
+    "id": "Tinjau jadwal penyedia"
+  },
+  "Tinjau jadwal penyedia": {
+    "en": "Review provider schedule",
+    "id": "Tinjau jadwal penyedia"
+  },
+  "Existing plan": {
+    "en": "Existing plan",
+    "id": "Rencana yang ada"
+  },
+  "Rencana yang ada": {
+    "en": "Existing plan",
+    "id": "Rencana yang ada"
+  },
+  "Apply unpaid schedule": {
+    "en": "Apply unpaid schedule",
+    "id": "Terapkan jadwal belum dibayar"
+  },
+  "Terapkan jadwal belum dibayar": {
+    "en": "Apply unpaid schedule",
+    "id": "Terapkan jadwal belum dibayar"
+  },
+  "Map statement columns": {
+    "en": "Map statement columns",
+    "id": "Petakan kolom"
+  },
+  "Petakan kolom": {
+    "en": "Map columns",
+    "id": "Petakan kolom"
+  },
+  "Amount": {
+    "en": "Amount",
+    "id": "Nominal"
+  },
+  "Nominal": {
+    "en": "Amount",
+    "id": "Nominal"
+  },
+  "Merchant": {
+    "en": "Merchant",
+    "id": "Merchant"
+  },
+  "Type column": {
+    "en": "Type column",
+    "id": "Kolom jenis"
+  },
+  "Kolom jenis": {
+    "en": "Type column",
+    "id": "Kolom jenis"
+  },
+  "Transaction type": {
+    "en": "Transaction type",
+    "id": "Jenis transaksi"
+  },
+  "Jenis transaksi": {
+    "en": "Transaction type",
+    "id": "Jenis transaksi"
+  },
+  "Account column": {
+    "en": "Account column",
+    "id": "Kolom akun"
+  },
+  "Kolom akun": {
+    "en": "Account column",
+    "id": "Kolom akun"
+  },
+  "Reference": {
+    "en": "Reference",
+    "id": "Referensi"
+  },
+  "Referensi": {
+    "en": "Reference",
+    "id": "Referensi"
+  },
+  "Prepare reviews": {
+    "en": "Prepare reviews",
+    "id": "Siapkan tinjauan"
+  },
+  "Siapkan tinjauan": {
+    "en": "Prepare review",
+    "id": "Siapkan tinjauan"
+  },
+  "Interest calculation": {
+    "en": "Interest calculation",
+    "id": "Perhitungan bunga"
+  },
+  "Perhitungan bunga": {
+    "en": "Interest calculation",
+    "id": "Perhitungan bunga"
+  },
+  "Monthly rate · %": {
+    "en": "Monthly rate · %",
+    "id": "Bunga bulanan · %"
+  },
+  "Bunga bulanan · %": {
+    "en": "Monthly rate · %",
+    "id": "Bunga bulanan · %"
+  },
+  "Unpaid total interest · IDR": {
+    "en": "Unpaid total interest · IDR",
+    "id": "Sisa total bunga · IDR"
+  },
+  "Sisa total bunga · IDR": {
+    "en": "Unpaid total interest · IDR",
+    "id": "Sisa total bunga · IDR"
+  },
+  "Paid history is fixed. Recalculate only the remaining principal.": {
+    "en": "Paid history is fixed. Recalculate only the remaining principal.",
+    "id": "Pembayaran lama tetap utuh. Hitung ulang hanya sisa pokok."
+  },
+  "Pembayaran lama tetap utuh. Hitung ulang hanya sisa pokok.": {
+    "en": "Paid history is fixed. Recalculate only the remaining principal.",
+    "id": "Pembayaran lama tetap utuh. Hitung ulang hanya sisa pokok."
+  },
+  "Review & adjust monthly amounts": {
+    "en": "Review & adjust monthly amounts",
+    "id": "Tinjau nominal bulanan"
+  },
+  "Tinjau nominal bulanan": {
+    "en": "Review & adjust monthly amounts",
+    "id": "Tinjau nominal bulanan"
+  },
+  "Edit saved schedule": {
+    "en": "Edit saved schedule",
+    "id": "Edit jadwal tersimpan"
+  },
+  "Edit jadwal tersimpan": {
+    "en": "Edit saved schedule",
+    "id": "Edit jadwal tersimpan"
+  },
+  "Edit a payment total to adjust interest, or change its individual components. Paid history stays fixed.": {
+    "en": "Edit a payment total to adjust interest, or change its individual components. Paid history stays fixed.",
+    "id": "Edit total atau komponen pembayaran. Riwayat lunas tetap utuh."
+  },
+  "Edit total atau komponen pembayaran. Riwayat lunas tetap utuh.": {
+    "en": "Edit a payment total to adjust interest, or change its individual components. Paid history stays fixed.",
+    "id": "Edit total atau komponen pembayaran. Riwayat lunas tetap utuh."
+  },
+  "Manually adjusted": {
+    "en": "Manually adjusted",
+    "id": "Disesuaikan manual"
+  },
+  "Disesuaikan manual": {
+    "en": "Manually adjusted",
+    "id": "Disesuaikan manual"
+  },
+  "Apply to final payment": {
+    "en": "Apply to final payment",
+    "id": "Terapkan ke cicilan terakhir"
+  },
+  "Terapkan ke cicilan terakhir": {
+    "en": "Apply to final payment",
+    "id": "Terapkan ke cicilan terakhir"
+  },
+  "Distribute across remaining payments": {
+    "en": "Distribute across remaining payments",
+    "id": "Bagi ke sisa cicilan"
+  },
+  "Bagi ke sisa cicilan": {
+    "en": "Distribute across remaining payments",
+    "id": "Bagi ke sisa cicilan"
+  },
+  "Change rate or payment count": {
+    "en": "Change rate or payment count",
+    "id": "Ubah bunga atau tenor"
+  },
+  "Ubah bunga atau tenor": {
+    "en": "Change rate or payment count",
+    "id": "Ubah bunga atau tenor"
+  },
+  "Reset to calculated": {
+    "en": "Reset to calculated",
+    "id": "Pulihkan hasil perhitungan"
+  },
+  "Pulihkan hasil perhitungan": {
+    "en": "Reset to calculated",
+    "id": "Pulihkan hasil perhitungan"
+  },
+  "Save payment plan": {
+    "en": "Save payment plan",
+    "id": "Simpan rencana cicilan"
+  },
+  "Simpan rencana cicilan": {
+    "en": "Save payment plan",
+    "id": "Simpan rencana cicilan"
+  },
+  "Enter an amount with up to two decimals": {
+    "en": "Enter an amount with up to two decimals",
+    "id": "Masukkan nominal dengan maksimal dua desimal"
+  },
+  "Masukkan nominal dengan maksimal dua desimal": {
+    "en": "Enter an amount with up to two decimals",
+    "id": "Masukkan nominal dengan maksimal dua desimal"
+  },
+  "Months": {
+    "en": "Months",
+    "id": "Bulan"
+  },
+  "Bulan": {
+    "en": "Months",
+    "id": "Bulan"
+  },
+  "Total interest for entire plan · IDR": {
+    "en": "Total interest for entire plan · IDR",
+    "id": "Total bunga rencana · IDR"
+  },
+  "Total bunga rencana · IDR": {
+    "en": "Total interest for entire plan · IDR",
+    "id": "Total bunga rencana · IDR"
+  },
+  "Pay installments from": {
+    "en": "Pay installments from",
+    "id": "Bayar cicilan dari"
+  },
+  "Bayar cicilan dari": {
+    "en": "Pay installments from",
+    "id": "Bayar cicilan dari"
+  },
+  "Repayment preview": {
+    "en": "Repayment preview",
+    "id": "Pratinjau pembayaran"
+  },
+  "Pratinjau pembayaran": {
+    "en": "Repayment preview",
+    "id": "Pratinjau pembayaran"
+  },
+  "Monthly flat charges the original principal each month. Monthly reducing uses the remaining principal. Review provider amounts and correct them in Loans.": {
+    "en": "Monthly flat charges the original principal each month. Monthly reducing uses the remaining principal. Review provider amounts and correct them in Loans.",
+    "id": "Bunga tetap memakai pokok awal; bunga menurun memakai sisa pokok. Sesuaikan dengan tagihan penyedia."
+  },
+  "Bunga tetap memakai pokok awal; bunga menurun memakai sisa pokok. Sesuaikan dengan tagihan penyedia.": {
+    "en": "Monthly flat charges the original principal each month. Monthly reducing uses the remaining principal. Review provider amounts and correct them in Loans.",
+    "id": "Bunga tetap memakai pokok awal; bunga menurun memakai sisa pokok. Sesuaikan dengan tagihan penyedia."
+  },
+  "Principal to convert · IDR": {
+    "en": "Principal to convert · IDR",
+    "id": "Pokok untuk dicicil · IDR"
+  },
+  "Pokok untuk dicicil · IDR": {
+    "en": "Principal to convert · IDR",
+    "id": "Pokok untuk dicicil · IDR"
+  },
+  "Create installment plan": {
+    "en": "Create installment plan",
+    "id": "Buat rencana cicilan"
+  },
+  "Buat rencana cicilan": {
+    "en": "Create installment plan",
+    "id": "Buat rencana cicilan"
+  },
+  "This bill belongs to an installment plan. Deleting that plan also removes its purchase and related payments.": {
+    "en": "This bill belongs to an installment plan. Deleting that plan also removes its purchase and related payments.",
+    "id": "Tagihan ini terkait cicilan. Menghapus rencana juga menghapus pembelian dan pembayaran terkait."
+  },
+  "Tagihan ini terkait cicilan. Menghapus rencana juga menghapus pembelian dan pembayaran terkait.": {
+    "en": "This bill belongs to an installment plan. Deleting that plan also removes its purchase and related payments.",
+    "id": "Tagihan ini terkait cicilan. Menghapus rencana juga menghapus pembelian dan pembayaran terkait."
+  },
+  "Delete this bill from its installment plan": {
+    "en": "Delete this bill from its installment plan",
+    "id": "Hapus melalui rencana cicilan"
+  },
+  "Hapus melalui rencana cicilan": {
+    "en": "Delete through installment plan",
+    "id": "Hapus melalui rencana cicilan"
+  },
+  "Save payment account": {
+    "en": "Save payment account",
+    "id": "Simpan akun pembayaran"
+  },
+  "Simpan akun pembayaran": {
+    "en": "Save payment account",
+    "id": "Simpan akun pembayaran"
+  },
+  "Record installment payment": {
+    "en": "Record installment payment",
+    "id": "Catat pembayaran cicilan"
+  },
+  "Catat pembayaran cicilan": {
+    "en": "Record installment payment",
+    "id": "Catat pembayaran cicilan"
+  },
+  "Edit unpaid amounts or the monthly rate in the installment plan. Deleting the plan removes all linked bills and transactions.": {
+    "en": "Edit unpaid amounts or the monthly rate in the installment plan. Deleting the plan removes all linked bills and transactions.",
+    "id": "Edit sisa nominal atau bunga di rencana cicilan. Menghapus rencana menghapus catatan terkait."
+  },
+  "Edit sisa nominal atau bunga di rencana cicilan. Menghapus rencana menghapus catatan terkait.": {
+    "en": "Edit unpaid amounts or the monthly rate in the installment plan. Deleting the plan removes all linked bills and transactions.",
+    "id": "Edit sisa nominal atau bunga di rencana cicilan. Menghapus rencana menghapus catatan terkait."
+  },
+  "Record this installment?": {
+    "en": "Record this installment?",
+    "id": "Catat pembayaran cicilan?"
+  },
+  "Catat pembayaran cicilan?": {
+    "en": "Record this installment?",
+    "id": "Catat pembayaran cicilan?"
+  },
+  "Back": {
+    "en": "Back",
+    "id": "Kembali"
+  },
+  "Kembali": {
+    "en": "Back",
+    "id": "Kembali"
+  },
+  "Opening your encrypted ledger…": {
+    "en": "Opening your encrypted ledger…",
+    "id": "Membuka catatan terenkripsi…"
+  },
+  "Membuka catatan terenkripsi…": {
+    "en": "Opening your encrypted ledger…",
+    "id": "Membuka catatan terenkripsi…"
+  },
+  "Please check this entry": {
+    "en": "Please check this entry",
+    "id": "Periksa catatan ini"
+  },
+  "Periksa catatan ini": {
+    "en": "Please check this entry",
+    "id": "Periksa catatan ini"
+  },
+  "Your money toolkit": {
+    "en": "Your money toolkit",
+    "id": "Perangkat keuanganmu"
+  },
+  "Perangkat keuanganmu": {
+    "en": "Your money toolkit",
+    "id": "Perangkat keuanganmu"
+  },
+  "Delete entire installment plan?": {
+    "en": "Delete entire installment plan?",
+    "id": "Hapus seluruh cicilan?"
+  },
+  "Hapus seluruh cicilan?": {
+    "en": "Delete entire installment plan?",
+    "id": "Hapus seluruh cicilan?"
+  },
+  "Keep plan": {
+    "en": "Keep plan",
+    "id": "Pertahankan cicilan"
+  },
+  "Pertahankan rencana": {
+    "en": "Keep plan",
+    "id": "Pertahankan rencana"
+  },
+  "Allow camera access or choose Gallery": {
+    "en": "Allow camera access or choose Gallery",
+    "id": "Izinkan kamera atau pilih galeri"
+  },
+  "Izinkan kamera atau pilih galeri": {
+    "en": "Allow camera access or choose Gallery",
+    "id": "Izinkan kamera atau pilih galeri"
+  },
+  "Scan struk": {
+    "en": "Scan receipt",
+    "id": "Scan struk"
+  },
+  "Accounts": {
+    "en": "Accounts",
+    "id": "Akun"
+  },
+  "Edit account details": {
+    "en": "Edit account details",
+    "id": "Edit detail akun"
+  },
+  "Edit detail akun": {
+    "en": "Edit account details",
+    "id": "Edit detail akun"
+  },
+  "Reconcile a bank statement: choose its closing date and enter the balance shown on that statement. This compares records only; it does not schedule interest or change your money.": {
+    "en": "Reconcile a bank statement: choose its closing date and enter the balance shown on that statement. This compares records only; it does not schedule interest or change your money.",
+    "id": "Pilih tanggal dan saldo penutupan rekening koran. Rekonsiliasi hanya membandingkan catatan, tidak mengubah uang."
+  },
+  "Pilih tanggal dan saldo penutupan rekening koran. Rekonsiliasi hanya membandingkan catatan, tidak mengubah uang.": {
+    "en": "Reconcile a bank statement: choose its closing date and enter the balance shown on that statement. This compares records only; it does not schedule interest or change your money.",
+    "id": "Pilih tanggal dan saldo penutupan rekening koran. Rekonsiliasi hanya membandingkan catatan, tidak mengubah uang."
+  },
+  "Statement date · YYYY-MM-DD": {
+    "en": "Statement date · YYYY-MM-DD",
+    "id": "Tanggal rekening koran"
+  },
+  "Tanggal rekening koran": {
+    "en": "Statement date · YYYY-MM-DD",
+    "id": "Tanggal rekening koran"
+  },
+  "Statement balance · IDR": {
+    "en": "Statement balance · IDR",
+    "id": "Saldo rekening koran · IDR"
+  },
+  "Saldo rekening koran · IDR": {
+    "en": "Statement balance · IDR",
+    "id": "Saldo rekening koran · IDR"
+  },
+  "No balancing entry is created automatically. Review your ledger to resolve any difference.": {
+    "en": "No balancing entry is created automatically. Review your ledger to resolve any difference.",
+    "id": "Tidak ada penyesuaian otomatis. Periksa catatan jika ada selisih."
+  },
+  "Tidak ada penyesuaian otomatis. Periksa catatan jika ada selisih.": {
+    "en": "No balancing entry is created automatically. Review your ledger to resolve any difference.",
+    "id": "Tidak ada penyesuaian otomatis. Periksa catatan jika ada selisih."
+  },
+  "Worth saving for": {
+    "en": "Worth saving for",
+    "id": "Tujuan tabungan"
+  },
+  "What's next for you?": {
+    "en": "What's next for you?",
+    "id": "Apa tujuanmu berikutnya?"
+  },
+  "Apa tujuanmu berikutnya?": {
+    "en": "What's next for you?",
+    "id": "Apa tujuanmu berikutnya?"
+  },
+  "THIS MONTH'S BILLS": {
+    "en": "THIS MONTH'S BILLS",
+    "id": "TAGIHAN BULAN INI"
+  },
+  "TAGIHAN BULAN INI": {
+    "en": "THIS MONTH'S BILLS",
+    "id": "TAGIHAN BULAN INI"
+  },
+  "Plan what's next": {
+    "en": "Plan what's next",
+    "id": "Rencanakan berikutnya"
+  },
+  "Rencanakan berikutnya": {
+    "en": "Plan what's next",
+    "id": "Rencanakan berikutnya"
+  },
+  "Payment history": {
+    "en": "Payment history",
+    "id": "Riwayat pembayaran"
+  },
+  "Riwayat pembayaran": {
+    "en": "Payment history",
+    "id": "Riwayat pembayaran"
+  },
+  "Your money, day by day": {
+    "en": "Your money, day by day",
+    "id": "Keuangan sehari-hari"
+  },
+  "Keuangan sehari-hari": {
+    "en": "Your money, day by day",
+    "id": "Keuangan sehari-hari"
+  },
+  "No recorded transactions on this day.": {
+    "en": "No recorded transactions on this day.",
+    "id": "Tidak ada transaksi pada hari ini."
+  },
+  "Tidak ada transaksi pada hari ini.": {
+    "en": "No recorded transactions on this day.",
+    "id": "Tidak ada transaksi pada hari ini."
+  },
+  "Record repayment": {
+    "en": "Record repayment",
+    "id": "Catat pelunasan"
+  },
+  "Catat pelunasan": {
+    "en": "Record repayment",
+    "id": "Catat pelunasan"
+  },
+  "Review next payment": {
+    "en": "Review next payment",
+    "id": "Tinjau pembayaran berikutnya"
+  },
+  "Tinjau pembayaran berikutnya": {
+    "en": "Review next payment",
+    "id": "Tinjau pembayaran berikutnya"
+  },
+  "Cancel unpaid plan": {
+    "en": "Cancel unpaid plan",
+    "id": "Batalkan sisa jadwal"
+  },
+  "Batalkan sisa jadwal": {
+    "en": "Cancel unpaid plan",
+    "id": "Batalkan sisa jadwal"
+  },
+  "Nothing owed, nothing pending": {
+    "en": "Nothing owed, nothing pending",
+    "id": "Tidak ada kewajiban tercatat"
+  },
+  "Tidak ada kewajiban tercatat": {
+    "en": "Nothing owed, nothing pending",
+    "id": "Tidak ada kewajiban tercatat"
+  },
+  "Cancel unpaid installments?": {
+    "en": "Cancel unpaid installments?",
+    "id": "Batalkan cicilan belum dibayar?"
+  },
+  "Batalkan cicilan belum dibayar?": {
+    "en": "Cancel unpaid installments?",
+    "id": "Batalkan cicilan belum dibayar?"
+  },
+  "Paid history stays. Remaining principal is still owed and can be replanned. No cancellation fee is assumed.": {
+    "en": "Paid history stays. Remaining principal is still owed and can be replanned. No cancellation fee is assumed.",
+    "id": "Riwayat lunas tetap utuh. Sisa pokok tetap terutang dan bisa dijadwalkan ulang."
+  },
+  "Riwayat lunas tetap utuh. Sisa pokok tetap terutang dan bisa dijadwalkan ulang.": {
+    "en": "Paid history stays. Remaining principal is still owed and can be replanned. No cancellation fee is assumed.",
+    "id": "Riwayat lunas tetap utuh. Sisa pokok tetap terutang dan bisa dijadwalkan ulang."
+  },
+  "Just put it into words": {
+    "en": "Just put it into words",
+    "id": "Ceritakan transaksimu"
+  },
+  "Ceritakan transaksimu": {
+    "en": "Put your transaction into words",
+    "id": "Ceritakan transaksimu"
+  },
+  "What happened today?": {
+    "en": "What happened today?",
+    "id": "Ada transaksi apa hari ini?"
+  },
+  "Ada transaksi apa hari ini?": {
+    "en": "What happened today?",
+    "id": "Ada transaksi apa hari ini?"
+  },
+  "Describe a transaction": {
+    "en": "Describe a transaction",
+    "id": "Ceritakan transaksi"
+  },
+  "Ceritakan transaksi": {
+    "en": "Describe a transaction",
+    "id": "Ceritakan transaksi"
+  },
+  "Review transaction": {
+    "en": "Review transaction",
+    "id": "Tinjau transaksi"
+  },
+  "Tinjau transaksi": {
+    "en": "Review transaction",
+    "id": "Tinjau transaksi"
+  },
+  "Rules": {
+    "en": "Rules",
+    "id": "Aturan"
+  },
+  "Aturan": {
+    "en": "Rules",
+    "id": "Aturan"
+  },
+  "How a rule works": {
+    "en": "How a rule works",
+    "id": "Cara kerja aturan"
+  },
+  "Cara kerja aturan": {
+    "en": "How a rule works",
+    "id": "Cara kerja aturan"
+  },
+  "If a receipt or Type It description contains your word, arq. suggests the category you choose.": {
+    "en": "If a receipt or Type It description contains your word, arq. suggests the category you choose.",
+    "id": "Jika deskripsi memuat kata pilihanmu, arq. menyarankan kategori terkait."
+  },
+  "Jika deskripsi memuat kata pilihanmu, arq. menyarankan kategori terkait.": {
+    "en": "If a receipt or Type It description contains your word, arq. suggests the category you choose.",
+    "id": "Jika deskripsi memuat kata pilihanmu, arq. menyarankan kategori terkait."
+  },
+  "Use a specific merchant name, not broad words such as ‘shop’. Matching ignores capital letters. The first matching rule wins; rules below it are only tried if it does not match.": {
+    "en": "Use a specific merchant name, not broad words such as ‘shop’. Matching ignores capital letters. The first matching rule wins; rules below it are only tried if it does not match.",
+    "id": "Gunakan nama merchant yang spesifik. Pencocokan mengabaikan huruf besar dan memakai aturan pertama yang cocok."
+  },
+  "Gunakan nama merchant yang spesifik. Pencocokan mengabaikan huruf besar dan memakai aturan pertama yang cocok.": {
+    "en": "Use a specific merchant name, not broad words such as ‘shop’. Matching ignores capital letters. The first matching rule wins; rules below it are only tried if it does not match.",
+    "id": "Gunakan nama merchant yang spesifik. Pencocokan mengabaikan huruf besar dan memakai aturan pertama yang cocok."
+  },
+  "Rules apply to new receipt and Type It suggestions. They do not rewrite existing transactions, move money, or override the category you select manually.": {
+    "en": "Rules apply to new receipt and Type It suggestions. They do not rewrite existing transactions, move money, or override the category you select manually.",
+    "id": "Aturan hanya memberi saran baru. Aturan tidak mengubah transaksi lama atau memindahkan uang."
+  },
+  "Aturan hanya memberi saran baru. Aturan tidak mengubah transaksi lama atau memindahkan uang.": {
+    "en": "Rules apply to new receipt and Type It suggestions. They do not rewrite existing transactions, move money, or override the category you select manually.",
+    "id": "Aturan hanya memberi saran baru. Aturan tidak mengubah transaksi lama atau memindahkan uang."
+  },
+  "Create a merchant rule": {
+    "en": "Create a merchant rule",
+    "id": "Buat aturan merchant"
+  },
+  "Buat aturan merchant": {
+    "en": "Create a merchant rule",
+    "id": "Buat aturan merchant"
+  },
+  "If description contains": {
+    "en": "If description contains",
+    "id": "Jika deskripsi mengandung"
+  },
+  "Jika deskripsi mengandung": {
+    "en": "If description contains",
+    "id": "Jika deskripsi mengandung"
+  },
+  "Use category": {
+    "en": "Use category",
+    "id": "Gunakan kategori"
+  },
+  "Gunakan kategori": {
+    "en": "Use category",
+    "id": "Gunakan kategori"
+  },
+  "Add rule": {
+    "en": "Add rule",
+    "id": "Tambah aturan"
+  },
+  "Tambah aturan": {
+    "en": "Add rule",
+    "id": "Tambah aturan"
+  },
+  "First matching user rule wins, then built-in keywords. Rules apply to natural-language and scan suggestions; your manual choices always win.": {
+    "en": "First matching user rule wins, then built-in keywords. Rules apply to natural-language and scan suggestions; your manual choices always win.",
+    "id": "Aturanmu diutamakan sebelum saran bawaan. Pilihan manual tetap berlaku."
+  },
+  "Aturanmu diutamakan sebelum saran bawaan. Pilihan manual tetap berlaku.": {
+    "en": "First matching user rule wins, then built-in keywords. Rules apply to natural-language and scan suggestions; your manual choices always win.",
+    "id": "Aturanmu diutamakan sebelum saran bawaan. Pilihan manual tetap berlaku."
+  },
+  "Remove rule": {
+    "en": "Remove rule",
+    "id": "Hapus aturan"
+  },
+  "Hapus aturan": {
+    "en": "Remove rule",
+    "id": "Hapus aturan"
+  },
+  "New category": {
+    "en": "New category",
+    "id": "Kategori baru"
+  },
+  "Kategori baru": {
+    "en": "New category",
+    "id": "Kategori baru"
+  },
+  "Add category": {
+    "en": "Add category",
+    "id": "Tambah kategori"
+  },
+  "Tambah kategori": {
+    "en": "Add category",
+    "id": "Tambah kategori"
+  },
+  "Allow a similar name": {
+    "en": "Allow a similar name",
+    "id": "Izinkan nama serupa"
+  },
+  "Izinkan nama serupa": {
+    "en": "Allow a similar name",
+    "id": "Izinkan nama serupa"
+  },
+  "Make yourself at home": {
+    "en": "Make yourself at home",
+    "id": "Atur sesuai kebutuhanmu"
+  },
+  "Atur sesuai kebutuhanmu": {
+    "en": "Customize your experience",
+    "id": "Atur sesuai kebutuhanmu"
+  },
+  "Your profile": {
+    "en": "Your profile",
+    "id": "Profilmu"
+  },
+  "Profilmu": {
+    "en": "Your profile",
+    "id": "Profilmu"
+  },
+  "Your name": {
+    "en": "Your name",
+    "id": "Namamu"
+  },
+  "Namamu": {
+    "en": "Your name",
+    "id": "Namamu"
+  },
+  "Save name": {
+    "en": "Save name",
+    "id": "Simpan nama"
+  },
+  "Simpan nama": {
+    "en": "Save name",
+    "id": "Simpan nama"
+  },
+  "Appearance": {
+    "en": "Appearance",
+    "id": "Tampilan"
+  },
+  "Tampilan": {
+    "en": "Appearance",
+    "id": "Tampilan"
+  },
+  "Hide overview balances": {
+    "en": "Hide overview balances",
+    "id": "Samarkan saldo"
+  },
+  "Sembunyikan nominal": {
+    "en": "Hide amounts",
+    "id": "Sembunyikan nominal"
+  },
+  "Tampilan nominal": {
+    "en": "Amount display",
+    "id": "Tampilan nominal"
+  },
+  "Amount display": {
+    "en": "Amount display",
+    "id": "Tampilan nominal"
+  },
+  "Tampilkan desimal nominal": {
+    "en": "Show amount decimals",
+    "id": "Tampilkan desimal nominal"
+  },
+  "Show amount decimals": {
+    "en": "Show amount decimals",
+    "id": "Tampilkan desimal nominal"
+  },
+  "Model & skills": {
+    "en": "Model & skills",
+    "id": "Model & kemampuan"
+  },
+  "Model & kemampuan": {
+    "en": "Model & skills",
+    "id": "Model & kemampuan"
+  },
+  "Your budgeting style": {
+    "en": "Your budgeting style",
+    "id": "Metode anggaran"
+  },
+  "Metode anggaran": {
+    "en": "Your budgeting style",
+    "id": "Metode anggaran"
+  },
+  "Assign every rupiah": {
+    "en": "Assign every rupiah",
+    "id": "Alokasikan setiap rupiah"
+  },
+  "Alokasikan setiap rupiah": {
+    "en": "Assign every rupiah",
+    "id": "Alokasikan setiap rupiah"
+  },
+  "Privacy & security": {
+    "en": "Privacy & security",
+    "id": "Privasi & keamanan"
+  },
+  "Privasi & keamanan": {
+    "en": "Privacy & security",
+    "id": "Privasi & keamanan"
+  },
+  "Device authentication": {
+    "en": "Device authentication",
+    "id": "Autentikasi perangkat"
+  },
+  "Autentikasi perangkat": {
+    "en": "Device authentication",
+    "id": "Autentikasi perangkat"
+  },
+  "Encrypted SQLCipher database · Android Keystore protected key · No account · financial data stays local": {
+    "en": "Encrypted SQLCipher database · Android Keystore protected key · No account · financial data stays local",
+    "id": "Database terenkripsi · Kunci terlindungi Android Keystore · Tanpa akun cloud · Data tetap lokal"
+  },
+  "Database terenkripsi · Kunci terlindungi Android Keystore · Tanpa akun cloud · Data tetap lokal": {
+    "en": "Encrypted SQLCipher database · Android Keystore protected key · No account · financial data stays local",
+    "id": "Database terenkripsi · Kunci terlindungi Android Keystore · Tanpa akun cloud · Data tetap lokal"
+  },
+  "Gallery images stay in your gallery. Camera photos are temporary and removed after processing.": {
+    "en": "Gallery images stay in your gallery. Camera photos are temporary and removed after processing.",
+    "id": "Foto galeri tetap milikmu. Hasil kamera bersifat sementara dan dihapus setelah diproses."
+  },
+  "Foto galeri tetap milikmu. Hasil kamera bersifat sementara dan dihapus setelah diproses.": {
+    "en": "Gallery images stay in your gallery. Camera photos are temporary and removed after processing.",
+    "id": "Foto galeri tetap milikmu. Hasil kamera bersifat sementara dan dihapus setelah diproses."
+  },
+  "Reminders": {
+    "en": "Reminders",
+    "id": "Pengingat"
+  },
+  "Pengingat": {
+    "en": "Reminders",
+    "id": "Pengingat"
+  },
+  "Bills & transaction check-ins": {
+    "en": "Bills & transaction check-ins",
+    "id": "Pengingat tagihan & transaksi"
+  },
+  "Pengingat tagihan & transaksi": {
+    "en": "Bills & transaction check-ins",
+    "id": "Pengingat tagihan & transaksi"
+  },
+  "Bill alerts include the name and amount after unlocking. Lock-screen previews stay private. Android battery controls can delay delivery.": {
+    "en": "Bill alerts include the name and amount after unlocking. Lock-screen previews stay private. Android battery controls can delay delivery.",
+    "id": "Detail tagihan tampil setelah perangkat terbuka. Pengaturan baterai Android dapat menunda pengingat."
+  },
+  "Detail tagihan tampil setelah perangkat terbuka. Pengaturan baterai Android dapat menunda pengingat.": {
+    "en": "Bill alerts include the name and amount after unlocking. Lock-screen previews stay private. Android battery controls can delay delivery.",
+    "id": "Detail tagihan tampil setelah perangkat terbuka. Pengaturan baterai Android dapat menunda pengingat."
+  },
+  "Backup & export": {
+    "en": "Backup & export",
+    "id": "Cadangan & ekspor"
+  },
+  "Cadangan & ekspor": {
+    "en": "Backup & export",
+    "id": "Cadangan & ekspor"
+  },
+  "Choose a strong password for portable backups. Keep it safe: arq. cannot recover it.": {
+    "en": "Choose a strong password for portable backups. Keep it safe: arq. cannot recover it.",
+    "id": "Gunakan sandi kuat. Simpan baik-baik karena arq. tidak dapat memulihkannya."
+  },
+  "Gunakan sandi kuat. Simpan baik-baik karena arq. tidak dapat memulihkannya.": {
+    "en": "Choose a strong password for portable backups. Keep it safe: arq. cannot recover it.",
+    "id": "Gunakan sandi kuat. Simpan baik-baik karena arq. tidak dapat memulihkannya."
+  },
+  "Backup password · minimum 10 characters": {
+    "en": "Backup password · minimum 10 characters",
+    "id": "Sandi cadangan · minimal 10 karakter"
+  },
+  "Sandi cadangan · minimal 10 karakter": {
+    "en": "Backup password · minimum 10 characters",
+    "id": "Sandi cadangan · minimal 10 karakter"
+  },
+  "Save encrypted backup": {
+    "en": "Save encrypted backup",
+    "id": "Simpan cadangan terenkripsi"
+  },
+  "Simpan cadangan terenkripsi": {
+    "en": "Save encrypted backup",
+    "id": "Simpan cadangan terenkripsi"
+  },
+  "Restore a backup": {
+    "en": "Restore a backup",
+    "id": "Pulihkan cadangan"
+  },
+  "Pulihkan cadangan": {
+    "en": "Restore an existing backup",
+    "id": "Pulihkan cadangan"
+  },
+  "Export transactions as CSV": {
+    "en": "Export transactions as CSV",
+    "id": "Ekspor transaksi CSV"
+  },
+  "Ekspor transaksi CSV": {
+    "en": "Export transactions as CSV",
+    "id": "Ekspor transaksi CSV"
+  },
+  "CSV is unencrypted. Anyone with the file can read its financial information.": {
+    "en": "CSV is unencrypted. Anyone with the file can read its financial information.",
+    "id": "CSV tidak terenkripsi. Siapa pun yang memiliki file dapat membacanya."
+  },
+  "CSV tidak terenkripsi. Siapa pun yang memiliki file dapat membacanya.": {
+    "en": "CSV is unencrypted. Anyone with the file can read its financial information.",
+    "id": "CSV tidak terenkripsi. Siapa pun yang memiliki file dapat membacanya."
+  },
+  "Export private calendar reminders (.ics)": {
+    "en": "Export private calendar reminders (.ics)",
+    "id": "Ekspor pengingat privat (.ics)"
+  },
+  "Ekspor pengingat privat (.ics)": {
+    "en": "Export private calendar reminders (.ics)",
+    "id": "Ekspor pengingat privat (.ics)"
+  },
+  "ICS includes next unpaid occurrences with generic titles and no amounts. Your chosen calendar may sync exported reminders.": {
+    "en": "ICS includes next unpaid occurrences with generic titles and no amounts. Your chosen calendar may sync exported reminders.",
+    "id": "ICS memakai judul umum tanpa nominal. Kalender tujuan mungkin menyinkronkan pengingat."
+  },
+  "ICS memakai judul umum tanpa nominal. Kalender tujuan mungkin menyinkronkan pengingat.": {
+    "en": "ICS includes next unpaid occurrences with generic titles and no amounts. Your chosen calendar may sync exported reminders.",
+    "id": "ICS memakai judul umum tanpa nominal. Kalender tujuan mungkin menyinkronkan pengingat."
+  },
+  "About this build": {
+    "en": "About this build",
+    "id": "Tentang versi ini"
+  },
+  "Tentang aplikasi": {
+    "en": "About this build",
+    "id": "Tentang aplikasi"
+  },
+  "Erase all local records": {
+    "en": "Erase all local records",
+    "id": "Hapus seluruh catatan"
+  },
+  "Hapus seluruh catatan": {
+    "en": "Erase all local records",
+    "id": "Hapus seluruh catatan"
+  },
+  "Switch budgeting method?": {
+    "en": "Switch budgeting method?",
+    "id": "Ganti metode anggaran?"
+  },
+  "Ganti metode anggaran?": {
+    "en": "Switch budgeting method?",
+    "id": "Ganti metode anggaran?"
+  },
+  "Existing category allocations and transactions stay in place. Envelope mode checks new allocations against current cleared funds; existing over-allocation is shown as a negative available-to-assign amount.": {
+    "en": "Existing category allocations and transactions stay in place. Envelope mode checks new allocations against current cleared funds; existing over-allocation is shown as a negative available-to-assign amount.",
+    "id": "Alokasi dan transaksi tetap ada. Mode amplop memeriksa alokasi baru terhadap dana yang tersedia."
+  },
+  "Alokasi dan transaksi tetap ada. Mode amplop memeriksa alokasi baru terhadap dana yang tersedia.": {
+    "en": "Existing category allocations and transactions stay in place. Envelope mode checks new allocations against current cleared funds; existing over-allocation is shown as a negative available-to-assign amount.",
+    "id": "Alokasi dan transaksi tetap ada. Mode amplop memeriksa alokasi baru terhadap dana yang tersedia."
+  },
+  "Switch method": {
+    "en": "Switch method",
+    "id": "Ganti metode"
+  },
+  "Ganti metode": {
+    "en": "Switch method",
+    "id": "Ganti metode"
+  },
+  "Replace your current ledger?": {
+    "en": "Replace your current ledger?",
+    "id": "Ganti catatan saat ini?"
+  },
+  "Ganti catatan saat ini?": {
+    "en": "Replace your current ledger?",
+    "id": "Ganti catatan saat ini?"
+  },
+  "Replace & restore": {
+    "en": "Replace & restore",
+    "id": "Ganti & pulihkan"
+  },
+  "Ganti & pulihkan": {
+    "en": "Replace & restore",
+    "id": "Ganti & pulihkan"
+  },
+  "Erase local financial records?": {
+    "en": "Erase local financial records?",
+    "id": "Hapus seluruh catatan lokal?"
+  },
+  "Hapus seluruh catatan lokal?": {
+    "en": "Erase local financial records?",
+    "id": "Hapus seluruh catatan lokal?"
+  },
+  "Accounts, transactions, bills, budgets and goals will be removed. Export a backup first. This cannot be undone.": {
+    "en": "Accounts, transactions, bills, budgets and goals will be removed. Export a backup first. This cannot be undone.",
+    "id": "Akun, transaksi, tagihan, anggaran, dan tujuan dihapus. Buat cadangan dahulu. Tindakan ini tidak bisa diurungkan."
+  },
+  "Akun, transaksi, tagihan, anggaran, dan tujuan dihapus. Buat cadangan dahulu. Tindakan ini tidak bisa diurungkan.": {
+    "en": "Accounts, transactions, bills, budgets and goals will be removed. Export a backup first. This cannot be undone.",
+    "id": "Akun, transaksi, tagihan, anggaran, dan tujuan dihapus. Buat cadangan dahulu. Tindakan ini tidak bisa diurungkan."
+  },
+  "Erase records": {
+    "en": "Erase records",
+    "id": "Hapus catatan"
+  },
+  "Hapus catatan": {
+    "en": "Erase records",
+    "id": "Hapus catatan"
+  },
+  "Keep records": {
+    "en": "Keep records",
+    "id": "Pertahankan catatan"
+  },
+  "Pertahankan catatan": {
+    "en": "Keep records",
+    "id": "Pertahankan catatan"
+  },
+  "A faster way to enter": {
+    "en": "A faster way to enter",
+    "id": "Cara mencatat lebih mudah"
+  },
+  "Cara mencatat lebih mudah": {
+    "en": "A faster way to enter",
+    "id": "Cara mencatat lebih mudah"
+  },
+  "From receipt to record": {
+    "en": "From receipt to record",
+    "id": "Dari struk menjadi catatan"
+  },
+  "Dari struk menjadi catatan": {
+    "en": "From receipt to record",
+    "id": "Dari struk menjadi catatan"
+  },
+  "Choose a receipt photo or banking screenshot. Bundled OCR works without a network connection.": {
+    "en": "Choose a receipt photo or banking screenshot. Bundled OCR works without a network connection.",
+    "id": "Pilih foto struk atau tangkapan layar. OCR bawaan bekerja tanpa internet."
+  },
+  "Pilih foto struk atau tangkapan layar. OCR bawaan bekerja tanpa internet.": {
+    "en": "Choose a receipt photo or banking screenshot. Bundled OCR works without a network connection.",
+    "id": "Pilih foto struk atau tangkapan layar. OCR bawaan bekerja tanpa internet."
+  },
+  "Take a photo": {
+    "en": "Take a photo",
+    "id": "Ambil foto"
+  },
+  "Ambil foto": {
+    "en": "Take a photo",
+    "id": "Ambil foto"
+  },
+  "Choose receipt or screenshot": {
+    "en": "Choose receipt or screenshot",
+    "id": "Pilih struk atau gambar"
+  },
+  "Pilih struk atau gambar": {
+    "en": "Choose receipt or screenshot",
+    "id": "Pilih struk atau gambar"
+  },
+  "Import a CSV statement": {
+    "en": "Import a CSV statement",
+    "id": "Impor rekening koran CSV"
+  },
+  "Impor rekening koran CSV": {
+    "en": "Import a CSV statement",
+    "id": "Impor rekening koran CSV"
+  },
+  "Extracted text · review required": {
+    "en": "Extracted text · review required",
+    "id": "Hasil ekstraksi · perlu ditinjau"
+  },
+  "Hasil ekstraksi · perlu ditinjau": {
+    "en": "Extracted text · review required",
+    "id": "Hasil ekstraksi · perlu ditinjau"
+  },
+  "Recognized text": {
+    "en": "Recognized text",
+    "id": "Teks terbaca"
+  },
+  "Teks terbaca": {
+    "en": "Recognized text",
+    "id": "Teks terbaca"
+  },
+  "Review transaction details": {
+    "en": "Review transaction details",
+    "id": "Tinjau detail transaksi"
+  },
+  "Tinjau detail transaksi": {
+    "en": "Review transaction details",
+    "id": "Tinjau detail transaksi"
+  },
+  "No confidence percentage is invented. The total is a heuristic suggestion; date defaults to today and must be checked.": {
+    "en": "No confidence percentage is invented. The total is a heuristic suggestion; date defaults to today and must be checked.",
+    "id": "Periksa kembali hasil ekstraksi. Tanggal awal memakai hari ini."
+  },
+  "Periksa kembali hasil ekstraksi. Tanggal awal memakai hari ini.": {
+    "en": "No confidence percentage is invented. The total is a heuristic suggestion; date defaults to today and must be checked.",
+    "id": "Periksa kembali hasil ekstraksi. Tanggal awal memakai hari ini."
+  },
+  "Map CSV columns": {
+    "en": "Map CSV columns",
+    "id": "Petakan kolom CSV"
+  },
+  "Petakan kolom CSV": {
+    "en": "Map CSV columns",
+    "id": "Petakan kolom CSV"
+  },
+  "Preview import": {
+    "en": "Preview import",
+    "id": "Pratinjau impor"
+  },
+  "Pratinjau impor": {
+    "en": "Preview import",
+    "id": "Pratinjau impor"
+  },
+  "Select shown": {
+    "en": "Select shown",
+    "id": "Pilih yang ditampilkan"
+  },
+  "Pilih yang ditampilkan": {
+    "en": "Select shown",
+    "id": "Pilih yang ditampilkan"
+  },
+  "Deselect shown": {
+    "en": "Deselect shown",
+    "id": "Batalkan pilihan"
+  },
+  "Batalkan pilihan": {
+    "en": "Deselect shown",
+    "id": "Batalkan pilihan"
+  },
+  "Previous": {
+    "en": "Previous",
+    "id": "Sebelumnya"
+  },
+  "Sebelumnya": {
+    "en": "Previous",
+    "id": "Sebelumnya"
+  },
+  "Next": {
+    "en": "Next",
+    "id": "Berikutnya"
+  },
+  "Berikutnya": {
+    "en": "Next",
+    "id": "Berikutnya"
+  },
+  "Import selected records": {
+    "en": "Import selected records",
+    "id": "Impor catatan terpilih"
+  },
+  "Impor catatan terpilih": {
+    "en": "Import selected records",
+    "id": "Impor catatan terpilih"
+  },
+  "Import": {
+    "en": "Import",
+    "id": "Impor"
+  },
+  "Impor": {
+    "en": "Import",
+    "id": "Impor"
+  },
+  "Choose image": {
+    "en": "Choose image",
+    "id": "Pilih gambar"
+  },
+  "Pilih gambar": {
+    "en": "Choose image",
+    "id": "Pilih gambar"
+  },
+  "CSV · Excel · PDF": {
+    "en": "CSV · Excel · PDF",
+    "id": "CSV · Excel · PDF"
+  },
+  "Prepare review": {
+    "en": "Prepare review",
+    "id": "Siapkan tinjauan"
+  },
+  "Map columns": {
+    "en": "Map columns",
+    "id": "Petakan kolom"
+  },
+  "Skip": {
+    "en": "Skip",
+    "id": "Lewati"
+  },
+  "Lewati": {
+    "en": "Skip",
+    "id": "Lewati"
+  },
+  "YOUR PRIVATE LEDGER": {
+    "en": "YOUR PRIVATE LEDGER",
+    "id": "CATATAN KEUANGAN PRIVAT"
+  },
+  "CATATAN KEUANGAN PRIVAT": {
+    "en": "YOUR PRIVATE LEDGER",
+    "id": "CATATAN KEUANGAN PRIVAT"
+  },
+  "Create my first account": {
+    "en": "Create my first account",
+    "id": "Buat akun pertamaku"
+  },
+  "Buat akun pertamaku": {
+    "en": "Create my first account",
+    "id": "Buat akun pertamaku"
+  },
+  "Explore with sample data": {
+    "en": "Explore with sample data",
+    "id": "Coba data contoh"
+  },
+  "Coba data contoh": {
+    "en": "Explore with sample data",
+    "id": "Coba data contoh"
+  },
+  "Restore an existing backup": {
+    "en": "Restore an existing backup",
+    "id": "Pulihkan cadangan"
+  },
+  "Offline. Encrypted. Yours.\nNo sign-up required.": {
+    "en": "Offline. Encrypted. Yours.\nNo sign-up required.",
+    "id": "Lokal. Terenkripsi. Milikmu.\nTanpa pendaftaran akun."
+  },
+  "Lokal. Terenkripsi. Milikmu.\nTanpa pendaftaran akun.": {
+    "en": "Offline. Encrypted. Yours.\nNo sign-up required.",
+    "id": "Lokal. Terenkripsi. Milikmu.\nTanpa pendaftaran akun."
+  },
+  "WELCOME BACK": {
+    "en": "WELCOME BACK",
+    "id": "SELAMAT DATANG KEMBALI"
+  },
+  "SELAMAT DATANG KEMBALI": {
+    "en": "WELCOME BACK",
+    "id": "SELAMAT DATANG KEMBALI"
+  },
+  "Unlock your ledger": {
+    "en": "Unlock your ledger",
+    "id": "Buka catatanmu"
+  },
+  "Buka catatanmu": {
+    "en": "Unlock your ledger",
+    "id": "Buka catatanmu"
+  },
+  "Unlock your private ledger to pick up\nwhere you left off.": {
+    "en": "Unlock your private ledger to pick up\nwhere you left off.",
+    "id": "Buka catatan privatmu\nuntuk melanjutkan."
+  },
+  "Buka catatan privatmu\nuntuk melanjutkan.": {
+    "en": "Unlock your private ledger to pick up\nwhere you left off.",
+    "id": "Buka catatan privatmu\nuntuk melanjutkan."
+  },
+  "Unlock arq.": {
+    "en": "Unlock arq.",
+    "id": "Buka arq."
+  },
+  "Buka arq.": {
+    "en": "Unlock arq.",
+    "id": "Buka arq."
+  },
+  "Use your fingerprint or device screen lock.\nYour financial data stays on this device.": {
+    "en": "Use your fingerprint or device screen lock.\nYour financial data stays on this device.",
+    "id": "Gunakan sidik jari atau kunci perangkat.\nData keuangan tetap di perangkat ini."
+  },
+  "Gunakan sidik jari atau kunci perangkat.\nData keuangan tetap di perangkat ini.": {
+    "en": "Use your fingerprint or device screen lock.\nYour financial data stays on this device.",
+    "id": "Gunakan sidik jari atau kunci perangkat.\nData keuangan tetap di perangkat ini."
+  },
+  "Home": {
+    "en": "Home",
+    "id": "Beranda"
+  },
+  "Beranda": {
+    "en": "Home",
+    "id": "Beranda"
+  },
+  "Activity": {
+    "en": "Activity",
+    "id": "Aktivitas"
+  },
+  "Aktivitas": {
+    "en": "Activity",
+    "id": "Aktivitas"
+  },
+  "Expense": {
+    "en": "Expense",
+    "id": "Pengeluaran"
+  },
+  "Refund": {
+    "en": "Refund",
+    "id": "Pengembalian"
+  },
+  "Pengembalian": {
+    "en": "Refund",
+    "id": "Pengembalian"
+  },
+  "Transfer": {
+    "en": "Transfer",
+    "id": "Transfer"
+  },
+  "Savings": {
+    "en": "Savings",
+    "id": "Tabungan"
+  },
+  "Tabungan": {
+    "en": "Savings",
+    "id": "Tabungan"
+  },
+  "Savings withdrawal": {
+    "en": "Savings withdrawal",
+    "id": "Penarikan tabungan"
+  },
+  "Penarikan tabungan": {
+    "en": "Savings withdrawal",
+    "id": "Penarikan tabungan"
+  },
+  "Loan payment": {
+    "en": "Loan payment",
+    "id": "Pembayaran pinjaman"
+  },
+  "Pembayaran pinjaman": {
+    "en": "Loan payment",
+    "id": "Pembayaran pinjaman"
+  },
+  "Borrow": {
+    "en": "Borrow",
+    "id": "Pinjam"
+  },
+  "Pinjam": {
+    "en": "Borrow",
+    "id": "Pinjam"
+  },
+  "Repay": {
+    "en": "Repay",
+    "id": "Bayar utang"
+  },
+  "Bayar utang": {
+    "en": "Repay",
+    "id": "Bayar utang"
+  },
+  "Lend": {
+    "en": "Lend",
+    "id": "Beri pinjaman"
+  },
+  "Beri pinjaman": {
+    "en": "Lend",
+    "id": "Beri pinjaman"
+  },
+  "Collect": {
+    "en": "Collect",
+    "id": "Terima pelunasan"
+  },
+  "Terima pelunasan": {
+    "en": "Collect",
+    "id": "Terima pelunasan"
+  },
+  "All": {
+    "en": "All",
+    "id": "Semua"
+  },
+  "Semua": {
+    "en": "All",
+    "id": "Semua"
+  },
+  "Active": {
+    "en": "Active",
+    "id": "Aktif"
+  },
+  "Aktif": {
+    "en": "Active",
+    "id": "Aktif"
+  },
+  "Settled": {
+    "en": "Settled",
+    "id": "Lunas"
+  },
+  "Lunas": {
+    "en": "Settled",
+    "id": "Lunas"
+  },
+  "Paid": {
+    "en": "Paid",
+    "id": "Lunas"
+  },
+  "Unpaid": {
+    "en": "Unpaid",
+    "id": "Belum dibayar"
+  },
+  "Belum dibayar": {
+    "en": "Unpaid",
+    "id": "Belum dibayar"
+  },
+  "Pending": {
+    "en": "Pending",
+    "id": "Tertunda"
+  },
+  "Tertunda": {
+    "en": "Pending",
+    "id": "Tertunda"
+  },
+  "Paused": {
+    "en": "Paused",
+    "id": "Dijeda"
+  },
+  "Dijeda": {
+    "en": "Paused",
+    "id": "Dijeda"
+  },
+  "Credit bills": {
+    "en": "Credit bills",
+    "id": "Tagihan kredit"
+  },
+  "Tagihan kredit": {
+    "en": "Credit bills",
+    "id": "Tagihan kredit"
+  },
+  "Once": {
+    "en": "Once",
+    "id": "Sekali"
+  },
+  "Sekali": {
+    "en": "Once",
+    "id": "Sekali"
+  },
+  "Weekly": {
+    "en": "Weekly",
+    "id": "Mingguan"
+  },
+  "Mingguan": {
+    "en": "Weekly",
+    "id": "Mingguan"
+  },
+  "Monthly": {
+    "en": "Monthly",
+    "id": "Bulanan"
+  },
+  "Bulanan": {
+    "en": "Monthly",
+    "id": "Bulanan"
+  },
+  "Yearly": {
+    "en": "Yearly",
+    "id": "Tahunan"
+  },
+  "Tahunan": {
+    "en": "Yearly",
+    "id": "Tahunan"
+  },
+  "Bank": {
+    "en": "Bank",
+    "id": "Bank"
+  },
+  "Cash": {
+    "en": "Cash",
+    "id": "Tunai"
+  },
+  "Tunai": {
+    "en": "Cash",
+    "id": "Tunai"
+  },
+  "E-wallet": {
+    "en": "E-wallet",
+    "id": "Dompet digital"
+  },
+  "Dompet digital": {
+    "en": "E-wallet",
+    "id": "Dompet digital"
+  },
+  "Credit": {
+    "en": "Credit",
+    "id": "Kredit"
+  },
+  "Kredit": {
+    "en": "Credit",
+    "id": "Kredit"
+  },
+  "Investment": {
+    "en": "Investment",
+    "id": "Investasi"
+  },
+  "Investasi": {
+    "en": "Investment",
+    "id": "Investasi"
+  },
+  "Other": {
+    "en": "Other",
+    "id": "Lainnya"
+  },
+  "Credit card": {
+    "en": "Credit card",
+    "id": "Kartu kredit"
+  },
+  "Kartu kredit": {
+    "en": "Credit card",
+    "id": "Kartu kredit"
+  },
+  "PayLater": {
+    "en": "PayLater",
+    "id": "PayLater"
+  },
+  "Personal loan": {
+    "en": "Personal loan",
+    "id": "Pinjaman pribadi"
+  },
+  "Pinjaman pribadi": {
+    "en": "Personal loan",
+    "id": "Pinjaman pribadi"
+  },
+  "Installment": {
+    "en": "Installment",
+    "id": "Cicilan"
+  },
+  "All accounts": {
+    "en": "All accounts",
+    "id": "Semua akun"
+  },
+  "Semua akun": {
+    "en": "All accounts",
+    "id": "Semua akun"
+  },
+  "This month": {
+    "en": "This month",
+    "id": "Bulan ini"
+  },
+  "Bulan ini": {
+    "en": "This month",
+    "id": "Bulan ini"
+  },
+  "Last month": {
+    "en": "Last month",
+    "id": "Bulan lalu"
+  },
+  "Bulan lalu": {
+    "en": "Last month",
+    "id": "Bulan lalu"
+  },
+  "All dates": {
+    "en": "All dates",
+    "id": "Semua tanggal"
+  },
+  "Semua tanggal": {
+    "en": "All dates",
+    "id": "Semua tanggal"
+  },
+  "Pick a date": {
+    "en": "Pick a date",
+    "id": "Pilih tanggal"
+  },
+  "Food & Dining": {
+    "en": "Food & Dining",
+    "id": "Makanan & Minuman"
+  },
+  "Makanan & Minuman": {
+    "en": "Food & Dining",
+    "id": "Makanan & Minuman"
+  },
+  "Shopping": {
+    "en": "Shopping",
+    "id": "Belanja"
+  },
+  "Belanja": {
+    "en": "Shopping",
+    "id": "Belanja"
+  },
+  "Transport": {
+    "en": "Transport",
+    "id": "Transportasi"
+  },
+  "Transportasi": {
+    "en": "Transport",
+    "id": "Transportasi"
+  },
+  "Home & Utilities": {
+    "en": "Home & Utilities",
+    "id": "Rumah & Utilitas"
+  },
+  "Rumah & Utilitas": {
+    "en": "Home & Utilities",
+    "id": "Rumah & Utilitas"
+  },
+  "Health": {
+    "en": "Health",
+    "id": "Kesehatan"
+  },
+  "Kesehatan": {
+    "en": "Health",
+    "id": "Kesehatan"
+  },
+  "Personal": {
+    "en": "Personal",
+    "id": "Pribadi"
+  },
+  "Pribadi": {
+    "en": "Personal",
+    "id": "Pribadi"
+  },
+  "Pets": {
+    "en": "Pets",
+    "id": "Hewan peliharaan"
+  },
+  "Hewan peliharaan": {
+    "en": "Pets",
+    "id": "Hewan peliharaan"
+  },
+  "Charity": {
+    "en": "Charity",
+    "id": "Amal"
+  },
+  "Amal": {
+    "en": "Charity",
+    "id": "Amal"
+  },
+  "Family": {
+    "en": "Family",
+    "id": "Keluarga"
+  },
+  "Keluarga": {
+    "en": "Family",
+    "id": "Keluarga"
+  },
+  "Entertainment": {
+    "en": "Entertainment",
+    "id": "Hiburan"
+  },
+  "Hiburan": {
+    "en": "Entertainment",
+    "id": "Hiburan"
+  },
+  "Education & Work": {
+    "en": "Education & Work",
+    "id": "Pendidikan & Kerja"
+  },
+  "Pendidikan & Kerja": {
+    "en": "Education & Work",
+    "id": "Pendidikan & Kerja"
+  },
+  "Fees & Taxes": {
+    "en": "Fees & Taxes",
+    "id": "Biaya & Pajak"
+  },
+  "Biaya & Pajak": {
+    "en": "Fees & Taxes",
+    "id": "Biaya & Pajak"
+  },
+  "Other Expense": {
+    "en": "Other Expense",
+    "id": "Pengeluaran lain"
+  },
+  "Pengeluaran lain": {
+    "en": "Other Expense",
+    "id": "Pengeluaran lain"
+  },
+  "Salary": {
+    "en": "Salary",
+    "id": "Gaji"
+  },
+  "Gaji": {
+    "en": "Salary",
+    "id": "Gaji"
+  },
+  "Business & Freelance": {
+    "en": "Business & Freelance",
+    "id": "Usaha & Pekerjaan lepas"
+  },
+  "Usaha & Pekerjaan lepas": {
+    "en": "Business & Freelance",
+    "id": "Usaha & Pekerjaan lepas"
+  },
+  "Interest & Rewards": {
+    "en": "Interest & Rewards",
+    "id": "Bunga & Imbalan"
+  },
+  "Bunga & Imbalan": {
+    "en": "Interest & Rewards",
+    "id": "Bunga & Imbalan"
+  },
+  "Other Income": {
+    "en": "Other Income",
+    "id": "Pemasukan lain"
+  },
+  "Pemasukan lain": {
+    "en": "Other Income",
+    "id": "Pemasukan lain"
+  },
+  "System": {
+    "en": "System",
+    "id": "Sistem"
+  },
+  "Sistem": {
+    "en": "System",
+    "id": "Sistem"
+  },
+  "Dark": {
+    "en": "Dark",
+    "id": "Gelap"
+  },
+  "Gelap": {
+    "en": "Dark",
+    "id": "Gelap"
+  },
+  "Light": {
+    "en": "Light",
+    "id": "Terang"
+  },
+  "Terang": {
+    "en": "Light",
+    "id": "Terang"
+  },
+  "Settings": {
+    "en": "Settings",
+    "id": "Pengaturan"
+  },
+  "Pengaturan": {
+    "en": "Settings",
+    "id": "Pengaturan"
+  },
+  "Language": {
+    "en": "Language",
+    "id": "Bahasa"
+  },
+  "Bahasa": {
+    "en": "Language",
+    "id": "Bahasa"
+  },
+  "English": {
+    "en": "English",
+    "id": "English"
+  },
+  "Bahasa Indonesia": {
+    "en": "Bahasa Indonesia",
+    "id": "Bahasa Indonesia"
+  },
+  "Monthly flat": {
+    "en": "Monthly flat",
+    "id": "Bunga bulanan tetap"
+  },
+  "Bulanan tetap": {
+    "en": "Monthly flat",
+    "id": "Bulanan tetap"
+  },
+  "Monthly reducing": {
+    "en": "Monthly reducing",
+    "id": "Bunga menurun"
+  },
+  "Bulanan menurun": {
+    "en": "Monthly reducing",
+    "id": "Bulanan menurun"
+  },
+  "Total percentage": {
+    "en": "Total percentage",
+    "id": "Persentase total"
+  },
+  "Persentase total": {
+    "en": "Total percentage",
+    "id": "Persentase total"
+  },
+  "Fixed interest": {
+    "en": "Fixed interest",
+    "id": "Bunga tetap"
+  },
+  "Bunga tetap": {
+    "en": "Fixed interest",
+    "id": "Bunga tetap"
+  },
+  "Provider schedule": {
+    "en": "Provider schedule",
+    "id": "Jadwal penyedia"
+  },
+  "Jadwal penyedia": {
+    "en": "Provider schedule",
+    "id": "Jadwal penyedia"
+  },
+  "Seimbang": {
+    "en": "Medium",
+    "id": "Seimbang"
+  },
+  "Balanced": {
+    "en": "Seimbang",
+    "id": "Balanced"
+  },
+  "Mendalam": {
+    "en": "Mendalam",
+    "id": "Deep"
+  },
+  "Deep": {
+    "en": "Mendalam",
+    "id": "Deep"
+  },
+  "Simpan transaksi": {
+    "en": "Save transaction",
+    "id": "Simpan transaksi"
+  },
+  "Save transaction": {
+    "en": "Save transaction",
+    "id": "Simpan transaksi"
+  },
+  "Menyimpan…": {
+    "en": "Saving…",
+    "id": "Menyimpan…"
+  },
+  "Saving…": {
+    "en": "Saving…",
+    "id": "Menyimpan…"
+  },
+  "Sesuaikan": {
+    "en": "Adjust",
+    "id": "Sesuaikan"
+  },
+  "Adjust": {
+    "en": "Adjust",
+    "id": "Sesuaikan"
+  },
+  "Ringkas": {
+    "en": "Collapse",
+    "id": "Ringkas"
+  },
+  "Collapse": {
+    "en": "Collapse",
+    "id": "Ringkas"
+  },
+  "Rincian": {
+    "en": "Details",
+    "id": "Rincian"
+  },
+  "Details": {
+    "en": "Details",
+    "id": "Rincian"
+  },
+  "Lihat semua": {
+    "en": "View all",
+    "id": "Lihat semua"
+  },
+  "View all": {
+    "en": "View all",
+    "id": "Lihat semua"
+  },
+  "Kelola": {
+    "en": "Manage",
+    "id": "Kelola"
+  },
+  "Manage": {
+    "en": "Manage",
+    "id": "Kelola"
+  },
+  "Jadwal": {
+    "en": "Schedule",
+    "id": "Jadwal"
+  },
+  "Schedule": {
+    "en": "Schedule",
+    "id": "Jadwal"
+  },
+  "Riwayat": {
+    "en": "History",
+    "id": "Riwayat"
+  },
+  "History": {
+    "en": "History",
+    "id": "Riwayat"
+  },
+  "Kewajiban tercatat": {
+    "en": "Recorded obligations",
+    "id": "Kewajiban tercatat"
+  },
+  "Recorded obligations": {
+    "en": "Recorded obligations",
+    "id": "Kewajiban tercatat"
+  },
+  "Bulan berjalan": {
+    "en": "Current month",
+    "id": "Bulan berjalan"
+  },
+  "Current month": {
+    "en": "Current month",
+    "id": "Bulan berjalan"
+  },
+  "Ringkasan catatan": {
+    "en": "Record summary",
+    "id": "Ringkasan catatan"
+  },
+  "Record summary": {
+    "en": "Record summary",
+    "id": "Ringkasan catatan"
+  },
+  "Sedang membaca pola keuanganmu…": {
+    "en": "Analyzing your finances…",
+    "id": "Sedang membaca pola keuanganmu…"
+  },
+  "Analyzing your finances…": {
+    "en": "Analyzing your finances…",
+    "id": "Sedang membaca pola keuanganmu…"
+  },
+  "Draf diperbarui di bawah": {
+    "en": "Draft updated below",
+    "id": "Draf diperbarui di bawah"
+  },
+  "Draft updated below": {
+    "en": "Draft updated below",
+    "id": "Draf diperbarui di bawah"
+  },
+  "Draft dibatalkan": {
+    "en": "Draft cancelled",
+    "id": "Draft dibatalkan"
+  },
+  "Draft cancelled": {
+    "en": "Draft cancelled",
+    "id": "Draft dibatalkan"
+  },
+  "Siap · offline": {
+    "en": "Ready · offline",
+    "id": "Siap · offline"
+  },
+  "Ready · offline": {
+    "en": "Ready · offline",
+    "id": "Siap · offline"
+  },
+  "Pasang model AI untuk mulai": {
+    "en": "Install an AI model to start",
+    "id": "Pasang model AI untuk mulai"
+  },
+  "Install an AI model to start": {
+    "en": "Install an AI model to start",
+    "id": "Pasang model AI untuk mulai"
+  },
+  "No account · financial data stays local": {
+    "en": "No account · financial data stays local",
+    "id": "Tanpa akun cloud · data tetap lokal"
+  },
+  "Tanpa akun cloud · data tetap lokal": {
+    "en": "No account · financial data stays local",
+    "id": "Tanpa akun cloud · data tetap lokal"
+  },
+  "Satu baris nominal hanya mengubah tampilan, bukan nilainya.": {
+    "en": "Amount formatting changes display only, never stored values.",
+    "id": "Satu baris nominal hanya mengubah tampilan, bukan nilainya."
+  },
+  "Amount formatting changes display only, never stored values.": {
+    "en": "Amount formatting changes display only, never stored values.",
+    "id": "Satu baris nominal hanya mengubah tampilan, bukan nilainya."
+  },
+  "Perhitungan tetap presisi": {
+    "en": "Calculations stay precise",
+    "id": "Perhitungan tetap presisi"
+  },
+  "Calculations stay precise": {
+    "en": "Calculations stay precise",
+    "id": "Perhitungan tetap presisi"
+  },
+  "Tampilkan dua angka desimal; perhitungan tetap presisi": {
+    "en": "Show two decimal places; calculations remain precise",
+    "id": "Tampilkan dua angka desimal; perhitungan tetap presisi"
+  },
+  "Show two decimal places; calculations remain precise": {
+    "en": "Show two decimal places; calculations remain precise",
+    "id": "Tampilkan dua angka desimal; perhitungan tetap presisi"
+  },
+  "( none )": {
+    "en": "( none )",
+    "id": "( none )"
+  },
+  "None": {
+    "en": "None",
+    "id": "Tidak ada"
+  },
+  "Tidak ada": {
+    "en": "None",
+    "id": "Tidak ada"
+  },
+  "Choose": {
+    "en": "Choose",
+    "id": "Pilih"
+  },
+  "Pilih": {
+    "en": "Choose",
+    "id": "Pilih"
+  },
+  "Save": {
+    "en": "Save",
+    "id": "Simpan"
+  },
+  "Simpan": {
+    "en": "Save",
+    "id": "Simpan"
+  },
+  "New account": {
+    "en": "New account",
+    "id": "Akun baru"
+  },
+  "Akun baru": {
+    "en": "New account",
+    "id": "Akun baru"
+  },
+  "Edit account": {
+    "en": "Edit account",
+    "id": "Edit akun"
+  },
+  "Edit akun": {
+    "en": "Edit account",
+    "id": "Edit akun"
+  },
+  "Add transaction": {
+    "en": "Add transaction",
+    "id": "Tambah transaksi"
+  },
+  "Tambah transaksi": {
+    "en": "Add transaction",
+    "id": "Tambah transaksi"
+  },
+  "Transaction details": {
+    "en": "Transaction details",
+    "id": "Detail transaksi"
+  },
+  "Detail transaksi": {
+    "en": "Transaction details",
+    "id": "Detail transaksi"
+  },
+  "Review before saving": {
+    "en": "Review before saving",
+    "id": "Tinjau sebelum disimpan"
+  },
+  "Tinjau sebelum disimpan": {
+    "en": "Review before saving",
+    "id": "Tinjau sebelum disimpan"
+  },
+  "Edit category": {
+    "en": "Edit category",
+    "id": "Edit kategori"
+  },
+  "Edit kategori": {
+    "en": "Edit category",
+    "id": "Edit kategori"
+  },
+  "Create a budget": {
+    "en": "Create a budget",
+    "id": "Buat anggaran"
+  },
+  "Buat anggaran": {
+    "en": "Create a budget",
+    "id": "Buat anggaran"
+  },
+  "Adjust budget": {
+    "en": "Adjust budget",
+    "id": "Atur anggaran"
+  },
+  "Atur anggaran": {
+    "en": "Adjust budget",
+    "id": "Atur anggaran"
+  },
+  "A new goal": {
+    "en": "A new goal",
+    "id": "Tujuan baru"
+  },
+  "Tujuan baru": {
+    "en": "A new goal",
+    "id": "Tujuan baru"
+  },
+  "Update goal": {
+    "en": "Update goal",
+    "id": "Perbarui tujuan"
+  },
+  "Perbarui tujuan": {
+    "en": "Update goal",
+    "id": "Perbarui tujuan"
+  },
+  "Plan a payment": {
+    "en": "Plan a payment",
+    "id": "Rencanakan pembayaran"
+  },
+  "Rencanakan pembayaran": {
+    "en": "Plan a payment",
+    "id": "Rencanakan pembayaran"
+  },
+  "Edit bill": {
+    "en": "Edit bill",
+    "id": "Edit tagihan"
+  },
+  "Edit tagihan": {
+    "en": "Edit bill",
+    "id": "Edit tagihan"
+  },
+  "Fewer details": {
+    "en": "Fewer details",
+    "id": "Lebih ringkas"
+  },
+  "Lebih ringkas": {
+    "en": "Fewer details",
+    "id": "Lebih ringkas"
+  },
+  "More Details": {
+    "en": "More Details",
+    "id": "Detail lainnya"
+  },
+  "Detail lainnya": {
+    "en": "More Details",
+    "id": "Detail lainnya"
+  },
+  "Notes & splits": {
+    "en": "Notes & splits",
+    "id": "Catatan & pembagian"
+  },
+  "Catatan & pembagian": {
+    "en": "Notes & splits",
+    "id": "Catatan & pembagian"
+  },
+  "Save transaction & installments": {
+    "en": "Save transaction & installments",
+    "id": "Simpan transaksi & cicilan"
+  },
+  "Simpan transaksi & cicilan": {
+    "en": "Save transaction & installments",
+    "id": "Simpan transaksi & cicilan"
+  },
+  "Confirm & save": {
+    "en": "Confirm & save",
+    "id": "Konfirmasi & simpan"
+  },
+  "Konfirmasi & simpan": {
+    "en": "Confirm & save",
+    "id": "Konfirmasi & simpan"
+  },
+  "Delete through installment plan": {
+    "en": "Delete through installment plan",
+    "id": "Hapus melalui rencana cicilan"
+  },
+  "Delete transaction": {
+    "en": "Delete transaction",
+    "id": "Hapus transaksi"
+  },
+  "Hapus transaksi": {
+    "en": "Delete transaction",
+    "id": "Hapus transaksi"
+  },
+  "Create account": {
+    "en": "Create account",
+    "id": "Buat akun"
+  },
+  "Buat akun": {
+    "en": "Create account",
+    "id": "Buat akun"
+  },
+  "Save account": {
+    "en": "Save account",
+    "id": "Simpan akun"
+  },
+  "Simpan akun": {
+    "en": "Save account",
+    "id": "Simpan akun"
+  },
+  "Opening balance · IDR": {
+    "en": "Opening balance · IDR",
+    "id": "Saldo awal · IDR"
+  },
+  "Saldo awal · IDR": {
+    "en": "Opening balance · IDR",
+    "id": "Saldo awal · IDR"
+  },
+  "Outstanding debt · IDR": {
+    "en": "Outstanding debt · IDR",
+    "id": "Utang berjalan · IDR"
+  },
+  "Utang berjalan · IDR": {
+    "en": "Outstanding debt · IDR",
+    "id": "Utang berjalan · IDR"
+  },
+  "First due date": {
+    "en": "First due date",
+    "id": "Jatuh tempo pertama"
+  },
+  "Jatuh tempo pertama": {
+    "en": "First due date",
+    "id": "Jatuh tempo pertama"
+  },
+  "Due date": {
+    "en": "Due date",
+    "id": "Jatuh tempo"
+  },
+  "Jatuh tempo": {
+    "en": "Due date",
+    "id": "Jatuh tempo"
+  },
+  "Target date": {
+    "en": "Target date",
+    "id": "Tanggal target"
+  },
+  "Tanggal target": {
+    "en": "Target date",
+    "id": "Tanggal target"
+  },
+  "Interest period starts": {
+    "en": "Interest period starts",
+    "id": "Awal periode bunga"
+  },
+  "Awal periode bunga": {
+    "en": "Interest period starts",
+    "id": "Awal periode bunga"
+  },
+  "Next posting date": {
+    "en": "Next posting date",
+    "id": "Tanggal pembukuan berikutnya"
+  },
+  "Tanggal pembukuan berikutnya": {
+    "en": "Next posting date",
+    "id": "Tanggal pembukuan berikutnya"
+  },
+  "Received date": {
+    "en": "Received date",
+    "id": "Tanggal diterima"
+  },
+  "Tanggal diterima": {
+    "en": "Received date",
+    "id": "Tanggal diterima"
+  },
+  "Effective from": {
+    "en": "Effective from",
+    "id": "Berlaku mulai"
+  },
+  "Berlaku mulai": {
+    "en": "Effective from",
+    "id": "Berlaku mulai"
+  },
+  "Transaction date": {
+    "en": "Transaction date",
+    "id": "Tanggal transaksi"
+  },
+  "Tanggal transaksi": {
+    "en": "Transaction date",
+    "id": "Tanggal transaksi"
+  },
+  "Loan overview": {
+    "en": "Loan overview",
+    "id": "Ringkasan pinjaman"
+  },
+  "Ringkasan pinjaman": {
+    "en": "Loan overview",
+    "id": "Ringkasan pinjaman"
+  },
+  "LOAN OVERVIEW": {
+    "en": "LOAN OVERVIEW",
+    "id": "RINGKASAN PINJAMAN"
+  },
+  "RINGKASAN PINJAMAN": {
+    "en": "LOAN OVERVIEW",
+    "id": "RINGKASAN PINJAMAN"
+  },
+  "BUDGET OVERVIEW": {
+    "en": "BUDGET OVERVIEW",
+    "id": "RINGKASAN ANGGARAN"
+  },
+  "RINGKASAN ANGGARAN": {
+    "en": "BUDGET OVERVIEW",
+    "id": "RINGKASAN ANGGARAN"
+  },
+  "NET WORTH": {
+    "en": "NET WORTH",
+    "id": "KEKAYAAN BERSIH"
+  },
+  "KEKAYAAN BERSIH": {
+    "en": "NET WORTH",
+    "id": "KEKAYAAN BERSIH"
+  },
+  "GOALS": {
+    "en": "GOALS",
+    "id": "TUJUAN"
+  },
+  "TUJUAN": {
+    "en": "GOALS",
+    "id": "TUJUAN"
+  },
+  "MONTHLY CASH FLOW": {
+    "en": "MONTHLY CASH FLOW",
+    "id": "ARUS KAS BULANAN"
+  },
+  "ARUS KAS BULANAN": {
+    "en": "MONTHLY CASH FLOW",
+    "id": "ARUS KAS BULANAN"
+  },
+  "TOTAL INCOME": {
+    "en": "TOTAL INCOME",
+    "id": "TOTAL PEMASUKAN"
+  },
+  "TOTAL PEMASUKAN": {
+    "en": "TOTAL INCOME",
+    "id": "TOTAL PEMASUKAN"
+  },
+  "TOTAL SPENDING": {
+    "en": "TOTAL SPENDING",
+    "id": "TOTAL PENGELUARAN"
+  },
+  "TOTAL PENGELUARAN": {
+    "en": "TOTAL SPENDING",
+    "id": "TOTAL PENGELUARAN"
+  },
+  "Income trend": {
+    "en": "Income trend",
+    "id": "Tren pemasukan"
+  },
+  "Tren pemasukan": {
+    "en": "Income trend",
+    "id": "Tren pemasukan"
+  },
+  "Spending trend": {
+    "en": "Spending trend",
+    "id": "Tren pengeluaran"
+  },
+  "Tren pengeluaran": {
+    "en": "Spending trend",
+    "id": "Tren pengeluaran"
+  },
+  "Income analysis": {
+    "en": "Income analysis",
+    "id": "Analisis pemasukan"
+  },
+  "Analisis pemasukan": {
+    "en": "Income analysis",
+    "id": "Analisis pemasukan"
+  },
+  "Expense analysis": {
+    "en": "Expense analysis",
+    "id": "Analisis pengeluaran"
+  },
+  "Analisis pengeluaran": {
+    "en": "Expense analysis",
+    "id": "Analisis pengeluaran"
+  },
+  "INCOME ANALYSIS": {
+    "en": "INCOME ANALYSIS",
+    "id": "ANALISIS PEMASUKAN"
+  },
+  "ANALISIS PEMASUKAN": {
+    "en": "INCOME ANALYSIS",
+    "id": "ANALISIS PEMASUKAN"
+  },
+  "EXPENSE ANALYSIS": {
+    "en": "EXPENSE ANALYSIS",
+    "id": "ANALISIS PENGELUARAN"
+  },
+  "ANALISIS PENGELUARAN": {
+    "en": "EXPENSE ANALYSIS",
+    "id": "ANALISIS PENGELUARAN"
+  },
+  "You": {
+    "en": "You",
+    "id": "Kamu"
+  },
+  "Kamu": {
+    "en": "You",
+    "id": "Kamu"
+  },
+  "The whole picture": {
+    "en": "The whole picture",
+    "id": "Gambaran menyeluruh"
+  },
+  "Gambaran menyeluruh": {
+    "en": "The whole picture",
+    "id": "Gambaran menyeluruh"
+  },
+  "Track your money, day by day.": {
+    "en": "Track your money, day by day.",
+    "id": "Pantau keuangan sehari-hari."
+  },
+  "Pantau keuangan sehari-hari.": {
+    "en": "Track your money, day by day.",
+    "id": "Pantau keuangan sehari-hari."
+  },
+  "Make sense of your money.": {
+    "en": "Make sense of your money.",
+    "id": "Pahami keuanganmu."
+  },
+  "Pahami keuanganmu.": {
+    "en": "Make sense of your money.",
+    "id": "Pahami keuanganmu."
+  },
+  "Give every category room.": {
+    "en": "Give every category room.",
+    "id": "Atur ruang tiap kategori."
+  },
+  "Atur ruang tiap kategori.": {
+    "en": "Give every category room.",
+    "id": "Atur ruang tiap kategori."
+  },
+  "Small steps. Meaningful progress.": {
+    "en": "Small steps. Meaningful progress.",
+    "id": "Langkah kecil, progres berarti."
+  },
+  "Langkah kecil, progres berarti.": {
+    "en": "Small steps. Meaningful progress.",
+    "id": "Langkah kecil, progres berarti."
+  },
+  "Services, subscriptions & upcoming payments": {
+    "en": "Services, subscriptions & upcoming payments",
+    "id": "Layanan, langganan & pembayaran"
+  },
+  "Layanan, langganan & pembayaran": {
+    "en": "Services, subscriptions & upcoming payments",
+    "id": "Layanan, langganan & pembayaran"
+  },
+  "Your repayments, clearly planned": {
+    "en": "Your repayments, clearly planned",
+    "id": "Pembayaran yang terencana"
+  },
+  "Pembayaran yang terencana": {
+    "en": "Your repayments, clearly planned",
+    "id": "Pembayaran yang terencana"
+  },
+  "Your money toolkit.": {
+    "en": "Your money toolkit.",
+    "id": "Perangkat keuanganmu."
+  },
+  "Perangkat keuanganmu.": {
+    "en": "Your money toolkit.",
+    "id": "Perangkat keuanganmu."
+  },
+  "All your accounts in one place": {
+    "en": "All your accounts in one place",
+    "id": "Semua akun di satu tempat"
+  },
+  "Semua akun di satu tempat": {
+    "en": "All your accounts in one place",
+    "id": "Semua akun di satu tempat"
+  },
+  "Plan, track, stay on target": {
+    "en": "Plan, track, stay on target",
+    "id": "Rencanakan dan pantau anggaran"
+  },
+  "Rencanakan dan pantau anggaran": {
+    "en": "Plan, track, stay on target",
+    "id": "Rencanakan dan pantau anggaran"
+  },
+  "Never miss a payment": {
+    "en": "Never miss a payment",
+    "id": "Pantau jatuh tempo"
+  },
+  "Pantau jatuh tempo": {
+    "en": "Never miss a payment",
+    "id": "Pantau jatuh tempo"
+  },
+  "Turn plans into progress": {
+    "en": "Turn plans into progress",
+    "id": "Wujudkan tujuanmu"
+  },
+  "Wujudkan tujuanmu": {
+    "en": "Turn plans into progress",
+    "id": "Wujudkan tujuanmu"
+  },
+  "Track and pay down debt": {
+    "en": "Track and pay down debt",
+    "id": "Pantau dan lunasi utang"
+  },
+  "Pantau dan lunasi utang": {
+    "en": "Track and pay down debt",
+    "id": "Pantau dan lunasi utang"
+  },
+  "Put your transaction into words": {
+    "en": "Put your transaction into words",
+    "id": "Ceritakan transaksimu"
+  },
+  "Customize your experience": {
+    "en": "Customize your experience",
+    "id": "Atur sesuai kebutuhanmu"
+  },
+  "Pending rewards": {
+    "en": "Pending rewards",
+    "id": "Imbalan tertunda"
+  },
+  "Imbalan tertunda": {
+    "en": "Pending rewards",
+    "id": "Imbalan tertunda"
+  },
+  "Activity and upcoming bills": {
+    "en": "Activity and upcoming bills",
+    "id": "Aktivitas dan tagihan mendatang"
+  },
+  "Aktivitas dan tagihan mendatang": {
+    "en": "Activity and upcoming bills",
+    "id": "Aktivitas dan tagihan mendatang"
+  },
+  "Review a receipt or statement": {
+    "en": "Review a receipt or statement",
+    "id": "Tinjau struk atau rekening koran"
+  },
+  "Tinjau struk atau rekening koran": {
+    "en": "Review a receipt or statement",
+    "id": "Tinjau struk atau rekening koran"
+  },
+  "Teach arq. your categories": {
+    "en": "Teach arq. your categories",
+    "id": "Atur kategorimu"
+  },
+  "Atur kategorimu": {
+    "en": "Teach arq. your categories",
+    "id": "Atur kategorimu"
+  },
+  "Mask balances on Home, Transactions and Accounts": {
+    "en": "Mask balances on Home, Transactions and Accounts",
+    "id": "Samarkan nominal di seluruh tampilan"
+  },
+  "Samarkan nominal di ringkasan": {
+    "en": "Mask balances on Home, Transactions and Accounts",
+    "id": "Samarkan nominal di ringkasan"
+  },
+  "Allocate only cleared money you have": {
+    "en": "Allocate only cleared money you have",
+    "id": "Alokasikan dana yang sudah tersedia"
+  },
+  "Alokasikan dana yang sudah tersedia": {
+    "en": "Allocate only cleared money you have",
+    "id": "Alokasikan dana yang sudah tersedia"
+  },
+  "Biometric or device PIN; locks after 1 minute away": {
+    "en": "Biometric or device PIN; locks after 1 minute away",
+    "id": "Biometrik atau PIN perangkat; terkunci setelah 1 menit ditinggalkan"
+  },
+  "Biometrik atau PIN perangkat; terkunci setelah 1 menit ditinggalkan": {
+    "en": "Biometric or device PIN; locks after 1 minute away",
+    "id": "Biometrik atau PIN perangkat; terkunci setelah 1 menit ditinggalkan"
+  },
+  "Controls dashboard totals": {
+    "en": "Controls dashboard totals",
+    "id": "Atur total ringkasan"
+  },
+  "Atur total ringkasan": {
+    "en": "Controls dashboard totals",
+    "id": "Atur total ringkasan"
+  },
+  "Daily-balance interest and monthly account charges": {
+    "en": "Daily-balance interest and monthly account charges",
+    "id": "Bunga saldo harian dan biaya bulanan"
+  },
+  "Bunga saldo harian dan biaya bulanan": {
+    "en": "Daily-balance interest and monthly account charges",
+    "id": "Bunga saldo harian dan biaya bulanan"
+  },
+  "Set the term, interest and payment account here": {
+    "en": "Set the term, interest and payment account here",
+    "id": "Atur tenor, bunga, dan akun pembayaran"
+  },
+  "Atur tenor, bunga, dan akun pembayaran": {
+    "en": "Set the term, interest and payment account here",
+    "id": "Atur tenor, bunga, dan akun pembayaran"
+  },
+  "Bill alerts one day before and on the due date; six-hour check-ins between 06:00 and 22:00": {
+    "en": "Bill alerts one day before and on the due date; six-hour check-ins between 06:00 and 22:00",
+    "id": "Pengingat sehari sebelum dan saat jatuh tempo; pengingat transaksi berkala pada 06.00–22.00"
+  },
+  "Pengingat sehari sebelum dan saat jatuh tempo; pengingat transaksi berkala pada 06.00–22.00": {
+    "en": "Bill alerts one day before and on the due date; six-hour check-ins between 06:00 and 22:00",
+    "id": "Pengingat sehari sebelum dan saat jatuh tempo; pengingat transaksi berkala pada 06.00–22.00"
+  },
+  "Exact duplicates remain blocked": {
+    "en": "Exact duplicates remain blocked",
+    "id": "Nama yang sama tetap tidak diizinkan"
+  },
+  "Nama yang sama tetap tidak diizinkan": {
+    "en": "Exact duplicates remain blocked",
+    "id": "Nama yang sama tetap tidak diizinkan"
+  },
+  "Recorded activity & scheduled bills": {
+    "en": "Recorded activity & scheduled bills",
+    "id": "Transaksi tercatat & tagihan terjadwal"
+  },
+  "Transaksi tercatat & tagihan terjadwal": {
+    "en": "Recorded activity & scheduled bills",
+    "id": "Transaksi tercatat & tagihan terjadwal"
+  },
+  "Your money, together.": {
+    "en": "Your money, together.",
+    "id": "Semua uangmu, teratur."
+  },
+  "Keuanganmu, bersama.": {
+    "en": "Your money, together.",
+    "id": "Keuanganmu, bersama."
+  },
+  "Give every goal room.": {
+    "en": "Give every goal room.",
+    "id": "Wujudkan setiap tujuan."
+  },
+  "Beri ruang untuk setiap tujuan.": {
+    "en": "Give every goal room.",
+    "id": "Beri ruang untuk setiap tujuan."
+  },
+  "Private from the start.": {
+    "en": "Private from the start.",
+    "id": "Privat sejak awal."
+  },
+  "Privat sejak awal.": {
+    "en": "Private from the start.",
+    "id": "Privat sejak awal."
+  },
+  "Start with a bank, wallet, savings or credit account. Add more whenever you need.": {
+    "en": "Start with a bank, wallet, savings or credit account. Add more whenever you need.",
+    "id": "Mulai dari akun bank, dompet digital, tabungan, atau kredit. Tambah akun kapan saja."
+  },
+  "Mulai dari akun bank, dompet digital, tabungan, atau kredit. Tambah akun kapan saja.": {
+    "en": "Start with a bank, wallet, savings or credit account. Add more whenever you need.",
+    "id": "Mulai dari akun bank, dompet digital, tabungan, atau kredit. Tambah akun kapan saja."
+  },
+  "Track purchases, plan monthly budgets, and grow your savings goals at your own pace.": {
+    "en": "Track purchases, plan monthly budgets, and grow your savings goals at your own pace.",
+    "id": "Catat belanja, atur anggaran, dan capai tujuan tabunganmu."
+  },
+  "Catat belanja, atur anggaran, dan capai tujuan tabunganmu.": {
+    "en": "Track purchases, plan monthly budgets, and grow your savings goals at your own pace.",
+    "id": "Catat belanja, atur anggaran, dan capai tujuan tabunganmu."
+  },
+  "Your ledger stays encrypted on this device. Enable biometrics and set reminders in Settings.": {
+    "en": "Your ledger stays encrypted on this device. Enable biometrics and set reminders in Settings.",
+    "id": "Catatan tetap terenkripsi di perangkat. Aktifkan biometrik dan pengingat di Pengaturan."
+  },
+  "Catatan tetap terenkripsi di perangkat. Aktifkan biometrik dan pengingat di Pengaturan.": {
+    "en": "Your ledger stays encrypted on this device. Enable biometrics and set reminders in Settings.",
+    "id": "Catatan tetap terenkripsi di perangkat. Aktifkan biometrik dan pengingat di Pengaturan."
+  },
+  "Track": {
+    "en": "Track",
+    "id": "Catat"
+  },
+  "Catat": {
+    "en": "Track",
+    "id": "Catat"
+  },
+  "Plan": {
+    "en": "Plan",
+    "id": "Rencanakan"
+  },
+  "Rencanakan": {
+    "en": "Plan",
+    "id": "Rencanakan"
+  },
+  "Grow": {
+    "en": "Grow",
+    "id": "Bertumbuh"
+  },
+  "Bertumbuh": {
+    "en": "Grow",
+    "id": "Bertumbuh"
+  },
+  "(none)": {
+    "en": "(none)",
+    "id": "(tidak ada)"
+  },
+  "(tidak ada)": {
+    "en": "(none)",
+    "id": "(tidak ada)"
+  },
+  "Overdue": {
+    "en": "Overdue",
+    "id": "Lewat jatuh tempo"
+  },
+  "Lewat jatuh tempo": {
+    "en": "Overdue",
+    "id": "Lewat jatuh tempo"
+  },
+  "Capture & cashback": {
+    "en": "Capture & cashback",
+    "id": "Pencatatan & cashback"
+  },
+  "Pencatatan & cashback": {
+    "en": "Capture & cashback",
+    "id": "Pencatatan & cashback"
+  },
+  "Reviewed edits": {
+    "en": "Reviewed edits",
+    "id": "Perubahan ditinjau"
+  },
+  "Perubahan ditinjau": {
+    "en": "Reviewed edits",
+    "id": "Perubahan ditinjau"
+  },
+  "Insights & search": {
+    "en": "Insights & search",
+    "id": "Wawasan & pencarian"
+  },
+  "Wawasan & pencarian": {
+    "en": "Insights & search",
+    "id": "Wawasan & pencarian"
+  },
+  "Document imports": {
+    "en": "Document imports",
+    "id": "Impor dokumen"
+  },
+  "Impor dokumen": {
+    "en": "Document imports",
+    "id": "Impor dokumen"
+  },
+  "Clear search": {
+    "en": "Clear search",
+    "id": "Hapus pencarian"
+  },
+  "Hapus pencarian": {
+    "en": "Clear search",
+    "id": "Hapus pencarian"
+  },
+  "No accounts yet": {
+    "en": "No accounts yet",
+    "id": "Belum ada akun"
+  },
+  "Belum ada akun": {
+    "en": "No accounts yet",
+    "id": "Belum ada akun"
+  },
+  "Choose a savings account": {
+    "en": "Choose a savings account",
+    "id": "Pilih akun tabungan"
+  },
+  "Pilih akun tabungan": {
+    "en": "Choose a savings account",
+    "id": "Pilih akun tabungan"
+  },
+  "Enter a name": {
+    "en": "Enter a name",
+    "id": "Masukkan nama"
+  },
+  "Masukkan nama": {
+    "en": "Enter a name",
+    "id": "Masukkan nama"
+  },
+  "Choose an account": {
+    "en": "Choose an account",
+    "id": "Pilih akun"
+  },
+  "Pilih akun": {
+    "en": "Choose an account",
+    "id": "Pilih akun"
+  },
+  "Amount must be greater than zero": {
+    "en": "Amount must be greater than zero",
+    "id": "Nominal harus lebih dari nol"
+  },
+  "Nominal harus lebih dari nol": {
+    "en": "Amount must be greater than zero",
+    "id": "Nominal harus lebih dari nol"
+  },
+  "Choose a different destination account": {
+    "en": "Choose a different destination account",
+    "id": "Pilih akun tujuan berbeda"
+  },
+  "Pilih akun tujuan berbeda": {
+    "en": "Choose a different destination account",
+    "id": "Pilih akun tujuan berbeda"
+  },
+  "Use Bills for future payments": {
+    "en": "Use Bills for future payments",
+    "id": "Gunakan Tagihan untuk pembayaran mendatang"
+  },
+  "Gunakan Tagihan untuk pembayaran mendatang": {
+    "en": "Use Bills for future payments",
+    "id": "Gunakan Tagihan untuk pembayaran mendatang"
+  },
+  "Choose existing split categories": {
+    "en": "Choose existing split categories",
+    "id": "Pilih kategori pembagian yang tersedia"
+  },
+  "Pilih kategori pembagian yang tersedia": {
+    "en": "Choose existing split categories",
+    "id": "Pilih kategori pembagian yang tersedia"
+  },
+  "Choose an existing category": {
+    "en": "Choose an existing category",
+    "id": "Pilih kategori yang tersedia"
+  },
+  "Pilih kategori yang tersedia": {
+    "en": "Choose an existing category",
+    "id": "Pilih kategori yang tersedia"
+  },
+  "Possible duplicate. Review the ledger or enable Allow a possible duplicate in details.": {
+    "en": "Possible duplicate. Review the ledger or enable Allow a possible duplicate in details.",
+    "id": "Kemungkinan duplikat. Periksa catatan atau izinkan duplikat di detail."
+  },
+  "Kemungkinan duplikat. Periksa catatan atau izinkan duplikat di detail.": {
+    "en": "Possible duplicate. Review the ledger or enable Allow a possible duplicate in details.",
+    "id": "Kemungkinan duplikat. Periksa catatan atau izinkan duplikat di detail."
+  },
+  "This imported reference already exists": {
+    "en": "This imported reference already exists",
+    "id": "Referensi impor ini sudah ada"
+  },
+  "Referensi impor ini sudah ada": {
+    "en": "This imported reference already exists",
+    "id": "Referensi impor ini sudah ada"
+  },
+  "Splits must equal the transaction total": {
+    "en": "Splits must equal the transaction total",
+    "id": "Jumlah pembagian harus sama dengan total"
+  },
+  "Jumlah pembagian harus sama dengan total": {
+    "en": "Splits must equal the transaction total",
+    "id": "Jumlah pembagian harus sama dengan total"
+  },
+  "Only expenses support category splits": {
+    "en": "Only expenses support category splits",
+    "id": "Pembagian kategori hanya untuk pengeluaran"
+  },
+  "Pembagian kategori hanya untuk pengeluaran": {
+    "en": "Only expenses support category splits",
+    "id": "Pembagian kategori hanya untuk pengeluaran"
+  },
+  "Choose a savings destination and a non-credit source": {
+    "en": "Choose a savings destination and a non-credit source",
+    "id": "Pilih tabungan tujuan dan sumber nonkredit"
+  },
+  "Pilih tabungan tujuan dan sumber nonkredit": {
+    "en": "Choose a savings destination and a non-credit source",
+    "id": "Pilih tabungan tujuan dan sumber nonkredit"
+  },
+  "Withdraw from a savings account": {
+    "en": "Withdraw from a savings account",
+    "id": "Pilih akun tabungan sebagai sumber"
+  },
+  "Pilih akun tabungan sebagai sumber": {
+    "en": "Withdraw from a savings account",
+    "id": "Pilih akun tabungan sebagai sumber"
+  },
+  "Choose a loan destination and a non-credit source": {
+    "en": "Choose a loan destination and a non-credit source",
+    "id": "Pilih kredit tujuan dan sumber nonkredit"
+  },
+  "Pilih kredit tujuan dan sumber nonkredit": {
+    "en": "Choose a loan destination and a non-credit source",
+    "id": "Pilih kredit tujuan dan sumber nonkredit"
+  },
+  "Offline financial assistant · IDR": {
+    "en": "Offline financial assistant · IDR",
+    "id": "Asisten keuangan lokal · IDR"
+  },
+  "Asisten keuangan lokal · IDR": {
+    "en": "Offline financial assistant · IDR",
+    "id": "Asisten keuangan lokal · IDR"
+  },
+  "Cloud sync and automatic calendar synchronization are not available.": {
+    "en": "Cloud sync and automatic calendar synchronization are not available.",
+    "id": "Sinkronisasi cloud dan kalender otomatis belum tersedia."
+  },
+  "Sinkronisasi cloud dan kalender otomatis belum tersedia.": {
+    "en": "Cloud sync and automatic calendar synchronization are not available.",
+    "id": "Sinkronisasi cloud dan kalender otomatis belum tersedia."
+  },
+  "New bill": {
+    "en": "New bill",
+    "id": "Tagihan baru"
+  },
+  "Tagihan baru": {
+    "en": "New bill",
+    "id": "Tagihan baru"
+  },
+  "Data stays on this device": {
+    "en": "Data stays on this device",
+    "id": "Data tetap di perangkat ini"
+  },
+  "Data tetap di perangkat ini": {
+    "en": "Data stays on this device",
+    "id": "Data tetap di perangkat ini"
+  },
+  "No data yet": {
+    "en": "No data yet",
+    "id": "Belum ada data"
+  },
+  "Belum ada data": {
+    "en": "No data yet",
+    "id": "Belum ada data"
+  },
+  "Draft ready": {
+    "en": "Draft ready",
+    "id": "Draf siap"
+  },
+  "Draf siap": {
+    "en": "Draft ready",
+    "id": "Draf siap"
+  },
+  "Model not installed": {
+    "en": "Model not installed",
+    "id": "Model belum dipasang"
+  },
+  "Model belum dipasang": {
+    "en": "Model not installed",
+    "id": "Model belum dipasang"
+  },
+  "Downloading model…": {
+    "en": "Downloading model…",
+    "id": "Mengunduh model…"
+  },
+  "Mengunduh model…": {
+    "en": "Downloading model…",
+    "id": "Mengunduh model…"
+  },
+  "Verifying model…": {
+    "en": "Verifying model…",
+    "id": "Memverifikasi model…"
+  },
+  "Memverifikasi model…": {
+    "en": "Verifying model…",
+    "id": "Memverifikasi model…"
+  },
+  "Model verification failed · retry": {
+    "en": "Model verification failed · retry",
+    "id": "Verifikasi model gagal · coba lagi"
+  },
+  "Verifikasi model gagal · coba lagi": {
+    "en": "Model verification failed · retry",
+    "id": "Verifikasi model gagal · coba lagi"
+  },
+  "Using CPU fallback…": {
+    "en": "Using CPU fallback…",
+    "id": "Menggunakan CPU…"
+  },
+  "Menggunakan CPU…": {
+    "en": "Using CPU fallback…",
+    "id": "Menggunakan CPU…"
+  },
+  "Importing model…": {
+    "en": "Importing model…",
+    "id": "Mengimpor model…"
+  },
+  "Mengimpor model…": {
+    "en": "Importing model…",
+    "id": "Mengimpor model…"
+  },
+  "Export saved": {
+    "en": "Export saved",
+    "id": "Ekspor tersimpan"
+  },
+  "Ekspor tersimpan": {
+    "en": "Export saved",
+    "id": "Ekspor tersimpan"
+  },
+  "Could not save export": {
+    "en": "Could not save export",
+    "id": "Ekspor gagal disimpan"
+  },
+  "Ekspor gagal disimpan": {
+    "en": "Could not save export",
+    "id": "Ekspor gagal disimpan"
+  },
+  "Backup restored": {
+    "en": "Backup restored",
+    "id": "Cadangan dipulihkan"
+  },
+  "Cadangan dipulihkan": {
+    "en": "Backup restored",
+    "id": "Cadangan dipulihkan"
+  },
+  "Capture": {
+    "en": "Capture",
+    "id": "Pencatatan"
+  },
+  "Pencatatan": {
+    "en": "Capture",
+    "id": "Pencatatan"
+  },
+  "Paid history stays unchanged": {
+    "en": "Paid history stays unchanged",
+    "id": "Riwayat lunas tetap utuh"
+  },
+  "Riwayat lunas tetap utuh": {
+    "en": "Paid history stays unchanged",
+    "id": "Riwayat lunas tetap utuh"
+  },
+  "Chat dan draft disimpan terenkripsi di HP. Ekspor JSONL berisi konteks chat untuk evaluasi dan latihan berikutnya.": {
+    "en": "Chat and drafts are encrypted on your phone. JSONL exports contain conversation context for evaluation.",
+    "id": "Chat dan draf terenkripsi di perangkat. Ekspor JSONL memuat konteks percakapan untuk evaluasi."
+  },
+  "Maksimal 1.000 jawaban / 16 MB; log paling lama dibersihkan otomatis. Foto, audio mentah dan isi Thinking tidak disimpan.": {
+    "en": "Up to 1,000 answers / 16 MB. Old logs are removed automatically; raw photos, audio and reasoning are not retained.",
+    "id": "Maksimal 1.000 jawaban / 16 MB. Log lama dibersihkan otomatis; foto, audio mentah, dan penalaran tidak disimpan."
+  },
+  "Try “Spent 65k on lunch using BCA” or “Moved 500k from BCA to GoPay”.": {
+    "en": "Try “Spent 65k on lunch using BCA” or “Moved 500k from BCA to GoPay”.",
+    "id": "Coba “makan 65rb pakai BCA” atau “transfer 500rb dari BCA ke GoPay”."
+  },
+  "This version uses a local rule-based parser, not a cloud language model. Review the amount, account, date and category before saving. Nothing is uploaded.": {
+    "en": "Review amounts, accounts, dates and categories before saving. Nothing is uploaded.",
+    "id": "Periksa nominal, akun, tanggal, dan kategori sebelum disimpan. Tidak ada data yang diunggah."
+  },
+  "Example: contains ‘spotify’ → Subscriptions. ‘Monthly Spotify payment’ will then suggest Subscriptions.": {
+    "en": "Example: contains ‘spotify’ suggests Entertainment.",
+    "id": "Contoh: deskripsi ‘spotify’ menyarankan Hiburan."
+  },
+  "Cloud AI, PDF/bank-format import, automatic calendar synchronization, custom recurrence and advanced category editing are not included in this build.": {
+    "en": "Cloud sync and automatic calendar synchronization are not available.",
+    "id": "Sinkronisasi cloud dan kalender otomatis belum tersedia."
+  },
+  "Dates must use YYYY-MM-DD. IDR amounts support 15.000 or 15,000. Transfers require destination review and are rejected from this simple importer.": {
+    "en": "Use YYYY-MM-DD dates and review transfer destinations separately.",
+    "id": "Gunakan tanggal YYYY-MM-DD dan periksa tujuan transfer secara terpisah."
+  },
+  "Calendar": {
+    "en": "Calendar",
+    "id": "Kalender"
+  },
+  "Kalender": {
+    "en": "Calendar",
+    "id": "Kalender"
+  },
+  "Goals": {
+    "en": "Goals",
+    "id": "Tujuan"
+  },
+  "Assistant": {
+    "en": "Assistant",
+    "id": "Asisten"
+  },
+  "Asisten": {
+    "en": "Assistant",
+    "id": "Asisten"
+  },
+  "Quality": {
+    "en": "Quality",
+    "id": "Kualitas"
+  },
+  "Kualitas": {
+    "en": "Quality",
+    "id": "Kualitas"
+  },
+  "Medium": {
+    "en": "Medium",
+    "id": "Seimbang"
+  },
+  "Menengah": {
+    "en": "Medium",
+    "id": "Menengah"
+  },
+  "Export": {
+    "en": "Export",
+    "id": "Ekspor"
+  },
+  "Ekspor": {
+    "en": "Export",
+    "id": "Ekspor"
+  },
+  "Close": {
+    "en": "Close",
+    "id": "Tutup"
+  },
+  "Tutup": {
+    "en": "Close",
+    "id": "Tutup"
+  },
+  "Back from search": {
+    "en": "Back from search",
+    "id": "Kembali dari pencarian"
+  },
+  "Kembali dari pencarian": {
+    "en": "Back from search",
+    "id": "Kembali dari pencarian"
+  },
+  "Your private ledger": {
+    "en": "Your private ledger",
+    "id": "Catatan privatmu"
+  },
+  "Catatan privatmu": {
+    "en": "Your private ledger",
+    "id": "Catatan privatmu"
+  },
+  "Ringan": {
+    "en": "Light",
+    "id": "Ringan"
+  },
+  "Envelope budgeting is active. Transaction history is kept when you switch.": {
+    "en": "Envelope budgeting is active. Transaction history is kept when you switch.",
+    "id": "Mode amplop aktif. Riwayat transaksi tetap tersimpan saat berganti."
+  },
+  "Mode amplop aktif. Riwayat transaksi tetap tersimpan saat berganti.": {
+    "en": "Envelope budgeting is active. Transaction history is kept when you switch.",
+    "id": "Mode amplop aktif. Riwayat transaksi tetap tersimpan saat berganti."
+  },
+  "Simple category limits is active. Transaction history is kept when you switch.": {
+    "en": "Simple category limits is active. Transaction history is kept when you switch.",
+    "id": "Batas kategori aktif. Riwayat transaksi tetap tersimpan saat berganti."
+  },
+  "Batas kategori aktif. Riwayat transaksi tetap tersimpan saat berganti.": {
+    "en": "Simple category limits is active. Transaction history is kept when you switch.",
+    "id": "Batas kategori aktif. Riwayat transaksi tetap tersimpan saat berganti."
+  },
+  "Set up a screen lock in Android Settings first.": {
+    "en": "Set up a screen lock in Android Settings first.",
+    "id": "Aktifkan kunci layar di pengaturan Android dahulu."
+  },
+  "Aktifkan kunci layar di pengaturan Android dahulu.": {
+    "en": "Set up a screen lock in Android Settings first.",
+    "id": "Aktifkan kunci layar di pengaturan Android dahulu."
+  },
+  "No export data": {
+    "en": "No export data",
+    "id": "Tidak ada data ekspor"
+  },
+  "Tidak ada data ekspor": {
+    "en": "No export data",
+    "id": "Tidak ada data ekspor"
+  },
+  "Cannot write this file": {
+    "en": "Cannot write this file",
+    "id": "Berkas ini tidak dapat ditulis"
+  },
+  "Berkas ini tidak dapat ditulis": {
+    "en": "Cannot write this file",
+    "id": "Berkas ini tidak dapat ditulis"
+  },
+  "Cannot open file": {
+    "en": "Cannot open file",
+    "id": "Berkas tidak dapat dibuka"
+  },
+  "Berkas tidak dapat dibuka": {
+    "en": "Cannot open file",
+    "id": "Berkas tidak dapat dibuka"
+  },
+  "Could not read backup": {
+    "en": "Could not read backup",
+    "id": "Cadangan gagal dibaca"
+  },
+  "Cadangan gagal dibaca": {
+    "en": "Could not read backup",
+    "id": "Cadangan gagal dibaca"
+  },
+  "Backup verified. Review before replacing your ledger.": {
+    "en": "Backup verified. Review before replacing your ledger.",
+    "id": "Cadangan terverifikasi. Tinjau sebelum mengganti catatan."
+  },
+  "Cadangan terverifikasi. Tinjau sebelum mengganti catatan.": {
+    "en": "Backup verified. Review before replacing your ledger.",
+    "id": "Cadangan terverifikasi. Tinjau sebelum mengganti catatan."
+  },
+  "Notifications are disabled in Android settings.": {
+    "en": "Notifications are disabled in Android settings.",
+    "id": "Notifikasi dinonaktifkan di pengaturan Android."
+  },
+  "Notifikasi dinonaktifkan di pengaturan Android.": {
+    "en": "Notifications are disabled in Android settings.",
+    "id": "Notifikasi dinonaktifkan di pengaturan Android."
+  },
+  "Bill updated": {
+    "en": "Bill updated",
+    "id": "Tagihan diperbarui"
+  },
+  "Tagihan diperbarui": {
+    "en": "Bill updated",
+    "id": "Tagihan diperbarui"
+  },
+  "Record saved": {
+    "en": "Record saved",
+    "id": "Catatan tersimpan"
+  },
+  "Catatan tersimpan": {
+    "en": "Record saved",
+    "id": "Catatan tersimpan"
+  },
+  "Transaction added": {
+    "en": "Transaction added",
+    "id": "Transaksi ditambahkan"
+  },
+  "Transaksi ditambahkan": {
+    "en": "Transaction added",
+    "id": "Transaksi ditambahkan"
+  },
+  "No calendar app found. Export an ICS file from Settings.": {
+    "en": "No calendar app found. Export an ICS file from Settings.",
+    "id": "Aplikasi kalender tidak ditemukan. Ekspor berkas ICS melalui Pengaturan."
+  },
+  "Aplikasi kalender tidak ditemukan. Ekspor berkas ICS melalui Pengaturan.": {
+    "en": "No calendar app found. Export an ICS file from Settings.",
+    "id": "Aplikasi kalender tidak ditemukan. Ekspor berkas ICS melalui Pengaturan."
+  },
+  "AI • offline": {
+    "en": "AI • offline",
+    "id": "AI • lokal"
+  },
+  "AI • lokal": {
+    "en": "AI • offline",
+    "id": "AI • lokal"
+  },
+  "Balanced Growth": {
+    "en": "Balanced Growth",
+    "id": "Tumbuh Seimbang"
+  },
+  "Tumbuh Seimbang": {
+    "en": "Balanced Growth",
+    "id": "Tumbuh Seimbang"
+  },
+  "Bunga bulanan tetap": {
+    "en": "Monthly flat",
+    "id": "Bunga bulanan tetap"
+  },
+  "Bunga menurun": {
+    "en": "Monthly reducing",
+    "id": "Bunga menurun"
+  },
+  "Posted": {
+    "en": "Posted",
+    "id": "Tercatat"
+  },
+  "Tercatat": {
+    "en": "Posted",
+    "id": "Tercatat"
+  },
+  "Assigned": {
+    "en": "Assigned",
+    "id": "Dialokasikan"
+  },
+  "Dialokasikan": {
+    "en": "Assigned",
+    "id": "Dialokasikan"
+  },
+  "Available": {
+    "en": "Available",
+    "id": "Tersedia"
+  },
+  "Tersedia": {
+    "en": "Available",
+    "id": "Tersedia"
+  },
+  "Carried": {
+    "en": "Carried",
+    "id": "Terbawa"
+  },
+  "Terbawa": {
+    "en": "Carried",
+    "id": "Terbawa"
+  },
+  "Total": {
+    "en": "Total",
+    "id": "Total"
+  },
+  "Percentage": {
+    "en": "Percentage",
+    "id": "Persentase"
+  },
+  "Persentase": {
+    "en": "Percentage",
+    "id": "Persentase"
+  },
+  "Utilities": {
+    "en": "Utilities",
+    "id": "Utilitas"
+  },
+  "Utilitas": {
+    "en": "Utilities",
+    "id": "Utilitas"
+  },
+  "Pertahankan cicilan": {
+    "en": "Keep plan",
+    "id": "Pertahankan cicilan"
+  },
+  "Tentang versi ini": {
+    "en": "About this build",
+    "id": "Tentang versi ini"
+  },
+  "Show amounts": {
+    "en": "Show amounts",
+    "id": "Tampilkan nominal"
+  },
+  "Tampilkan nominal": {
+    "en": "Show amounts",
+    "id": "Tampilkan nominal"
+  },
+  "Hide amounts": {
+    "en": "Hide amounts",
+    "id": "Sembunyikan nominal"
+  },
+  "Nice job!": {
+    "en": "Nice job!",
+    "id": "Anggaranmu terkendali"
+  },
+  "Anggaranmu terkendali": {
+    "en": "Nice job!",
+    "id": "Anggaranmu terkendali"
+  },
+  "Slow down!": {
+    "en": "Slow down!",
+    "id": "Pengeluaran mendekati batas"
+  },
+  "Pengeluaran mendekati batas": {
+    "en": "Slow down!",
+    "id": "Pengeluaran mendekati batas"
+  },
+  "You Have to Stop": {
+    "en": "You Have to Stop",
+    "id": "Batas anggaran tercapai"
+  },
+  "Batas anggaran tercapai": {
+    "en": "You Have to Stop",
+    "id": "Batas anggaran tercapai"
+  },
+  "Set your first budget": {
+    "en": "Set your first budget",
+    "id": "Buat anggaran pertamamu"
+  },
+  "Buat anggaran pertamamu": {
+    "en": "Set your first budget",
+    "id": "Buat anggaran pertamamu"
+  },
+  "Demo data can only load into an empty ledger": {
+    "en": "Demo data can only load into an empty ledger",
+    "id": "Data contoh hanya dapat dimuat saat catatan masih kosong"
+  },
+  "Data contoh hanya dapat dimuat saat catatan masih kosong": {
+    "en": "Demo data can only load into an empty ledger",
+    "id": "Data contoh hanya dapat dimuat saat catatan masih kosong"
+  },
+  "Samarkan saldo": {
+    "en": "Hide overview balances",
+    "id": "Samarkan saldo"
+  },
+  "Samarkan nominal di seluruh tampilan": {
+    "en": "Mask balances on Home, Transactions and Accounts",
+    "id": "Samarkan nominal di seluruh tampilan"
+  },
+  "pending": {
+    "en": "pending",
+    "id": "menunggu"
+  },
+  "menunggu": {
+    "en": "pending",
+    "id": "menunggu"
+  },
+  "Semua uangmu, teratur.": {
+    "en": "Your money, together.",
+    "id": "Semua uangmu, teratur."
+  },
+  "Wujudkan setiap tujuan.": {
+    "en": "Give every goal room.",
+    "id": "Wujudkan setiap tujuan."
+  }
+}

@@ -1,0 +1,33 @@
+package com.ledgerai.personal
+
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.google.ai.edge.litertlm.ToolCall
+
+/** Interpret model-generated plans, never user/file text. Execution still uses the skill allowlist. */
+object AgentPlanCodec {
+    fun objectFrom(text:String):JsonObject?=runCatching {
+        val start=text.indexOf('{');require(start>=0)
+        var depth=0;var quoted=false;var escaped=false
+        for(i in start until text.length){val c=text[i];if(quoted){if(escaped)escaped=false else if(c=='\\')escaped=true else if(c=='"')quoted=false}else when(c){'"'->quoted=true;'{'->depth++;'}'->{depth--;if(depth==0)return@runCatching JsonParser.parseString(text.substring(start,i+1)).asJsonObject}}}
+        null
+    }.getOrNull()
+    fun call(text:String):ToolCall? {
+        val j=objectFrom(text)?:return null
+        val nested=j.get("function")?.takeIf {it.isJsonObject}?.asJsonObject
+        val body=nested?:j
+        fun str(vararg keys:String)=keys.firstNotNullOfOrNull {key->body.get(key)?.takeIf {it.isJsonPrimitive}?.asString}.orEmpty()
+        val name=str("name","tool_name","tool","function_name","function")
+        if(name=="answer")return body.get("reply")?.takeIf {it.isJsonPrimitive}?.asString?.let {call(it)}
+        val rawArgs=listOf("arguments","parameters","args").firstNotNullOfOrNull {body.get(it)}
+        val arguments=when {rawArgs?.isJsonObject==true->rawArgs.asJsonObject;rawArgs?.isJsonPrimitive==true->objectFrom(rawArgs.asString);else->body}?:return null
+        val args=arguments.entrySet().associate {(key,value)->key to if(value.isJsonNull)null else if(value.isJsonPrimitive)value.asString else value.toString()}.toMutableMap()
+        val aliases=mapOf("source" to listOf("account","payment_method","source_account","from_account"),"destination" to listOf("to_account","destination_account","recipient_account"),"type" to listOf("transaction_type"),"merchant" to listOf("merchant_name","description"),"amount" to listOf("nominal"),"fee" to listOf("admin_fee","transfer_fee"),"cashback" to listOf("cashbackPercent","cashback_percent"),"months" to listOf("installments","tenor"),"rate" to listOf("interest_rate","monthlyRate"),"interestMethod" to listOf("interest_method"),"kind" to listOf("record_type"),"target" to listOf("targetId","target_id","record_id","id"))
+        aliases.forEach {(canonical,alternatives)->if(args[canonical].isNullOrBlank())alternatives.firstNotNullOfOrNull {args[it]?.takeIf(String::isNotBlank)}?.let {args[canonical]=it}}
+        val action=str("action")
+        if(name.isNotBlank()&&action.isBlank())return ToolCall(name,args)
+        val kind=mapOf("transaction_edit" to "transaction","transaction_delete" to "delete_transaction","bill_edit" to "bill","loan_edit" to "loan","budget" to "budget","goal" to "goal","rule" to "rule")[action]
+        if(kind!=null){args["kind"]=kind;args["target"]=args["target"]?:args["merchant"].orEmpty();return ToolCall("change_record",args)}
+        return when(action){"transaction"->ToolCall("prepare_transaction",args);"bill_new"->{args["name"]=args["merchant"].orEmpty();ToolCall("prepare_bill",args)};else->null}
+    }
+}

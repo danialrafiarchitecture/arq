@@ -1,0 +1,100 @@
+package com.ledgerai.personal
+
+
+
+import android.content.SharedPreferences
+
+import com.google.ai.edge.litertlm.*
+
+
+
+/** Replay complete turns, including skill evidence. Never retain generated thought channels. */
+
+class AgentConversation {
+
+    private val turns=mutableListOf<List<Message>>()
+
+    fun clear(){turns.clear()}
+
+    fun append(messages:List<Message>){
+
+        if(messages.isEmpty())return
+
+        turns+=messages.map {if(it.role==Role.MODEL)Message.model(it.contents,it.toolCalls)else it}
+
+        while(turns.size>12)turns.removeAt(0)
+
+    }
+
+    fun history(characterBudget:Int):List<Message> {
+
+        val selected=mutableListOf<List<Message>>();var size=0
+
+        for(turn in turns.asReversed()) {
+
+            val cost=turn.sumOf {it.toString().length+it.toolCalls.sumOf {call->call.name.length+call.arguments.toString().length}+32}
+
+            if(size+cost>characterBudget)break
+
+            selected.add(0,turn);size+=cost
+
+        }
+
+        return selected.flatten()
+
+    }
+
+    /** Extraction has no tool definitions; preserve dialogue without replaying orphan tool calls. */
+
+    fun dialogue(characterBudget:Int):List<Message> = history(characterBudget).filter {it.role!=Role.TOOL && it.toolCalls.isEmpty()}
+
+    fun lastReadArguments():Map<String,Any?>?=turns.asReversed().flatMap {it.asReversed()}.flatMap {it.toolCalls.asReversed()}.firstOrNull {it.name=="read_ledger"}?.arguments
+
+    fun saved(entry:Entry,accounts:List<Account>){
+
+        // This is an app event, not a user's financial claim. It replaces unsaved draft assumptions.
+
+        append(listOf(Message.user("[APP EVENT] User confirmed saving transaction ${entry.id}."),Message.model("Tersimpan: ${entry.merchant}, ${entry.type}, ${Money.format(entry.amount)}, akun ${accounts.firstOrNull {it.id==entry.account}?.name.orEmpty()}, tanggal ${entry.date}.")))
+
+    }
+
+}
+
+
+
+enum class AiReasoningProfile(val label:String,val budget:Int,val followupBudget:Int) {
+
+    BALANCED("Seimbang",256,64), DEEP("Mendalam",768,192);
+
+    companion object {fun from(value:String?)=entries.firstOrNull {it.name==value}?:BALANCED}
+
+}
+
+
+
+data class AiModelOptions(val tokens:Int=8192,val topK:Int=64,val topP:Double=.95,val temperature:Double=.7,val thinking:Boolean=true,val userInstruction:String="",val reasoningProfile:AiReasoningProfile=AiReasoningProfile.BALANCED) {
+
+    fun sampler()=SamplerConfig(topK,topP,temperature)
+
+    fun thinkingBudget(followup:Boolean=false)=if(!thinking)0 else if(followup)reasoningProfile.followupBudget else reasoningProfile.budget
+
+    companion object {
+
+        fun read(p:SharedPreferences)=AiModelOptions(
+
+            tokens=p.getInt("aiTokens",8192).coerceIn(4096,16384),
+
+            topK=p.getInt("aiTopK",64).coerceIn(1,100),
+
+            topP=p.getFloat("aiTopP",.95f).toDouble().coerceIn(.05,1.0),
+
+            temperature=p.getFloat("aiTemperature",.7f).toDouble().coerceIn(0.0,2.0),
+
+            thinking=p.getBoolean("aiThinking",true),userInstruction=p.getString("aiUserInstruction","").orEmpty().take(1500),
+
+            reasoningProfile=AiReasoningProfile.from(p.getString("aiReasoningProfile",null)))
+
+    }
+
+}
+

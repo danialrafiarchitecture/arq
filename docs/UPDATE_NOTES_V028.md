@@ -1,0 +1,10 @@
+# arq. v0.2.8 — Home, Loans and reminders
+
+- Home has a fourth **Income Analysis** carousel card with this week versus last week. Account Activity is now **Latest Transactions**, showing recent entries and opening an entry when tapped.
+- Loans has **Active** and **Settled** tabs. Settled contains fully paid plans whose latest recorded payment is within the past six months. Each compact card shows payment count in a progress ring and percentage complete. Loan type, statement and due dates, next payment, interest, and paid/remaining amounts rotate every three seconds. Tap the card to open its payment-plan sheet, including schedule, edit, payment and delete actions.
+- Quick Action and Home card touch feedback follows their round or rounded surfaces. Account and goal card feedback is clipped to the card shape.
+- Opening Bills no longer rebuilds the recurrence schedule on each month change. Daily maintenance is guarded to once per calendar day.
+- The v0.2.8 performance revision groups transaction totals for budgets and Insight charts in single passes instead of scanning the ledger repeatedly for every category, month and chart day. Home reuses account balances. Transactions uses a lazy list, so only visible rows are composed; additional rows are revealed in batches of 60.
+- Reminders use inexact scheduled checks at 06:00, 12:00 and 18:00, plus six-hour WorkManager fallback; the old 15-minute polling job is retired. Reboot and clock changes reschedule checks. Android may delay inexact background work under battery restrictions, so these reminders cannot guarantee an exact minute.
+
+Install `deliverables/arq-v0.2.8.apk` over the existing app to preserve your encrypted local data. On PC, run `START PC PREVIEW.cmd` for the same APK in the S25 Edge-proportioned emulator. Check Home ↔ Transactions switching with your real backup, Budget and both Insight tabs, loan card sheets, and notification permission in Settings. The emulator uses stock Android, so confirm speed and reminder behavior on your S25 Edge too.
