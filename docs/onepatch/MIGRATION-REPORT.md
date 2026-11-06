@@ -1,5 +1,11 @@
 # Migration and compatibility report
 
+## 7 November compatibility/cleanup verification
+
+This checkpoint adds no schema migration, signing credential or model replacement. A real S25 Edge QA prepare/force-stop/recover sequence preserved encrypted financial/chat/commit/task fixtures across process IDs and cleaned its rows. The V2-disabled legacy navigation test preserved its financial snapshot. These are isolated-app tests, not a primary-app upgrade or a user-ledger restore.
+
+All owned phone QA packages/external roots/staging APKs were removed and verified. The primary application remains v0.3.0.7/code19 with its model intact. Actual network-off testing restored the original radio states and connectivity. No user financial table was read for mutation/reset or migrated during this device stage. A verified pre-upgrade primary backup/restore and signed upgrade are still required before release.
+
 ## Device continuation compatibility — 6 November 2026
 
 S25 Edge QA uses a separate benchmark package and synthetic records. No primary user database was opened, migrated, reset or overwritten. The primary model was read only to create the isolated QA copy. The installed primary APK certificate was inspected read-only and matches the existing key/previous deliverable: SHA-256 fd27dee49148f69db74ea1b1268f859355624df6049a1113b9da65a7e445cc87. No signing credentials were generated.

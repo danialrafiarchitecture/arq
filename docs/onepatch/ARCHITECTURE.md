@@ -1,5 +1,15 @@
 # ARQ-ONEPATCH-AIUX-01 architecture
 
+## Adaptive native output contracts — 7 November
+
+LiteRT-LM0.16.0 already exposes regex/JSON response formats; no dependency/model replacement is needed. `LocalAi.infer` accepts explicit responsePattern/responseSchema independently of low-variation structured sampling. V2 first validates model labels/slots natively, selecting decoding constraints for structured recovery; lookup/evidence parameters use explicit shapes. Normal ASR and narration remain text. Data extractors do not receive prose-language instructions. Registered native skills validate every proposed action and require review before financial writes.
+
+Dynamic category enums exceeded the real runtime grammar budget. Categories remain strings in decoding shapes, with loaded-catalog membership enforced natively for edits; a new draft may leave unknown classification empty for review. Known JSON grammar failures allow one fresh basic-JSON attempt inside the same task limits. Cancellation, memory failures and financial validation errors never relax syntax through that runtime-retry path. Partial output cannot execute a financial action.
+
+The master flag selects V2 versus preserved legacy orchestration at the production entry point. Relevant saved-bill names are untrusted identity context, not ledger totals or instructions. Legacy target aliases resolve through native adapters. Schema10, IDs, signing and model assets are unchanged.
+
+Insight generation uses page-specific verified aggregates, native account-link evidence and exact record names. One bounded rewrite can address excessive length, locale drift or unsupported free-spending assurance; all checks repeat afterward. Rejected output retains a specifically labelled native finding, never a falsely labelled AI answer. These checks address known failures and are not a complete semantic proof for arbitrary financial advice.
+
 ## Device-driven continuation — 6 November 2026
 
 This section supersedes earlier “device unverified” notes. Current orchestration uses a bounded semantic JSON planner and accepts ordinary model prose as an answer. Native Kotlin skills still validate and only prepare reviews; model text never writes financial data. Each failed tool records bounded diagnostic arguments/errors without thought channels. The native LiteRT tool-protocol alternative was evaluated but was not adopted: malformed calls and digit corruption remain regression findings, not proof of a better path. The existing native/legacy APIs remain available for compatibility.

@@ -12,6 +12,8 @@ class ModelArgumentEnvelopeTest {
         val correction=AgentPlanCodec.call("""{"kind":"transaction","target":"active_draft","fee":"500"}""")!!
         assertEquals("change_record",correction.name)
         assertEquals("500",correction.arguments["fee"])
+        val payment=AgentPlanCodec.call("""{"name":"prepare_bill_payment","arguments":{"bill_id":"Existing bill","account_id":"BCA"}}""")!!
+        assertEquals("Existing bill",payment.arguments["target"]);assertEquals("BCA",payment.arguments["source"])
     }
 
     @Test fun incompleteUnknownAndQuotedActionsNeverBecomeExecution() {

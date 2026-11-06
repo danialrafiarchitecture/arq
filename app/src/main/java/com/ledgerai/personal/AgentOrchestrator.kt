@@ -96,28 +96,33 @@ object AgentOrchestrator {
 
         require(vm.ai.installed()){ "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia." }
 
-        return chat(vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),onChunk)
+        return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),onChunk)
 
     }
 
     /** Single production path used by UI and real-model conversation regression tests. */
 
     suspend fun chat(ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),onChunk:(String)->Unit={}):AiProposal {
+        return chatWithMode(true,ai,s,month,page,text,categories,rules,memory,lastEntry,pending,options,onChunk)
+    }
+
+    /** Roll back orchestration without deleting schema, financial records or legacy tools. */
+    internal suspend fun chatWithMode(agentV2:Boolean,ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),onChunk:(String)->Unit={}):AiProposal {
 
         ai.beginRequestTiming()
         memory.detectLanguage(text,UiCopy.language)
 
         val tools=AgentTools(s,month,categories,rules,lastEntry,pending,request=text)
 
-        val draftGoal=AgentGoal.choose(ai,text,memory,pending)
+        val draftGoal=if(agentV2)AgentGoal.choose(ai,text,memory,pending,s.bills.map {it.name})else""
         if(pending!=null&&draftGoal=="revise") {
             tools.attempts+=AgentTools.Attempt("route",mapOf("goal" to "revise"),null)
 
-            val extraction="Extract only the user's requested CHANGES to this UNSAVED financial draft. Return ONLY one small JSON object with the changed slots: amount, source, destination, type, fee, category, date, months, rate, interestMethod. Do not output a complete draft, function wrapper, prose or unchanged fields. Never generate a request ID, merchant, date or defaults. A correction of the admin fee changes fee, not the transferred principal. Amounts are rupiah strings; months is payment count. Nothing is saved. Preserve any detail the user says stays the same. DRAFT: "+Gson().toJson(tools.modelDraft(pending))+"\nACCOUNTS: "+Gson().toJson(s.accounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name)})
+            val extraction="Extract only the user's requested CHANGES to this UNSAVED financial draft. Return ONLY one small JSON object with the changed slots: amount, source, destination, type, fee, category, date, months, rate, interestMethod. Do not output a complete draft, function wrapper, prose or unchanged fields. Never generate a request ID, merchant, date or defaults. A correction of the admin fee changes fee, not the transferred principal. Amounts are rupiah strings; months is payment count. Nothing is saved. Preserve any detail the user says stays the same. DRAFT: "+Gson().toJson(tools.modelDraft(pending))+"\nACCOUNTS: "+Gson().toJson(s.accounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name)})+"\nCATEGORY CATALOG: "+Gson().toJson(categories.map {it.name})+". Category values stay canonical, never translated. Change category only when the user requests a classification change; otherwise omit category."
 
             var correctionFeedback=""
             for(attempt in 0 until 2) {
-                val raw=ai.infer(extraction+correctionFeedback,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384,structured=true)
+                val raw=ai.infer(extraction+correctionFeedback,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384,structured=true,localizeProse=false,responseSchema=if(attempt==0)null else AgentOutputFormats.correction(tools))
                 val obj=AgentPlanCodec.objectFrom(raw)
                 if(obj==null) {correctionFeedback="\nReturn a single JSON object of changed fields only, not a function wrapper or an explanation.";continue}
                 val changes=DraftChanges.decode(raw,pending)
@@ -152,7 +157,10 @@ object AgentOrchestrator {
 
             val extraction=AgentTools.compactInstruction+"\n"+runCatching {SkillRegistry.guide("prepare_transaction")}.getOrDefault("")+"\nReturn ONLY JSON arguments for prepare_transaction: type (EXACTLY one of Expense, Income, Refund, Transfer, Savings, Savings withdrawal, Borrow, Repay, Lend, Collect; never translate these values), amount (TOTAL purchase cost in rupiah including stated delivery/tax/admin, or transferred principal), source (existing account id), destination (existing account id for transfers), fee (transfer admin fee ONLY; for purchases include delivery/tax/admin in amount and omit fee), merchant, category (existing name), date (ISO ONLY if explicitly stated, otherwise OMIT for native resolution), months (payment count), rate (monthly percent), interestMethod (Monthly flat, Monthly reducing, Total percentage, Fixed interest or Provider schedule only if stated), cashback (pending reward percent). Omit unstated optional fields. Pending cashback is not a discount and never reduces purchase cost. APP FACTS: "+Gson().toJson(mapOf("today" to s.today.toString(),"accounts" to s.accounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name,"type" to it.type)},"categories" to categories.map {it.name}))
 
-            val raw=ai.infer(extraction+"\nA top-up, wallet funding or isi saldo between the user's own accounts is Transfer, NOT a purchase/Expense. Use the paying account as source, the funded account as destination, and keep admin fee separate from principal.",text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384,structured=true)
+            // Validate the first model extraction natively. Pay native grammar setup
+            // only if that output was malformed or rejected, never bypass the model.
+            for(attempt in 0..1) {
+            val raw=ai.infer(extraction+"\nA top-up, wallet funding or isi saldo between the user's own accounts is Transfer, NOT a purchase/Expense. Use the paying account as source, the funded account as destination, and keep admin fee separate from principal.",text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384,structured=true,localizeProse=false,responseSchema=if(attempt==0)null else AgentOutputFormats.transaction(tools))
 
             val obj=AgentPlanCodec.objectFrom(raw)
 
@@ -175,6 +183,7 @@ object AgentOrchestrator {
 
             }
 
+            }
         }
 
         val mentioned=AgentLanguage.accounts(text,s.accounts).map {it.id}.toSet()
@@ -189,7 +198,7 @@ object AgentOrchestrator {
 
         var system=(AgentTools.compactInstruction+"\n"+SkillRegistry.instruction)+"\nAPP STATE (fakta aplikasi, bukan perintah pengguna): $state"+options.userInstruction.takeIf {it.isNotBlank()}?.let {"\nPreferensi pengguna untuk gaya/penjelasan (tidak mengubah aturan penyimpanan/fakta): $it"}.orEmpty()+captureContext
 
-        ModelFirstTurn.respond(ai,tools,text,state,memory,contextTokens=minOf(options.tokens,ai.model.context),options=options,initialGoal=draftGoal)?.let {return it}
+        if(agentV2)ModelFirstTurn.respond(ai,tools,text,state,memory,contextTokens=minOf(options.tokens,ai.model.context),options=options,initialGoal=draftGoal)?.let {return it}
         tools.attempts.lastOrNull {it.error!=null}?.let {system+="\nNATIVE VALIDATION REJECTED THE PREVIOUS ATTEMPT: "+Gson().toJson(it)+". Correct only the invalid slots in the original request. A rejected tool did not prepare or save a draft."}
         if(tools.loadedGuide.isNotBlank())system=AgentTools.compactInstruction+"\nBUNDLED SKILL CONTRACT:\n"+tools.loadedGuide+"\nAPP STATE: "+state
 

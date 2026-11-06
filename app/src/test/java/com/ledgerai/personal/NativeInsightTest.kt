@@ -6,6 +6,15 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class NativeInsightTest {
+    @Test fun unlinkedLegacyGoalDoesNotInventAnAccountOrPromiseAutomaticProgress() {
+        val goal=Goal(id="goal",name="Cadangan",target=50000000,saved=10000000)
+        val before=s.copy(goals=listOf(goal))
+        assertTrue(NativeInsight.summary(before,"Goals",YearMonth.from(day),"en").contains("Link this goal"))
+        val reserve=Account(id="reserve",name="Tabungan Rencana",type="Savings")
+        val linked=before.copy(accounts=before.accounts+reserve,goals=listOf(goal.copy(account=reserve.id)))
+        assertTrue(NativeInsight.summary(linked,"Goals",YearMonth.from(day),"en").contains("Transfer into Tabungan Rencana"))
+        assertEquals("",goal.account)
+    }
     private val day=LocalDate.of(2026,11,6)
     private val s=FinancialSnapshot(listOf(Account(id="bank",name="BCA")),listOf(
         Entry(id="salary",type="Income",amount=600000000,account="bank",merchant="Synthetic employer",category="Salary",date=day.toString()),

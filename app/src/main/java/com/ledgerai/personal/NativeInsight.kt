@@ -4,6 +4,14 @@ import java.time.YearMonth
 
 /** Specific, computed interpretation while the model is unavailable; never labelled AI output. */
 object NativeInsight {
+    fun goalAction(s:FinancialSnapshot,goal:Goal,language:String):String {
+        val linked=s.accounts.firstOrNull {it.id==goal.account&&it.type=="Savings"}
+        return if(linked==null) {
+            if(language=="en")"Link this goal to a savings account so future contributions can update progress."
+            else "Hubungkan tujuan ini ke rekening tabungan agar kontribusi berikutnya dapat memperbarui progres."
+        } else if(language=="en")"Transfer into ${linked.name} and allocate it to this goal to update progress."
+        else "Transfer ke ${linked.name} dan alokasikan ke tujuan ini untuk memperbarui progres."
+    }
     fun summary(s:FinancialSnapshot,page:String,m:YearMonth,language:String):String {
         val id=language!="en"
         fun say(a:String,b:String)=if(id)a else b
@@ -52,7 +60,8 @@ object NativeInsight {
                 val goal=s.goals.filter {Finance.goalSaved(it,s.entries,s.goals,s.today)<it.target}.minByOrNull {it.due}
                     ?:return say("Tidak ada target tabungan yang masih belum terpenuhi. Tentukan tujuan berikutnya setelah menyisihkan kebutuhan rutin.","There are no recorded savings goals left unfinished. Choose the next goal after setting aside routine needs.")
                 val saved=Finance.goalSaved(goal,s.entries,s.goals,s.today)
-                return say("Target terdekat ${goal.name} masih kurang ${money((goal.target-saved).coerceAtLeast(0))} untuk tenggat ${goal.due}. Transfer ke rekening tabungannya akan memperbarui progres sesuai alokasi tujuan.","The nearest goal, ${goal.name}, needs ${money((goal.target-saved).coerceAtLeast(0))} more by ${goal.due}. Transfers into its savings account update progress according to the goal allocation.")
+                val action=goalAction(s,goal,language)
+                return say("Target terdekat ${goal.name} masih kurang ${money((goal.target-saved).coerceAtLeast(0))} untuk tenggat ${goal.due}.","The nearest goal, ${goal.name}, needs ${money((goal.target-saved).coerceAtLeast(0))} more by ${goal.due}.")+" "+action
             }
             "Income"->{
                 val events=rows.filter {it.type=="Income"}

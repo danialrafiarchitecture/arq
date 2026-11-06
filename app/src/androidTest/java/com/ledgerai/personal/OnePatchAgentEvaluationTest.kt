@@ -69,8 +69,8 @@ class OnePatchAgentEvaluationTest {
             when(group) {
                 "capture"->{
                     val q=listOf("Barusan sarapan di $shop habis $amount rupiah lewat GoPay, catetin dong.","$amount rupiah kepake buat makan siang di $shop, dompetnya GoPay ya.","Lunch at $shop cost IDR $amount, paid with GoPay. Please log it.")[random.nextInt(3)]
-                    val draft=ask("novel-expense",q){money(it,"Expense",amount*100,"wallet");assertEquals("Food & Dining",it.category)}
-                    if(draft!=null)ask("context-correction","eh salah, nominalnya ${amount+1500} dan pakainya BCA, merchant tetep",draft){money(it,"Expense",(amount+1500)*100,"bank");assertEquals(draft.requestId,it.requestId);assertEquals(draft.merchant,it.merchant)}
+                    val draft=ask("novel-expense",q){money(it,"Expense",amount*100,"wallet");assertEquals("Food & Dining",it.category);assertEquals(shop,it.merchant)}
+                    if(draft!=null)ask("context-correction","eh salah, nominalnya ${amount+1500} dan pakainya BCA, merchant tetep",draft){money(it,"Expense",(amount+1500)*100,"bank");assertEquals(draft.requestId,it.requestId);assertEquals(draft.merchant,it.merchant);assertEquals(draft.category,it.category);assertEquals(draft.date,it.date);assertEquals(draft.fee,it.fee)}
                     memory.clear()
                     ask("income-novel","Ada honor proyek ilustrasi ${amount*10} masuk BCA tadi, tolong masukin."){money(it,"Income",amount*1000,"bank");assertEquals("Business & Freelance",it.category)}
                 }

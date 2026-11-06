@@ -18,6 +18,9 @@ class OnePatchInsightEvaluationTest {
         assertEquals("com.ledgerai.personal.benchmark",context.packageName)
         val previousLanguage=UiCopy.language
         val args=InstrumentationRegistry.getArguments()
+        val prefs=context.getSharedPreferences("settings",0)
+        val previousBackend=prefs.getString("aiBackend","GPU")
+        args.getString("arq_insight_backend")?.let {require(it in setOf("GPU","CPU"));prefs.edit().putString("aiBackend",it).commit()}
         val language=args.getString("arq_insight_language")?:"id"
         require(language in setOf("id","en"))
         val batch=args.getString("arq_insight_batch")?.toIntOrNull()?:0
@@ -52,13 +55,13 @@ class OnePatchInsightEvaluationTest {
                     catch(e:Throwable){failure=e.message?:e.javaClass.simpleName;errors+="$page: $failure"}
                     finally {
                         AiTaskService.finish(context,lease)
-                        results+=mapOf("page" to page,"language" to language,"text" to text,"failure" to failure,"elapsedMs" to android.os.SystemClock.elapsedRealtime()-start,"timings" to vm.ai.requestTimings())
+                        results+=mapOf("page" to page,"language" to language,"text" to text,"failure" to failure,"failedVisibleOutput" to vm.ai.lastAnswer.take(1200).takeIf {failure!=null},"elapsedMs" to android.os.SystemClock.elapsedRealtime()-start,"timings" to vm.ai.requestTimings())
                     }
                 }
                 val generated=results.mapNotNull {it["text"] as? String}
                 assertEquals("Menu insights must not be identical",generated.size,generated.distinct().size)
             } finally {
-                vm.ai.release();UiCopy.set(context,previousLanguage)
+                vm.ai.release();UiCopy.set(context,previousLanguage);prefs.edit().putString("aiBackend",previousBackend).commit()
                 File(context.getExternalFilesDir(null),"qa-onepatch-insights-$language-$batch.json").writeText(Gson().toJson(results))
             }
         }

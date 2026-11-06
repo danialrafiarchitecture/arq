@@ -4,6 +4,36 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NarrativeLanguageTest {
+    @Test fun shortThreeClauseFindingRetainsItsActionNamesAndAmountsWithoutAnExtraModelPass() {
+        val original="Sewa rumah menyerap Rp.700.000,00. Pisahkan kebutuhan rutin dari belanja fleksibel. Buat daftar kebutuhan wajib bulanan."
+        val compact=NarrativeLanguage.compactParagraph(original)
+        assertTrue(NarrativeLanguage.compactCard(compact))
+        assertTrue(compact.contains("Sewa rumah menyerap Rp.700.000,00."))
+        assertTrue(compact.contains("Pisahkan kebutuhan rutin dari belanja fleksibel"))
+        assertTrue(compact.contains("Buat daftar kebutuhan wajib bulanan."))
+        assertFalse(NarrativeLanguage.compactCard("Alokasikan dana untuk melun\n giat kewajiban."))
+        assertFalse(NarrativeLanguage.compactCard("Alokasikan dana \u0016 untuk tagihan."))
+        assertTrue(NarrativeLanguage.compactCard(NarrativeLanguage.compactParagraph("Cadangkan tagihan.\nSisihkan Rp.100.000,00.")))
+        val question="Tagihan tercatat. Apakah semua kebutuhan sudah tercakup? Periksa dahulu."
+        assertEquals(question,NarrativeLanguage.compactParagraph(question))
+    }
+    @Test fun namedObligationsCannotBeReplacedWithTranslatedOrPartialTitles() {
+        assertFalse(NarrativeLanguage.hasRecordReference("Reserve Rp150.000 for Health.",listOf("Proteksi Sehat")))
+        assertFalse(NarrativeLanguage.hasRecordReference("Health is due for Rp150.000. Reserve Rp150.000 for Proteksi Sehat.",listOf("Proteksi Sehat")))
+        assertTrue(NarrativeLanguage.hasRecordReference("Reserve Rp150.000 for Proteksi Sehat.",listOf("Proteksi Sehat")))
+        assertTrue(NarrativeLanguage.hasRecordReference("Dr. Sehat is due tomorrow. Reserve its payment.",listOf("Dr. Sehat")))
+        assertFalse(NarrativeLanguage.hasRecordReference("Tinjau Dana Darurat Baru.",listOf("Dana Darurat Baru Sekali")))
+        assertTrue(NarrativeLanguage.hasRecordReference("No active obligations recorded.",emptyList()))
+    }
+    @Test fun rejectsAssuranceFromIncompleteBalancesButAllowsExplicitLimitationsAndNames() {
+        assertFalse(NarrativeLanguage.avoidsUnsupportedAssurance("Cadangkan tagihan. Ini memastikan dana bebas Anda terjamin."))
+        assertFalse(NarrativeLanguage.avoidsUnsupportedAssurance("You have Rp500.000 left. These funds are safe to spend."))
+        assertFalse(NarrativeLanguage.avoidsUnsupportedAssurance("Sisa saldo aman dibelanjakan setelah membayar tagihan."))
+        assertTrue(NarrativeLanguage.avoidsUnsupportedAssurance("Cadangkan kewajiban itu; saldo rekening belum berarti dana bebas dibelanjakan."))
+        assertTrue(NarrativeLanguage.avoidsUnsupportedAssurance("An account balance is not automatically free to spend."))
+        assertTrue(NarrativeLanguage.avoidsUnsupportedAssurance("No guarantee is possible from one recorded income receipt."))
+        assertTrue(NarrativeLanguage.avoidsUnsupportedAssurance("Pengeluaran di Dana Bebas Studio meningkat; tinjau belanja fleksibel.",listOf("Dana Bebas Studio")))
+    }
     @Test fun compactCardRejectsExtraSentencesWithoutSplittingCurrency() {
         assertTrue(NarrativeLanguage.compactCard("Total Rp.250.000,00 sudah tercatat. Sisihkan dana untuk tagihan berikutnya."))
         assertFalse(NarrativeLanguage.compactCard("Temuan pertama. Temuan kedua. Tindakan ketiga."))

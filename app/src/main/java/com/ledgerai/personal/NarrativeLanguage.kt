@@ -19,8 +19,38 @@ object NarrativeLanguage {
         return names.fold(localized){prose,(token,name)->prose.replace(token,name)}
     }
     fun compactCard(text:String):Boolean {
+        if(text.any {it<' '&&it !in "\n\r\t"})return false
+        // A sentence boundary may wrap; a broken word/line inside a compact paragraph may not.
+        if(Regex("[^.!?\\s][ \\t]*\\r?\\n").containsMatchIn(text))return false
         val words=Regex("\\S+").findAll(text).count()
         val sentences=text.trim().split(Regex("(?<=[.!?])\\s+(?=[\\p{Lu}])")).size
         return words<=45&&sentences<=2
     }
+
+    /** Join two adjacent clauses without dropping evidence, limitations or the suggested action. */
+    fun compactParagraph(text:String):String {
+        val single=text.replace(Regex("(?<=[.!?])\\s+")," ").trim()
+        val sentences=single.split(Regex("(?<=[.!?])\\s+(?=[\\p{Lu}])"))
+        if(sentences.size!=3||sentences.drop(1).any {!it.endsWith('.')}||Regex("\\S+").findAll(single).count()>45)return single
+        return sentences[0]+" "+sentences[1].trimEnd('.')+"; "+sentences[2]
+    }
+
+    /** Recorded balances/commitments never establish that all other needs are funded. */
+    fun avoidsUnsupportedAssurance(text:String,preservedNames:List<String> = emptyList()):Boolean {
+        val prose=preservedNames.filter(String::isNotBlank).distinct().sortedByDescending(String::length)
+            .fold(text){value,name->namePattern(name).replace(value," ")}
+        val claims=Regex("(?i)\\bdana bebas\\b|\\bbebas (?:untuk )?dibelanjakan\\b|\\baman (?:untuk )?dibelanjakan\\b|\\bfree (?:money|funds|to spend)\\b|\\bsafe to spend\\b|\\bterjamin\\b|\\bguaranteed?\\b")
+        return claims.findAll(prose).all {claim->
+            val clause=prose.substring(0,claim.range.first).substringAfterLast(';').substringAfterLast('!').substringAfterLast('?').substringAfterLast('\n').substringAfterLast(". ")
+            val preceding=Regex("[\\p{L}']+").findAll(clause).map {it.value.lowercase()}.toList().takeLast(7)
+            preceding.any {it in setOf("bukan","belum","tidak","jangan","not","never","cannot","can't","no")}
+        }
+    }
+    fun firstSentence(text:String,names:List<String> = emptyList()):String {
+        val protected=names.filter(String::isNotBlank).flatMap {namePattern(it).findAll(text).map {match->match.range}.toList()}
+        val end=Regex("(?<=[.!?])\\s+(?=[\\p{Lu}])").findAll(text).firstOrNull {gap->protected.none {gap.range.first in it}}?.range?.first?:text.length
+        return text.take(end).trim()
+    }
+    fun hasRecordReference(text:String,names:List<String>):Boolean =
+        names.none(String::isNotBlank)||names.filter(String::isNotBlank).any {namePattern(it).containsMatchIn(firstSentence(text,names))}
 }

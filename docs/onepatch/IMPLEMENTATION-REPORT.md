@@ -1,5 +1,13 @@
 # Implementation status
 
+## Verified continuation — 7 November, release gates open
+
+V2 now uses adaptive output contracts: all short inputs/follow-ups still use model understanding; native decoding grammar is used for malformed/rejected structured recovery rather than charged to every successful label/slot extraction. Query evidence retains explicit constrained fields. Sampling and syntax constraints are separate, so ASR/prose remain text. Runtime JSON grammar failures get at most one basic-JSON retry under the existing cancellation/thermal/time limits. Registered native skills, financial validation and mandatory review remain authoritative.
+
+The master flag now controls production orchestration as well as UI/session behavior; disabling V2 preserves the usable legacy native tool bridge. Its real-phone navigation/data-preservation check passed. Saved-bill identity context and legacy target aliases fix the observed settlement/edit routing failures. Unknown edit categories are rejected; unknown new-draft classifications remain empty for review. English price/currency clauses do not become merchant names. Structured data extraction is separated from response-language instructions.
+
+253 JVM tests and the latest varied18-case phone agent matrix pass. Legacy rollback, real phone process recovery and mounted insight/stale-review UI tests pass. Insight content now checks exact bill/goal/loan names and rejects unsupported assurances that balances are free/safe to spend. Linked-account evidence determines savings advice. Affected ID/EN insight name/link cases pass after native prerequisite/formatting corrections; CPU still has a heading-quality issue. Some existing bill/loan review fields are not bound end-to-end and require further implementation. Signed primary upgrade/restore and final release verification remain incomplete. No model weights, database schema, signing credentials or assets were replaced.
+
 ## Current device checkpoint — NOT RELEASE READY
 
 S25 Edge device QA is authorized. Tablet testing was explicitly waived by the user; it is not a remaining approval request. The primary application/ledger/settings were not changed. A verified model copy and synthetic test state are isolated in the temporary benchmark package; cleanup evidence is recorded in QA-REPORT.md when finished.

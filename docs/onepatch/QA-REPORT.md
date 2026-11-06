@@ -1,5 +1,26 @@
 # QA status — NOT RELEASE READY
 
+## Verified continuation — 7 November 2026
+
+Latest financial/agent build: **253 JVM tests pass**, zero failures/errors; isolated app/instrumentation assembly and lint pass (0 errors,497 warnings,1 hint). No release build or primary-app upgrade is claimed. Later changes in this checkpoint affect insight validation/formatting only; the financial matrix implementation is unchanged.
+
+Actual S25 Edge varied matrix, seed293: **18/18 expectations pass** across capture/correction/income, transfer/admin correction/savings, existing bill settlement/monthly reminder/edit, financed purchase/pending reward/delivery charges, navigation/no-write/hypothetical calculation/English follow-up, and contextual bill/weekly queries. Checks now also compare exact unfamiliar merchant names and unchanged category/date/fee during correction. This is a bounded regression corpus, not an accuracy estimate for all language or all future inputs.
+
+Observed timings for these18 mixed cold/warm requests: median5.681s, range1.809–13.399s. The12 requests without initialization have observed median4.159s; they mix task types, not a statistically validated simple-input latency distribution. Fee-only correction1.809s, savings transfer4.380s, income3.937s; combined correction9.773s still needed recovery. The earlier always-constrained18-case policy had observed median11.310s, but differing seeds/prompt fixes make this **not a controlled A/B speedup claim**.
+
+Real phone integration: flag-off legacy transfer-form navigation passed without changing the financial snapshot (11.093s). Separate prepare/force-stop/recover instrumentation passed in a different process, preserving encrypted account/entry/commit/chat/task records and removing its fixtures. Mounted fallback→actual AI card plus stale-review/double-confirmation UI tests both passed (11.636s combined); screenshot inspected, with amount privacy preserved. No microphone was opened for these tests.
+
+Insight verification covers all nine menus in ID/EN. The first18 coarse passes were **not** accepted as content proof: manual review found a translated bill name, unsupported free-funds assurance and a transfer recommendation for an unlinked goal. Compact formatting now joins three short declarative clauses without removing evidence/actions, preserves questions and rejects controls/broken lines. Exact record identity must appear in the first sentence. An unlinked legacy goal retains the model finding but receives the native account-link prerequisite instead of an invented transfer destination. The12 unaffected GPU page/locale outputs passed; the6 affected Bills/Goals/Loans outputs were rerun and passed in ID/EN with manual content inspection. A CPU Bills/Goals/Loans rerun passed format/runtime checks and the corrected name/link rules, but Loans still included an unnecessary category heading; this is a remaining quality issue, not a perfect-quality claim.
+
+Actual network-off capture/correction/income (new seed307) all passed with **Active default network: none**. Airplane/Wi-Fi/mobile-data states were restored and a default network returned. No network speech/model download was used. Latest full local validation at insight-prerequisites-build.log:253 JVM tests pass, app/test assembly and lint pass (0 errors,497 warnings,1 hint).
+
+
+Earlier seed251/293 failures are retained privately: grammar complexity, reminder intent and an invented correction category exposed genuine gaps. Dynamic category enums were removed, edits now reject categories absent from the loaded catalog, and new drafts can leave unknown classification for review rather than invent it. Data contracts no longer receive prose-language instructions. A deliberate invalid category, legitimate category change and unfamiliar English merchant price clause are covered by regression tests.
+
+**Phone cleanup completed and verified.** Both owned QA packages, their external roots (copied model, receipt, screenshots and result JSON) and both staging APKs were removed. Primary com.ledgerai.personal remains v0.3.0.7/code19; its model hash was unchanged by cleanup. The original PC receipt hash is unchanged. Radio state was restored; no screen-timeout, battery or thermal protection was changed. User ledger/settings were not modified. Private cleanup evidence remains under ignored .tools. Tablet testing was waived.
+
+Release remains blocked: bill/loan review field binding still needs completion (some proposed date/account/amount fields are not applied by the existing UI), merchant-edit exposure is incomplete, CPU insight heading quality needs polishing, and signed real primary-app upgrade/restore plus final release verification remain unperformed. Do not deliver or label a final release from this checkpoint.
+
 ## Authoritative device checkpoint — 6 November 2026
 
 This section supersedes earlier pre-device statements below. S25 Edge QA is authorized; tablet testing was explicitly waived. Only the separate benchmark application uses synthetic financial data and a verified copied model. The primary application, ledger, settings and signing identity have been preserved. Temporary phone applications/files still require cleanup; do not claim that cleanup is complete.

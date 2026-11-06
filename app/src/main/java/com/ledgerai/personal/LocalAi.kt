@@ -204,11 +204,16 @@ class LocalAi(private val context:Context) {
 
     suspend fun release(){cancel();mutex.withLock {engine?.close();engine=null;lastAnswer=""}}
 
-    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null,structured:Boolean=false):String=mutex.withLock {
+    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null,structured:Boolean=false,responseSchema:Map<String,Any>?=null,responsePattern:String?=null):String=mutex.withLock {
 
         withContext(Dispatchers.IO) {
 
             val generation=cancelledGeneration
+            // Sampling and decoding constraints are separate: ASR/plain prose also use the
+            // low-variation sampler and must never be silently forced into JSON.
+            require(responseSchema==null||responsePattern==null){"Choose one response constraint"}
+            val responseFormat=responseSchema?.let {ResponseFormat.json(it)}?:responsePattern?.let {ResponseFormat.regex(it)}
+            require(responseFormat==null||tools.isEmpty()){ "Use explicit response constraints with manual structured planning only" }
 
             val pack=if((image!=null||audio!=null)&&!model.multimodal)AiModels.quality else model
 
@@ -288,11 +293,12 @@ class LocalAi(private val context:Context) {
 
                 ensureActive();if(generation!=cancelledGeneration)throw CancellationException("AI task cancelled")
 
-                val config=ConversationConfig(systemInstruction=Contents.of(system+(if(localizeProse)UiCopy.instructionFor(replyLocale?:UiCopy.language) else "")),initialMessages=initialMessages,tools=tools,samplerConfig=if(structured)SamplerConfig(16,.9,.1)else if(chatOptions)options.sampler()else SamplerConfig(64,.95,.3),automaticToolCalling=false,thinkingConfig=thoughtConfig,maxOutputToken=outputBudget)
-
                 generationStarted=android.os.SystemClock.elapsedRealtime()
-
-                engine!!.createConversation(config).use {chat->
+                var decodingFormat=responseFormat
+                for(formatAttempt in 0..1) {
+                val config=ConversationConfig(systemInstruction=Contents.of(system+(if(localizeProse)UiCopy.instructionFor(replyLocale?:UiCopy.language) else "")),initialMessages=initialMessages,tools=tools,samplerConfig=if(structured)SamplerConfig(16,.9,.1)else if(chatOptions)options.sampler()else SamplerConfig(64,.95,.3),automaticToolCalling=false,thinkingConfig=thoughtConfig,maxOutputToken=outputBudget,enableResponseFormat=decodingFormat!=null)
+                try {
+                val generated=engine!!.createConversation(config).use {chat->
 
                     conversation=chat
 
@@ -366,7 +372,7 @@ class LocalAi(private val context:Context) {
 
                             override fun onError(error:Throwable){close(error)}
 
-                        })
+                        },responseFormat=decodingFormat)
 
                         awaitClose {runCatching {chat.cancelProcess()}}
 
@@ -377,6 +383,18 @@ class LocalAi(private val context:Context) {
                     answer.toString().also {lastAnswer=it}
 
                 }
+                return@withContext generated
+                } catch(t:Throwable) {
+                    ensureActive()
+                    if(generation!=cancelledGeneration)throw CancellationException("AI task cancelled")
+                    // A runtime grammar failure is not a failed financial action. Retry once
+                    // with basic JSON syntax; the SAME tool/field validation still follows.
+                    if(formatAttempt!=0||responseSchema==null||!ConstraintFailure.recoverable(t))throw t
+                    decodingFormat=ResponseFormat.json(mapOf("type" to "object"))
+                    conversation=null
+                }
+                }
+                error("Structured generation did not complete")
 
             } finally {
 

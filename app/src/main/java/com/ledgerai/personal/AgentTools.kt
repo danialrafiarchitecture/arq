@@ -184,11 +184,11 @@ object AgentLanguage {
 
         val exact=named.singleOrNull()?:if(p.type in listOf("Transfer","Savings")&&named.map {Taxonomy.normalized(it.name)}.distinct().size==named.size)named.firstOrNull {it.id==p.account}else null
 
-        val merchant=Regex("(?i)\\b(?:di|at|from)\\s+(.+?)(?=,|\\s+\\d|\\s+(?:pakai|pake|using|menggunakan)|$)").find(t)?.groupValues?.get(1)?.trim()
+        val merchant=Regex("(?i)\\b(?:di|at|from)\\s+(.+?)(?=,|\\s+\\d|\\s+(?:pakai|pake|using|menggunakan)|\\s+(?:costs?|total(?:nya)?|habis)(?:\\s+(?:IDR|Rp\\.?))?\\s+\\d|\\s+(?:IDR|Rp\\.?)\\s*\\d|$)").find(t)?.groupValues?.get(1)?.trim()
 
             ?:Regex("(?i)^makan\\s+(?:di\\s+)?(.+?)(?=\\s+\\d|\\s+pakai|,|$)").find(t)?.groupValues?.get(1)?.trim()
 
-        val selectedMerchant=CaptureFields.merchant(t) ?: merchant ?: p.merchant.takeIf { it.isNotBlank() && t.contains(it,true) }.orEmpty()
+        val selectedMerchant=CaptureFields.merchant(t) ?: p.merchant.takeIf {it.isNotBlank()&&t.contains(it,true)} ?: merchant.orEmpty()
 
         val candidates=amounts(t)
 
@@ -244,7 +244,8 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
     }
     private fun validateCategory(p:AiProposal) {
         if(p.type !in listOf("Expense","Refund","Income")||p.category.isBlank())return
-        val category=categories.firstOrNull {it.name==p.category}?:return
+        if(categories.isEmpty())return // Legacy standalone adapters can lack a loaded catalog.
+        val category=requireNotNull(categories.firstOrNull {it.name==p.category}) {"Choose an existing canonical category; do not translate or invent category values"}
         require(category.group==if(p.type=="Income")"Income"else"Expense") {"Transaction direction and category conflict. Expense means money PAID for goods/services; Income means money RECEIVED as earnings. Re-read the original request and correct the type/category; do not invent a receipt of income."}
     }
 
@@ -313,7 +314,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
                 result["records"]=snapshot.accounts.filter {filterQuery.isBlank()||it.name.contains(filterQuery,true)}.map {mapOf("id" to accountReference(it.id),"name" to it.name,"balance" to money(balances[it.id]?:it.opening),"type" to it.type)}
             }
 
-            "goals"->result["records"]=snapshot.goals.filter {filterQuery.isBlank()||it.name.contains(filterQuery,true)}.take(12).map {val saved=Finance.goalSaved(it,snapshot.entries,snapshot.goals,snapshot.today);mapOf("id" to AgentReferences.token("g",it.id),"name" to it.name,"saved" to money(saved),"target" to money(it.target),"remaining" to money((it.target-saved).coerceAtLeast(0)),"due" to it.due)}
+            "goals"->result["records"]=snapshot.goals.filter {filterQuery.isBlank()||it.name.contains(filterQuery,true)}.take(12).map {val saved=Finance.goalSaved(it,snapshot.entries,snapshot.goals,snapshot.today);mapOf("id" to AgentReferences.token("g",it.id),"name" to it.name,"saved" to money(saved),"target" to money(it.target),"remaining" to money((it.target-saved).coerceAtLeast(0)),"due" to it.due,"savings_account" to snapshot.accounts.firstOrNull {a->a.id==it.account&&a.type=="Savings"}?.name.orEmpty())}
 
             "loans"->result["records"]=snapshot.plans.filter {filterQuery.isBlank()||it.name.contains(filterQuery,true)}.take(12).map {p->val bills=snapshot.bills.filter {it.installmentId==p.id};mapOf("id" to AgentReferences.token("l",p.id),"name" to p.name,"status" to p.status,"payments" to p.months,"paid_payments" to bills.count {it.status=="Paid"},"remaining" to money(bills.filter {it.status=="Active"}.sumOf {it.amount}),"rate" to p.monthlyRate,"method" to p.interestMethod)}
 
@@ -402,6 +403,9 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         proposal=AiSkills.explicitTerms(AgentLanguage.ground(requireNotNull(proposal).copy(interestMethod=statedTerms.interestMethod),request,snapshot,rules),request)
         if(type=="Expense")ExplicitFinancialTerms.additivePurchaseTotal(request)?.let {total->proposal=requireNotNull(proposal).copy(amount=Money.edit(total))}
         if(type in SavingsTransfers.movementTypes)ExplicitFinancialTerms.transferPrincipal(request)?.let {principal->proposal=requireNotNull(proposal).copy(amount=Money.edit(principal))}
+        // A new draft may leave classification unknown for review, but cannot invent
+        // a category absent from a loaded catalog. Edits instead reject unknown changes.
+        if(categories.isNotEmpty()&&categories.none {it.name==requireNotNull(proposal).category})proposal=requireNotNull(proposal).copy(category="")
         validateCategory(requireNotNull(proposal))
         ProposalCompatibilityAdapter.adapt(requireNotNull(proposal))
 
@@ -572,9 +576,13 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
     })}
 
-    fun plannerDescription(compact:Boolean=false,focused:String="",goal:String=""):String {
+    internal fun plannerSpecs(focused:String="",goal:String=""):List<Triple<String,String,Map<String,String>>> {
         val permitted=when(goal){"answer","ledger"->setOf("read_ledger","calculate_money","load_skill");"capture"->setOf("prepare_transaction","read_ledger","load_skill");"navigate","compose"->setOf("open_page","load_skill");"review"->setOf("prepare_transaction","prepare_bill","prepare_bill_payment","change_record","cancel_draft","read_ledger","calculate_money","load_skill");else->specs.map {it.first}.toSet()}
-        val available=if(focused.isBlank())specs.filter {it.first in permitted}else specs.filter {it.first in setOf(focused,"read_ledger","load_skill")}
+        return if(focused.isBlank())specs.filter {it.first in permitted}else specs.filter {it.first in setOf(focused,"read_ledger","load_skill")}
+    }
+
+    fun plannerDescription(compact:Boolean=false,focused:String="",goal:String=""):String {
+        val available=plannerSpecs(focused,goal)
         return if(compact)Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description.take(if(name=="change_record")220 else 160),"arguments" to fields.mapValues {(field,desc)->when(field){"scope"->"transactions|spending|income|bills|accounts|budgets|goals|loans";"type"->"Expense|Income|Refund|Transfer|Savings|Savings withdrawal|Borrow|Repay|Lend|Collect";"kind"->"transaction|delete_transaction|bill|loan|budget|goal|rule";else->desc.take(90)}})})else Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description,"arguments" to fields)})
     }
 
@@ -600,7 +608,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
             Triple("cancel_draft","Cancel the current UNSAVED transaction draft when user says never mind, batal, gak jadi. Never deletes a saved transaction.",emptyMap<String,String>()),
 
-            Triple("calculate_money","Calculate a money scenario using arithmetic, not guesses. Does not change ledger. Use for totals, savings scenarios or budget arithmetic after reading needed facts.",mapOf("expression" to "Arithmetic expression in rupiah using + - * / and parentheses, e.g. 20000*30. No code or variables.")),
+            Triple("calculate_money","Calculate a money scenario using arithmetic, not guesses. Does not change ledger. Use for totals, savings scenarios or budget arithmetic after reading needed facts.",mapOf("expression" to "Arithmetic expression in rupiah using + - * / and parentheses. Or use percentage_base with percentage_rate. No code or variables.","percentage_base" to "Rupiah principal for one percentage, alternative to expression","percentage_rate" to "Percentage number, e.g. 2 means 2%, paired with percentage_base")),
 
             Triple("prepare_bill","Create a NEW UNPAID bill, reminder or recurring obligation for review. Does not pay or settle it; an amount and schedule are enough.",mapOf("name" to "Service/merchant name","amount" to "Amount in rupiah","source" to "Existing payment account name/id; omit if not known","date" to "Next due date YYYY-MM-DD; omit if unclear","recurrence" to "Once, Monthly, Yearly or Weekly","category" to "Existing expense category name")),
 

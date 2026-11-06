@@ -1,5 +1,15 @@
 # ARQ-ONEPATCH-AIUX-01 — unreleased integration
 
+## Unreleased continuation — 7 November
+
+- Add adaptive regex/JSON recovery with native LiteRT output formats; short requests still use the LLM.
+- Fix saved-bill settlement/edit/reminder routing and preserve legacy target aliases.
+- Apply the master flag at the orchestration boundary; verify legacy navigation and encrypted process recovery on S25 Edge.
+- Reject invented edit categories, preserve unknown new-draft classification for review, and keep price/currency clauses out of English merchant names.
+- Separate structured data extraction from prose language instructions.
+- Ground insight names, savings account links and next-payment advice; reject unsupported free-spending guarantees.
+-253 JVM tests and latest18-case varied agent matrix pass. Affected ID/EN insight checks pass; CPU heading quality, bill/loan review field completion and final signed-upgrade/release gates remain open. QA phone apps/files were removed and verified; no final APK or merge.
+
 ## Device-driven fixes under verification
 
 - Fix a recursive platform speech-error callback that caused immediate microphone force-close; ignore late events after disposal.
