@@ -75,6 +75,7 @@ class LocalAi(private val context:Context) {
     var lastThinkingChars=0;private set
 
     var lastToolNames:List<String> = emptyList();private set
+    var lastToolAttempts:List<AgentTools.Attempt> = emptyList();private set
 
     var lastAnswer="";private set
 
@@ -86,11 +87,11 @@ class LocalAi(private val context:Context) {
 
     private var actualBackend=""
 
-    fun beginRequestTiming(){synchronized(timingSamples){timingSamples.clear()}}
+    fun beginRequestTiming(){synchronized(timingSamples){timingSamples.clear()};lastToolAttempts=emptyList()}
 
     fun requestTimings():List<Timing> = synchronized(timingSamples){timingSamples.toList()}
 
-    internal fun recordToolExecution(names:List<String>){lastToolNames=names.toList()}
+    internal fun recordToolExecution(names:List<String>,attempts:List<AgentTools.Attempt> = emptyList()){lastToolNames=names.toList();if(attempts.isNotEmpty())lastToolAttempts=attempts.toList()}
 
     fun installed(pack:AiModelPack=model):Boolean {val f=modelFile(pack);return f.isFile&&f.length()==pack.size&&(prefs.getString("verified-${pack.id}","")==pack.hash||(pack.id=="quality"&&prefs.getString("verified","")==pack.hash))}
 
@@ -192,7 +193,8 @@ class LocalAi(private val context:Context) {
 
     suspend fun transcribe(audio:ByteArray):String {
 
-        val text=infer("Transcribe the supplied audio verbatim in its original language. Output only the spoken words. Do not answer, format JSON, add facts or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false).trim()
+        val language=if(UiCopy.language=="id")"The interface language is Indonesian; the speaker may mix Indonesian and English."else"The interface language is English; preserve any other language spoken."
+        val text=infer("Transcribe the supplied audio verbatim in its original language. $language Preserve names, payment account names and amounts as spoken; do not substitute familiar names or infer a transaction. Output only the spoken words. Do not answer, format JSON, translate, add facts or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false,structured=true).trim()
 
         require(text.isNotBlank()&&text.length<=3000){"Couldn't transcribe clearly. Try a shorter recording."}
 
@@ -202,7 +204,7 @@ class LocalAi(private val context:Context) {
 
     suspend fun release(){cancel();mutex.withLock {engine?.close();engine=null;lastAnswer=""}}
 
-    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null):String=mutex.withLock {
+    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null,structured:Boolean=false):String=mutex.withLock {
 
         withContext(Dispatchers.IO) {
 
@@ -286,7 +288,7 @@ class LocalAi(private val context:Context) {
 
                 ensureActive();if(generation!=cancelledGeneration)throw CancellationException("AI task cancelled")
 
-                val config=ConversationConfig(systemInstruction=Contents.of(system+(if(localizeProse)UiCopy.instructionFor(replyLocale?:UiCopy.language) else "")),initialMessages=initialMessages,tools=tools,samplerConfig=if(chatOptions)options.sampler()else SamplerConfig(64,.95,.3),automaticToolCalling=false,thinkingConfig=thoughtConfig,maxOutputToken=outputBudget)
+                val config=ConversationConfig(systemInstruction=Contents.of(system+(if(localizeProse)UiCopy.instructionFor(replyLocale?:UiCopy.language) else "")),initialMessages=initialMessages,tools=tools,samplerConfig=if(structured)SamplerConfig(16,.9,.1)else if(chatOptions)options.sampler()else SamplerConfig(64,.95,.3),automaticToolCalling=false,thinkingConfig=thoughtConfig,maxOutputToken=outputBudget)
 
                 generationStarted=android.os.SystemClock.elapsedRealtime()
 
@@ -372,7 +374,7 @@ class LocalAi(private val context:Context) {
 
                     record?.invoke(listOf(Message.user(Contents.of(contents)),Message.model(answer.toString())))
 
-                    answer.toString()
+                    answer.toString().also {lastAnswer=it}
 
                 }
 

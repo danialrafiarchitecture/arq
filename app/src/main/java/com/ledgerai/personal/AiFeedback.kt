@@ -9,7 +9,7 @@ data class AiFeedbackTrace(
     val page:String="",val inputKind:String="text",val event:String="response",val contextTokens:Int=0,
     val thinkingRequested:Boolean=false,val reasoningProfile:String="",val temperature:Double=0.0,
     val userInstruction:String="",val timings:List<LocalAi.Timing> = emptyList(),val skills:List<String> = emptyList(),
-    val toolEvidence:List<String> = emptyList()
+    val toolEvidence:List<String> = emptyList(),val toolAttempts:List<AgentTools.Attempt> = emptyList()
 ) {
     companion object {
         fun capture(vm:LedgerViewModel,page:String,inputKind:String="text",event:String="response"):AiFeedbackTrace {
@@ -17,7 +17,8 @@ data class AiFeedbackTrace(
             return AiFeedbackTrace(BuildConfig.VERSION_NAME,model=vm.ai.model.id,backend=if(event=="input")vm.prefs.getString("aiBackend","GPU").orEmpty()else timings.lastOrNull()?.backend?:"native",page=page,inputKind=inputKind,event=event,
                 contextTokens=minOf(options.tokens,vm.ai.model.context),thinkingRequested=options.thinking,reasoningProfile=options.reasoningProfile.name,
                 temperature=options.temperature,userInstruction=options.userInstruction,timings=timings,skills=if(event=="input")emptyList()else vm.ai.lastToolNames,
-                toolEvidence=if(event=="response")vm.aiConversation.history(8000).filter {it.role==Role.TOOL}.takeLast(2).map {it.toString().take(4000)}else emptyList())
+                toolEvidence=if(event=="response")vm.aiConversation.history(8000).filter {it.role==Role.TOOL}.takeLast(2).map {it.toString().take(4000)}else emptyList(),
+                toolAttempts=if(event=="response")vm.ai.lastToolAttempts.takeLast(12)else emptyList())
         }
     }
 }

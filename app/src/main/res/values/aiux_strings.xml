@@ -25,4 +25,5 @@
     <string name="aiux_flashlight_off">Turn off flashlight</string>
     <string name="aiux_unlock_title">Unlock arq.</string>
     <string name="aiux_unlock_body">Use your device biometric or screen lock</string>
+    <string name="aiux_speech_record_limited">Speak · up to 30 seconds</string>
 </resources>

@@ -10,6 +10,8 @@ class DisplayMoneyTest {
             DisplayMoney.decimals=false
             assertEquals("Rp.12.346",DisplayMoney.format(precise))
             assertEquals("Sisa Rp.-12.346. Bunga 2% pada 2026-11-06.",DisplayMoney.prose("Sisa Rp.-12.345,67. Bunga 2% pada 2026-11-06."))
+            assertEquals("Rp.12.346",DisplayMoney.prose("Rp12.345,67"))
+            assertEquals("Rp.12.346",DisplayMoney.prose("rp 12.345,67"))
             assertEquals("Rp.12.345,67",Money.format(precise))
             assertEquals(precise,Money.parse("12.345,67"))
             DisplayMoney.decimals=true

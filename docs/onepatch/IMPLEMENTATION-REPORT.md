@@ -1,5 +1,19 @@
 # Implementation status
 
+## Current device checkpoint — NOT RELEASE READY
+
+S25 Edge device QA is authorized. Tablet testing was explicitly waived by the user; it is not a remaining approval request. The primary application/ledger/settings were not changed. A verified model copy and synthetic test state are isolated in the temporary benchmark package; cleanup evidence is recorded in QA-REPORT.md when finished.
+
+Device findings drove fixes for direction/category mismatch, active-draft UUID corruption, explicit fee omission, new-versus-existing bill tools, literal account/amount preservation, recurrence anchors, date hallucination, excessive recovery loops and rejection of ordinary prose. Specific native fallback findings and foreground AI-insight readiness were added. English insight prompts are now independent from Indonesian instructions, with a guard against mixed paragraphs. Existing model assets, signing and schema remain unchanged.
+
+242 JVM tests, application/instrumentation assembly and lint pass at the media-grounding checkpoint (497 warnings +1 hint, no errors); two on-device speech callback/support tests pass without recording. Latest normalized voice-input and OCR-assisted photo tests pass without financial writes. Three modified task guides passed skill-creator structural validation. Actual-model history includes both passes and failures; the varied latest routing matrix is still pending, and cross-menu grounding/locale quality remains a gate. No weight fine-tuning was performed.
+
+The user-assisted voice test found an immediate microphone crash: the recognition error listener recursively invoked itself. Explicit enclosing-callback dispatch, idempotent disposal and late-event suppression fix this. The first live retry had transcription errors. Language preflight now selects local capture directly when the offline pack is absent; capture uses the speech profile and transcription has lower variation. A different live sentence correctly preserved both accounts, transfer amount and admin fee in the editable composer. Broad/noisy ASR accuracy remains unverified.
+
+The separately verified transcript now also passes the real normalized VOICE input-to-proposal path after isolating semantic capture and enforcing native principal/fee separation. Photo input combines the actual image with offline OCR evidence, preserving the printed retailer/total and leaving unprinted funding unknown. Both stop at review; no automatic commit was added. Tests and source retain original media outside Git, with mandatory phone cleanup still pending.
+
+Historical checkpoint evidence follows; earlier pre-device statements describe those earlier stages.
+
 NOT RELEASE READY. Approximate overall progress communicated to user: 50%, an engineering estimate rather than a QA pass percentage.
 
 Baseline debug assembly and 174 JVM tests passed. Local integration adds typed proposals, native skill registry, durable reviewed transaction writes, bill settlement, SQL chat/task/draft storage, five-session lifecycle, reconciliation/account editing, portable audit metadata, resource-key localization and shared compact financial controls.

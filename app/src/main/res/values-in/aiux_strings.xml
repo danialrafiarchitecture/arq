@@ -25,4 +25,5 @@
     <string name="aiux_flashlight_off">Matikan senter</string>
     <string name="aiux_unlock_title">Buka kunci arq.</string>
     <string name="aiux_unlock_body">Gunakan biometrik atau kunci layar perangkat</string>
+    <string name="aiux_speech_record_limited">Bicara · maksimal 30 detik</string>
 </resources>

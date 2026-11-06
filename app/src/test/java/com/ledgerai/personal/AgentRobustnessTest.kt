@@ -40,7 +40,7 @@ class AgentRobustnessTest {
     @Test fun cancelUnsavedDraftCannotDeleteAPersistedTransaction() {
         val pending=AiProposal(action="transaction",requestId="pending",amount="25000",account="bca")
         val t=tools(pending=pending);t.execute(ToolCall("cancel_draft",emptyMap()));assertEquals("draft_cancel",t.proposal!!.action);assertEquals("pending",t.proposal!!.targetId)
-        val missing=tools();val r=missing.execute(ToolCall("cancel_draft",emptyMap())) as Map<*,*>;assertTrue(r.containsKey("error"));assertNull(missing.proposal)
+        val missing=tools();val r=missing.execute(ToolCall("cancel_draft",emptyMap())) as Map<*,*>;assertEquals("no_unsaved_draft",r["status"]);assertFalse(missing.lastExecutionFailed);assertNull(missing.proposal)
     }
     @Test fun explicitPeriodBeatsIncorrectGeneratedMonthlyRange() {
         val t=tools("pengeluaranku minggu ini gimana?");val r=t.execute(ToolCall("read_ledger",mapOf("scope" to "spending","period" to "2026-10"))) as Map<*,*>;assertEquals("2026-09-28 — 2026-10-03",r["period"])
@@ -87,7 +87,7 @@ class AgentRobustnessTest {
         val bill=Bill(name="Payment 1",amount=10000000,due=day.toString(),installmentId="plan")
         val t=AgentTools(s.copy(bills=listOf(bill),plans=listOf(plan)),YearMonth.from(day),emptyList(),emptyList())
         val row=(t.read("bills")["records"] as List<*>).first() as Map<*,*>
-        assertEquals("plan",row["installment_id"]);assertEquals("Laptop",row["loan_name"])
+        assertEquals(AgentReferences.token("l","plan"),row["installment_id"]);assertEquals("Laptop",row["loan_name"])
     }
     @Test fun newPurchaseWithoutAnAmountCannotUseAModelGuess() {
         val t=tools("beli kopi pakai GoPay")

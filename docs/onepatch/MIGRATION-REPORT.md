@@ -1,5 +1,13 @@
 # Migration and compatibility report
 
+## Device continuation compatibility — 6 November 2026
+
+S25 Edge QA uses a separate benchmark package and synthetic records. No primary user database was opened, migrated, reset or overwritten. The primary model was read only to create the isolated QA copy. The installed primary APK certificate was inspected read-only and matches the existing key/previous deliverable: SHA-256 fd27dee49148f69db74ea1b1268f859355624df6049a1113b9da65a7e445cc87. No signing credentials were generated.
+
+This continuation adds no schema change: schema10 and the explicit 9→10 migration remain unchanged. Previous synthetic encrypted migration/copy/recovery evidence remains valid within its stated scope. Actual primary APK upgrade and anonymized real-ledger restore are still unverified; certificate compatibility alone is not upgrade/data-preservation evidence. Tablet QA was waived by the user.
+
+Historical checkpoint evidence follows; earlier pre-device statements describe those earlier stages.
+
 Status: integration candidate only, not approved for production installation.
 
 - Actual stable schema is 9; explicit Migration10 performs 9→10. Existing 1→9 migrations remain registered.

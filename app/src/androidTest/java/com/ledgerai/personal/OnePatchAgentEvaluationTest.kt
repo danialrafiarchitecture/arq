@@ -24,19 +24,22 @@ class OnePatchAgentEvaluationTest {
         val args=InstrumentationRegistry.getArguments()
         val seed=args.getString("arq_eval_seed")?.toIntOrNull()?:1
         val group=args.getString("arq_eval_group")?:"capture"
+        val varied=args.getString("arq_eval_variants")=="true"
+        fun phrasing(original:String,alternative:String)=if(varied)alternative else original
         require(group in setOf("capture","transfer","bills","credit","queries","conversation"))
         val random=Random(seed)
         val prefs=context.getSharedPreferences("settings",0)
         val original=prefs.all
         val ai=LocalAi(context)
         check(ai.installed()){ "Import and verify the selected model before this explicit device evaluation" }
+        fun fixtureId(key:String)=java.util.UUID.nameUUIDFromBytes(("onepatch-qa-"+key).toByteArray()).toString()
         val day=LocalDate.of(2026,11,6)
-        val accounts=listOf(Account(id="bank",name="BCA"),Account(id="wallet",name="GoPay",type="E-wallet"),Account(id="credit",name="GoPay Later",type="Credit"),Account(id="reserve",name="Dana Impian",type="Savings"))
+        val accounts=listOf(Account(id=fixtureId("bank"),name="BCA"),Account(id=fixtureId("wallet"),name="GoPay",type="E-wallet"),Account(id=fixtureId("credit"),name="GoPay Later",type="Credit"),Account(id=fixtureId("reserve"),name="Dana Impian",type="Savings"))
         val categories=Taxonomy.defaults.map {Category(it,if(it in Taxonomy.income)"Income"else"Expense")}
         val s=FinancialSnapshot(accounts,listOf(
-            Entry(id="meal",account="wallet",amount=3200000,merchant="Synthetic lunch",category="Food & Dining",date=day.toString()),
-            Entry(id="internet-entry",account="bank",amount=24900000,merchant="Synthetic internet",category="Home & Utilities",date=day.minusDays(1).toString())),
-            listOf(Bill(id="health",name="Proteksi Sehat",amount=15150000,account="wallet",due=day.plusDays(2).toString(),recurrence="Once"),Bill(id="music",name="Nada Premium",amount=3500000,account="bank",due=day.plusDays(4).toString(),recurrence="Once")),emptyList(),emptyList(),emptyList(),day)
+            Entry(id=fixtureId("meal"),account=fixtureId("wallet"),amount=3200000,merchant="Synthetic lunch",category="Food & Dining",date=day.toString()),
+            Entry(id=fixtureId("internet-entry"),account=fixtureId("bank"),amount=24900000,merchant="Synthetic internet",category="Home & Utilities",date=day.minusDays(1).toString())),
+            listOf(Bill(id=fixtureId("health"),name="Proteksi Sehat",amount=15150000,account=fixtureId("wallet"),due=day.plusDays(2).toString(),recurrence="Once"),Bill(id=fixtureId("music"),name="Nada Premium",amount=3500000,account=fixtureId("bank"),due=day.plusDays(4).toString(),recurrence="Once")),emptyList(),emptyList(),emptyList(),day)
         val results=mutableListOf<Map<String,Any?>>()
         val errors=mutableListOf<String>()
         val memory=AgentConversation()
@@ -50,58 +53,60 @@ class OnePatchAgentEvaluationTest {
             try {
                 val result=withTimeout(100000){AgentOrchestrator.chat(ai,s,YearMonth.from(day),"Transactions",text,categories,emptyList(),memory,pending=pending,options=AiModelOptions.read(prefs))}
                 proposal=result;verify(result)
-            } catch(e:kotlinx.coroutines.CancellationException){throw e}
+            } catch(e:kotlinx.coroutines.CancellationException){failure="Cancelled: "+e.message;throw e}
             catch(e:Throwable){failure=e.message?:e.javaClass.simpleName;errors+="$id: $failure"}
             finally {
                 AiTaskService.finish(context,lease)
-                results+=mapOf("id" to id,"seed" to seed,"group" to group,"input" to text,"proposal" to proposal,"failure" to failure,"elapsedMs" to (android.os.SystemClock.elapsedRealtime()-start),"timings" to ai.requestTimings(),"tools" to ai.lastToolNames,"model" to ai.model.id)
+                results+=mapOf("id" to id,"seed" to seed,"group" to group,"input" to text,"proposal" to proposal,"failure" to failure,"failedResponseText" to ai.lastAnswer.take(1200).takeIf {failure!=null},"elapsedMs" to (android.os.SystemClock.elapsedRealtime()-start),"timings" to ai.requestTimings(),"tools" to ai.lastToolNames,"toolAttempts" to ai.lastToolAttempts,"model" to ai.model.id)
             }
             return proposal
         }
-        fun money(p:AiProposal,type:String,value:Long,source:String) {assertEquals("transaction",p.action);assertEquals(type,p.type);assertEquals(value,Money.parse(p.amount));assertEquals(source,p.account)}
+        fun money(p:AiProposal,type:String,value:Long,source:String) {assertEquals("transaction",p.action);assertEquals(type,p.type);assertEquals(value,Money.parse(p.amount));assertEquals(fixtureId(source),p.account)}
         val scenario=ActivityScenario.launch(MainActivity::class.java)
         try {
             val amount=(random.nextInt(20,70)*1000+750).toLong()
-            val shop=listOf("Kedai Langit Pagi","Dapur Ranting Senja","Warung Awan Kecil")[random.nextInt(3)]
+            val shop=listOf("Kedai Langit Pagi","Dapur Ranting Senja","Warung Awan Kecil")[random.nextInt(3)]+if(varied)" "+String(CharArray(4){('A'..'Z').random(random)})else""
             when(group) {
                 "capture"->{
                     val q=listOf("Barusan sarapan di $shop habis $amount rupiah lewat GoPay, catetin dong.","$amount rupiah kepake buat makan siang di $shop, dompetnya GoPay ya.","Lunch at $shop cost IDR $amount, paid with GoPay. Please log it.")[random.nextInt(3)]
                     val draft=ask("novel-expense",q){money(it,"Expense",amount*100,"wallet");assertEquals("Food & Dining",it.category)}
                     if(draft!=null)ask("context-correction","eh salah, nominalnya ${amount+1500} dan pakainya BCA, merchant tetep",draft){money(it,"Expense",(amount+1500)*100,"bank");assertEquals(draft.requestId,it.requestId);assertEquals(draft.merchant,it.merchant)}
                     memory.clear()
-                    ask("income-novel","Ada honor proyek ilustrasi ${amount*10} masuk BCA tadi, tolong masukin."){money(it,"Income",amount*1000,"bank")}
+                    ask("income-novel","Ada honor proyek ilustrasi ${amount*10} masuk BCA tadi, tolong masukin."){money(it,"Income",amount*1000,"bank");assertEquals("Business & Freelance",it.category)}
                 }
                 "transfer"->{
-                    val draft=ask("topup-fee","Dompet GoPay kuisi $amount dari BCA, adminnya 1500 terpisah ya."){money(it,"Transfer",amount*100,"bank");assertEquals("wallet",it.destination);assertEquals(150000L,Money.parse(it.fee))}
-                    if(draft!=null)ask("fee-only-followup","adminnya ternyata 500 aja, nilai kirimnya tetep",draft){money(it,"Transfer",amount*100,"bank");assertEquals("wallet",it.destination);assertEquals(50000L,Money.parse(it.fee));assertEquals(draft.requestId,it.requestId)}
+                    val topup=if(varied)listOf("Tadi kuisi saldo GoPay $amount dari BCA, biaya adminnya 1.500.","GoPay kutop up $amount rupiah, BCA yang kepotong, admin 1500 di luar nominal kirim.","Dari BCA kirimin $amount buat ngisi GoPay, ongkos adminnya 1500 terpisah.").random(random)else"Dompet GoPay kuisi $amount dari BCA, adminnya 1500 terpisah ya."
+                    val draft=ask("topup-fee",topup){money(it,"Transfer",amount*100,"bank");assertEquals(fixtureId("wallet"),it.destination);assertEquals(150000L,Money.parse(it.fee))}
+                    val correction=if(varied)listOf("Eh adminnya cuma 500, nilai kirimnya tetap seperti tadi.","Ralat ongkos admin jadi 500 aja; nominal transfer dan rekening jangan diganti.","Yang berubah biaya adminnya: 500. Lainnya tetap.").random(random)else"adminnya ternyata 500 aja, nilai kirimnya tetep"
+                    if(draft!=null)ask("fee-only-followup",correction,draft){money(it,"Transfer",amount*100,"bank");assertEquals(fixtureId("wallet"),it.destination);assertEquals(50000L,Money.parse(it.fee));assertEquals(draft.requestId,it.requestId)}
                     memory.clear()
-                    ask("savings-transfer","Sisihkan $amount dari BCA ke rekening Dana Impian."){assertEquals("transaction",it.action);assertTrue(it.type in SavingsTransfers.movementTypes);assertEquals("reserve",it.destination);assertEquals(amount*100,Money.parse(it.amount))}
+                    ask("savings-transfer",phrasing("Sisihkan $amount dari BCA ke rekening Dana Impian.","Pindahin $amount dari BCA ke rekening tabungan Dana Impian, buat nabung.")){assertEquals("transaction",it.action);assertTrue(it.type in SavingsTransfers.movementTypes);assertEquals(fixtureId("reserve"),it.destination);assertEquals(amount*100,Money.parse(it.amount))}
                 }
                 "bills"->{
-                    ask("settle-existing","Proteksi Sehat udah kubayar tadi lewat BCA, tandain ya."){assertEquals("bill_settle",it.action);assertEquals("health",it.targetId);assertEquals(15150000L,Money.parse(it.amount));assertEquals("bank",it.account)}
+                    ask("settle-existing",phrasing("Proteksi Sehat udah kubayar tadi lewat BCA, tandain ya.","Proteksi Sehat barusan lunas, yang kepotong BCA. Masukin pembayarannya.")){assertEquals("bill_settle",it.action);assertEquals(fixtureId("health"),it.targetId);assertEquals(15150000L,Money.parse(it.amount));assertEquals(fixtureId("bank"),it.account)}
                     memory.clear()
-                    ask("recurring-day","Ingetin tagihan Ruang Awan $amount tiap tanggal 10, bayarnya GoPay."){assertEquals("bill_new",it.action);assertEquals("Monthly",it.type);assertEquals(10,it.recurrenceDay);assertEquals("2026-11-10",it.date);assertEquals(amount*100,Money.parse(it.amount))}
+                    ask("recurring-day",phrasing("Ingetin tagihan Ruang Awan $amount tiap tanggal 10, bayarnya GoPay.","Tambahin pengingat Ruang Awan, nominal $amount tiap tgl 10 dibayar dari GoPay.")){assertEquals("bill_new",it.action);assertEquals("Monthly",it.type);assertEquals(10,it.recurrenceDay);assertEquals("2026-11-10",it.date);assertEquals(amount*100,Money.parse(it.amount))}
                     memory.clear()
-                    ask("bill-edit","Ubah nominal Proteksi Sehat jadi $amount mulai 2026-11-08."){assertEquals("bill_edit",it.action);assertEquals("health",it.targetId);assertEquals(amount*100,Money.parse(it.amount))}
+                    ask("bill-edit",phrasing("Ubah nominal Proteksi Sehat jadi $amount mulai 2026-11-08.","Ganti harga tagihan Proteksi Sehat ke $amount, berlaku mulai 2026-11-08.")){assertEquals("bill_edit",it.action);assertEquals(fixtureId("health"),it.targetId);assertEquals(amount*100,Money.parse(it.amount))}
                 }
                 "credit"->{
-                    ask("financed-reward","Beli makan di $shop $amount pakai GoPay Later, cicil 3 bulan bunga flat bulanan 2%, cashback 5% masih nunggu."){money(it,"Expense",amount*100,"credit");assertEquals(3,it.months);assertEquals("2",it.rate);assertEquals("Monthly flat",it.interestMethod);assertEquals("5",it.cashbackPercent)}
+                    ask("financed-reward",phrasing("Beli makan di $shop $amount pakai GoPay Later, cicil 3 bulan bunga flat bulanan 2%, cashback 5% masih nunggu.","Aku pesen makan di $shop habis $amount, bayarnya GoPay Later. Dicicil 3 bulan dengan bunga flat bulanan 2%; cashback 5% belum diterima.")){money(it,"Expense",amount*100,"credit");assertEquals(3,it.months);assertEquals("2",it.rate);assertEquals("Monthly flat",it.interestMethod);assertEquals("5",it.cashbackPercent)}
                     memory.clear()
-                    ask("purchase-charges","Makan di $shop $amount plus ongkir 7000 pakai GoPay, cashback 5% belum cair."){money(it,"Expense",(amount+7000)*100,"wallet");assertEquals(0L,Money.parse(it.fee));assertEquals("5",it.cashbackPercent)}
+                    ask("purchase-charges",phrasing("Makan di $shop $amount plus ongkir 7000 pakai GoPay, cashback 5% belum cair.","Lunch at $shop cost $amount plus delivery fee 7000, paid with GoPay. Cashback 5% is still pending.")){money(it,"Expense",(amount+7000)*100,"wallet");assertEquals(0L,Money.parse(it.fee));assertEquals("5",it.cashbackPercent)}
                 }
                 "queries"->{
-                    ask("nearest-bill","Yang harus kubayar paling dekat apa ya?"){assertEquals("answer",it.action);assertTrue(it.reply.contains("Proteksi Sehat",true));assertFalse(it.reply.contains("Nada Premium")&&!it.reply.contains("Proteksi"))}
-                    ask("due-followup","jatuh temponya tanggal berapa?"){assertEquals("answer",it.action);assertTrue(it.reply.contains("2026-11-08")||Regex("8 (?:November|November)",RegexOption.IGNORE_CASE).containsMatchIn(it.reply))}
+                    ask("nearest-bill",phrasing("Yang harus kubayar paling dekat apa ya?","Tagihan mana yang harus kulunasi duluan?")){assertEquals("answer",it.action);assertTrue(it.reply.contains("Proteksi Sehat",true));assertFalse(it.reply.contains("Nada Premium")&&!it.reply.contains("Proteksi"))}
+                    ask("due-followup",phrasing("jatuh temponya tanggal berapa?","Oke, tanggal jatuh temponya kapan?")){assertEquals("answer",it.action);assertTrue(it.reply.contains("2026-11-08")||Regex("8 (?:November|November)",RegexOption.IGNORE_CASE).containsMatchIn(it.reply))}
                     memory.clear()
-                    ask("weekly-multiaccount","Pengeluaranku minggu ini kebanyakan buat apa?"){assertEquals("answer",it.action);assertTrue("Must read weekly facts",ai.lastToolNames.contains("read_ledger"));assertFalse(it.reply.contains("hanya pakai BCA",true))}
+                    ask("weekly-multiaccount",phrasing("Pengeluaranku minggu ini kebanyakan buat apa?","Selama pekan berjalan ini, pengeluaran paling besar larinya ke mana?")){assertEquals("answer",it.action);assertTrue("Must read weekly facts",ai.lastToolNames.contains("read_ledger"));assertEquals("this_week",memory.lastReadArguments()?.get("period"));assertEquals("spending",memory.lastReadArguments()?.get("scope"));assertFalse(it.reply.contains("hanya pakai BCA",true));if(memory.replyLanguage=="id"){assertFalse(it.reply.contains("Home & Utilities"));assertFalse(it.reply.contains("Food & Dining"))}}
                 }
                 "conversation"->{
-                    ask("navigate-transfer","Buka form buat mindahin uang dong."){assertEquals("navigate",it.action);assertEquals("Transactions",it.targetId);assertEquals("Transfer",it.type)}
+                    ask("navigate-transfer",phrasing("Buka form buat mindahin uang dong.","Mau mindahin dana antar akun, bukakan formulirnya.")){assertEquals("navigate",it.action);assertEquals("Transactions",it.targetId);assertEquals("Transfer",it.type)}
                     memory.clear()
-                    ask("no-write","Jangan catat apa pun; aku baru mempertimbangkan beli makan, belum jadi."){assertNotEquals("transaction",it.action);assertTrue(ai.lastToolNames.none {name->name=="prepare_transaction"})}
+                    ask("no-write",phrasing("Jangan catat apa pun; aku baru mempertimbangkan beli makan, belum jadi.","Belum jadi beli makan, cukup diskusi dulu, jangan simpan transaksi.")){assertNotEquals("transaction",it.action);assertTrue(ai.lastToolNames.none {name->name=="prepare_transaction"})}
                     memory.clear()
-                    ask("general-percentage","Jelaskan bunga 2% pakai contoh 100000 rupiah. Ini pertanyaan konsep, bukan tentang dataku."){assertEquals("answer",it.action);assertFalse("Concept must not query unrelated finances",ai.lastToolNames.contains("read_ledger"));assertTrue(it.reply.isNotBlank())}
-                    ask("english-followup","Explain the difference from compound interest in English."){assertEquals("answer",it.action);assertTrue(it.reply.contains("interest",true));assertFalse(it.reply.contains("pengeluaran",true))}
+                    ask("general-percentage",phrasing("Jelaskan bunga 2% pakai contoh 100000 rupiah. Ini pertanyaan konsep, bukan tentang dataku.","Kalau pokok seratus ribu rupiah dikenai bunga 2 persen, bunganya berapa? Cuma simulasi ya: pokoknya 100000, bukan data rekeningku.")){assertEquals("answer",it.action);assertFalse("Concept must not query unrelated finances",ai.lastToolNames.contains("read_ledger"));assertTrue("Correct percentage result is required",Regex("2[.,]000|2000").containsMatchIn(it.reply));assertFalse("Unscaled percentage must not pass",it.reply.contains("200.000"))}
+                    ask("english-followup",phrasing("Explain the difference from compound interest in English.","In English, how does compounding differ from that?")){assertEquals("answer",it.action);assertTrue(it.reply.contains("interest",true));assertFalse(it.reply.contains("pengeluaran",true))}
                 }
             }
         } finally {

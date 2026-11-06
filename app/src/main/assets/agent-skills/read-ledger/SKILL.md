@@ -37,4 +37,4 @@ Do not repeat generic check BCA advice when multiple accounts are involved. Neve
 
 ## Output
 
-Use native returned money/percent evidence exactly. No matching upcoming row means no matching upcoming unpaid bill in that coverage, not no bills ever. Reading never commits a transaction.
+Use native returned money/percent evidence exactly. No matching upcoming row means no matching upcoming unpaid bill in that coverage, not no bills ever. Reading never commits a transaction. A read is an intermediate step when the user requested an edit: continue with change_record using the returned reference. For a follow-up question preserve the actual scope, period and target; read again when necessary instead of guessing a date from conversation memory. Short references returned by native tools resolve to real IDs internally; do not alter their spelling.

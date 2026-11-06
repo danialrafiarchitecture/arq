@@ -57,7 +57,7 @@ class AgentFeedbackRegressionTest {
         val s=snapshot(entries)
         val texts=listOf("Overview","Transactions","Spending","Income","Monthly Budgets","Loans","Goals","Accounts","Bills").map {OverviewNarrative.fallback(s,it,YearMonth.from(day))}
         assertEquals(texts.size,texts.distinct().size)
-        assertTrue(texts[0].contains("Arus kas"));assertTrue(texts[1].contains("Aktivitas"))
+        assertTrue(texts[0].contains("Arus kas"));assertTrue(texts[1].contains("Lunch"));assertFalse(texts[1].startsWith("Aktivitas periode"))
     }
 }
 

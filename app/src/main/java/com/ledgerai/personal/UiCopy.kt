@@ -21,9 +21,10 @@ object UiCopy {
     private var templates:Map<String,List<Template>> = emptyMap()
     val locale:Locale get()=if(language=="en")Locale.ENGLISH else Locale("id","ID")
     val assistantInstruction:String get()=instructionFor(language)
+    fun categoryLabel(name:String,locale:String)=if(name in Taxonomy.defaults)catalog[name]?.get(locale)?:name else name
     fun instructionFor(locale:String):String=if(locale=="en")
-        "\nReply entirely in English. Preserve user-provided merchant/account names. Never translate JSON field names, enum values, tool parameters, category names or IDs. This language instruction applies only to human-readable prose."
-        else "\nJawab seluruhnya dalam Bahasa Indonesia. Pertahankan nama akun/merchant pengguna. Nama field JSON, nilai enum, kategori, parameter dan ID tools WAJIB tetap persis kanonis; instruksi bahasa hanya untuk prosa yang dibaca pengguna."
+        "\nReply entirely in English. Preserve custom merchant/account/category names. JSON field names, enum values, category values, tool parameters and IDs remain canonical. In human-readable prose use English names for built-in categories."
+        else "\nJawab seluruhnya dalam Bahasa Indonesia. Pertahankan nama akun/merchant/kategori buatan pengguna. Field JSON, nilai enum, nilai kategori dalam JSON, parameter dan ID tools tetap persis kanonis. Dalam prosa, gunakan terjemahan Bahasa Indonesia untuk nama kategori bawaan."
     fun initialize(context:Context) {
         if(initializedPackage==context.packageName&&english!=null) {
             language=context.getSharedPreferences("settings",0).getString("language","id")?.takeIf {it in setOf("id","en")}?:"id"

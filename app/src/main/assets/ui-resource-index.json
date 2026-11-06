@@ -1700,5 +1700,7 @@
   "This merchant rule already exists": "ui_this_merchant_rule_already_exists_3d3b4350",
   "Aturan merchant ini sudah ada": "ui_this_merchant_rule_already_exists_3d3b4350",
   "Backup contains duplicate or missing record IDs": "ui_backup_contains_duplicate_or_missing_record_ids_6b431b39",
-  "Cadangan berisi ID catatan yang duplikat atau kosong": "ui_backup_contains_duplicate_or_missing_record_ids_6b431b39"
+  "Cadangan berisi ID catatan yang duplikat atau kosong": "ui_backup_contains_duplicate_or_missing_record_ids_6b431b39",
+  "Please confirm the merchant and receipt total?": "ui_please_confirm_the_merchant_and_receipt_total_decb53f4",
+  "How should this receipt be split between categories?": "ui_how_should_this_receipt_be_split_between_categories_3ed86c77"
 }

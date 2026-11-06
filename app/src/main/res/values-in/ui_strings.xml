@@ -880,4 +880,6 @@
     <string name="ui_choose_a_due_date_a7aea39f" formatted="false">Pilih tanggal jatuh tempo</string>
     <string name="ui_this_merchant_rule_already_exists_3d3b4350" formatted="false">Aturan merchant ini sudah ada</string>
     <string name="ui_backup_contains_duplicate_or_missing_record_ids_6b431b39" formatted="false">Cadangan berisi ID catatan yang duplikat atau kosong</string>
+    <string name="ui_please_confirm_the_merchant_and_receipt_total_decb53f4" formatted="false">Tolong konfirmasi nama toko dan total struknya.</string>
+    <string name="ui_how_should_this_receipt_be_split_between_categories_3ed86c77" formatted="false">Struk ini mau dibagi ke kategori apa saja?</string>
 </resources>

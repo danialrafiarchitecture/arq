@@ -1,5 +1,27 @@
 # ARQ-ONEPATCH-AIUX-01 — unreleased integration
 
+## Device-driven fixes under verification
+
+- Fix a recursive platform speech-error callback that caused immediate microphone force-close; ignore late events after disposal.
+- Probe installed offline speech language without recording/downloading; route unavailable languages to the local multimodal recorder. Keep transcript review and use speech-oriented capture plus lower-variation transcription. Live accuracy validation remains open.
+- Narrow model turns by semantic goal before native tool execution; keep verified read/calculation fallback distinct from model narration.
+- Keep short Ask arq. inputs on the model conversation path; adapt complete typed model argument objects through the existing native skills, preserving review and rejecting quoted examples. Include bounded tool-attempt diagnostics in encrypted feedback.
+- Separate semantic new-transaction capture from other reviews; preserve explicit transfer principal/fee independently, canonicalize stated financing and sum one explicit additional delivery charge natively.
+- Add offline OCR evidence to image extraction, keep unprinted funding unknown, and pair receipt clarification copy in ID/EN.
+- Allow one revalidated compact-language rewrite for AI insight cards; retain strict factual checks and distinct native fallback labels.
+
+- Preserve active-draft identity and explicit transfer fees; use short model-facing references without changing stored IDs.
+- Reject creating a replacement bill for an edit; preserve explicitly stated bill payment accounts, recurring day and unambiguous amount.
+- Ground due dates as well as monetary claims, normalize all-record queries and retain native read context.
+- Bound structured recovery, accept ordinary model answers and avoid treating negated writes as promised actions.
+- Restore foreground automatic insight generation after readiness/setting/thermal changes; replace count-only fallback with a specific domain finding.
+- Use separate English/Indonesian insight prompts, localized category prose and a mixed-language guard.
+- Support native percentage conversion and additional decimal-display spellings without changing stored money.
+
+Unreleased: actual-model/UX/release gates remain open. No new versioned release APK is claimed.
+
+Historical checkpoint evidence follows; earlier pre-device statements describe those earlier stages.
+
 - Add typed financial proposal compatibility adapters and explicit fee/installment/recurrence rules.
 - Add additive encrypted persistence for conversations, tasks, draft revisions and financial audit.
 - Start a new chat on explicit reopen, retain five histories and preserve open chat through configuration recreation.

@@ -880,4 +880,6 @@
     <string name="ui_choose_a_due_date_a7aea39f" formatted="false">Choose a due date</string>
     <string name="ui_this_merchant_rule_already_exists_3d3b4350" formatted="false">This merchant rule already exists</string>
     <string name="ui_backup_contains_duplicate_or_missing_record_ids_6b431b39" formatted="false">Backup contains duplicate or missing record IDs</string>
+    <string name="ui_please_confirm_the_merchant_and_receipt_total_decb53f4" formatted="false">Please confirm the merchant and receipt total?</string>
+    <string name="ui_how_should_this_receipt_be_split_between_categories_3ed86c77" formatted="false">How should this receipt be split between categories?</string>
 </resources>

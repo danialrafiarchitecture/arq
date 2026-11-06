@@ -8,7 +8,7 @@ description: Prepare active-draft corrections or existing record edits and delet
 Call `change_record` with kind, target and ONLY changed supported fields.
 
 - kind: transaction, delete_transaction, bill, loan, budget, goal or rule.
-- target: exact existing ID/name. For transactions, last means active pending draft first, otherwise the last app-confirmed saved transaction.
+- target: exact existing ID/name or short reference returned by read_ledger. For an unsaved correction use active_draft; never reproduce or invent its UUID. For transactions, last means active pending draft first, otherwise the last app-confirmed saved transaction.
 - optional changed slots: amount, category, date, source, destination, type, fee, interestMethod, months, rate.
 - Money is rupiah strings; date YYYY-MM-DD; months whole installment count. Omit unchanged fields; echoed smart defaults are not requested changes.
 

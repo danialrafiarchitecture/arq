@@ -6806,5 +6806,13 @@
   "Cadangan berisi ID catatan yang duplikat atau kosong": {
     "en": "Backup contains duplicate or missing record IDs",
     "id": "Cadangan berisi ID catatan yang duplikat atau kosong"
+  },
+  "Please confirm the merchant and receipt total?": {
+    "en": "Please confirm the merchant and receipt total?",
+    "id": "Tolong konfirmasi nama toko dan total struknya."
+  },
+  "How should this receipt be split between categories?": {
+    "en": "How should this receipt be split between categories?",
+    "id": "Struk ini mau dibagi ke kategori apa saja?"
   }
 }

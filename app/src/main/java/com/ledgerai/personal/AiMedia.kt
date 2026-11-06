@@ -30,14 +30,17 @@ object ReceiptInput {
         try {ByteArrayOutputStream().use {out->bitmap.compress(Bitmap.CompressFormat.JPEG,90,out);out.toByteArray()}} finally {bitmap.recycle()}
     }
     suspend fun ocr(context:Context,uri:Uri):String {
-        val bytes=imageBytes(context,uri);val bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size)?:error("Image unreadable")
+        return ocrBytes(imageBytes(context,uri))
+    }
+    suspend fun ocrBytes(bytes:ByteArray):String=withContext(Dispatchers.Default+NonCancellable) {
+        val bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size)?:error("Image unreadable")
         // ML Kit owns the bitmap until its task completes, even if the UI is dismissed.
-        return withContext(NonCancellable){try {
+        try {
             fun score(text:String)=Regex("(?i)total|subtotal|tunai|tanggal|cash|change|qris|lunas|harga").findAll(text).count()*30+Regex("\\d[\\d.,]{3,}").findAll(text).count()*5+text.length.coerceAtMost(500)/20
             var best=ocr(bitmap);var highest=score(best)
             if(highest<70)for(rotation in listOf(90,180,270)){val candidate=ocr(bitmap,rotation);val value=score(candidate);if(value>highest){best=candidate;highest=value}}
             best
-        }finally{bitmap.recycle()}}
+        }finally{bitmap.recycle()}
     }
     suspend fun ocr(bitmap:Bitmap,rotation:Int=0):String=suspendCancellableCoroutine {continuation->
         val recognizer=TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -59,15 +62,19 @@ object ReceiptInput {
             try {
                 val bytes=withContext(Dispatchers.IO) {
                     val bufferSize=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(4096)
-                    val mic=AudioRecord(MediaRecorder.AudioSource.MIC,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,bufferSize);recorder=mic
+                    // Prefer the speech capture profile over general-purpose microphone processing.
+                    // Keep the same mono PCM format and fall back only if this source cannot initialize.
+                    fun create(source:Int)=AudioRecord(source,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,bufferSize)
+                    val speech=runCatching {create(MediaRecorder.AudioSource.VOICE_RECOGNITION)}.getOrNull()
+                    val mic=if(speech?.state==AudioRecord.STATE_INITIALIZED)speech else {speech?.release();create(MediaRecorder.AudioSource.MIC)};recorder=mic
                     require(mic.state==AudioRecord.STATE_INITIALIZED){"Microphone unavailable"}
                     try {mic.startRecording();val out=ByteArrayOutputStream();val buffer=ByteArray(bufferSize);val started=System.currentTimeMillis();while(!stop.get() && System.currentTimeMillis()-started<30000){ensureActive();val count=mic.read(buffer,0,buffer.size);require(count>=0){"Microphone read failed"};out.write(buffer,0,count)};out.toByteArray()}finally{runCatching {mic.stop()};mic.release();recorder=null}
                 }
-                recording=false;if(bytes.size>3200)onAudio(ReceiptInput.wav(bytes))else onError("Recording too short")
-            }catch(e:CancellationException){throw e}catch(e:Exception){onError(e.message?:"Microphone unavailable")}finally{recording=false;stop.set(true)}
+                recording=false;if(bytes.size>3200)onAudio(ReceiptInput.wav(bytes))else onError(UiCopy.text("Recording too short"))
+            }catch(e:CancellationException){throw e}catch(e:Exception){android.util.Log.w("ArqSpeech","Microphone recording failed",e);onError(UiCopy.key(R.string.aiux_speech_retry))}finally{recording=false;stop.set(true)}
         }
     }
-    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){if(it)record()else onError("Allow microphone access to speak")}
+    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){if(it)record()else onError(UiCopy.text("Allow microphone access to speak"))}
     DisposableEffect(Unit){onDispose {stop.set(true);runCatching {recorder?.stop()}}}
-    IconButton(onClick={if(ContextCompat.checkSelfPermission(context,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)record()else permission.launch(Manifest.permission.RECORD_AUDIO)},enabled=enabled||recording){Icon(if(recording)ArqIcons.Close else ArqIcons.Mic,if(recording)"Stop recording"else"Speak · maximum 30 seconds",tint=if(recording)MaterialTheme.colorScheme.error else LocalContentColor.current)}
+    IconButton(onClick={if(ContextCompat.checkSelfPermission(context,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)record()else permission.launch(Manifest.permission.RECORD_AUDIO)},enabled=enabled||recording){Icon(if(recording)ArqIcons.Close else ArqIcons.Mic,UiCopy.key(if(recording)R.string.aiux_speech_stop else R.string.aiux_speech_record_limited),tint=if(recording)MaterialTheme.colorScheme.error else LocalContentColor.current)}
 }
