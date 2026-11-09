@@ -10,7 +10,9 @@ Failures drove changes rather than being hidden: trailing merchant separators; e
 
 **S25 cleanup verified:** both exact QA packages and external roots, including the copied model and results, were removed. Primary remains0.3.0.7/code19, its model hash matches the verified original, and no primary ledger/settings were changed. No camera/microphone, radio, global timeout, battery or OS thermal setting was changed in this renewed stage. The owned emulator QA packages were removed and that emulator shut down. Private cleanup records are under `.tools/onepatch-s25-20261109` and `.tools/onepatch-review-bindings`.
 
-Remaining release gates are a signed updated candidate, actual primary-ledger backup/upgrade/restore evidence and final visual/motion acceptance. Do not call the integrated release complete or merge it from these bounded results alone. Tablet testing is waived; previously passed offline/media/screen-off evidence was not gratuitously repeated.
+Updated signed candidate verified: **0.3.0.8-rc2/code20**, package `com.ledgerai.personal`, source `87204a00fb36dad990275aab3ae4039c0b020269`. Offline release assembly passed in39s. APK SHA256: `0f9005efdac034edaf1212829330b4fc4e0dc5dafc2647858b420287ad0e2b4d`. Its certificate matches the known installed-app signing identity `fd27dee49148f69db74ea1b1268f859355624df6049a1113b9da65a7e445cc87`; the existing key was reused. Artifact/identity/signature evidence is local in ignored `deliverables/ARQ-ONEPATCH-AIUX-01`. V2 default is enabled for this explicit candidate; stable checkout defaults remain unchanged. This APK has not replaced the primary app.
+
+Remaining release gates are actual primary-ledger backup/upgrade/restore evidence and final visual/motion acceptance. Do not call the integrated release complete or merge it from these bounded results alone. Tablet testing is waived; previously passed offline/media/screen-off evidence was not gratuitously repeated.
 
 ## Current local gate — 9 November 2026
 

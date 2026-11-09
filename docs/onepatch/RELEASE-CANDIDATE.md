@@ -2,6 +2,10 @@
 
 This is a candidate, not a completed production release. RC1 was rejected after targeted model failures and its APK removed. Do not reuse its old identity/hash report.
 
+Verified RC2:0.3.0.8-rc2/code20, source `87204a00fb36dad990275aab3ae4039c0b020269`, SHA256 `0f9005efdac034edaf1212829330b4fc4e0dc5dafc2647858b420287ad0e2b4d`. Package/signature checks and offline release assembly passed. The primary app was not upgraded.
+
+The user chose candidate delivery only and explicitly declined changing the primary app at this stage. The acceptance plan below is deferred; it is not authorization to install.
+
 ## Reproduce the updated candidate
 
 Run `tools/build_onepatch_candidate.ps1` from this checkout. It builds0.3.0.8-rc2/code20 offline, enables the V2 default, preserves explicit saved feature-flag choices, and uses the existing signing key. Stable source defaults remain0.3.0.7/code19. Output is ignored `deliverables/ARQ-ONEPATCH-AIUX-01`; the script verifies the package, certificate and SHA256. It never installs, publishes, merges or regenerates a key.

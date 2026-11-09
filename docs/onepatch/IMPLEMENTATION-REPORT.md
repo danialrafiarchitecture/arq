@@ -4,7 +4,7 @@
 
 273 JVM tests, nine affected emulator financial/review tests, three actual S25 review UI tests and seven targeted real-model expectations pass. Scoped review understanding separates future edits, already-paid bills and new reminders; each gets a compact contract rather than transfer/loan/recurrence fields in one extraction. Native account-reference comparison, explicit payment-account/date evidence and unchanged due/category guards close the observed omissions. Record identity is verified before native preparation; no model reply performs a financial write. General planner recovery is bounded. No weights were fine-tuned.
 
-The failed first signed candidate was rejected/deleted. Phone QA applications, copied model and results are now removed/verified; primary0.3.0.7 and its model remain intact. The local emulator is also cleaned/shut down. The updated signed candidate, primary backup/upgrade/restore validation and final visual acceptance remain; these are not silently counted complete. Historical sections retain the failures and earlier checkpoint scope.
+The failed first signed candidate was rejected/deleted. Phone QA applications, copied model and results are now removed/verified; primary0.3.0.7 and its model remain intact. The local emulator is also cleaned/shut down. The updated0.3.0.8-rc2/code20 candidate is built and its package/signature/hash verified from clean source87204a0. Primary backup/upgrade/restore validation and final visual acceptance remain; these are not silently counted complete. Historical sections retain the failures and earlier checkpoint scope.
 
 ## Current continuation — 9 November
 

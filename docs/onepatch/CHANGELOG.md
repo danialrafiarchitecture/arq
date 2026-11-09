@@ -7,7 +7,7 @@
 - Keep future price effective dates from becoming due-date changes; omit known but unrequested category defaults.
 - Trim merchant separators left after removing price clauses; preserve internal punctuation.
 - Bound general planner recovery and record per-case QA progress; skip unchanged test APK installation/dependent failed scenarios.
--273 JVM tests,9 emulator mutation/review tests,3 S25 review tests and7 targeted actual-model expectations pass. Primary/QA cleanup verified. Failed RC1 rejected; updated candidate and primary upgrade/restore gates remain.
+-273 JVM tests,9 emulator mutation/review tests,3 S25 review tests and7 targeted actual-model expectations pass. QA cleanup verified; primary app preserved. Failed RC1 rejected; signed RC2 verified. User requested candidate delivery only; primary upgrade/restore and final release acceptance remain deferred.
 
 ## Candidate preparation — 9 November
 
