@@ -9,7 +9,7 @@ object CaptureFields {
         val name=t.substring(0,number.range.first)
             .replace(Regex("(?i)^(?:(?:kemarin|tadi|barusan|today|yesterday|hari ini)\\s+)?(?:(?:aku|saya|gw|gue|sy|I|we)\\s+)?(?:(?:baru|just)\\s+)?(?:beli|belanja|minum|makan|jajan|spent|bought|buy|purchased|paid for|catat pengeluaran)\\s+(?:(?:makan|minum)\\s+)?(?:(?:di|at)\\s+)?"),"")
             .trim().trimEnd(',','.')
-            .replace(Regex("(?i)\\s+(?:costs?|total(?:nya)?|habis)(?:\\s+(?:IDR|Rp\\.?))?$|\\s+(?:IDR|Rp\\.?)$"),"").trim()
+            .replace(Regex("(?i)\\s+(?:costs?|total(?:nya)?|habis)(?:\\s+(?:IDR|Rp\\.?))?$|\\s+(?:IDR|Rp\\.?)$"),"").trim().trimEnd(',',';').trim()
         return name.takeIf {it.isNotBlank()&&it.length<=90&&!Regex("(?i)\\b(?:pakai|using|atau|dan|lalu|kemudian)\\b").containsMatchIn(it)}
     }
     fun category(text:String,merchant:String,fallback:String,rules:List<Rule>):String {

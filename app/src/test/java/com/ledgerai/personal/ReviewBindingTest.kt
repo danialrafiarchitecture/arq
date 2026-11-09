@@ -127,4 +127,48 @@ class ReviewBindingTest {
         assertNull(DraftChanges.pending(messages,setOf(edit.requestId),emptyList()))
         assertNull(DraftChanges.pending(messages+AiChatMessage("arq.","",proposal=AiProposal(action="bill_new",requestId="new-bill")),emptySet(),emptyList()))
     }
+    @Test fun repeatedEffectiveDateCannotBecomeAnUnrequestedDueChange() {
+        val pending=AiProposal(action="bill_edit",targetId=bill.id,amount="190000",effectiveFrom="2026-12-01",changedFields=listOf("amount","effectiveFrom"))
+        val raw="""{"source":"bank","date":"2026-12-01"}"""
+        assertFalse(DraftChanges.decode(raw,pending,"Bayar lewat BCA aja, harga dan mulai berlakunya tetap").containsKey("date"))
+        assertEquals("2026-12-01",DraftChanges.decode(raw,pending,"Jatuh tempo pindah ke 2026-12-01")["date"])
+    }
+    @Test fun knownCategorySmartDefaultIsNotAnExplicitPriceEdit() {
+        val snapshot=FinancialSnapshot(accounts,emptyList(),listOf(bill.copy(category="Home & Utilities")),emptyList(),emptyList(),emptyList())
+        val tools=AgentTools(snapshot,YearMonth.of(2026,11),categories,emptyList(),request="Harga Proteksi Sehat jadi 190000 mulai 2026-12-01")
+        tools.execute(ToolCall("change_record",mapOf("kind" to "bill","target" to bill.id,"amount" to "190000","effectiveFrom" to "2026-12-01","category" to "Health")))
+        assertFalse(tools.lastExecutionFailed);assertEquals("",tools.proposal!!.category);assertFalse(tools.proposal!!.changedFields!!.contains("category"))
+    }
+    @Test fun existingLoanCannotBecomeANewBillWithInventedZeroPrincipal() {
+        val snapshot=FinancialSnapshot(accounts,emptyList(),emptyList(),emptyList(),emptyList(),listOf(plan))
+        val tools=AgentTools(snapshot,YearMonth.of(2026,11),categories,emptyList(),request="Cicilan Laptop Ilustrasi bayarnya lewat GoPay aja, tanggal berikutnya 2026-12-15")
+        tools.execute(ToolCall("prepare_bill",mapOf("name" to "Cicilan Laptop Ilustrasi","amount" to "0","source" to "wallet","date" to "2026-12-15")))
+        assertTrue(tools.lastExecutionFailed);assertNull(tools.proposal);assertTrue(tools.attempts.last().error!!.contains("existing loan plan"))
+    }
+    @Test fun explicitLoanPaymentAccountIsRetainedWhenModelOmitsIt() {
+        val snapshot=FinancialSnapshot(accounts,emptyList(),emptyList(),emptyList(),emptyList(),listOf(plan))
+        val tools=AgentTools(snapshot,YearMonth.of(2026,11),categories,emptyList(),request="Cicilan Laptop Ilustrasi bayarnya pakai GoPay; berikutnya pindah ke 2026-12-15")
+        tools.execute(ToolCall("change_record",mapOf("kind" to "loan","target" to plan.id,"date" to "2026")))
+        assertFalse(tools.lastExecutionFailed)
+        assertEquals("wallet",tools.proposal!!.account);assertEquals("2026-12-15",tools.proposal!!.date)
+        assertTrue(tools.proposal!!.changedFields!!.contains("source"))
+    }
+    @Test fun preservingOtherTermsDoesNotNegateAnExplicitPaymentAccount() {
+        val snapshot=FinancialSnapshot(accounts,emptyList(),emptyList(),emptyList(),emptyList(),listOf(plan))
+        val text="Cicilan Laptop Ilustrasi bayarnya GoPay ya. Geser ke 2026-12-15; nominal jangan diutak-atik."
+        val tools=AgentTools(snapshot,YearMonth.of(2026,11),categories,emptyList(),request=text)
+        tools.execute(ToolCall("change_record",mapOf("kind" to "loan","target" to plan.id,"source" to "bank")))
+        assertFalse(tools.lastExecutionFailed);assertEquals("wallet",tools.proposal!!.account);assertEquals("2026-12-15",tools.proposal!!.date)
+        val negative=AgentTools(snapshot,YearMonth.of(2026,11),categories,emptyList(),request="Jangan pakai GoPay")
+        assertNull(negative.explicitLoanPaymentAccount())
+    }
+    @Test fun accountHandleEchoIsNotAChangedFieldAndPriceDateCannotMoveUnchangedDue() {
+        val pending=AiProposal(action="bill_edit",targetId=bill.id,account="bank")
+        val ref=AgentReferences.token("a","bank")
+        assertTrue(DraftChanges.decode("""{"source":"$ref"}""",pending,"Harga tetap"){if(it==ref)"bank"else null}.isEmpty())
+        val snapshot=FinancialSnapshot(accounts,emptyList(),listOf(bill),emptyList(),emptyList(),emptyList())
+        val tools=AgentTools(snapshot,YearMonth.of(2026,11),categories,emptyList(),request="Harga Proteksi Sehat jadi 22750 mulai 2026-12-01, jatuh temponya tetap")
+        tools.execute(ToolCall("change_record",mapOf("kind" to "bill","target" to bill.id,"amount" to "227","date" to "20202111","effectiveFrom" to "20202111")))
+        assertFalse(tools.lastExecutionFailed);assertEquals("2026-12-01",tools.proposal!!.effectiveFrom);assertEquals("",tools.proposal!!.date);assertEquals(2275000L,Money.parse(tools.proposal!!.amount))
+    }
 }

@@ -1,5 +1,11 @@
 # ARQ-ONEPATCH-AIUX-01 architecture
 
+## Scoped review understanding — 9 November device findings
+
+After the semantic review goal, a small model selection distinguishes loan edit, future bill edit, already-paid bill and new unpaid reminder. Only the selected operation's fields enter its compact extractor. This avoids exposing transfer destination/type/recurrence fields to a loan edit. The same registered native skills validate/prepare the result. Legacy public tools are preserved. Exact existing identities, canonical account comparison and literal user payment-account/date constraints remain native responsibilities; a field must not change merely because a model echoed a default. No generated thought/SQL/code executes.
+
+`ModelFirstTurn` bounds its own recovery to30s, or60s with explicit deep profile; routing/other extraction precedes this budget and is not represented as covered by it. Review matching still controls all writes. New domain selection includes completed-payment and new-obligation labels explicitly, because treating them as a generic bill edit caused a genuine device regression that was corrected and rerun.
+
 ## Review binding and candidate builds — 9 November
 
 Native `changedFields` metadata distinguishes supplied edit slots from V1 defaults; the model does not generate this mask. Legacy serialized proposals without it remain supported. Pending saved-record edit corrections merge supplied slots and issue a fresh review ID; new-transaction corrections retain their stable request ID. Latest-review selection and persisted task context never reactivate an older capture after a newer task.

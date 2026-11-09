@@ -416,6 +416,9 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
     fun prepareBill(args:Map<String,Any?>):Map<String,Any> {
 
         fun s(k:String)=args[k]?.toString().orEmpty()
+        val requestedName=Taxonomy.normalized(s("name")).replace(Regex("^(?:cicilan|installment(?: plan)?|loan(?: plan)?)\\s+"),"")
+        val existingPlan=snapshot.plans.firstOrNull {Taxonomy.normalized(it.name)==requestedName}
+        require(existingPlan==null){"This is the existing loan plan ${existingPlan?.name}. Use change_record kind loan, target ${existingPlan?.id?.let {AgentReferences.token("l",it)}}. Its unpaid dates/payment account can change; do not create a bill or invent a zero principal."}
         require(!Regex("(?i)\\b(?:ubah|ganti|koreksi|edit|revise|modify|change|update)\\b").containsMatchIn(request)) {"This request changes an existing record. Use change_record with kind bill and the existing bill target; read_ledger if the target is unclear. prepare_bill creates a new obligation and cannot edit one."}
 
         val amount=ExplicitFinancialTerms.singleAmount(request)?.let(Money::edit)?:s("amount");if(amount.isNotBlank())require(Money.parse(amount)>0)
@@ -458,7 +461,17 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         val prior=pending?.takeIf {it.action in setOf("transaction_edit","bill_edit","loan_edit")&&args["kind"]==DraftChanges.kind(it)&&
             args["target"]?.toString() in setOf("active_draft","current_draft","draft","last","terakhir","yang tadi",it.requestId,it.targetId)}
         val changes=args
-        val args=if(prior==null)args else DraftChanges.editSlots(prior)+args+mapOf("target" to prior.targetId)
+        val inherited=if(prior==null)args else DraftChanges.editSlots(prior)+args+mapOf("target" to prior.targetId)
+        val explicitPayment=if(inherited["kind"]=="loan")explicitLoanPaymentAccount()else null
+        val literalDue=if(inherited["kind"]=="loan"&&Regex("(?i)berikut|next|pindah|geser|reschedule|jatuh\\s+tempo|\\bdue\\b").containsMatchIn(request))ExplicitFinancialTerms.literalDate(request)?.toString()else null
+        val merged=inherited+(explicitPayment?.let {mapOf("source" to it.id)}?:emptyMap())+(literalDue?.let {mapOf("date" to it)}?:emptyMap())
+        val category=merged["category"]?.toString().orEmpty()
+        val categoryEvidence=Regex("(?i)\\b(?:kategori(?:nya)?|category|categorize|classification|klasifikasi|kelompok)\\b").containsMatchIn(request)||
+            (Taxonomy.aliasesFor(category)+listOf(category,UiCopy.categoryLabel(category,"id"))).filter(String::isNotBlank).any {" ${Taxonomy.normalized(request)} ".contains(" ${Taxonomy.normalized(it)} ")}
+        // Reject unknown categories as before; omit a KNOWN but unrequested smart default.
+        val omitCategory=category.isNotBlank()&&merged["kind"] in setOf("transaction","bill")&&request.isNotBlank()&&
+            categories.any {it.name==category}&&!categoryEvidence&&prior?.category!=category
+        val args=if(omitCategory)merged-"category"else merged
         fun s(k:String)=args[k]?.toString().orEmpty()
 
         val kind=s("kind");require(kind in listOf("transaction","delete_transaction","bill","loan","budget","goal","rule")){"Jenis perubahan belum dikenali."}
@@ -469,8 +482,9 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         val amount=if(kind=="bill"&&s("amount").isNotBlank())ExplicitFinancialTerms.singleAmount(request)?.let(Money::edit)?:s("amount")else s("amount")
         val literalDate=ExplicitFinancialTerms.literalDate(request)?.toString()
         val effectiveContext=kind=="bill"&&Regex("(?i)\\b(?:mulai|berlaku|starting|effective)\\b|\\bfrom\\s+20[0-9]{2}-").containsMatchIn(request)
-        val priceOnlyDate=effectiveContext&&s("effectiveFrom").isBlank()
-        val effectiveFrom=if(s("effectiveFrom").isNotBlank()) {
+        val keepDue=Regex("(?i)(?:jatuh\\s+tempo|due(?: date)?)[^,.;]{0,30}(?:tetap|sama|unchanged)|keep[^,.;]{0,25}due").containsMatchIn(request)
+        val priceOnlyDate=effectiveContext&&(s("effectiveFrom").isBlank()||keepDue)
+        val effectiveFrom=if(kind=="bill"&&keepDue&&effectiveContext&&literalDate!=null)literalDate else if(s("effectiveFrom").isNotBlank()) {
             if(s("date").isBlank())literalDate?:s("effectiveFrom")else s("effectiveFrom")
         } else if(priceOnlyDate)literalDate?:s("date")else ""
         val changedDate=if(priceOnlyDate)""else if(s("date").isNotBlank()) {
@@ -532,6 +546,13 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         ProposalCompatibilityAdapter.adapt(requireNotNull(proposal))
         return mapOf("status" to "review_required","saved" to false,"draft" to requireNotNull(proposal))
 
+    }
+
+    internal fun explicitLoanPaymentAccount():Account? {
+        val account=AgentLanguage.accounts(request,snapshot.accounts).filter {it.type!="Credit"}.singleOrNull()?:return null
+        val clauses=request.split(Regex("[.!?;,]"))
+        return account.takeIf {clauses.any {clause->AgentLanguage.accounts(clause,listOf(account)).isNotEmpty()&&
+            !Regex("(?i)\\b(?:bukan|jangan|not|instead|kecuali)\\b").containsMatchIn(clause)}}
     }
 
     fun execute(call:ToolCall):Any {

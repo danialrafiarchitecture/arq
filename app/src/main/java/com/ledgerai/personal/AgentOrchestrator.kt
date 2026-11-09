@@ -120,12 +120,17 @@ object AgentOrchestrator {
 
             val extraction="Extract only the user's requested CHANGES to this UNSAVED financial draft. Return ONLY one small JSON object with the changed slots: amount, source, destination, type, fee, merchant, category, date, effectiveFrom, months, rate, interestMethod. For a bill edit, date changes its due date; effectiveFrom selects when the change starts. A loan date changes its next unpaid payment, not paid history. Do not output a complete draft, function wrapper, prose or unchanged fields. Never generate a request ID, an unstated date or defaults. Change merchant ONLY when the user explicitly corrects its name; preserve its literal spelling. A correction of the admin fee changes fee, not the transferred principal. Amounts are rupiah strings; months is payment count. Nothing is saved. Preserve any detail the user says stays the same. DRAFT: "+Gson().toJson(tools.modelDraft(pending))+"\nACCOUNTS: "+Gson().toJson(s.accounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name)})+"\nCATEGORY CATALOG: "+Gson().toJson(categories.map {it.name})+". Category values stay canonical, never translated. Change category only when the user requests a classification change; otherwise omit category."
 
+            val comparison=if(pending.action=="loan_edit")s.plans.firstOrNull {it.id==pending.targetId}?.let {plan->pending.copy(rate=pending.rate.ifBlank {plan.monthlyRate},months=if(pending.months>0)pending.months else plan.months)}?:pending else pending
+            val scopedInstruction=when(DraftChanges.kind(pending)){"loan"->"\nThis is a LOAN payment edit. Output only amount, source, date, months, rate or interestMethod. source is the paying account; destination/type/fee/merchant/category/effectiveFrom do not belong here. Unchanged interest/count stays omitted. Current terms: "+Gson().toJson(tools.modelDraft(comparison));"bill"->"\nThis is an existing BILL edit. Output only amount, source, category, date or effectiveFrom. date is due date; effectiveFrom never changes due date.";else->""}
             var correctionFeedback=""
             for(attempt in 0 until 2) {
-                val raw=ai.infer(extraction+correctionFeedback,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=384,structured=true,localizeProse=false,responseSchema=if(attempt==0)null else AgentOutputFormats.correction(tools))
+                val kind=DraftChanges.kind(pending)?:"transaction"
+                val prompt=if(kind=="loan")ExistingEditUnderstanding.instruction(comparison,tools)else extraction+scopedInstruction
+                val raw=ai.infer(prompt+correctionFeedback,text,replyLocale=memory.replyLanguage,initialMessages=memory.dialogue(2500),thinking=false,chatOptions=true,reasoningBudget=0,outputTokens=if(kind=="transaction")384 else 192,structured=true,localizeProse=false,responseSchema=if(attempt==0)null else AgentOutputFormats.correction(tools,kind))
                 val obj=AgentPlanCodec.objectFrom(raw)
                 if(obj==null) {correctionFeedback="\nReturn a single JSON object of changed fields only, not a function wrapper or an explanation.";continue}
-                val changes=DraftChanges.decode(raw,pending)
+                val changes=DraftChanges.decode(raw,comparison,text){tools.resolve(it)?.id}
+                if(kind=="loan")tools.explicitLoanPaymentAccount()?.takeIf {it.id!=comparison.account}?.let {changes["source"]=it.id}
                 if(changes.isEmpty()) {correctionFeedback="\nNo changed supported field was extracted. Preserve the draft; extract only the user's explicit changes. Do not emit defaults for months, rate, method, type or date.";continue}
                 val explicit=if(pending.action=="transaction")CaptureFields.correct(text,pending,s)else null
                 if(explicit!=null&&changes.containsKey("amount"))changes["amount"]=explicit.amount
@@ -145,6 +150,8 @@ object AgentOrchestrator {
             memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model(clarification)))
             return AiProposal(reply=clarification)
         }
+
+        if(agentV2&&draftGoal=="review")ExistingEditUnderstanding.prepare(ai,tools,text,memory)?.let {return it}
 
         // A model-classified new event needs the transaction contract, not every other skill.
 
@@ -192,7 +199,10 @@ object AgentOrchestrator {
             "accounts" to indexedAccounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name,"type" to it.type)},
             "categories" to categories.groupBy {it.group}.mapValues {it.value.map {category->category.name}},"lastReadArguments" to memory.lastReadArguments(),
             "lastSavedTransaction" to s.entries.firstOrNull {it.id==lastEntry}?.let {it.copy(id=AgentReferences.token("t",it.id),account=tools.accountReference(it.account),destination=tools.accountReference(it.destination))},"unsavedDraft" to pending?.let(tools::modelDraft),
-            "coverage" to "This is routing metadata, not ledger evidence. Read bills/plans/goals/transactions using read_ledger. Account index may be partial; query a named account to resolve it."))
+            "recordIndex" to if(draftGoal=="review")mapOf(
+                "loans" to s.plans.filter {it.status=="Active"}.sortedBy {if(text.contains(it.name,true))0 else 1}.take(8).map {mapOf("name" to it.name,"id" to AgentReferences.token("l",it.id))},
+                "bills" to s.bills.filter {it.status=="Active"&&it.installmentId.isBlank()&&it.loanAccount.isBlank()}.sortedBy {if(text.contains(it.name,true))0 else 1}.take(8).map {mapOf("name" to it.name,"id" to AgentReferences.token("b",it.id))})else null,
+            "coverage" to "This is partial routing/identity metadata, not monetary evidence. A named record in recordIndex is an EXISTING record; its edit uses change_record, never prepare_bill. Read amounts/history with read_ledger; query missing names rather than inventing them."))
 
         val captureContext=if(AgentLanguage.newExpense(text))"\nREQUEST CONTEXT: The user is reporting a NEW, UNRECORDED purchase for capture. Prepare its transaction draft now with prepare_transaction, including the appropriate named category. Reading accounts or historical transactions does NOT fulfill this request. Do not search for a purchase that the user is asking to record."else""
 

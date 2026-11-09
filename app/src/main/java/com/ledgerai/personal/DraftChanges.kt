@@ -21,11 +21,17 @@ object DraftChanges {
         val supplied=p.changedFields?.toSet()?:legacy
         return slots.filter {(key,value)->key in supplied&&value!=null&&value.toString().isNotBlank()}
     }
-    fun decode(raw:String,p:AiProposal):MutableMap<String,Any?> {
+    fun decode(raw:String,p:AiProposal,request:String="",resolveAccount:(String)->String?={null}):MutableMap<String,Any?> {
         val obj=AgentPlanCodec.objectFrom(raw)?:return mutableMapOf()
         val wrapped=obj.has("name")||obj.has("function")||obj.has("tool_name")||obj.has("tool")||obj.has("function_name")
         val call=if(wrapped)AgentPlanCodec.call(raw)else AgentPlanCodec.call(com.google.gson.Gson().toJson(mapOf("name" to "change_record","arguments" to obj)))
-        return onlyChanged(call?.takeIf {it.name=="change_record"}?.arguments.orEmpty(),p)
+        val args=call?.takeIf {it.name=="change_record"}?.arguments.orEmpty().toMutableMap()
+        listOf("source","destination").forEach {key->args[key]?.toString()?.let(resolveAccount)?.let {args[key]=it}}
+        val changes=onlyChanged(args,p)
+        // A repeated effective date is not evidence of a requested bill due-date change.
+        if(request.isNotBlank()&&p.action=="bill_edit"&&p.date.isBlank()&&p.effectiveFrom.isNotBlank()&&changes["date"]==p.effectiveFrom&&
+            ExplicitFinancialTerms.literalDate(request)==null&&!Regex("(?i)jatuh\\s+tempo|\\b(?:tanggal|tgl|due|reschedule|geser|undur|maju)\\b").containsMatchIn(request))changes.remove("date")
+        return changes
     }
     fun onlyChanged(args:Map<String,Any?>,p:AiProposal):MutableMap<String,Any?> {
         val previous=mapOf("amount" to p.amount,"source" to p.account,"destination" to p.destination,"type" to p.type,

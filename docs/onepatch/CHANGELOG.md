@@ -1,5 +1,14 @@
 # ARQ-ONEPATCH-AIUX-01 — unreleased integration
 
+## Device-verified candidate source — 9 November
+
+- Use separate model contracts for installment edits, future bill edits, actual bill payments and new reminders.
+- Preserve explicitly named payment accounts despite unrelated “do not change” clauses; normalize account handles before comparing unchanged values.
+- Keep future price effective dates from becoming due-date changes; omit known but unrequested category defaults.
+- Trim merchant separators left after removing price clauses; preserve internal punctuation.
+- Bound general planner recovery and record per-case QA progress; skip unchanged test APK installation/dependent failed scenarios.
+-273 JVM tests,9 emulator mutation/review tests,3 S25 review tests and7 targeted actual-model expectations pass. Primary/QA cleanup verified. Failed RC1 rejected; updated candidate and primary upgrade/restore gates remain.
+
 ## Candidate preparation — 9 November
 
 - Bind bill account/category/due edits and future effective dates; bank-only changes retain actual future prices.

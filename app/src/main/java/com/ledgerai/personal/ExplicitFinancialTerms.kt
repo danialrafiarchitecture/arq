@@ -16,7 +16,7 @@ object ExplicitFinancialTerms {
         if(EvidenceDates.claims(text).isNotEmpty())return literalDate(text)
         literalDate(text)?.let {return it}
         val yesterday=Regex("(?i)\\b(?:kemarin|yesterday)\\b").containsMatchIn(text)
-        val current=Regex("(?i)\\b(?:tadi|today|hari ini)\\b").containsMatchIn(text)
+        val current=Regex("(?i)\\b(?:tadi|barusan|today|hari ini)\\b").containsMatchIn(text)
         return when {yesterday&&!current->today.minusDays(1);current&&!yesterday->today;else->null}
     }
     fun singleAmount(text:String):Long? {

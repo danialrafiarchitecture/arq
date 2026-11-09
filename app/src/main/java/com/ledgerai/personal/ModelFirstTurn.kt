@@ -2,10 +2,22 @@ package com.ledgerai.personal
 
 import com.google.ai.edge.litertlm.*
 import com.google.gson.Gson
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Bounded semantic planning: a read is an intermediate step, not automatic task completion. */
 object ModelFirstTurn {
     suspend fun respond(ai:LocalAi,tools:AgentTools,text:String,state:String,memory:AgentConversation,contextTokens:Int=minOf(ai.model.context,8192),options:AiModelOptions=AiModelOptions(),initialGoal:String?=null):AiProposal? {
+        val budget=if(options.reasoningProfile==AiReasoningProfile.DEEP)60000L else 30000L
+        val result=withTimeoutOrNull(budget){respondWithinBudget(ai,tools,text,state,memory,contextTokens,options,initialGoal)}
+        if(result!=null)return result
+        ai.cancel()
+        tools.attempts+=AgentTools.Attempt("turn_budget",mapOf("milliseconds" to budget.toString()),"Planner recovery deadline reached; no write")
+        ai.recordToolExecution(tools.called,tools.attempts)
+        val reply=if(memory.replyLanguage=="en")"That took too long. Your records are unchanged; try changing one detail at a time."else"Prosesnya terlalu lama. Catatanmu belum berubah; coba ubah satu detail dulu."
+        memory.append(listOf(Message.user(text),Message.model(reply)))
+        return AiProposal(reply=reply)
+    }
+    private suspend fun respondWithinBudget(ai:LocalAi,tools:AgentTools,text:String,state:String,memory:AgentConversation,contextTokens:Int,options:AiModelOptions,initialGoal:String?):AiProposal? {
         val gson=Gson()
         val turn=mutableListOf(Message.user(text))
         val observations=mutableListOf<Map<String,Any?>>()
@@ -58,7 +70,8 @@ object ModelFirstTurn {
         for(step in 0 until maxSteps) {
             val instruction=AgentTools.compactInstruction+
                 "\nInterpret the latest request by MEANING and full context. Never require a fixed phrase. A completed purchase is a new Expense; received earnings are Income. Do not confuse paying with receiving. Ask only for genuinely missing details."+
-                (if(tools.pending!=null)"\nAn UNSAVED draft exists. Corrections use change_record, kind transaction, target active_draft and ONLY changed slots. Never copy/regenerate its UUID or reset unchanged merchant/principal/accounts. Separate new events may create a new draft; questions still use the appropriate read."else "")+
+                (if(tools.pending!=null)"\nAn UNSAVED draft exists. Corrections use change_record, kind ${DraftChanges.kind(tools.pending)?:"transaction"}, target active_draft and ONLY changed slots. Never copy/regenerate its UUID or reset unchanged merchant/principal/accounts. Separate new events may create a new draft; questions still use the appropriate read."else "")+
+                "\nExisting named installment/loan plans in recordIndex use change_record kind loan for changed payment accounts/dates. prepare_bill creates only NEW obligations, never modifies existing loans. Do not supply amount=0 for an omitted amount. Omit all unrequested categories, dates and financing terms."+
                 "\nReturn one JSON object {\"name\":\"function_name\",\"arguments\":{}} or {\"name\":\"answer\",\"reply\":\"natural reply\"}. Do not echo routing metadata into the JSON. Bills are obligations still to pay: questions about the next required payment read bills, not historical purchases. Keep an answer to at most three short sentences. Reading data does not complete a requested edit/create action: continue with the required preparation tool. Answer when the ORIGINAL request has actually been answered, or one precise missing detail is needed. Do not ask permission to prepare a review. For a single-fact question be brief; do not list unasked records."+
                 "\nORIGINAL REQUEST OUTCOME: "+goal+" (review means prepare a user review, never save).\nFUNCTIONS: "+tools.plannerDescription(true,tools.loadedSkillName,goal)+
                 (if(goal=="compose")"\nThe user explicitly requested a NEW TRANSACTION FORM. Call open_page with page Transactions AND form. Choose Transfer for moving money between owned accounts; Savings only for a designated savings contribution. If no transaction kind is stated, the normal default form is Expense. Opening the list alone does not fulfill this request."else "")+

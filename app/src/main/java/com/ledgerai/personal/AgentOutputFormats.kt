@@ -51,7 +51,15 @@ object AgentOutputFormats {
         val fields=listOf("type","amount","source","destination","fee","merchant","category","date","months","rate","interestMethod","cashback")
         return shape(fields.associateWith {field("prepare_transaction",it,tools)},listOf("type","amount","source"))
     }
-    fun correction(tools:AgentTools)=shape(listOf("amount","source","destination","type","fee","merchant","category","date","effectiveFrom","months","rate","interestMethod").associateWith {field("change_record",it,tools)})
+    fun correction(tools:AgentTools,kind:String="transaction"):Map<String,Any> {
+        val keys=when(kind){"loan"->listOf("amount","source","date","months","rate","interestMethod");"bill"->listOf("amount","source","category","date","effectiveFrom");else->listOf("amount","source","destination","type","fee","merchant","category","date","months","rate","interestMethod")}
+        return shape(keys.associateWith {field("change_record",it,tools)})
+    }
+    fun billReview(tools:AgentTools,payment:Boolean):Map<String,Any> {
+        val tool=if(payment)"prepare_bill_payment"else"prepare_bill"
+        val keys=if(payment)listOf("source","date","due")else listOf("name","amount","source","date","recurrence","category")
+        return shape(keys.associateWith {field(tool,it,tools)},if(payment)emptyList()else listOf("name"))
+    }
     fun lookup(tools:AgentTools)=shape(listOf("scope","period","query").associateWith {field("read_ledger",it,tools)},listOf("scope","period","query"))
     fun evidence(tools:AgentTools):Map<String,Any> = mapOf("oneOf" to listOf("read_ledger","calculate_money").map {tool->
         shape(mapOf("skill" to string(listOf(tool)),"goal" to string(listOf("answer","review")),"arguments" to arguments(tool,tools)),listOf("skill","goal","arguments"))

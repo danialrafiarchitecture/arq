@@ -1,5 +1,17 @@
 # QA status — NOT RELEASE READY
 
+## Latest acceptance evidence — 9 November, device stage closed
+
+**273 JVM tests pass**, with application/test assembly and lint passing (0 errors,506 warnings,1 hint). The latest build log is private `.tools/onepatch-review-bindings/review-actions-build.log`. Earlier9 November totals below are historical. The existing API35 financial/review batch passed9/9, and the three changed S25 review-to-commit UI tests passed3/3.
+
+Final targeted actual-Gemma checks pass **7/7 expectations**: four existing-bill/loan edits and contextual corrections (seed431), existing bill settlement and a new monthly reminder (seed443), and another payment sentence using the alternative wording (seed449). The two main model batches took26.965s and21.3s; the independent payment check took10.433s. Observed request times in the six-case set:1.530–14.649s. Loan date/account edit5.674s; its account follow-up1.530s; bill correction3.761s. Cold initial bill/payment requests still took12–15s. These are a bounded warm-device correctness check with initialization, not a controlled speed/battery benchmark or all-scenario accuracy claim. The earlier merchant capture/name-correction checks also passed; that unchanged path was not repeatedly rerun.
+
+Failures drove changes rather than being hidden: trailing merchant separators; echoed bill effective dates/categories; loan fields mixed with transfer fields; and a paid-bill report misclassified as a future account edit. The first signed RC1 was rejected and its APK removed. Domain-specific review selection now distinguishes existing loan edits, future bill edits, completed bill payments and NEW reminders, then extracts only each operation's fields. Account references normalize before comparing unchanged values. Native literal payment-account/date evidence preserves explicit instructions even when another clause says not to change the amount. An ambiguous target still requires clarification/read, not selecting the sole listed loan. General planner recovery has a30s deadline (60s for explicit deep profile), excluding earlier routing/extraction; a timeout is not a successful draft. Failures/timeouts remain in private logs.
+
+**S25 cleanup verified:** both exact QA packages and external roots, including the copied model and results, were removed. Primary remains0.3.0.7/code19, its model hash matches the verified original, and no primary ledger/settings were changed. No camera/microphone, radio, global timeout, battery or OS thermal setting was changed in this renewed stage. The owned emulator QA packages were removed and that emulator shut down. Private cleanup records are under `.tools/onepatch-s25-20261109` and `.tools/onepatch-review-bindings`.
+
+Remaining release gates are a signed updated candidate, actual primary-ledger backup/upgrade/restore evidence and final visual/motion acceptance. Do not call the integrated release complete or merge it from these bounded results alone. Tablet testing is waived; previously passed offline/media/screen-off evidence was not gratuitously repeated.
+
 ## Current local gate — 9 November 2026
 
 **267 JVM tests pass**, zero failures/errors. Application/instrumentation assembly and lint pass (0 errors,506 warnings,1 hint). Nine added warnings are resources reached through the literal/resource adapter. The change-record skill passes skill-creator validation. One compilation smart-cast failure and one interest-method regression were corrected before the passing batch; failures were not ignored.

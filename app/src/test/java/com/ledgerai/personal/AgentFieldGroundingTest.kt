@@ -30,5 +30,7 @@ class AgentFieldGroundingTest {
             assertEquals("Dapur Vantara ZQHT",grounded.merchant)
         }
         assertEquals("Kedai Vantara ZQHT",CaptureFields.merchant("Bought at Kedai Vantara ZQHT cost IDR 52750, paid using GoPay."))
+        assertEquals("Kedai Langit Pagi EHCI",CaptureFields.merchant("Tadi makan di Kedai Langit Pagi EHCI, habis 49750 rupiah pakai GoPay."))
+        assertEquals("Kedai Vantara, Cabang B",CaptureFields.merchant("Bought at Kedai Vantara, Cabang B cost IDR 52750, paid using GoPay."))
     }
 }

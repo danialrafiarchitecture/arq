@@ -25,6 +25,7 @@ class OnePatchAgentEvaluationTest {
         val seed=args.getString("arq_eval_seed")?.toIntOrNull()?:1
         val group=args.getString("arq_eval_group")?:"capture"
         val varied=args.getString("arq_eval_variants")=="true"
+        val selectedCases=args.getString("arq_eval_cases")?.split(',')?.filter(String::isNotBlank)?.toSet()
         fun phrasing(original:String,alternative:String)=if(varied)alternative else original
         require(group in setOf("capture","transfer","bills","credit","queries","conversation","edits"))
         val random=Random(seed)
@@ -41,11 +42,12 @@ class OnePatchAgentEvaluationTest {
             Entry(id=fixtureId("internet-entry"),account=fixtureId("bank"),amount=24900000,merchant="Synthetic internet",category="Home & Utilities",date=day.minusDays(1).toString())),
             listOf(Bill(id=fixtureId("health"),name="Proteksi Sehat",amount=15150000,account=fixtureId("wallet"),due=day.plusDays(2).toString(),recurrence="Once"),Bill(id=fixtureId("music"),name="Nada Premium",amount=3500000,account=fixtureId("bank"),due=day.plusDays(4).toString(),recurrence="Once")),emptyList(),emptyList(),emptyList(),day)
         val plan=InstallmentPlan(id=fixtureId("review-plan"),name="Kamera Senja",sourceAccount=fixtureId("bank"),principal=30000000,months=3,firstDue=day.plusDays(10).toString())
-        val s=if(group=="edits")baseSnapshot.copy(plans=listOf(plan),bills=baseSnapshot.bills+Bill(id=fixtureId("review-part"),name=plan.name,account=plan.sourceAccount,amount=10000000,principalAmount=10000000,installmentId=plan.id,due=plan.firstDue))else baseSnapshot
+        val s=if(group=="edits")baseSnapshot.copy(plans=listOf(plan),bills=baseSnapshot.bills+(0..2).map {i->Bill(id=fixtureId("review-part-$i"),name=plan.name,account=plan.sourceAccount,amount=10000000,principalAmount=10000000,installmentId=plan.id,due=java.time.LocalDate.parse(plan.firstDue).plusMonths(i.toLong()).toString())})else baseSnapshot
         val results=mutableListOf<Map<String,Any?>>()
         val errors=mutableListOf<String>()
         val memory=AgentConversation()
         suspend fun ask(id:String,text:String,pending:AiProposal?=null,verify:(AiProposal)->Unit):AiProposal? {
+            if(selectedCases!=null&&id !in selectedCases)return null
             // Stop rather than heat-stressing a device or treating a thermal cancellation as accuracy.
             check(AiThermalPolicy.allowsUserTask(AiBenchmark.thermal(context))){"Evaluation paused: let the device cool before the next group"}
             val start=android.os.SystemClock.elapsedRealtime()
@@ -60,8 +62,10 @@ class OnePatchAgentEvaluationTest {
             finally {
                 AiTaskService.finish(context,lease)
                 results+=mapOf("id" to id,"seed" to seed,"group" to group,"input" to text,"proposal" to proposal,"failure" to failure,"failedResponseText" to ai.lastAnswer.take(1200).takeIf {failure!=null},"elapsedMs" to (android.os.SystemClock.elapsedRealtime()-start),"timings" to ai.requestTimings(),"tools" to ai.lastToolNames,"toolAttempts" to ai.lastToolAttempts,"model" to ai.model.id)
+                File(context.getExternalFilesDir(null),"qa-onepatch-$group-$seed.json").writeText(Gson().toJson(results))
+                println("ARQ_EVAL $id ${android.os.SystemClock.elapsedRealtime()-start}ms ${if(failure==null)"PASS"else"FAIL"}")
             }
-            return proposal
+            return proposal.takeIf {failure==null}
         }
         fun money(p:AiProposal,type:String,value:Long,source:String) {assertEquals("transaction",p.action);assertEquals(type,p.type);assertEquals(value,Money.parse(p.amount));assertEquals(fixtureId(source),p.account)}
         val scenario=ActivityScenario.launch(MainActivity::class.java)
@@ -74,10 +78,11 @@ class OnePatchAgentEvaluationTest {
                     val correctedName="Dapur Kelana "+String(CharArray(4){('A'..'Z').random(random)})
                     if(draft!=null)ask("merchant-only-correction","Ralat nama tempatnya $correctedName ya. Nominal dan rekeningnya tetap.",draft){money(it,"Expense",amount*100,"wallet");assertEquals(correctedName,it.merchant);assertEquals(draft.requestId,it.requestId);assertEquals(draft.category,it.category)}
                     memory.clear()
-                    val bill=ask("future-price","Harga tagihan Proteksi Sehat ubah jadi $amount rupiah mulai 2026-12-01, jatuh temponya tetap."){assertEquals("bill_edit",it.action);assertEquals(fixtureId("health"),it.targetId);assertEquals(amount*100,Money.parse(it.amount));assertEquals("2026-12-01",it.effectiveFrom);assertFalse(it.changedFields.orEmpty().contains("date"))}
-                    if(bill!=null)ask("bill-account-followup","Eh bayar lewat BCA aja. Harga dan mulai berlakunya tetap yang tadi.",bill){assertEquals("bill_edit",it.action);assertEquals(bill.targetId,it.targetId);assertEquals(fixtureId("bank"),it.account);assertEquals(bill.amount,it.amount);assertEquals(bill.effectiveFrom,it.effectiveFrom);assertNotEquals(bill.requestId,it.requestId)}
+                    val bill=ask("future-price","Harga tagihan Proteksi Sehat ubah jadi $amount rupiah mulai 2026-12-01, jatuh temponya tetap."){assertEquals("bill_edit",it.action);assertEquals(fixtureId("health"),it.targetId);assertEquals(amount*100,Money.parse(it.amount));assertEquals("2026-12-01",it.effectiveFrom);assertFalse(it.changedFields.orEmpty().contains("date"));assertTrue(it.category.isBlank())}
+                    if(bill!=null)ask("bill-account-followup","Eh bayar lewat BCA aja. Harga dan mulai berlakunya tetap yang tadi.",bill){assertEquals("bill_edit",it.action);assertEquals(bill.targetId,it.targetId);assertEquals(fixtureId("bank"),it.account);assertEquals(bill.amount,it.amount);assertEquals(bill.effectiveFrom,it.effectiveFrom);assertEquals(bill.date,it.date);assertFalse(it.changedFields.orEmpty().contains("date"));assertNotEquals(bill.requestId,it.requestId)}
                     memory.clear()
-                    val loan=ask("loan-date-account","Cicilan Kamera Senja bayarnya pakai GoPay aja; pembayaran berikutnya pindah ke 2026-11-20. Pokok dan bunga tetap."){assertEquals("loan_edit",it.action);assertEquals(plan.id,it.targetId);assertEquals(fixtureId("wallet"),it.account);assertEquals("2026-11-20",it.date);assertTrue(PlanReviewBinding.prepare(it,plan,accounts,s.bills).retainAmounts)}
+                    val loanText=if(seed==419)"Cicilan Kamera Senja bayarnya pakai GoPay aja; pembayaran berikutnya pindah ke 2026-11-20. Pokok dan bunga tetap."else "Buat cicilan Kamera Senja yang udah ada, dompet pembayarannya GoPay ya. Yang belum dibayar pertama itu geser ke 2026-11-20; nominal jangan diutak-atik."
+                    val loan=ask("loan-date-account",loanText){assertEquals("loan_edit",it.action);assertEquals(plan.id,it.targetId);assertEquals(fixtureId("wallet"),it.account);assertEquals("2026-11-20",it.date);assertTrue(PlanReviewBinding.prepare(it,plan,accounts,s.bills).retainAmounts)}
                     if(loan!=null)ask("loan-account-followup","Ralat, rekening pembayarannya tetap BCA. Tanggal dan yang lain jangan diganti.",loan){assertEquals("loan_edit",it.action);assertEquals(plan.id,it.targetId);assertEquals(fixtureId("bank"),it.account);assertEquals(loan.date,it.date);assertNotEquals(loan.requestId,it.requestId);assertTrue(PlanReviewBinding.prepare(it,plan,accounts,s.bills).retainAmounts)}
                 }
                 "capture"->{
@@ -98,7 +103,7 @@ class OnePatchAgentEvaluationTest {
                 "bills"->{
                     ask("settle-existing",phrasing("Proteksi Sehat udah kubayar tadi lewat BCA, tandain ya.","Proteksi Sehat barusan lunas, yang kepotong BCA. Masukin pembayarannya.")){assertEquals("bill_settle",it.action);assertEquals(fixtureId("health"),it.targetId);assertEquals(15150000L,Money.parse(it.amount));assertEquals(fixtureId("bank"),it.account)}
                     memory.clear()
-                    ask("recurring-day",phrasing("Ingetin tagihan Ruang Awan $amount tiap tanggal 10, bayarnya GoPay.","Tambahin pengingat Ruang Awan, nominal $amount tiap tgl 10 dibayar dari GoPay.")){assertEquals("bill_new",it.action);assertEquals("Monthly",it.type);assertEquals(10,it.recurrenceDay);assertEquals("2026-11-10",it.date);assertEquals(amount*100,Money.parse(it.amount))}
+                    ask("recurring-day",phrasing("Ingetin tagihan Ruang Awan $amount tiap tanggal 10, bayarnya GoPay.","Tambahin pengingat Ruang Awan, nominal $amount tiap tgl 10 dibayar dari GoPay.")){assertEquals("bill_new",it.action);assertEquals("Ruang Awan",it.merchant);assertEquals(fixtureId("wallet"),it.account);assertEquals("Monthly",it.type);assertEquals(10,it.recurrenceDay);assertEquals("2026-11-10",it.date);assertEquals(amount*100,Money.parse(it.amount))}
                     memory.clear()
                     ask("bill-edit",phrasing("Ubah nominal Proteksi Sehat jadi $amount mulai 2026-11-08.","Ganti harga tagihan Proteksi Sehat ke $amount, berlaku mulai 2026-11-08.")){assertEquals("bill_edit",it.action);assertEquals(fixtureId("health"),it.targetId);assertEquals(amount*100,Money.parse(it.amount))}
                 }

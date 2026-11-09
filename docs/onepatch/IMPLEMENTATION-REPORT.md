@@ -1,5 +1,11 @@
 # Implementation status
 
+## Current result — 9 November, renewed device QA finished
+
+273 JVM tests, nine affected emulator financial/review tests, three actual S25 review UI tests and seven targeted real-model expectations pass. Scoped review understanding separates future edits, already-paid bills and new reminders; each gets a compact contract rather than transfer/loan/recurrence fields in one extraction. Native account-reference comparison, explicit payment-account/date evidence and unchanged due/category guards close the observed omissions. Record identity is verified before native preparation; no model reply performs a financial write. General planner recovery is bounded. No weights were fine-tuned.
+
+The failed first signed candidate was rejected/deleted. Phone QA applications, copied model and results are now removed/verified; primary0.3.0.7 and its model remain intact. The local emulator is also cleaned/shut down. The updated signed candidate, primary backup/upgrade/restore validation and final visual acceptance remain; these are not silently counted complete. Historical sections retain the failures and earlier checkpoint scope.
+
 ## Current continuation — 9 November
 
 The identified merchant/bill/loan review gaps are implemented and pass the local gate:267 JVM tests, nine API35 review/mutation tests and lint with zero errors. Pending edits retain earlier requested fields across corrections. Legacy proposal payloads remain readable. Frozen snapshots/stored proposal binding reject superseded and concurrently modified reviews. Account/date-only plan changes retain exact parts/fees; recalculation excludes paid interest. Bill effective dates remain separate from due dates and sparse edits retain actual occurrence prices. The CPU extra-heading formatter has a targeted unit regression, not a new CPU performance measurement.
