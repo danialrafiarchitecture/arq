@@ -455,7 +455,10 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
     }
 
     fun change(args:Map<String,Any?>):Map<String,Any> {
-
+        val prior=pending?.takeIf {it.action in setOf("transaction_edit","bill_edit","loan_edit")&&args["kind"]==DraftChanges.kind(it)&&
+            args["target"]?.toString() in setOf("active_draft","current_draft","draft","last","terakhir","yang tadi",it.requestId,it.targetId)}
+        val changes=args
+        val args=if(prior==null)args else DraftChanges.editSlots(prior)+args+mapOf("target" to prior.targetId)
         fun s(k:String)=args[k]?.toString().orEmpty()
 
         val kind=s("kind");require(kind in listOf("transaction","delete_transaction","bill","loan","budget","goal","rule")){"Jenis perubahan belum dikenali."}
@@ -464,8 +467,18 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         val target=when(kind){"bill"->AgentReferences.resolve("b",reference,snapshot.bills.map {it.id});"loan"->AgentReferences.resolve("l",reference,snapshot.plans.map {it.id});"goal"->AgentReferences.resolve("g",reference,snapshot.goals.map {it.id});"transaction","delete_transaction"->AgentReferences.resolve("t",reference,snapshot.entries.map {it.id});else->null}?:reference
         require(!AgentReferences.isHandle(target)){"The referenced record changed. Read its current details again."}
         val amount=if(kind=="bill"&&s("amount").isNotBlank())ExplicitFinancialTerms.singleAmount(request)?.let(Money::edit)?:s("amount")else s("amount")
-        val effectiveDate=kind in setOf("bill","loan")&&Regex("(?i)\\b(?:mulai|berlaku|starting|effective)\\b").containsMatchIn(request)
-        val changedDate=if(s("date").isNotBlank()||effectiveDate)ExplicitFinancialTerms.literalDate(request)?.toString()?:s("date")else ""
+        val literalDate=ExplicitFinancialTerms.literalDate(request)?.toString()
+        val effectiveContext=kind=="bill"&&Regex("(?i)\\b(?:mulai|berlaku|starting|effective)\\b|\\bfrom\\s+20[0-9]{2}-").containsMatchIn(request)
+        val priceOnlyDate=effectiveContext&&s("effectiveFrom").isBlank()
+        val effectiveFrom=if(s("effectiveFrom").isNotBlank()) {
+            if(s("date").isBlank())literalDate?:s("effectiveFrom")else s("effectiveFrom")
+        } else if(priceOnlyDate)literalDate?:s("date")else ""
+        val changedDate=if(priceOnlyDate)""else if(s("date").isNotBlank()) {
+            if(s("effectiveFrom").isBlank())literalDate?:s("date")else s("date")
+        } else ""
+        require(effectiveFrom.isBlank()||kind=="bill") {"An effective price date applies to bills. Use the loan's next unpaid due date for rescheduling."}
+        require(effectiveFrom.isBlank()||runCatching {LocalDate.parse(effectiveFrom)}.isSuccess){"Tanggal perubahan harus lengkap."}
+
 
         if(amount.isNotBlank())require(Money.parse(amount) in (if(kind=="budget")0L else 1L)..Money.MAX)
 
@@ -482,19 +495,39 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         val original=snapshot.entries.firstOrNull {it.id==id}
 
         val plan=snapshot.plans.firstOrNull {it.id==id}
+        val bill=snapshot.bills.firstOrNull {it.id==id}
+        val changedMerchant=s("merchant").trim()
+        if(kind=="transaction"&&changedMerchant.isNotBlank()&&request.isNotBlank()&&!(prior?.merchant==changedMerchant&&!changes.containsKey("merchant")))require(Taxonomy.normalized(request).contains(Taxonomy.normalized(changedMerchant))) {"Use the merchant name explicitly supplied in the correction; do not invent or change an unstated merchant"}
+        if(kind!="transaction"&&changedMerchant.isNotBlank())require(changedMerchant in listOf(reference,target,plan?.name,bill?.name,snapshot.goals.firstOrNull {it.id==id}?.name)) {"The merchant field changes transaction merchants only; keep this record's existing name"}
 
-        val pendingMatch=kind=="transaction"&&pending!=null&&(target in listOf("active_draft","current_draft","draft","last","terakhir","yang tadi",pending.requestId)||target.equals(pending.merchant,true))&&snapshot.entries.none {it.id==pending.requestId}
+        val pendingMatch=kind=="transaction"&&pending?.action=="transaction"&&(target in listOf("active_draft","current_draft","draft","last","terakhir","yang tadi",pending.requestId)||target.equals(pending.merchant,true))&&snapshot.entries.none {it.id==pending.requestId}
 
         require(kind !in listOf("bill","loan","transaction","delete_transaction")||id.isNotBlank()||pendingMatch){"Catatan tidak ditemukan atau namanya cocok dengan lebih dari satu catatan. Baca rincian atau tanyakan catatan yang mana."}
 
         if(pendingMatch&&pending!=null) {
 
             val nextType=s("type").ifBlank {pending.type}
-            proposal=pending.copy(amount=amount.ifBlank {pending.amount},account=account("source",pending.account),destination=if(nextType in SavingsTransfers.movementTypes)account("destination",pending.destination)else "",type=nextType,fee=s("fee").ifBlank {pending.fee},category=s("category").ifBlank {pending.category},date=changedDate.ifBlank {pending.date},months=s("months").toDoubleOrNull()?.toInt()?:pending.months,rate=s("rate").ifBlank {pending.rate},interestMethod=s("interestMethod").ifBlank {pending.interestMethod})
+            proposal=pending.copy(merchant=changedMerchant.ifBlank {pending.merchant},amount=amount.ifBlank {pending.amount},account=account("source",pending.account),destination=if(nextType in SavingsTransfers.movementTypes)account("destination",pending.destination)else "",type=nextType,fee=s("fee").ifBlank {pending.fee},category=s("category").ifBlank {pending.category},date=changedDate.ifBlank {pending.date},months=s("months").toDoubleOrNull()?.toInt()?:pending.months,rate=s("rate").ifBlank {pending.rate},interestMethod=s("interestMethod").ifBlank {pending.interestMethod})
 
-        } else proposal=AiProposal(requestId=uid(),action=action,targetId=id,amount=amount,merchant=original?.merchant?:snapshot.goals.firstOrNull {it.id==id}?.name?:target,type=s("type").ifBlank {original?.type?:"Expense"},account=account("source",original?.account.orEmpty()),destination=account("destination",original?.destination.orEmpty()),fee=s("fee").ifBlank {original?.transferFee?.let(Money::edit)?:"0"},category=s("category").ifBlank {if(kind=="budget")categories.firstOrNull {it.name.equals(target,true)}?.name.orEmpty()else ""},date=changedDate,effectiveFrom=changedDate,rate=s("rate"),months=s("months").toDoubleOrNull()?.toInt()?:0,interestMethod=s("interestMethod").ifBlank {plan?.interestMethod?:"Monthly flat"})
+        } else proposal=AiProposal(requestId=uid(),action=action,targetId=id,amount=amount,merchant=if(kind=="transaction")changedMerchant.ifBlank {original?.merchant.orEmpty()}else plan?.name?:bill?.name?:snapshot.goals.firstOrNull {it.id==id}?.name?:target,type=s("type").ifBlank {original?.type?:"Expense"},account=account("source",original?.account.orEmpty()),destination=account("destination",original?.destination.orEmpty()),fee=s("fee").ifBlank {original?.transferFee?.let(Money::edit)?:"0"},category=s("category").ifBlank {if(kind=="budget")categories.firstOrNull {it.name.equals(target,true)}?.name.orEmpty()else ""},date=changedDate,effectiveFrom=effectiveFrom,rate=s("rate"),months=s("months").toDoubleOrNull()?.toInt()?:0,interestMethod=s("interestMethod").ifBlank {plan?.interestMethod?:"Monthly flat"})
 
-        proposal=AiSkills.explicitTerms(requireNotNull(proposal),request)
+        if(!pendingMatch&&kind in setOf("transaction","bill","loan")) {
+            val supported=when(kind){"bill"->setOf("amount","source","category","date","effectiveFrom");"loan"->setOf("amount","source","months","rate","interestMethod","date");else->setOf("amount","source","destination","type","fee","merchant","category","date","months","rate","interestMethod")}
+            val changed=args.filter {(key,value)->key in supported&&value!=null&&value.toString().isNotBlank()}.keys.toMutableSet()
+            if(kind=="bill"&&priceOnlyDate){changed.remove("date");if(effectiveFrom.isNotBlank())changed.add("effectiveFrom")}
+            proposal=requireNotNull(proposal).copy(changedFields=changed.toList().sorted())
+        }
+        val beforeTerms=requireNotNull(proposal)
+        proposal=AiSkills.explicitTerms(beforeTerms,request).let {grounded->
+            val supplied=beforeTerms.changedFields
+            if(supplied==null)grounded else grounded.copy(changedFields=(supplied+buildList {
+                if(grounded.months!=beforeTerms.months)add("months")
+                if(grounded.rate!=beforeTerms.rate)add("rate")
+                if(grounded.interestMethod!=beforeTerms.interestMethod)add("interestMethod")
+            }).distinct().sorted())
+        }
+        if(kind=="bill"&&bill!=null)BillReviewBinding.prepare(requireNotNull(proposal),bill,snapshot.accounts,categories)
+        if(kind=="loan"&&plan!=null)PlanReviewBinding.prepare(requireNotNull(proposal),plan,snapshot.accounts,snapshot.bills)
         validateCategory(requireNotNull(proposal))
         ProposalCompatibilityAdapter.adapt(requireNotNull(proposal))
         return mapOf("status" to "review_required","saved" to false,"draft" to requireNotNull(proposal))
@@ -612,7 +645,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
             Triple("prepare_bill","Create a NEW UNPAID bill, reminder or recurring obligation for review. Does not pay or settle it; an amount and schedule are enough.",mapOf("name" to "Service/merchant name","amount" to "Amount in rupiah","source" to "Existing payment account name/id; omit if not known","date" to "Next due date YYYY-MM-DD; omit if unclear","recurrence" to "Once, Monthly, Yearly or Weekly","category" to "Existing expense category name")),
 
-            Triple("change_record","Prepare a REVIEW of a change to an existing transaction, bill, loan plan, budget, goal or rule. Does NOT edit/delete the database. Call now to display review, without asking chat confirmation first. Last refers to the recent draft/saved transaction; use delete_transaction for a deletion review.",mapOf("kind" to "transaction, delete_transaction, bill, loan, budget, goal, rule","target" to "Exact name/id or last for a transaction","amount" to "New rupiah amount","category" to "Existing category","date" to "New/effective ISO date","source" to "Changed payment/source account name or id, otherwise omit","destination" to "Changed recipient account name or id, otherwise omit","type" to "Changed transaction type, otherwise omit","fee" to "New transfer fee in rupiah, otherwise omit","interestMethod" to "Changed loan interest method, otherwise omit","months" to "Payment count","rate" to "Monthly interest percent")),
+            Triple("change_record","Prepare a REVIEW of a change to an existing transaction, bill, loan plan, budget, goal or rule. Does NOT edit/delete the database. Call now to display review, without asking chat confirmation first. Last refers to the recent draft/saved transaction; use delete_transaction for a deletion review.",mapOf("kind" to "transaction, delete_transaction, bill, loan, budget, goal, rule","target" to "Exact name/id or last for a transaction","merchant" to "New literal transaction merchant ONLY when explicitly corrected; omit for bills/plans","amount" to "New rupiah amount","category" to "Existing category","date" to "New transaction date, bill due date, or first unpaid loan due date in ISO","effectiveFrom" to "Future bill price/account/category change starts on this ISO date; otherwise omit","source" to "Changed payment/source account name or id, otherwise omit","destination" to "Changed recipient account name or id, otherwise omit","type" to "Changed transaction type, otherwise omit","fee" to "New transfer fee in rupiah, otherwise omit","interestMethod" to "Changed loan interest method, otherwise omit","months" to "Payment count","rate" to "Monthly interest percent")),
 
             Triple("open_page","Navigate the app or open a feature when asked, without creating a financial record.",mapOf("page" to pages.joinToString(", "),"form" to "Optional transaction form: Expense, Income, Transfer, Savings, Refund. For buka menu tf use page Transactions and form Transfer."))
 

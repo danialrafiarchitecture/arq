@@ -1,5 +1,9 @@
 # Migration and compatibility report
 
+## 9 November review-binding compatibility
+
+Schema10 and the existing additive migration are unchanged. No database/model/signing asset is replaced. New optional proposal metadata preserves decoding of stored V1 JSON. Price-only bill and unchanged-source loan retry payloads preserve their legacy layout. Review bindings modify supported fields through the existing financial/recurrence engine; paid history and original financed principal remain fixed. New local review tests pass; real primary-app upgrade and actual-current-ledger restore remain unverified until the explicit final device stage.
+
 ## 7 November compatibility/cleanup verification
 
 This checkpoint adds no schema migration, signing credential or model replacement. A real S25 Edge QA prepare/force-stop/recover sequence preserved encrypted financial/chat/commit/task fixtures across process IDs and cleaned its rows. The V2-disabled legacy navigation test preserved its financial snapshot. These are isolated-app tests, not a primary-app upgrade or a user-ledger restore.

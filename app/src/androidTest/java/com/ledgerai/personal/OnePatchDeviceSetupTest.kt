@@ -13,7 +13,7 @@ class OnePatchDeviceSetupTest {
         assertEquals("com.ledgerai.personal.benchmark",context.packageName)
         val pack=AiModels.quality
         val file=File(context.getExternalFilesDir(null),"models/${pack.filename}")
-        assertEquals(pack.size,file.length())
+        assertEquals("QA model path=${file.absolutePath}; exists=${file.exists()}; readable=${file.canRead()}",pack.size,file.length())
         val digest=MessageDigest.getInstance("SHA-256")
         file.inputStream().buffered().use {stream->
             val buffer=ByteArray(1024*1024)

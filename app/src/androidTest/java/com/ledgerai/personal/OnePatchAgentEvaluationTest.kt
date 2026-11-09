@@ -26,7 +26,7 @@ class OnePatchAgentEvaluationTest {
         val group=args.getString("arq_eval_group")?:"capture"
         val varied=args.getString("arq_eval_variants")=="true"
         fun phrasing(original:String,alternative:String)=if(varied)alternative else original
-        require(group in setOf("capture","transfer","bills","credit","queries","conversation"))
+        require(group in setOf("capture","transfer","bills","credit","queries","conversation","edits"))
         val random=Random(seed)
         val prefs=context.getSharedPreferences("settings",0)
         val original=prefs.all
@@ -36,16 +36,18 @@ class OnePatchAgentEvaluationTest {
         val day=LocalDate.of(2026,11,6)
         val accounts=listOf(Account(id=fixtureId("bank"),name="BCA"),Account(id=fixtureId("wallet"),name="GoPay",type="E-wallet"),Account(id=fixtureId("credit"),name="GoPay Later",type="Credit"),Account(id=fixtureId("reserve"),name="Dana Impian",type="Savings"))
         val categories=Taxonomy.defaults.map {Category(it,if(it in Taxonomy.income)"Income"else"Expense")}
-        val s=FinancialSnapshot(accounts,listOf(
+        val baseSnapshot=FinancialSnapshot(accounts,listOf(
             Entry(id=fixtureId("meal"),account=fixtureId("wallet"),amount=3200000,merchant="Synthetic lunch",category="Food & Dining",date=day.toString()),
             Entry(id=fixtureId("internet-entry"),account=fixtureId("bank"),amount=24900000,merchant="Synthetic internet",category="Home & Utilities",date=day.minusDays(1).toString())),
             listOf(Bill(id=fixtureId("health"),name="Proteksi Sehat",amount=15150000,account=fixtureId("wallet"),due=day.plusDays(2).toString(),recurrence="Once"),Bill(id=fixtureId("music"),name="Nada Premium",amount=3500000,account=fixtureId("bank"),due=day.plusDays(4).toString(),recurrence="Once")),emptyList(),emptyList(),emptyList(),day)
+        val plan=InstallmentPlan(id=fixtureId("review-plan"),name="Kamera Senja",sourceAccount=fixtureId("bank"),principal=30000000,months=3,firstDue=day.plusDays(10).toString())
+        val s=if(group=="edits")baseSnapshot.copy(plans=listOf(plan),bills=baseSnapshot.bills+Bill(id=fixtureId("review-part"),name=plan.name,account=plan.sourceAccount,amount=10000000,principalAmount=10000000,installmentId=plan.id,due=plan.firstDue))else baseSnapshot
         val results=mutableListOf<Map<String,Any?>>()
         val errors=mutableListOf<String>()
         val memory=AgentConversation()
         suspend fun ask(id:String,text:String,pending:AiProposal?=null,verify:(AiProposal)->Unit):AiProposal? {
             // Stop rather than heat-stressing a device or treating a thermal cancellation as accuracy.
-            check(AiBenchmark.thermal(context)<2){"Evaluation paused: let the device cool before the next group"}
+            check(AiThermalPolicy.allowsUserTask(AiBenchmark.thermal(context))){"Evaluation paused: let the device cool before the next group"}
             val start=android.os.SystemClock.elapsedRealtime()
             val lease=AiTaskService.begin(context){ai.cancel()}
             var proposal:AiProposal?=null
@@ -67,6 +69,17 @@ class OnePatchAgentEvaluationTest {
             val amount=(random.nextInt(20,70)*1000+750).toLong()
             val shop=listOf("Kedai Langit Pagi","Dapur Ranting Senja","Warung Awan Kecil")[random.nextInt(3)]+if(varied)" "+String(CharArray(4){('A'..'Z').random(random)})else""
             when(group) {
+                "edits"->{
+                    val draft=ask("novel-merchant","Tadi makan di $shop, habis $amount rupiah pakai GoPay."){money(it,"Expense",amount*100,"wallet");assertEquals(shop,it.merchant)}
+                    val correctedName="Dapur Kelana "+String(CharArray(4){('A'..'Z').random(random)})
+                    if(draft!=null)ask("merchant-only-correction","Ralat nama tempatnya $correctedName ya. Nominal dan rekeningnya tetap.",draft){money(it,"Expense",amount*100,"wallet");assertEquals(correctedName,it.merchant);assertEquals(draft.requestId,it.requestId);assertEquals(draft.category,it.category)}
+                    memory.clear()
+                    val bill=ask("future-price","Harga tagihan Proteksi Sehat ubah jadi $amount rupiah mulai 2026-12-01, jatuh temponya tetap."){assertEquals("bill_edit",it.action);assertEquals(fixtureId("health"),it.targetId);assertEquals(amount*100,Money.parse(it.amount));assertEquals("2026-12-01",it.effectiveFrom);assertFalse(it.changedFields.orEmpty().contains("date"))}
+                    if(bill!=null)ask("bill-account-followup","Eh bayar lewat BCA aja. Harga dan mulai berlakunya tetap yang tadi.",bill){assertEquals("bill_edit",it.action);assertEquals(bill.targetId,it.targetId);assertEquals(fixtureId("bank"),it.account);assertEquals(bill.amount,it.amount);assertEquals(bill.effectiveFrom,it.effectiveFrom);assertNotEquals(bill.requestId,it.requestId)}
+                    memory.clear()
+                    val loan=ask("loan-date-account","Cicilan Kamera Senja bayarnya pakai GoPay aja; pembayaran berikutnya pindah ke 2026-11-20. Pokok dan bunga tetap."){assertEquals("loan_edit",it.action);assertEquals(plan.id,it.targetId);assertEquals(fixtureId("wallet"),it.account);assertEquals("2026-11-20",it.date);assertTrue(PlanReviewBinding.prepare(it,plan,accounts,s.bills).retainAmounts)}
+                    if(loan!=null)ask("loan-account-followup","Ralat, rekening pembayarannya tetap BCA. Tanggal dan yang lain jangan diganti.",loan){assertEquals("loan_edit",it.action);assertEquals(plan.id,it.targetId);assertEquals(fixtureId("bank"),it.account);assertEquals(loan.date,it.date);assertNotEquals(loan.requestId,it.requestId);assertTrue(PlanReviewBinding.prepare(it,plan,accounts,s.bills).retainAmounts)}
+                }
                 "capture"->{
                     val q=listOf("Barusan sarapan di $shop habis $amount rupiah lewat GoPay, catetin dong.","$amount rupiah kepake buat makan siang di $shop, dompetnya GoPay ya.","Lunch at $shop cost IDR $amount, paid with GoPay. Please log it.")[random.nextInt(3)]
                     val draft=ask("novel-expense",q){money(it,"Expense",amount*100,"wallet");assertEquals("Food & Dining",it.category);assertEquals(shop,it.merchant)}

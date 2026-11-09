@@ -53,4 +53,14 @@ object NarrativeLanguage {
     }
     fun hasRecordReference(text:String,names:List<String>):Boolean =
         names.none(String::isNotBlank)||names.filter(String::isNotBlank).any {namePattern(it).containsMatchIn(firstSentence(text,names))}
+    fun withoutCategoryHeading(text:String,categories:Collection<String>,recordNames:List<String>):String {
+        for(category in categories.filter(String::isNotBlank).sortedByDescending(String::length)) {
+            val heading=Regex("(?i)^"+Regex.escape(category)+"\\s*:\\s*").find(text)?:continue
+            val remainder=text.drop(heading.range.last+1)
+            // Strip presentation metadata only when the remaining text starts with the
+            // actual record; a legitimate user title containing a colon stays intact.
+            if(recordNames.filter(String::isNotBlank).any {namePattern(it).find(remainder)?.range?.first==0})return remainder
+        }
+        return text
+    }
 }

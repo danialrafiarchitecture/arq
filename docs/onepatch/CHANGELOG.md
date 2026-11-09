@@ -1,5 +1,15 @@
 # ARQ-ONEPATCH-AIUX-01 — unreleased integration
 
+## Candidate preparation — 9 November
+
+- Bind bill account/category/due edits and future effective dates; bank-only changes retain actual future prices.
+- Apply supported loan account/due/method edits, retain fees, and recalculate unpaid interest only after partial payment.
+- Preserve prior edit fields across follow-ups; supersede old review IDs and reject stale reviews/concurrent changes.
+- Add literal merchant correction, supplied-slot metadata and legacy compatibility.
+- Remove unrelated category headings from named-record insight prose while preserving legitimate names.
+- Add reproducible existing-key candidate signing and APK identity/hash checks.
+- Local gate:267 JVM tests and nine affected emulator review/mutation tests pass; lint has0 errors,506 warnings,1 hint. Renewed device checks and signed candidate results are recorded separately in QA-REPORT.md.
+
 ## Unreleased continuation — 7 November
 
 - Add adaptive regex/JSON recovery with native LiteRT output formats; short requests still use the LLM.

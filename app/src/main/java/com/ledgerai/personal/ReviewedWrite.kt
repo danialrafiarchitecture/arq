@@ -4,7 +4,7 @@ import com.google.gson.Gson
 import java.security.MessageDigest
 
 /** This capability is issued by review UI, never decoded from model JSON. */
-class ReviewedWrite private constructor(val requestId:String,val payloadHash:String,val draftKey:String?=null,val draftPayload:String?=null) {
+class ReviewedWrite private constructor(val requestId:String,val payloadHash:String,val draftKey:String?=null,val draftPayload:String?=null,val expectedEntry:Entry?=null) {
     fun verify(entry:Entry,installment:InstallmentDraft?,reward:Long,rememberCategory:Boolean) {
         require(payloadHash==fingerprint(entry,installment,reward,rememberCategory)){"The draft changed. Review it again."}
     }
@@ -18,10 +18,11 @@ class ReviewedWrite private constructor(val requestId:String,val payloadHash:Str
             val payload=Gson().toJson(listOf(entry.copy(created=0),schedule,reward,rememberCategory))
             return MessageDigest.getInstance("SHA-256").digest(payload.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it)}
         }
-        fun confirm(requestId:String,entry:Entry,installment:InstallmentDraft?,reward:Long,rememberCategory:Boolean,session:String?=null,proposal:AiProposal?=null):ReviewedWrite {
+        fun confirm(requestId:String,entry:Entry,installment:InstallmentDraft?,reward:Long,rememberCategory:Boolean,session:String?=null,proposal:AiProposal?=null,expectedEntry:Entry?=null):ReviewedWrite {
             require(requestId.isNotBlank())
             require(proposal==null||proposal.requestId==requestId)
-            return ReviewedWrite(requestId,fingerprint(entry,installment,reward,rememberCategory),if(session!=null&&proposal!=null)"$session|$requestId"else null,proposal?.let {Gson().toJson(it)})
+            require(expectedEntry==null||expectedEntry.id==entry.id)
+            return ReviewedWrite(requestId,fingerprint(entry,installment,reward,rememberCategory),if(session!=null&&proposal!=null)"$session|$requestId"else null,proposal?.let {Gson().toJson(it)},expectedEntry)
         }
     }
 }

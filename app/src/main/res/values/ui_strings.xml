@@ -882,4 +882,13 @@
     <string name="ui_backup_contains_duplicate_or_missing_record_ids_6b431b39" formatted="false">Backup contains duplicate or missing record IDs</string>
     <string name="ui_please_confirm_the_merchant_and_receipt_total_decb53f4" formatted="false">Please confirm the merchant and receipt total?</string>
     <string name="ui_how_should_this_receipt_be_split_between_categories_3ed86c77" formatted="false">How should this receipt be split between categories?</string>
+    <string name="ui_the_purchase_amount_stays_fixed_adjust_its_unpaid_payme_79fea5c2" formatted="false">The purchase amount stays fixed. Adjust its unpaid payments.</string>
+    <string name="ui_change_the_payment_account_dates_or_interest_settings_b0fe80fa" formatted="false">Change the payment account, dates or interest settings.</string>
+    <string name="ui_the_payment_count_stays_fixed_because_some_payments_are_6e9c0b32" formatted="false">The payment count stays fixed because some payments are already paid.</string>
+    <string name="ui_there_are_no_unpaid_payments_to_reschedule_c973cb49" formatted="false">There are no unpaid payments to reschedule.</string>
+    <string name="ui_choose_which_bill_detail_to_change_ad536dbc" formatted="false">Choose which bill detail to change.</string>
+    <string name="ui_this_bill_changed_review_it_again_453d5085" formatted="false">This bill changed. Review it again.</string>
+    <string name="ui_open_an_unpaid_bill_to_make_this_change_f0f4b319" formatted="false">Open an unpaid bill to make this change.</string>
+    <string name="ui_change_this_bill_s_amount_due_date_account_or_category__30e66a20" formatted="false">Change this bill’s amount, due date, account or category. Manage installments in Loans.</string>
+    <string name="ui_this_transaction_changed_reopen_its_review_a8e4ec93" formatted="false">This transaction changed. Reopen its review.</string>
 </resources>

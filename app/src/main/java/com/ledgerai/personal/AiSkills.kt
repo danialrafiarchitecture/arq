@@ -16,7 +16,7 @@ import java.math.RoundingMode
 
 data class AiSplit(val category:String="",val amount:String="")
 
-data class AiProposal(val action:String="answer",val reply:String="",val type:String="Expense",val amount:String="",val merchant:String="",val account:String="",val destination:String="",val category:String="",val date:String="",val months:Int=0,val rate:String="",val interestMethod:String="Monthly flat",val cashbackPercent:String="0",val targetId:String="",val effectiveFrom:String="",val query:String="",val fee:String="0",val externalId:String="",val splits:List<AiSplit> = emptyList(),val requestId:String="",val accountEvidence:String="",val viewPageForTools:String="",val recurrenceDay:Int?=null)
+data class AiProposal(val action:String="answer",val reply:String="",val type:String="Expense",val amount:String="",val merchant:String="",val account:String="",val destination:String="",val category:String="",val date:String="",val months:Int=0,val rate:String="",val interestMethod:String="Monthly flat",val cashbackPercent:String="0",val targetId:String="",val effectiveFrom:String="",val query:String="",val fee:String="0",val externalId:String="",val splits:List<AiSplit> = emptyList(),val requestId:String="",val accountEvidence:String="",val viewPageForTools:String="",val recurrenceDay:Int?=null,val changedFields:List<String>?=null)
 
 
 
@@ -125,7 +125,8 @@ object AiSkills {
         val cashback=Regex("(?i)\\bcashback\\s*(\\d+(?:[.,]\\d+)?)\\s*%").find(text)?.groupValues?.get(1)?.replace(',','.')
 
         val ambiguousNewInterest=p.action=="transaction"&&(terms?:p.months)>0&&!Regex("(?i)bulanan|per bulan|monthly|flat|reducing|menurun|total percentage|fixed interest|tanpa bunga").containsMatchIn(text)
-        val method=when {ambiguousNewInterest->"Unspecified";rate==null->p.interestMethod;Regex("(?i)flat").containsMatchIn(text)->"Monthly flat";Regex("(?i)reducing|menurun").containsMatchIn(text)->"Monthly reducing";else->p.interestMethod}
+        val adjacentMethod=Regex("(?i)\\d+(?:[.,]\\d+)?\\s*%\\s*(flat|reducing|menurun)\\b").find(text)?.groupValues?.get(1)?.lowercase()
+        val method=when {ambiguousNewInterest->"Unspecified";adjacentMethod=="flat"->"Monthly flat";adjacentMethod in setOf("reducing","menurun")->"Monthly reducing";rate==null->p.interestMethod;Regex("(?i)\\bflat\\b").containsMatchIn(text)->"Monthly flat";Regex("(?i)\\b(?:reducing|menurun)\\b").containsMatchIn(text)->"Monthly reducing";else->p.interestMethod}
 
         return p.copy(months=terms?:p.months,rate=rate?:p.rate,cashbackPercent=cashback?:p.cashbackPercent,interestMethod=method,fee=if(p.type in SavingsTransfers.movementTypes)ExplicitFinancialTerms.transferFee(text)?.let(Money::edit)?:p.fee else p.fee)
 

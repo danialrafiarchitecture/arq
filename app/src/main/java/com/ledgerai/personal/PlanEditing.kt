@@ -19,7 +19,8 @@ fun LedgerViewModel.revisePlan(plan:InstallmentPlan,parts:List<CreditEngine.Part
 fun LedgerViewModel.reviseReviewedPlan(plan:InstallmentPlan,parts:List<CreditEngine.Part>,source:String,method:String,rate:String,calculated:String,requestId:String,done:()->Unit)=run {
     commitReviewedMutation(requestId,"plan_revise",plan.id,listOf(plan,CreditEngine.encode(parts),source,method,rate,calculated)) {
         require(method in CreditEngine.methods);CreditEngine.rate(rate)
-        val dao=db.ledger();val latest=dao.currentInstallments().first {it.id==plan.id}
+        val dao=db.ledger();val latest=requireNotNull(dao.currentInstallments().firstOrNull {it.id==plan.id}) {"This schedule changed. Reopen it before editing."}
+        PlanReviewBinding.requireSameIdentity(latest,plan)
         require(latest.scheduleVersion==plan.scheduleVersion){"This schedule changed. Reopen it before editing."}
         val old=dao.currentBills().filter {it.installmentId==plan.id}
         require(old.none {it.status=="Paid"}){"This plan has paid history. Edit its unpaid payments individually."}
@@ -34,19 +35,23 @@ fun LedgerViewModel.reviseReviewedPlan(plan:InstallmentPlan,parts:List<CreditEng
 }
 
 fun LedgerViewModel.correctUnpaid(plan:InstallmentPlan,parts:List<Pair<Bill,CreditEngine.Part>>,done:()->Unit,method:String=plan.interestMethod,rate:String=plan.monthlyRate,calculated:String=plan.calculatedSchedule)=correctReviewedUnpaid(plan,parts,method,rate,calculated,"plan-revision-${plan.id}-${plan.scheduleVersion}",done)
-fun LedgerViewModel.correctReviewedUnpaid(plan:InstallmentPlan,parts:List<Pair<Bill,CreditEngine.Part>>,method:String,rate:String,calculated:String,requestId:String,done:()->Unit)=run {
-    commitReviewedMutation(requestId,"plan_correct_unpaid",plan.id,listOf(plan,parts.map {it.first},CreditEngine.encode(parts.map {it.second}),method,rate,calculated)) {
+fun LedgerViewModel.correctReviewedUnpaid(plan:InstallmentPlan,parts:List<Pair<Bill,CreditEngine.Part>>,method:String,rate:String,calculated:String,requestId:String,done:()->Unit)=correctReviewedUnpaid(plan,parts,method,rate,calculated,requestId,plan.sourceAccount,done)
+fun LedgerViewModel.correctReviewedUnpaid(plan:InstallmentPlan,parts:List<Pair<Bill,CreditEngine.Part>>,method:String,rate:String,calculated:String,requestId:String,source:String,done:()->Unit)=run {
+    val payload=listOf(plan,parts.map {it.first},CreditEngine.encode(parts.map {it.second}),method,rate,calculated)
+    // Preserve the old payload hash for unchanged-account retries/legacy callers.
+    commitReviewedMutation(requestId,"plan_correct_unpaid",plan.id,if(source==plan.sourceAccount)payload else payload+source) {
         require(method in CreditEngine.methods)
-        val dao=db.ledger();val rows=dao.currentBills().filter {it.installmentId==plan.id}
+        val dao=db.ledger();require(dao.currentAccounts().any {it.id==source&&it.type!="Credit"}){"Choose a payment account"};val rows=dao.currentBills().filter {it.installmentId==plan.id}
         val active=rows.filter {it.status=="Active"}
         require(parts.size==active.size&&parts.map {it.first.id}.toSet()==active.map {it.id}.toSet()){ "Payments changed. Reopen the plan." }
         require(parts.all {(before,_)->active.first {it.id==before.id}==before}){"Payment details changed. Reopen the plan."}
         CreditEngine.validate(active.sumOf {it.principalAmount},parts.map {it.second})
         CreditEngine.rate(rate)
-        val latest=dao.currentInstallments().first {it.id==plan.id}
+        val latest=requireNotNull(dao.currentInstallments().firstOrNull {it.id==plan.id}) {"This schedule changed. Reopen it before editing."}
+        PlanReviewBinding.requireSameIdentity(latest,plan)
         require(latest.scheduleVersion==plan.scheduleVersion){"Plan changed. Reopen it."}
         dao.put(ScheduleHistory("${plan.id}-${plan.scheduleVersion}",plan.id,plan.scheduleVersion,Gson().toJson(rows)))
-        parts.forEach {(b,p)->dao.put(b.copy(due=p.due.toString(),principalAmount=p.principal,interestAmount=p.interest,feeAmount=p.fee,amount=p.total,manuallyAdjusted=true))}
-        dao.put(latest.copy(interest=rows.filter {it.status=="Paid"}.sumOf {it.interestAmount}+parts.sumOf {it.second.interest},scheduleVersion=latest.scheduleVersion+1,interestMethod=method,monthlyRate=rate,calculatedSchedule=calculated))
+        parts.forEach {(b,p)->dao.put(b.copy(account=source,due=p.due.toString(),principalAmount=p.principal,interestAmount=p.interest,feeAmount=p.fee,amount=p.total,manuallyAdjusted=true))}
+        dao.put(latest.copy(sourceAccount=source,interest=rows.filter {it.status=="Paid"}.sumOf {it.interestAmount}+parts.sumOf {it.second.interest},scheduleVersion=latest.scheduleVersion+1,interestMethod=method,monthlyRate=rate,calculatedSchedule=calculated))
     };done()
 }

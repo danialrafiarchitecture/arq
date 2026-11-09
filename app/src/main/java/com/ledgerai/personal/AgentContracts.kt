@@ -31,6 +31,7 @@ object ProposalCompatibilityAdapter {
     private fun method(raw:String):String?=raw.takeIf {it.isNotBlank()&&it!="Unspecified"}?.also {require(it in CreditEngine.methods)}
     private fun count(value:Int):Int? {require(value in 0..120);return value.takeIf {it>0}}
     fun adapt(p:AiProposal):ActionProposalV2 {
+        fun <T> changed(key:String,value:T?):T?=value.takeIf {p.changedFields?.contains(key)!=false}
         return when(p.action) {
             "transaction"->{require(p.type in transactionTypes);date(p.date);count(p.months);rate(p.rate);rate(p.cashbackPercent);method(p.interestMethod);if(p.type in SavingsTransfers.movementTypes) {
                 val fee=Money.parse(p.fee.ifBlank {"0"});require(fee in 0..Money.MAX)
@@ -48,7 +49,7 @@ object ProposalCompatibilityAdapter {
                 val value=amount(p.amount,kind==ChangeKind.BUDGET);val fee=amount(p.fee,true)
                 if(kind==ChangeKind.TRANSACTION&&p.type in SavingsTransfers.movementTypes)require(value==null||value<=Money.MAX-(fee?:0))
                 if(kind==ChangeKind.TRANSACTION&&p.type !in SavingsTransfers.movementTypes)require(fee==null||fee==0L)
-                ActionProposalV2.Edit(p.requestId,kind,p.targetId,ChangeFields(value,p.account.ifBlank {null},p.destination.ifBlank {null},p.type.takeIf {kind==ChangeKind.TRANSACTION},fee,p.category.ifBlank {null},p.category.takeIf {it.isNotBlank()}?.let(CategoryKey::resolve),date(p.date),date(p.effectiveFrom),count(p.months),rate(p.rate),method(p.interestMethod),p.merchant.ifBlank {null}))
+                ActionProposalV2.Edit(p.requestId,kind,p.targetId,ChangeFields(changed("amount",value),changed("source",p.account.ifBlank {null}),changed("destination",p.destination.ifBlank {null}),changed("type",p.type.takeIf {kind==ChangeKind.TRANSACTION}),changed("fee",fee),changed("category",p.category.ifBlank {null}),changed("category",p.category.takeIf {it.isNotBlank()}?.let(CategoryKey::resolve)),changed("date",date(p.date)),changed("effectiveFrom",date(p.effectiveFrom)),changed("months",count(p.months)),changed("rate",rate(p.rate)),changed("interestMethod",method(p.interestMethod)),changed("merchant",p.merchant.ifBlank {null})))
             }
             else->ActionProposalV2.ExistingChange(p.requestId,p.action,p.targetId)
         }

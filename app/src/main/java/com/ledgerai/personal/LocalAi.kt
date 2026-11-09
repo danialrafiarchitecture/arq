@@ -223,7 +223,7 @@ class LocalAi(private val context:Context) {
 
             var aborted=""
 
-            require(AiBenchmark.thermal(context)<android.os.PowerManager.THERMAL_STATUS_MODERATE){"HP sedang panas. Tunggu sebentar sebelum memakai AI."}
+            require(AiThermalPolicy.allowsUserTask(AiBenchmark.thermal(context))){"HP sedang panas. Tunggu sebentar sebelum memakai AI."}
 
             val watchdog=CoroutineScope(SupervisorJob()+Dispatchers.Default).launch {
 
@@ -231,7 +231,7 @@ class LocalAi(private val context:Context) {
 
                 while(isActive){delay(1000);val reason=when {
 
-                    AiBenchmark.thermal(context)>=android.os.PowerManager.THERMAL_STATUS_MODERATE->"HP mulai panas; proses AI dihentikan agar bisa dingin."
+                    !AiThermalPolicy.allowsUserTask(AiBenchmark.thermal(context))->"HP mulai panas; proses AI dihentikan agar bisa dingin."
 
                     android.os.SystemClock.elapsedRealtime()-started>=60_000->"Proses AI terlalu lama dan dihentikan."
 

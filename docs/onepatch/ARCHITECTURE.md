@@ -1,5 +1,15 @@
 # ARQ-ONEPATCH-AIUX-01 architecture
 
+## Review binding and candidate builds — 9 November
+
+Native `changedFields` metadata distinguishes supplied edit slots from V1 defaults; the model does not generate this mask. Legacy serialized proposals without it remain supported. Pending saved-record edit corrections merge supplied slots and issue a fresh review ID; new-transaction corrections retain their stable request ID. Latest-review selection and persisted task context never reactivate an older capture after a newer task.
+
+Bill amount/account/category/due changes are independent optional fields, separate from the effective occurrence. The recurrence engine preserves actual occurrence values for omitted fields and preserves posted history. Price-only legacy idempotency payloads remain compatible. Loan edits preserve principal/origin/lender identity and paid history/count; account/date-only changes retain exact parts/fees. Recalculation uses unpaid interest. Native transaction/bill commits compare displayed record snapshots; loan reviews freeze plan/row snapshots with version/row checks. AI transaction edits pass their stored proposal into the reviewed-write capability.
+
+`tools/build_onepatch_candidate.ps1` overrides candidate version and V2 default without changing stable defaults, requires the existing signing key, and verifies certificate/package/artifact hashes. It does not install, migrate, publish or merge. A signed APK alone does not prove a successful primary-ledger upgrade.
+
+Explicit foreground inference can start/continue below Android Severe, while automatic insight startup defers at Moderate. The existing60s watchdog, bounded warm reasoning and OS protections remain active. Controlled performance benchmarks retain their cooler threshold; a warm correctness run is not a controlled latency/battery benchmark.
+
 ## Adaptive native output contracts — 7 November
 
 LiteRT-LM0.16.0 already exposes regex/JSON response formats; no dependency/model replacement is needed. `LocalAi.infer` accepts explicit responsePattern/responseSchema independently of low-variation structured sampling. V2 first validates model labels/slots natively, selecting decoding constraints for structured recovery; lookup/evidence parameters use explicit shapes. Normal ASR and narration remain text. Data extractors do not receive prose-language instructions. Registered native skills validate every proposed action and require review before financial writes.

@@ -1,5 +1,13 @@
 # Implementation status
 
+## Current continuation — 9 November
+
+The identified merchant/bill/loan review gaps are implemented and pass the local gate:267 JVM tests, nine API35 review/mutation tests and lint with zero errors. Pending edits retain earlier requested fields across corrections. Legacy proposal payloads remain readable. Frozen snapshots/stored proposal binding reject superseded and concurrently modified reviews. Account/date-only plan changes retain exact parts/fees; recalculation excludes paid interest. Bill effective dates remain separate from due dates and sparse edits retain actual occurrence prices. The CPU extra-heading formatter has a targeted unit regression, not a new CPU performance measurement.
+
+Renewed authorized S25 testing is limited to changed paths. Existing offline, media and screen-off evidence is not repeatedly rerun or relabelled as new. Candidate tooling prepares an explicit versioned/V2-enabled signed APK while stable defaults stay unchanged. Primary-app upgrade/real-ledger backup/restore and release acceptance remain gates. No weight fine-tuning, production install or merge is claimed.
+
+Historical sections below describe dated checkpoints; earlier unresolved-field/cleanup statements are superseded by current evidence.
+
 ## Verified continuation — 7 November, release gates open
 
 V2 now uses adaptive output contracts: all short inputs/follow-ups still use model understanding; native decoding grammar is used for malformed/rejected structured recovery rather than charged to every successful label/slot extraction. Query evidence retains explicit constrained fields. Sampling and syntax constraints are separate, so ASR/prose remain text. Runtime JSON grammar failures get at most one basic-JSON retry under the existing cancellation/thermal/time limits. Registered native skills, financial validation and mandatory review remain authoritative.

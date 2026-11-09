@@ -94,7 +94,7 @@ import kotlinx.coroutines.launch
             if(!availability.canGenerate)return@LaunchedEffect
             kotlinx.coroutines.delay(1000)
 
-            if(!vm.ai.installed()||!vm.aiForeground.value||AiBenchmark.thermal(context)>=2)return@LaunchedEffect
+            if(!vm.ai.installed()||!vm.aiForeground.value||!AiThermalPolicy.allowsAutomaticTask(AiBenchmark.thermal(context)))return@LaunchedEffect
 
             while(vm.ai.busy.value||vm.aiChatActive.value)kotlinx.coroutines.delay(250)
 
@@ -205,6 +205,7 @@ object OverviewNarrative {
         val requiredNames=when(page){"Bills"->s.bills.filter {it.status=="Active"}.map {it.name};"Goals"->s.goals.map {it.name};"Loans"->s.plans.filter {it.status=="Active"}.map {it.name};else->emptyList()}
         fun checkedProse(value:String):String {
             var prose=tools.render(NarrativeDates.ground(NarrativeLanguage.localizedCategories(value,categoryLabels,preservedNames),s.today))
+            if(requiredNames.isNotEmpty())prose=NarrativeLanguage.withoutCategoryHeading(prose,categoryLabels.keys+categoryLabels.values,requiredNames)
             // Legacy goals may have no account. Preserve the model's finding, but use the
             // actual native prerequisite instead of an invented transfer destination.
             if(page=="Goals")s.goals.sortedByDescending {it.name.length}.firstOrNull {NarrativeLanguage.hasRecordReference(prose,listOf(it.name))}?.let {goal->

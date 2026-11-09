@@ -4,6 +4,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NarrativeLanguageTest {
+    @Test fun irrelevantCategoryHeadingIsRemovedWithoutChangingAUserRecordTitle() {
+        val text="Business & Freelance: Laptop Ilustrasi has 0 of 3 payments recorded. Reserve Rp100.000."
+        assertEquals("Laptop Ilustrasi has 0 of 3 payments recorded. Reserve Rp100.000.",NarrativeLanguage.withoutCategoryHeading(text,listOf("Business & Freelance"),listOf("Laptop Ilustrasi")))
+        assertEquals(text,NarrativeLanguage.withoutCategoryHeading(text,listOf("Business & Freelance"),listOf("Business & Freelance: Laptop Ilustrasi")))
+    }
     @Test fun shortThreeClauseFindingRetainsItsActionNamesAndAmountsWithoutAnExtraModelPass() {
         val original="Sewa rumah menyerap Rp.700.000,00. Pisahkan kebutuhan rutin dari belanja fleksibel. Buat daftar kebutuhan wajib bulanan."
         val compact=NarrativeLanguage.compactParagraph(original)

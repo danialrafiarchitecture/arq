@@ -207,6 +207,10 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 
 @Composable fun AiActionReview(vm:LedgerViewModel,p:AiProposal,dismiss:()->Unit) {
+    key(p){AiActionReviewContent(vm,p,dismiss)}
+}
+
+@Composable private fun AiActionReviewContent(vm:LedgerViewModel,p:AiProposal,dismiss:()->Unit) {
     val reviewRequest=remember(p){p.requestId.ifBlank {uid()}}
 
     val accounts by vm.accounts.collectAsState();val bills by vm.bills.collectAsState();val plans by vm.installments.collectAsState();val rewards by vm.rewards.collectAsState()
@@ -223,7 +227,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
             if(plan!=null)Form(R.string.ui_linked_installment_595a2178,dismiss){Text(plan.name);SaveButton(R.string.ui_open_payment_plan_999c215b){vm.openLoanPlan(plan.id);dismiss()}}
 
-            else if(original!=null)TransactionDialog(vm,original.copy(type=p.type,amount=if(p.amount.isBlank())original.amount else runCatching {Money.parse(p.amount)}.getOrDefault(original.amount),merchant=p.merchant.ifBlank {original.merchant},account=AiSkills.account(p.account,accounts)?.id?:original.account,destination=p.destination.ifBlank {original.destination},date=p.date.ifBlank {original.date},transferFee=runCatching {Money.parse(p.fee)}.getOrDefault(original.transferFee),category=p.category.ifBlank {original.category}),dismiss,onSaved={updated->vm.aiConversation.saved(updated,accounts);vm.aiLastEntryId=updated.id;vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.","Updated · ${updated.merchant}",viewPage="Transactions",entryId=updated.id)).takeLast(24)},reviewRequestId=reviewRequest)
+            else if(original!=null)TransactionDialog(vm,original.copy(type=p.type,amount=if(p.amount.isBlank())original.amount else runCatching {Money.parse(p.amount)}.getOrDefault(original.amount),merchant=p.merchant.ifBlank {original.merchant},account=AiSkills.account(p.account,accounts)?.id?:original.account,destination=p.destination.ifBlank {original.destination},date=p.date.ifBlank {original.date},transferFee=runCatching {Money.parse(p.fee)}.getOrDefault(original.transferFee),category=p.category.ifBlank {original.category}),dismiss,onSaved={updated->vm.aiConversation.saved(updated,accounts);vm.aiLastEntryId=updated.id;vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.","Updated · ${updated.merchant}",viewPage="Transactions",entryId=updated.id)).takeLast(24)},reviewRequestId=reviewRequest,reviewProposal=p,expectedOriginal=original)
 
             else Form(R.string.ui_transaction_unavailable_e205a3de,dismiss){Text(UiCopy.key(R.string.ui_this_record_was_removed_refresh_your_request_7774059e))}}
 
@@ -233,7 +237,13 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 
 
-        "loan_edit"->{val plan=plans.firstOrNull {it.id==p.targetId};if(plan!=null)InstallmentDialog(vm,plan.copy(months=if(p.months>0)p.months else plan.months,monthlyRate=p.rate.ifBlank {plan.monthlyRate},interestMethod=p.interestMethod.takeIf {p.rate.isNotBlank()}?:plan.interestMethod),dismiss,reviewRequestId=reviewRequest)else Form(R.string.ui_choose_a_plan_8f55eca5,dismiss){plans.filter {it.status=="Active"}.forEach {row->TextButton({dismiss();vm.openLoanPlan(row.id)}){Text(row.name)}}}}
+        "loan_edit"->{val plan=plans.firstOrNull {it.id==p.targetId}
+            if(plan!=null) {
+                val result=runCatching {PlanReviewBinding.prepare(p,plan,accounts,bills)}
+                val review=result.getOrNull()
+                if(review!=null)InstallmentDialog(vm,review.plan,dismiss,reviewRequestId=reviewRequest,firstUnpaidDue=review.firstUnpaidDue,retainAmounts=review.retainAmounts)
+                else Form("Edit payment plan",dismiss){ErrorText(result.exceptionOrNull()?.message);SaveButton(R.string.ui_open_payment_plan_999c215b){vm.openLoanPlan(plan.id);dismiss()}}
+            } else Form(R.string.ui_choose_a_plan_8f55eca5,dismiss){plans.filter {it.status=="Active"}.forEach {row->TextButton({dismiss();vm.openLoanPlan(row.id)}){Text(row.name)}}}}
 
         "bill_edit"->AiBillReview(vm,p,dismiss)
 
@@ -383,14 +393,44 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 @Composable fun AiBillReview(vm:LedgerViewModel,p:AiProposal,dismiss:()->Unit) {
     val reviewRequest=remember(p){p.requestId.ifBlank {uid()}}
-
-    val bills by vm.bills.collectAsState();var target by remember {mutableStateOf(p.targetId)};val original=bills.firstOrNull {it.id==target};var amount by remember {mutableStateOf(p.amount)};var effective by remember {mutableStateOf(p.effectiveFrom.ifBlank {LocalDate.now().toString()})};var error by remember {mutableStateOf<String?>(null)}
-
-    Form(R.string.ui_review_bill_change_406422df,dismiss){Choice(R.string.ui_bill_e3b8ed79,original?.name.orEmpty(),bills.filter {it.status=="Active"&&it.installmentId.isBlank()&&it.loanAccount.isBlank()}.map {"${it.name} · ${it.due}"}){name->target=bills.first {"${it.name} · ${it.due}"==name}.id};Field(R.string.ui_new_amount_idr_fed83635,amount,{amount=it});DateField(R.string.ui_effective_from_9e474237,effective){effective=it};if(original!=null){Text(UiCopy.text("${DisplayMoney.format(original.amount)} → ${runCatching {DisplayMoney.format(Money.parse(amount))}.getOrDefault("—")}"));Caption(R.string.ui_past_paid_bills_stay_unchanged_5aa10057)};ErrorText(error);SaveButton(R.string.ui_apply_f5d5c12a){runCatching {val bill=original?:error("Choose a bill");require(bill.installmentId.isBlank() && bill.loanAccount.isBlank()){"Open the loan plan to change this bill"};val value=Money.parse(amount);require(value>0){"Enter a positive amount"};val cutoff=LocalDate.parse(effective);vm.run {vm.commitReviewedMutation(reviewRequest,"bill_edit",bill.id,listOf(value,effective)) {BillOccurrences.refresh(vm.db,cutoff.plusMonths(1));val dao=vm.db.ledger();val row=if(bill.templateId.isBlank())dao.bill(bill.id) else dao.currentBills().filter {it.templateId==bill.templateId && it.status=="Active" && it.due>=effective}.minByOrNull {it.due};requireNotNull(row){"No unpaid bill in this period"};require(row.status=="Active");val recurrence=BillOccurrences.recurrence(dao.currentTemplates().firstOrNull {it.id==row.templateId},row.due);BillOccurrences.save(vm.db,row.copy(amount=value,recurrence=recurrence))};vm.message.value="Bill updated";vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.","Bill updated · ${bill.name}",viewPage="Bills")).takeLast(24);dismiss()}}.onFailure {error=it.message}}}
-
+    val bills by vm.bills.collectAsState();val accounts by vm.accounts.collectAsState();val categories by vm.categories.collectAsState()
+    var target by remember(p){mutableStateOf(p.targetId)}
+    // Capture once per selected review, including the first asynchronous database load.
+    // A later payment/edit must invalidate this review rather than silently rebase it.
+    var original by remember(p,target){mutableStateOf(bills.firstOrNull {it.id==target})}
+    LaunchedEffect(p,target,bills){if(original==null)original=bills.firstOrNull {it.id==target}}
+    var amount by remember(p){mutableStateOf(p.amount)}
+    var account by remember(p){mutableStateOf(p.account)}
+    var category by remember(p){mutableStateOf(p.category)}
+    val dueProposed=p.changedFields?.contains("date")?:(p.date.isNotBlank()&&p.date!=p.effectiveFrom)
+    var due by remember(p){mutableStateOf(p.date)}
+    var effective by remember(p,target){mutableStateOf(p.effectiveFrom.ifBlank {original?.due?:LocalDate.now().toString()})}
+    var error by remember(p){mutableStateOf<String?>(null)}
+    Form(R.string.ui_review_bill_change_406422df,dismiss) {
+        val candidates=bills.filter {it.status=="Active"&&it.installmentId.isBlank()&&it.loanAccount.isBlank()}
+        Choice(R.string.ui_bill_e3b8ed79,original?.let {"${it.name} · ${it.due}"}.orEmpty(),candidates.map {"${it.name} · ${it.due}"}) {label->
+            val chosen=candidates.filter {"${it.name} · ${it.due}"==label}.singleOrNull()
+            if(chosen!=null)target=chosen.id else error="Choose a bill"
+        }
+        if(p.amount.isNotBlank())Field(R.string.ui_new_amount_idr_fed83635,amount,{amount=it})
+        if(p.account.isNotBlank())AccountSelector(accounts,account,{account=it},R.string.ui_pay_from_8da1cae8)
+        if(p.category.isNotBlank())CategoryPicker(categories,"Expense",category,{category=it})
+        if(dueProposed)DateField(R.string.ui_due_date_316bb368,due){due=it}
+        DateField(R.string.ui_effective_from_9e474237,effective){effective=it}
+        if(p.amount.isNotBlank())original?.let {row->Text(UiCopy.text("${DisplayMoney.format(row.amount)} → ${runCatching {DisplayMoney.format(Money.parse(amount))}.getOrDefault("—")}"))}
+        Caption(R.string.ui_past_paid_bills_stay_unchanged_5aa10057)
+        ErrorText(error)
+        SaveButton(R.string.ui_apply_f5d5c12a) {
+            runCatching {
+                val bill=original?:error("Choose a bill")
+                val fields=buildList {if(amount.isNotBlank())add("amount");if(account.isNotBlank())add("source");if(category.isNotBlank())add("category");if(dueProposed)add("date");add("effectiveFrom")}
+                val proposal=p.copy(targetId=bill.id,amount=amount,account=account,category=category,date=if(dueProposed)due else "",effectiveFrom=effective,changedFields=fields)
+                val edit=BillReviewBinding.prepare(proposal,bill,accounts,categories)
+                vm.applyReviewedBillEdit(bill,edit,reviewRequest,dismiss)
+            }.onFailure {error=it.message}
+        }
+    }
 }
-
-
 
 @Composable fun RewardReview(vm:LedgerViewModel,reward:PendingReward,dismiss:()->Unit,p:AiProposal=AiProposal()) {
 

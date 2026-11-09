@@ -16,7 +16,7 @@ import java.time.YearMonth
 class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val ai=LocalAi(app)
     val aiConversation=AgentConversation()
-    val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("arqAgentV2Enabled",app.getSharedPreferences("settings",0).getBoolean("agentUxV2",false))
+    val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("arqAgentV2Enabled",app.getSharedPreferences("settings",0).getBoolean("agentUxV2",BuildConfig.ARQ_AGENT_V2_DEFAULT))
     @Volatile private var aiSessionId=uid()
     private var aiSessionOpen=false
     @Volatile private var aiSessionEpoch=0L
@@ -27,7 +27,8 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val aiTranscriptDraft=MutableStateFlow<String?>(null)
     private suspend fun persistChat() {
         val id=aiSessionId;val rows=aiChat.value;val epoch=aiSessionEpoch
-        val context=ActiveTaskContext(lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()&&it.requestId !in aiAppliedDrafts.value}?.requestId)
+        val latestReview=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()}
+        val context=ActiveTaskContext(lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=latestReview?.takeIf {it.requestId !in aiAppliedDrafts.value}?.requestId)
         withContext(Dispatchers.IO) {
             aiSessionMutex.withLock {
                 if(aiUxV2&&(id!=aiSessionId||epoch!=aiSessionEpoch))return@withLock
@@ -233,6 +234,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 return@withTransaction
             }
             if(reviewed?.draftKey!=null)reviewed.verifyDraft(db.agentState().draft(reviewed.draftKey))
+            reviewed?.expectedEntry?.let {expected->require(dao.entry(expected.id)==expected){"This transaction changed. Reopen its review."}}
             require(allowDuplicate || before.none {Finance.duplicate(entry,it)}) { "Possible duplicate. Review before saving again." }
             val after=before.filter {it.id!=entry.id}+entry
             goals.value.forEach {g->require(SavingsTransfers.goalSaved(g,after,goals.value,LocalDate.now())>=minOf(0,SavingsTransfers.goalSaved(g,before,goals.value,LocalDate.now())) || (entry.type=="Savings withdrawal"&&entry.goalId==g.id)){"This change would make a goal's saved amount negative"}}
@@ -268,10 +270,10 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
             if(reviewed!=null)db.agentState().insertCommit(FinancialCommit(reviewed.requestId,"transaction",reviewed.payloadHash,entry.id,System.currentTimeMillis()))
         }; if(entry.method=="natural_language")naturalDraft.value=""; message.value="Transaction saved"; onDone()
     }
-    fun saveReviewed(entry:Entry,requestId:String,allowDuplicate:Boolean=false,installment:InstallmentDraft?=null,pendingCashback:Long=0,rememberCategory:Boolean=false,proposal:AiProposal?=null,onDone:()->Unit={}) {
+    fun saveReviewed(entry:Entry,requestId:String,allowDuplicate:Boolean=false,installment:InstallmentDraft?=null,pendingCashback:Long=0,rememberCategory:Boolean=false,proposal:AiProposal?=null,expectedEntry:Entry?=null,onDone:()->Unit={}) {
         val normalized=SavingsTransfers.normalize(entry,accounts.value,goals.value)
         val chatProposal=proposal?.takeIf {aiUxV2&&aiChat.value.any {row->row.proposal?.requestId==requestId}}
-        val grant=ReviewedWrite.confirm(requestId,normalized,installment,pendingCashback,rememberCategory,if(chatProposal!=null)aiSessionId else null,chatProposal)
+        val grant=ReviewedWrite.confirm(requestId,normalized,installment,pendingCashback,rememberCategory,if(chatProposal!=null)aiSessionId else null,chatProposal,expectedEntry)
         if(chatProposal==null)save(normalized,allowDuplicate,installment,pendingCashback,rememberCategory,grant,onDone)
         else run {persistChat();save(normalized,allowDuplicate,installment,pendingCashback,rememberCategory,grant,onDone)}
     }

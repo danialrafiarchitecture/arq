@@ -89,7 +89,7 @@ object AgentOrchestrator {
 
         }
 
-        val pending=vm.aiChat.value.asReversed().mapNotNull {it.proposal}.firstOrNull {it.action=="transaction"}?.takeIf {it.requestId !in vm.aiAppliedDrafts.value&&s.entries.none {e->e.id==it.requestId}}
+        val pending=DraftChanges.pending(vm.aiChat.value,vm.aiAppliedDrafts.value,s.entries)
         // Ask arq. always uses model understanding, including short requests, so follow-ups
         // share the same conversational path. Legacy parsers remain compatibility helpers;
         // native arithmetic, entity resolution and reviewed-write validation remain in force.
@@ -118,7 +118,7 @@ object AgentOrchestrator {
         if(pending!=null&&draftGoal=="revise") {
             tools.attempts+=AgentTools.Attempt("route",mapOf("goal" to "revise"),null)
 
-            val extraction="Extract only the user's requested CHANGES to this UNSAVED financial draft. Return ONLY one small JSON object with the changed slots: amount, source, destination, type, fee, category, date, months, rate, interestMethod. Do not output a complete draft, function wrapper, prose or unchanged fields. Never generate a request ID, merchant, date or defaults. A correction of the admin fee changes fee, not the transferred principal. Amounts are rupiah strings; months is payment count. Nothing is saved. Preserve any detail the user says stays the same. DRAFT: "+Gson().toJson(tools.modelDraft(pending))+"\nACCOUNTS: "+Gson().toJson(s.accounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name)})+"\nCATEGORY CATALOG: "+Gson().toJson(categories.map {it.name})+". Category values stay canonical, never translated. Change category only when the user requests a classification change; otherwise omit category."
+            val extraction="Extract only the user's requested CHANGES to this UNSAVED financial draft. Return ONLY one small JSON object with the changed slots: amount, source, destination, type, fee, merchant, category, date, effectiveFrom, months, rate, interestMethod. For a bill edit, date changes its due date; effectiveFrom selects when the change starts. A loan date changes its next unpaid payment, not paid history. Do not output a complete draft, function wrapper, prose or unchanged fields. Never generate a request ID, an unstated date or defaults. Change merchant ONLY when the user explicitly corrects its name; preserve its literal spelling. A correction of the admin fee changes fee, not the transferred principal. Amounts are rupiah strings; months is payment count. Nothing is saved. Preserve any detail the user says stays the same. DRAFT: "+Gson().toJson(tools.modelDraft(pending))+"\nACCOUNTS: "+Gson().toJson(s.accounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name)})+"\nCATEGORY CATALOG: "+Gson().toJson(categories.map {it.name})+". Category values stay canonical, never translated. Change category only when the user requests a classification change; otherwise omit category."
 
             var correctionFeedback=""
             for(attempt in 0 until 2) {
@@ -127,9 +127,9 @@ object AgentOrchestrator {
                 if(obj==null) {correctionFeedback="\nReturn a single JSON object of changed fields only, not a function wrapper or an explanation.";continue}
                 val changes=DraftChanges.decode(raw,pending)
                 if(changes.isEmpty()) {correctionFeedback="\nNo changed supported field was extracted. Preserve the draft; extract only the user's explicit changes. Do not emit defaults for months, rate, method, type or date.";continue}
-                val explicit=CaptureFields.correct(text,pending,s)
+                val explicit=if(pending.action=="transaction")CaptureFields.correct(text,pending,s)else null
                 if(explicit!=null&&changes.containsKey("amount"))changes["amount"]=explicit.amount
-                changes["kind"]="transaction";changes["target"]="last"
+                changes["kind"]=DraftChanges.kind(pending);changes["target"]="active_draft"
                 val call=com.google.ai.edge.litertlm.ToolCall("change_record",changes)
                 val result=tools.execute(call)
                 val proposal=tools.proposal?.takeUnless {tools.lastExecutionFailed}?.let {AiSkills.explicitTerms(it,text)}

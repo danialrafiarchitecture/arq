@@ -51,7 +51,7 @@ object AgentOutputFormats {
         val fields=listOf("type","amount","source","destination","fee","merchant","category","date","months","rate","interestMethod","cashback")
         return shape(fields.associateWith {field("prepare_transaction",it,tools)},listOf("type","amount","source"))
     }
-    fun correction(tools:AgentTools)=shape(listOf("amount","source","destination","type","fee","category","date","months","rate","interestMethod").associateWith {field("change_record",it,tools)})
+    fun correction(tools:AgentTools)=shape(listOf("amount","source","destination","type","fee","merchant","category","date","effectiveFrom","months","rate","interestMethod").associateWith {field("change_record",it,tools)})
     fun lookup(tools:AgentTools)=shape(listOf("scope","period","query").associateWith {field("read_ledger",it,tools)},listOf("scope","period","query"))
     fun evidence(tools:AgentTools):Map<String,Any> = mapOf("oneOf" to listOf("read_ledger","calculate_money").map {tool->
         shape(mapOf("skill" to string(listOf(tool)),"goal" to string(listOf("answer","review")),"arguments" to arguments(tool,tools)),listOf("skill","goal","arguments"))

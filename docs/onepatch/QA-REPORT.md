@@ -1,5 +1,15 @@
 # QA status — NOT RELEASE READY
 
+## Current local gate — 9 November 2026
+
+**267 JVM tests pass**, zero failures/errors. Application/instrumentation assembly and lint pass (0 errors,506 warnings,1 hint). Nine added warnings are resources reached through the literal/resource adapter. The change-record skill passes skill-creator validation. One compilation smart-cast failure and one interest-method regression were corrected before the passing batch; failures were not ignored.
+
+Focused API35 emulator run: **9/9 tests pass in104.259s**, three actual review-dispatch tests plus six affected mutation tests. Coverage includes future bill amount/account/category changes, bank-only retention of future prices, unchanged payment entries/balances, paid-loan parts/fees/history, account/date edits, stale-row rejection, superseded transaction reviews even after a newer commit, and existing allocation/reward/account/plan/bill idempotency. No model, microphone, receipt or real ledger is used in these fixtures. Native unit tests cover serialization and follow-up slot merging; they do not prove arbitrary model extraction.
+
+Renewed S25 Edge review dispatch: **3/3 tests pass in7.16s**. These use the same changed bill/plan/transaction review implementation as the emulator and synthetic records only. No voice/camera test or full18-case matrix was repeated.
+
+QA setup exposed shell-owned external model-parent permissions, not a model inference defect. Recreating the owned QA root and creating/copying through the QA UID fixed it; full model size/SHA verification then passed in4.951s. Earlier setup failures remain in private logs. Two model starts were blocked before inference by the old Moderate threshold, not scored as accuracy failures. Explicit foreground tasks now allow Moderate, stop at Severe, keep the60s watchdog and existing warm thinking-budget limit. Automatic insight startup still defers at Moderate; controlled benchmark limits remain unchanged. A policy regression passes. No Android thermal protection or global battery setting was modified. Targeted model results, current-stage cleanup and candidate verification remain to be recorded.
+
 ## Verified continuation — 7 November 2026
 
 Latest financial/agent build: **253 JVM tests pass**, zero failures/errors; isolated app/instrumentation assembly and lint pass (0 errors,497 warnings,1 hint). No release build or primary-app upgrade is claimed. Later changes in this checkpoint affect insight validation/formatting only; the financial matrix implementation is unchanged.

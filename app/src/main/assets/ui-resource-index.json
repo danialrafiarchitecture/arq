@@ -1702,5 +1702,14 @@
   "Backup contains duplicate or missing record IDs": "ui_backup_contains_duplicate_or_missing_record_ids_6b431b39",
   "Cadangan berisi ID catatan yang duplikat atau kosong": "ui_backup_contains_duplicate_or_missing_record_ids_6b431b39",
   "Please confirm the merchant and receipt total?": "ui_please_confirm_the_merchant_and_receipt_total_decb53f4",
-  "How should this receipt be split between categories?": "ui_how_should_this_receipt_be_split_between_categories_3ed86c77"
+  "How should this receipt be split between categories?": "ui_how_should_this_receipt_be_split_between_categories_3ed86c77",
+  "The original purchase principal is fixed. Review the payment schedule instead.": "ui_the_purchase_amount_stays_fixed_adjust_its_unpaid_payme_79fea5c2",
+  "Use the plan's payment account, dates or interest settings. Other transaction fields do not change a loan schedule.": "ui_change_the_payment_account_dates_or_interest_settings_b0fe80fa",
+  "This plan has paid history. Change its unpaid payment dates or amounts without changing the payment count.": "ui_the_payment_count_stays_fixed_because_some_payments_are_6e9c0b32",
+  "There are no unpaid payments to reschedule": "ui_there_are_no_unpaid_payments_to_reschedule_c973cb49",
+  "Choose a bill detail to change": "ui_choose_which_bill_detail_to_change_ad536dbc",
+  "This bill changed. Reopen its review.": "ui_this_bill_changed_review_it_again_453d5085",
+  "Open an unpaid bill to change it": "ui_open_an_unpaid_bill_to_make_this_change_f0f4b319",
+  "Change the bill amount, due date, payment account or category. Installment terms belong to Loans.": "ui_change_this_bill_s_amount_due_date_account_or_category__30e66a20",
+  "This transaction changed. Reopen its review.": "ui_this_transaction_changed_reopen_its_review_a8e4ec93"
 }

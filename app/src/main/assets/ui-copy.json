@@ -6814,5 +6814,41 @@
   "How should this receipt be split between categories?": {
     "en": "How should this receipt be split between categories?",
     "id": "Struk ini mau dibagi ke kategori apa saja?"
+  },
+  "The original purchase principal is fixed. Review the payment schedule instead.": {
+    "en": "The purchase amount stays fixed. Adjust its unpaid payments.",
+    "id": "Nominal pembelian tetap. Atur pembayaran yang belum lunas."
+  },
+  "Use the plan's payment account, dates or interest settings. Other transaction fields do not change a loan schedule.": {
+    "en": "Change the payment account, dates or interest settings.",
+    "id": "Ubah rekening pembayaran, tanggal, atau bunga cicilan."
+  },
+  "This plan has paid history. Change its unpaid payment dates or amounts without changing the payment count.": {
+    "en": "The payment count stays fixed because some payments are already paid.",
+    "id": "Jumlah cicilan tetap karena sudah ada pembayaran lunas."
+  },
+  "There are no unpaid payments to reschedule": {
+    "en": "There are no unpaid payments to reschedule.",
+    "id": "Tidak ada pembayaran belum lunas untuk dijadwalkan ulang."
+  },
+  "Choose a bill detail to change": {
+    "en": "Choose which bill detail to change.",
+    "id": "Pilih rincian tagihan yang ingin diubah."
+  },
+  "This bill changed. Reopen its review.": {
+    "en": "This bill changed. Review it again.",
+    "id": "Tagihan ini berubah. Tinjau ulang perubahannya."
+  },
+  "Open an unpaid bill to change it": {
+    "en": "Open an unpaid bill to make this change.",
+    "id": "Buka tagihan belum lunas untuk mengubahnya."
+  },
+  "Change the bill amount, due date, payment account or category. Installment terms belong to Loans.": {
+    "en": "Change this bill’s amount, due date, account or category. Manage installments in Loans.",
+    "id": "Ubah nominal, jatuh tempo, rekening, atau kategori tagihan ini. Atur cicilan di Pinjaman."
+  },
+  "This transaction changed. Reopen its review.": {
+    "id": "Transaksi ini berubah. Buka ulang tinjauannya.",
+    "en": "This transaction changed. Reopen its review."
   }
 }

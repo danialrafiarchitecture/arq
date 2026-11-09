@@ -12,8 +12,9 @@ android {
         minSdk = 28
         targetSdk = 35
         manifestPlaceholders["appLabel"]="arq."
-        versionCode = 19
-        versionName = "0.3.0.7"
+        versionCode = providers.gradleProperty("arqVersionCode").orElse("19").get().toInt()
+        versionName = providers.gradleProperty("arqVersionName").orElse("0.3.0.7").get()
+        buildConfigField("boolean","ARQ_AGENT_V2_DEFAULT",providers.gradleProperty("arqAgentV2Default").orElse("false").get().toBooleanStrict().toString())
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -30,6 +31,7 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if(providers.gradleProperty("arqReleaseCandidate").orNull=="true")require(existingKey.exists()) {"The existing signing key is required. Never generate a replacement for this candidate."}
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // Keep source metadata compatible with the existing Room processor; the 2.2
@@ -38,7 +40,10 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     testBuildType=providers.gradleProperty("arqTestBuildType").orElse("debug").get()
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            if(providers.gradleProperty("arqReleaseCandidate").orNull=="true")signingConfig=signingConfigs.getByName("debug")
+        }
         create("deviceTest") {
             initWith(getByName("debug"))
             applicationIdSuffix=".benchmark"
