@@ -53,7 +53,9 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 @OptIn(ExperimentalMaterial3Api::class)
 
-@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,rootNavigation:((String)->Unit)?=null,dismiss:()->Unit) {
+@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,rootNavigation:((String)->Unit)?=null,access:AskArqAccess=AskArqAccess.FULL,dismiss:()->Unit) {
+
+    val quickOnly=access==AskArqAccess.WIDGET
 
     val context=LocalContext.current;val scope=rememberCoroutineScope();val keyboard=LocalSoftwareKeyboardController.current
 
@@ -108,7 +110,11 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
                 }
 
-                if(result.action=="navigate"){vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.","Membuka ${result.targetId}",viewPage=result.targetId,trace=AiFeedbackTrace.capture(vm,page,kind))).takeLast(24);vm.requestedTransactionType.value=result.type.takeIf {it in listOf("Expense","Income","Transfer","Savings","Refund")};vm.requestedPage.value=result.targetId;closeChat();return@launchAiRequest}
+                if(result.action=="navigate"){
+                    if(quickOnly){vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.",v6Text("Di widget ini kamu bisa chat dan menyiapkan draft. Buka aplikasi utama untuk menu lainnya.","You can chat and prepare drafts here. Open the main app for other menus."))).takeLast(24)}
+                    else {vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.","Membuka ${result.targetId}",viewPage=result.targetId,trace=AiFeedbackTrace.capture(vm,page,kind))).takeLast(24);vm.requestedTransactionType.value=result.type.takeIf {it in listOf("Expense","Income","Transfer","Savings","Refund")};vm.requestedPage.value=result.targetId;closeChat()}
+                    return@launchAiRequest
+                }
 
                 val proposal=result.let {if(it.action=="transaction")it.copy(requestId=it.requestId.ifBlank {if(image!=null)java.util.UUID.nameUUIDFromBytes(image).toString()else uid()})else it}
 
@@ -163,7 +169,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
                 Spacer(Modifier.weight(1f))
                 if(messages.isNotEmpty())Text("Ask arq.",fontSize=17.sp,fontWeight=FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                IconButton({modelSettings=true}){Icon(CoolIcons.Settings,UiCopy.key(R.string.ui_local_ai_d1c4d455))}
+                if(!quickOnly)IconButton({modelSettings=true}){Icon(CoolIcons.Settings,UiCopy.key(R.string.ui_local_ai_d1c4d455))}
                 if(rootNavigation==null)IconButton({closeChat()}){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_close_ask_arq_a9c746ef))}
             }
 
@@ -177,7 +183,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
                 }
 
-                items(if(sessionReady)messages.size else 0) {index->val message=messages[index];Surface(shape=RoundedCornerShape(22.dp),color=if(message.role=="You")MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().padding(start=if(message.role=="You")24.dp else 0.dp,end=if(message.role=="You")0.dp else 12.dp)) {Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(message.role),fontSize=11.sp,color=MaterialTheme.colorScheme.primary);if(message.text.isNotBlank())ArqChatText(if(message.role=="arq.")DisplayMoney.prose(UiCopy.text(message.text))else message.text);if(message.viewPage.isNotBlank())TextButton({if(message.entryId.isNotBlank())vm.openEntry(message.entryId)else vm.requestedPage.value=message.viewPage;closeChat()}){Text(UiCopy.key(R.string.ui_view_eb22309a))};message.proposal?.let {p->if(p.requestId.isNotBlank()&&p.requestId in appliedRequests)Text(UiCopy.key(R.string.ui_saved_b9cffa9b),color=MaterialTheme.colorScheme.primary)else if(p.action=="transaction")InlineTransactionDraft(vm,p)else if(p.action=="bill_settle")BillPaymentReview(vm,p,{},inline=true)else TextButton({draft=p}){Text(UiCopy.text(if(p.action=="search")"Lihat transaksi"else"Lihat perubahan"))}};if(message.role=="arq.")AiFeedbackButtons(vm,AiFeedbackRecord.capture(messages,index))}}
+                items(if(sessionReady)messages.size else 0) {index->val message=messages[index];Surface(shape=RoundedCornerShape(22.dp),color=if(message.role=="You")MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().padding(start=if(message.role=="You")24.dp else 0.dp,end=if(message.role=="You")0.dp else 12.dp)) {Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(message.role),fontSize=11.sp,color=MaterialTheme.colorScheme.primary);if(message.text.isNotBlank())ArqChatText(if(message.role=="arq.")DisplayMoney.prose(UiCopy.text(message.text))else message.text);if(!quickOnly&&message.viewPage.isNotBlank())TextButton({if(message.entryId.isNotBlank())vm.openEntry(message.entryId)else vm.requestedPage.value=message.viewPage;closeChat()}){Text(UiCopy.key(R.string.ui_view_eb22309a))};message.proposal?.let {p->if(p.requestId.isNotBlank()&&p.requestId in appliedRequests)Text(UiCopy.key(R.string.ui_saved_b9cffa9b),color=MaterialTheme.colorScheme.primary)else if(p.action=="transaction")InlineTransactionDraft(vm,p)else if(p.action=="bill_settle")BillPaymentReview(vm,p,{},inline=true)else TextButton({draft=p}){Text(UiCopy.text(if(p.action=="search")"Lihat transaksi"else"Lihat perubahan"))}};if(message.role=="arq.")AiFeedbackButtons(vm,AiFeedbackRecord.capture(messages,index))}}
 
                 }
 
@@ -204,7 +210,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
     if(attachmentOpen)Form(v6Text("Tambahkan","Attach"),{attachmentOpen=false}){
         V6Link(v6Text("Gambar","Image"),ArqIcons.PhotoLibrary){attachmentOpen=false;photo.launch("image/*")}
         V6Link(v6Text("Scan struk","Scan receipt"),CoolIcons.Camera){attachmentOpen=false;camera=true}
-        V6Link(v6Text("CSV, Excel atau PDF","CSV, Excel or PDF"),CoolIcons.File){attachmentOpen=false;vm.requestedPage.value="Import";closeChat()}
+        if(!quickOnly)V6Link(v6Text("CSV, Excel atau PDF","CSV, Excel or PDF"),CoolIcons.File){attachmentOpen=false;vm.requestedPage.value="Import";closeChat()}
     }
     if(camera)ReceiptCamera({camera=false}){uri->camera=false;scope.launch {try {readPhoto(uri)}catch(e:Exception){error=e.message.orEmpty()}}}
 

@@ -35,8 +35,8 @@ class BillReminderWorker(context:Context,params:WorkerParameters):CoroutineWorke
         fun notify(id:Int,channel:String,title:String,body:String,page:String) {
             val intent=Intent(applicationContext,MainActivity::class.java).putExtra("page",page)
             val pending=PendingIntent.getActivity(applicationContext,id,intent,PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val public=NotificationCompat.Builder(applicationContext,channel).setSmallIcon(R.drawable.ic_arq_foreground).setContentTitle(applicationContext.arqText(R.string.aiux_reminder_title)).setContentText(applicationContext.arqText(R.string.aiux_reminder_locked)).build()
-            manager.notify(id,NotificationCompat.Builder(applicationContext,channel).setSmallIcon(R.drawable.ic_arq_foreground).setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public).setContentIntent(pending).setAutoCancel(true).build())
+            val public=NotificationCompat.Builder(applicationContext,channel).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle(applicationContext.arqText(R.string.aiux_reminder_title)).setContentText(applicationContext.arqText(R.string.aiux_reminder_locked)).build()
+            manager.notify(id,NotificationCompat.Builder(applicationContext,channel).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public).setContentIntent(pending).setAutoCancel(true).build())
         }
         val validIds=mutableSetOf<Int>()
         dao.activeBills().forEach {bill->

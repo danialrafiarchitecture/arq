@@ -14,6 +14,8 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class LedgerViewModel(app:Application):AndroidViewModel(app) {
+    /** Per-activity entry point only; never persisted as an authentication preference. */
+    internal var quickAskOnly=false
     val ai=LocalAi(app)
     val aiConversation=AgentConversation()
     val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("arqAgentV2Enabled",app.getSharedPreferences("settings",0).getBoolean("agentUxV2",BuildConfig.ARQ_AGENT_V2_DEFAULT))
@@ -54,6 +56,10 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         aiSessions.value=history;aiSessionOpen=true
     }
     fun closeChatSession() {if(aiUxV2){aiSessionOpen=false;val closingJob=aiRequestJob;cancelAiRequest();viewModelScope.launch {closingJob?.join();runCatching {persistChat()}.onFailure {message.value=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}}}
+    internal suspend fun closeQuickChat(){
+        aiSessionOpen=false;cancelAiRequest();aiRequestJob?.join()
+        withContext(NonCancellable){persistChat()}
+    }
     fun deleteChatSession(id:String) {viewModelScope.launch {
         if(id==aiSessionId) {
             cancelAiRequest();aiRequestJob?.join()
@@ -82,7 +88,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         val requestUserId=aiChat.value.lastOrNull {it.role=="You"}?.id
         aiRequestJob=viewModelScope.launch {
             var lease=0L
-            try {lease=AiTaskService.begin(getApplication()){cancelAiRequest()};withTimeout(AiTaskService.LIMIT_MS){action()}}
+            try {lease=AiTaskService.begin(getApplication(),quickAskOnly){cancelAiRequest()};withTimeout(AiTaskService.LIMIT_MS){action()}}
             catch(e:CancellationException){aiRequestError.value=if(e is TimeoutCancellationException)"Proses terlalu lama dan dihentikan. Coba pecah permintaannya."else if(e.message?.contains("panas")==true)e.message.orEmpty()else "Proses dihentikan. Catatanmu belum diubah.";if(captureFailure)recordAiFailure(requestUserId)}
             catch(e:Exception){aiRequestError.value=e.message?.takeIf {it.contains("panas")||it.contains("Pasang")||it.contains("konteks")||it.contains("Tunggu")}.orEmpty().ifBlank {"AI belum menyelesaikan pesan ini. Catatanmu belum diubah."};android.util.Log.w("ArqAgent","Request failed",e);if(captureFailure)recordAiFailure(requestUserId)}
             finally {

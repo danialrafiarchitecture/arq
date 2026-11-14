@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_ask_label">Ask arq.</string>
+    <string name="widget_ask_open">Buka Ask arq.</string>
+    <string name="widget_ask_description">Chat dengan arq. melalui jendela asisten terpisah.</string>
+</resources>

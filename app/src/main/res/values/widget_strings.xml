@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_ask_label">Ask arq.</string>
+    <string name="widget_ask_open">Open Ask arq.</string>
+    <string name="widget_ask_description">Chat with arq. in a separate assistant window.</string>
+</resources>

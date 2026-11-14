@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetAskRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/widget_ask_pill"
+    android:paddingStart="12dp" android:paddingEnd="16dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+    android:contentDescription="@string/widget_ask_open" android:clickable="true" android:focusable="true">
+    <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/widget_ask_glow" android:importantForAccessibility="no">
+        <ImageView android:id="@+id/widgetAskLogo" android:layout_width="22dp" android:layout_height="22dp"
+            android:layout_gravity="center" android:src="@drawable/arq_mark" android:scaleType="fitCenter" android:contentDescription="@null" />
+    </FrameLayout>
+    <TextView android:id="@+id/widgetAskText" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginStart="12dp" android:gravity="center_vertical" android:text="Ask arq." android:textColor="#F4F4EF"
+        android:fontFamily="@font/inter_semibold" android:textSize="20sp" android:maxLines="1" android:ellipsize="end"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
+</LinearLayout>
