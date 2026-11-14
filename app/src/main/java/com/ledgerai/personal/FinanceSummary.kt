@@ -16,15 +16,17 @@ import androidx.compose.ui.unit.sp
 fun visibleMoney(hidden:Boolean,amount:Long)=if(hidden)"••••" else DisplayMoney.format(amount)
 
 @Composable fun MoneyVisibilityButton(hidden:Boolean,toggle:()->Unit) {
-    IconButton(toggle) {Icon(if(hidden)ArqIcons.VisibilityOff else ArqIcons.Visibility,if(hidden)"Show amounts" else "Hide amounts")}
+    IconButton(toggle,Modifier.size(40.dp)) {Icon(if(hidden)ArqIcons.VisibilityOff else ArqIcons.Visibility,v6Text(if(hidden)"Tampilkan nominal"else"Sembunyikan nominal",if(hidden)"Show amounts"else"Hide amounts"))}
 }
 
-@Composable fun GradientSummaryCard(title:String,hidden:Boolean,toggle:()->Unit,content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxWidth().background(HeroGradient,RoundedCornerShape(28.dp)).padding(22.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+@Composable fun GradientSummaryCard(title:String,hidden:Boolean,toggle:()->Unit,tone:V6SummaryTone=V6SummaryTone.Neutral,content:@Composable ColumnScope.()->Unit) {
+    CompositionLocalProvider(LocalV6SummaryTone provides tone,LocalV6InsideSummary provides true,LocalContentColor provides v6SummaryInk(tone)){
+    Column(Modifier.fillMaxWidth().background(v6SummaryBackground(tone),RoundedCornerShape(28.dp)).padding(start=24.dp,end=24.dp,top=19.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(17.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            Text(UiCopy.text(title),Modifier.weight(1f),fontSize=11.sp,letterSpacing=1.5.sp,color=HeroForeground)
-            CompositionLocalProvider(LocalContentColor provides HeroForeground) {MoneyVisibilityButton(hidden,toggle)}
+            Text(UiCopy.text(title),Modifier.weight(1f),fontSize=11.sp,color=v6SummaryMuted(tone))
+            CompositionLocalProvider(LocalContentColor provides HeroForeground) {V6MoneyControls(hidden,toggle)}
         }
         content()
+    }
     }
 }

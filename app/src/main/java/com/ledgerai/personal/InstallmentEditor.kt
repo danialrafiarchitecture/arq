@@ -21,7 +21,7 @@ import com.google.gson.Gson
     var calculated by remember {mutableStateOf(CreditEngine.decode(base.calculatedSchedule).let {if(paid)it.takeLast(active.size) else it})}
     var confirmDelete by remember {mutableStateOf(false)}
     val principal=if(paid)active.sumOf {it.principalAmount} else base.principal
-    Form(if(existing)"Edit payment plan" else "Plan installments",dismiss) {
+    Form(if(existing)"Edit payment plan" else "Plan installments",dismiss,fullScreen=true) {
         Text(base.name,fontWeight=FontWeight.Bold);Caption("Principal ${DisplayMoney.format(base.principal)}")
         if(base.statementDate.isNotEmpty())Caption("Statement ${base.statementDate} · First due ${base.firstDue}")
         if(manual)AccountSelector(accounts.filter {it.type!="Credit"},source,{source=it},R.string.ui_pay_from_8da1cae8)

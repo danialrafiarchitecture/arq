@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 
 import androidx.compose.ui.*
 
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 
 import androidx.compose.ui.graphics.*
@@ -52,7 +53,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 @OptIn(ExperimentalMaterial3Api::class)
 
-@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,dismiss:()->Unit) {
+@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,rootNavigation:((String)->Unit)?=null,dismiss:()->Unit) {
 
     val context=LocalContext.current;val scope=rememberCoroutineScope();val keyboard=LocalSoftwareKeyboardController.current
 
@@ -61,12 +62,13 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
     var input by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf("")};val working by vm.aiWorking.collectAsState();var error by remember {mutableStateOf("")};var draft by remember {mutableStateOf<AiProposal?>(null)}
 
     var camera by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf(startCamera)};var modelSettings by remember {mutableStateOf(false)};var previewText by remember {mutableStateOf("")};val requestError by vm.aiRequestError.collectAsState()
+    var attachmentOpen by remember {mutableStateOf(false)}
     var historyOpen by remember {mutableStateOf(false)}
     val sessions by vm.aiSessions.collectAsState()
     var sessionReady by remember {mutableStateOf(!vm.aiUxV2)}
     LaunchedEffect(Unit){if(vm.aiUxV2){runCatching {vm.openChatSession(ensureOpen=true)}.onSuccess {sessionReady=true}.onFailure {error=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}}
     fun closeChat(){vm.closeChatSession();dismiss()}
-    if(historyOpen)Form(R.string.ui_chat_history_4eb5e2b6,{historyOpen=false}) {
+    if(historyOpen)V6ChatHistory({historyOpen=false},{vm.clearAiChat();historyOpen=false;input=""}) {
         if(sessions.isEmpty())Caption(R.string.ui_no_saved_chats_0ff15e2f)
         sessions.forEach {session->Row(verticalAlignment=Alignment.CenterVertically) {
             TextButton({historyOpen=false;input="";scope.launch {sessionReady=false;runCatching {vm.openChatSession(session.id)}.onSuccess {sessionReady=true}.onFailure {error=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}},modifier=Modifier.weight(1f),enabled=!working){Text(session.title,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
@@ -148,23 +150,30 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     androidx.activity.compose.BackHandler {closeChat()}
 
-        Surface(Modifier.fillMaxSize().testTag("ask-arq-fullscreen").pointerInput(Unit){detectTapGestures(onTap={})},color=MaterialTheme.colorScheme.background) {
+        Surface(Modifier.fillMaxSize().blur(if(historyOpen||attachmentOpen)5.dp else 0.dp).testTag("ask-arq-fullscreen").pointerInput(Unit){detectTapGestures(onTap={})},color=MaterialTheme.colorScheme.background) {
 
         Box(Modifier.fillMaxSize()) {
 
-        Aurora(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(260.dp))
+        V6AskAurora(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(480.dp))
 
-        Column(Modifier.widthIn(max=720.dp).fillMaxHeight().fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.widthIn(max=720.dp).fillMaxHeight().fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().imePadding(),verticalArrangement=Arrangement.Top) {
 
-            Row(verticalAlignment=Alignment.CenterVertically){AiOrb({modelSettings=true},Modifier.size(42.dp));Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(UiCopy.key(R.string.ui_ask_arq_80323806),fontSize=23.sp,fontWeight=FontWeight.Bold);Text(UiCopy.text(if(vm.ai.installed())if(busy)status else"Siap · offline" else "Pasang model AI untuk mulai"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)};IconButton({vm.clearAiChat()}){Icon(ArqIcons.Delete,UiCopy.key(R.string.ui_clear_conversation_4d85e78d))};if(vm.aiUxV2)IconButton({historyOpen=true},enabled=!working){Icon(ArqIcons.History,UiCopy.key(R.string.ui_chat_history_4eb5e2b6))};IconButton({closeChat()}){Icon(ArqIcons.Close,UiCopy.key(R.string.ui_close_ask_arq_a9c746ef))}}
+            Row(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(top=26.dp).height(52.dp),verticalAlignment=Alignment.CenterVertically){
+                IconButton({historyOpen=true},enabled=!working){Icon(ArqIcons.Menu,UiCopy.key(R.string.ui_chat_history_4eb5e2b6))}
+                Spacer(Modifier.weight(1f))
+                if(messages.isNotEmpty())Text("Ask arq.",fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+                Spacer(Modifier.weight(1f))
+                IconButton({modelSettings=true}){Icon(CoolIcons.Settings,UiCopy.key(R.string.ui_local_ai_d1c4d455))}
+                if(rootNavigation==null)IconButton({closeChat()}){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_close_ask_arq_a9c746ef))}
+            }
 
             val scroll=androidx.compose.foundation.lazy.rememberLazyListState();LaunchedEffect(messages.size,working){if(messages.isNotEmpty())scroll.animateScrollToItem(messages.size.coerceAtMost(scroll.layoutInfo.totalItemsCount-1).coerceAtLeast(0))}
 
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).testTag("ask-chat-scroll"),state=scroll,verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).padding(horizontal=24.dp).testTag("ask-chat-scroll"),state=scroll,verticalArrangement=Arrangement.spacedBy(14.dp)) {
 
                 item {
 
-                if(sessionReady&&messages.isEmpty()) {Spacer(Modifier.height(35.dp));Text(UiCopy.key(R.string.ui_what_can_i_help_you_with_94a65e96),fontSize=30.sp,fontWeight=FontWeight.Bold);listOf("Pengeluaranku minggu ini gimana?","makan Bu Pur 25.5k gopay","Tagihan mana yang paling dekat?").forEach {SuggestionChip({input=UiCopy.text(it)},label={Text(UiCopy.text(it))})}}
+                if(sessionReady&&messages.isEmpty())V6AskLanding {input=it}
 
                 }
 
@@ -178,17 +187,13 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
             }
 
-            Aurora(Modifier.fillMaxWidth().height(10.dp))
-
-            Surface(shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.5.dp,MaterialTheme.colorScheme.primary.copy(alpha=.65f))) {
-
-                Column(Modifier.padding(10.dp)) {androidx.compose.foundation.text.BasicTextField(input,{input=it},textStyle=LocalTextStyle.current.copy(color=MaterialTheme.colorScheme.onSurface),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),modifier=Modifier.fillMaxWidth().padding(12.dp),maxLines=4,decorationBox={field->if(input.isEmpty())Text(UiCopy.key(R.string.ui_ask_or_describe_a_transaction_d0f01a43),color=MaterialTheme.colorScheme.onSurfaceVariant);field()});Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){IconButton({camera=true},enabled=!working){Icon(ArqIcons.CameraAlt,UiCopy.key(R.string.ui_scan_receipt_d6eb9adc))};IconButton({photo.launch("image/*")},enabled=!working){Icon(ArqIcons.PhotoLibrary,UiCopy.key(R.string.ui_choose_image_346eea72))};AiVoiceInput(!working,nativeAudio=vm.ai.model.multimodal,onText={input=it;inputSource=InputSource.VOICE},onAudio={bytes->
-                    vm.launchAiRequest {vm.aiTranscriptDraft.value=vm.ai.transcribe(bytes)}
-                },onError={error=it});Spacer(Modifier.weight(1f));FilledIconButton({ask(input)},enabled=input.isNotBlank()&&!working,shape=CircleShape){Icon(ArqIcons.ArrowForward,UiCopy.key(R.string.ui_send_11c7a905))}}}
-
+            Box(Modifier.fillMaxWidth().padding(horizontal=24.dp)){
+                V6AskComposer(input,{input=it},{attachmentOpen=true},{camera=true},{ask(input)},{vm.cancelAiRequest()},working){
+                    AiVoiceInput(!working,nativeAudio=vm.ai.model.multimodal,onText={input=it;inputSource=InputSource.VOICE},onAudio={bytes->vm.launchAiRequest {vm.aiTranscriptDraft.value=vm.ai.transcribe(bytes)}},onError={error=it})
+                }
             }
-
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
+            if(rootNavigation!=null&&WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)==0)Box(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(bottom=6.dp),contentAlignment=Alignment.Center){V6Dock("Assistant"){route->if(route!="Assistant"){closeChat();rootNavigation(route)}}}
 
         }
 
@@ -196,9 +201,14 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     }
 
+    if(attachmentOpen)Form(v6Text("Tambahkan","Attach"),{attachmentOpen=false}){
+        V6Link(v6Text("Gambar","Image"),ArqIcons.PhotoLibrary){attachmentOpen=false;photo.launch("image/*")}
+        V6Link(v6Text("Scan struk","Scan receipt"),CoolIcons.Camera){attachmentOpen=false;camera=true}
+        V6Link(v6Text("CSV, Excel atau PDF","CSV, Excel or PDF"),CoolIcons.File){attachmentOpen=false;vm.requestedPage.value="Import";closeChat()}
+    }
     if(camera)ReceiptCamera({camera=false}){uri->camera=false;scope.launch {try {readPhoto(uri)}catch(e:Exception){error=e.message.orEmpty()}}}
 
-    if(modelSettings)Form(R.string.ui_local_ai_d1c4d455,{modelSettings=false}){AiSettings(vm)}
+    if(modelSettings)Form(R.string.ui_local_ai_d1c4d455,{modelSettings=false}){V6AiSettingsHome(vm){route->modelSettings=false;vm.requestedPage.value=route;closeChat()}}
 
     draft?.let {AiActionReview(vm,it){draft=null}}
 
@@ -281,7 +291,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 
 
-@Composable fun RewardsScreen(vm:LedgerViewModel) {
+@Composable fun LegacyRewardsScreen(vm:LedgerViewModel) {
 
     val rewards by vm.rewards.collectAsState();val sources by vm.entries.collectAsState();val available=rewards.filter {it.status=="Pending"&&sources.any {entry->entry.id==it.entryId}};var selected by remember {mutableStateOf<PendingReward?>(null)};val hidden by vm.hidden.collectAsState()
 
@@ -436,13 +446,13 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     val accounts by vm.accounts.collectAsState();var account by remember {mutableStateOf(AiSkills.account(p.account,accounts)?.id.orEmpty())};var amount by remember {mutableStateOf(p.amount.ifBlank {Money.edit(reward.amount)})};var date by remember {mutableStateOf(p.date.ifBlank {LocalDate.now().toString()})};var error by remember {mutableStateOf<String?>(null)}
 
-    Form(R.string.ui_cashback_received_d8dfe1ec,dismiss){Text(reward.merchant,fontWeight=FontWeight.Bold);Field(R.string.ui_amount_idr_a68fbf3c,amount,{amount=it});Choice(R.string.ui_received_into_9a8fdffd,accounts.firstOrNull {it.id==account}?.name.orEmpty(),accounts.filter {it.type!="Credit"}.map {it.name}){name->account=accounts.first {it.name==name}.id};DateField(R.string.ui_received_date_c7ffef9c,date){date=it};ErrorText(error);SaveButton(R.string.ui_apply_f5d5c12a){runCatching {vm.receiveReward(reward,account,Money.parse(amount),date,dismiss)}.onFailure {error=it.message}}}
+    Form(UiCopy.original(R.string.ui_cashback_received_d8dfe1ec),dismiss,fullScreen=true){Text(reward.merchant,fontWeight=FontWeight.Bold);Field(R.string.ui_amount_idr_a68fbf3c,amount,{amount=it});Choice(R.string.ui_received_into_9a8fdffd,accounts.firstOrNull {it.id==account}?.name.orEmpty(),accounts.filter {it.type!="Credit"}.map {it.name}){name->account=accounts.first {it.name==name}.id};DateField(R.string.ui_received_date_c7ffef9c,date){date=it};ErrorText(error);SaveButton(R.string.ui_apply_f5d5c12a){runCatching {vm.receiveReward(reward,account,Money.parse(amount),date,dismiss)}.onFailure {error=it.message}}}
 
 }
 
 
 
-@Composable fun AiSettings(vm:LedgerViewModel) {
+@Composable fun AiSettings(vm:LedgerViewModel,section:String="All") {
 
     val status by vm.ai.status.collectAsState();val progress by vm.ai.progress.collectAsState();val engineBusy by vm.ai.busy.collectAsState();val requestWorking by vm.aiWorking.collectAsState();val busy=engineBusy||requestWorking;val scope=rememberCoroutineScope();var wifi by remember {mutableStateOf(true)};var error by remember {mutableStateOf<String?>(null)}
 
@@ -454,16 +464,22 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     LaunchedEffect(status,busy){if(!busy)selectedModel=vm.ai.model}
 
-    Choice(R.string.ui_ai_model_be7bb2d4,selectedModel.label,AiModels.all.map {it.label}){label->if(!busy)scope.launch {runCatching {val pack=AiModels.all.first {it.label==label};vm.ai.select(pack);selectedModel=pack;vm.aiOverviewText.clear()}.onFailure {error=it.message}}}
+    if(section in listOf("All","AI install"))Choice(R.string.ui_ai_model_be7bb2d4,selectedModel.label,AiModels.all.map {it.label}){label->if(!busy)scope.launch {runCatching {val pack=AiModels.all.first {it.label==label};vm.ai.select(pack);selectedModel=pack;vm.aiOverviewText.clear()}.onFailure {error=it.message}}}
 
     Text(selectedModel.name,fontSize=20.sp,fontWeight=FontWeight.Bold);Caption(if(selectedModel.multimodal)"Teks, foto dan suara"else"Teks · foto melalui OCR · suara melalui pengenal offline HP atau Gemma");Caption(status);if(progress>0&&!vm.ai.installed())LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth())
 
     if(!selectedModel.multimodal)Caption(R.string.ui_experimental_model_check_benchmark_accuracy_before_making_it_y_ddd47f09)
 
+    if(section in listOf("All","AI install")){
     if(!vm.ai.installed()){Caption("${selectedModel.size/1_000_000} MB · offline after installation");Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_wi_fi_download_only_40b1ba66),Modifier.weight(1f));Switch(wifi,{wifi=it})};SaveButton(R.string.ui_download_model_42c1c653){runCatching {vm.ai.startDownload(wifi)}.onFailure {error=it.message}};OutlinedButton({picker.launch(arrayOf("*/*"))},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_import_verified_litertlm_model_20ce9ff7))}}
 
     else {var backend by remember {mutableStateOf(vm.prefs.getString("aiBackend","GPU")?:"GPU")};Choice(R.string.ui_acceleration_ad0c2017,backend,listOf("GPU","CPU")){if(!busy){backend=it;vm.prefs.edit().putString("aiBackend",it).apply();vm.run {vm.ai.release()}}}}
 
+    if(vm.ai.installed()&&section=="AI install")OutlinedButton({picker.launch(arrayOf("*/*"))},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_import_verified_litertlm_model_20ce9ff7))}
+    }
+    if(section in listOf("All","AI preferences")){
+    var backend by remember {mutableStateOf(vm.prefs.getString("aiBackend","GPU")?:"GPU")}
+    if(section=="AI preferences")Choice(R.string.ui_acceleration_ad0c2017,backend,listOf("GPU","CPU")){if(!busy){backend=it;vm.prefs.edit().putString("aiBackend",it).apply();vm.run {vm.ai.release()}}}
     var thinking by remember {mutableStateOf(vm.prefs.getBoolean("aiThinking",true))}
 
     Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(UiCopy.key(R.string.ui_thinking_5255b29b));Caption(if(selectedModel.multimodal)"Analisis lebih dalam sebelum menjawab"else"Model teks memakai Thinking hanya pada profil Mendalam")};Switch(thinking,{thinking=it;vm.prefs.edit().putBoolean("aiThinking",it).apply()},enabled=!busy)}
@@ -488,17 +504,21 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     if(advanced)AiAdvancedSettings(vm,busy)
 
-    AiBenchmarkSettings(vm)
+    }
+    if(section in listOf("All","AI benchmark"))AiBenchmarkSettings(vm)
 
-    AiFeedbackSettings(vm)
+    if(section in listOf("All","AI feedback"))AiFeedbackSettings(vm)
 
-    listOf("aiCapture" to "Capture & cashback","aiEdits" to "Reviewed edits","aiInsights" to "Insights & search","aiImports" to "Document imports").forEach {(key,label)->var enabled by remember {mutableStateOf(vm.prefs.getBoolean(key,true))};Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.text(label),Modifier.weight(1f));Switch(enabled,{enabled=it;vm.prefs.edit().putBoolean(key,it).apply()})}}
+    if(section in listOf("All","AI capabilities"))listOf("aiCapture" to "Capture & cashback","aiEdits" to "Reviewed edits","aiInsights" to "Insights & search","aiImports" to "Document imports").forEach {(key,label)->var enabled by remember {mutableStateOf(vm.prefs.getBoolean(key,true))};Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.text(label),Modifier.weight(1f));Switch(enabled,{enabled=it;vm.prefs.edit().putBoolean(key,it).apply()})}}
 
     var automatic by remember {mutableStateOf(vm.prefs.getBoolean("aiAutomaticInsights",true))}
 
-    Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_automatic_ai_analysis_fdca35d5),Modifier.weight(1f));Switch(automatic,{automatic=it;vm.prefs.edit().putBoolean("aiAutomaticInsights",it).apply()})}
+    if(section in listOf("All","AI capabilities"))Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_automatic_ai_analysis_fdca35d5),Modifier.weight(1f));Switch(automatic,{automatic=it;vm.prefs.edit().putBoolean("aiAutomaticInsights",it).apply()})}
 
-    TextButton({vm.clearAiChat()}){Text(UiCopy.key(R.string.ui_clear_conversation_4d85e78d))};TextButton({scope.launch {vm.ai.remove()}},enabled=!busy){Text(UiCopy.key(R.string.ui_remove_model_cancel_download_082eed9c))};Caption(R.string.ui_chat_is_encrypted_on_your_phone_photos_and_audio_are_not_retai_32a528f7);ErrorText(error)
+    var removeModel by remember {mutableStateOf(false)}
+    if(section in listOf("All","AI install"))TextButton({removeModel=true},enabled=!busy){Text(UiCopy.key(R.string.ui_remove_model_cancel_download_082eed9c),color=MaterialTheme.colorScheme.error)}
+    if(removeModel)AlertDialog(onDismissRequest={removeModel=false},title={Text(v6Text("Hapus model lokal?","Remove local model?"))},text={Text(v6Text("Catatan keuangan tetap tersimpan. Model perlu dipasang lagi untuk menjalankan AI.","Your financial records stay saved. Reinstall the model to use AI again."))},confirmButton={TextButton({removeModel=false;scope.launch {vm.ai.remove()}}){Text(UiCopy.text("Delete"))}},dismissButton={TextButton({removeModel=false}){Text(UiCopy.text("Cancel"))}})
+    ErrorText(error)
 
 }
 

@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
 import java.time.*
 import java.time.format.DateTimeFormatter
 
-@Composable fun AccountsScreen(vm:LedgerViewModel,add:()->Unit,ask:()->Unit={}) {
+@Composable fun AccountsScreen(vm:LedgerViewModel,add:()->Unit,openAccount:((Account)->Unit)?=null,ask:()->Unit={}) {
     val accounts by vm.accounts.collectAsState();val tx by vm.entries.collectAsState();val hidden by vm.hidden.collectAsState();var accountEdit by remember {mutableStateOf<Account?>(null)};var selected by remember {mutableStateOf<Account?>(null)};var statement by remember {mutableStateOf("")};var statementDate by remember {mutableStateOf(LocalDate.now().toString())}
     PageTitle(R.string.ui_accounts_5e68d764,"The whole picture")
     val balanceMap=remember(accounts,tx){Finance.balances(accounts,tx)}
@@ -34,7 +34,7 @@ import java.time.format.DateTimeFormatter
     var accountFilter by remember {mutableStateOf("All")}
     PillTabs(listOf("All")+accounts.map {it.type}.distinct(),accountFilter){accountFilter=it}
     accounts.filter {accountFilter=="All" || it.type==accountFilter}.forEach {a->
-        Panel(Modifier.clip(RoundedCornerShape(24.dp)).clickable {selected=a;statement="";statementDate=vm.prefs.getString("reconcile-date-${a.id}",LocalDate.now().toString()).orEmpty()}) {
+        Panel(Modifier.clip(RoundedCornerShape(24.dp)).clickable {if(openAccount!=null)openAccount(a)else selected=a;statement="";statementDate=vm.prefs.getString("reconcile-date-${a.id}",LocalDate.now().toString()).orEmpty()}) {
             Row(verticalAlignment=Alignment.CenterVertically){TileIcon(if(a.icon.isBlank())ArqIcons.AccountBalanceWallet else CategoryIcons.vector(a.icon));Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(a.name,fontWeight=FontWeight.SemiBold);Caption("${a.type} · ${activityCounts[a.id]?:0} entries")};Text(UiCopy.text(if(hidden) "••••" else DisplayMoney.format(balanceMap[a.id]?:a.opening)),fontWeight=FontWeight.SemiBold)}
         }
     }
@@ -81,13 +81,15 @@ import java.time.format.DateTimeFormatter
 @Composable fun CalendarScreen(vm:LedgerViewModel,edit:(Entry)->Unit) {
     val tx by vm.entries.collectAsState();val bills by vm.bills.collectAsState();val accounts by vm.accounts.collectAsState();var month by remember {mutableStateOf(YearMonth.now())};var selected by remember {mutableStateOf(LocalDate.now())}
     var selectedBill by remember {mutableStateOf<Bill?>(null)}
-    selectedBill?.let {BillDialog(vm,{selectedBill=null},it)}
-    PageTitle(R.string.ui_your_money_day_by_day_4740e4d9,"Recorded activity & scheduled bills")
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){IconButton({month=month.minusMonths(1)}){Icon(ArqIcons.ChevronLeft,UiCopy.key(R.string.ui_previous_month_f5aa9e69))};Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale)));IconButton({month=month.plusMonths(1)}){Icon(ArqIcons.ChevronRight,UiCopy.key(R.string.ui_next_month_c6a68e06))}}
-    Panel {Row {listOf("M","T","W","T","F","S","S").forEach {Text(it,Modifier.weight(1f),textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.onSurfaceVariant)}};val offset=month.atDay(1).dayOfWeek.value-1;val count=((offset+month.lengthOfMonth()+6)/7)*7;(0 until count step 7).forEach {start->Row {repeat(7){col->val day=start+col-offset+1;Box(Modifier.weight(1f).height(52.dp),contentAlignment=Alignment.Center){if(day in 1..month.lengthOfMonth()){val date=month.atDay(day);val activity=tx.any {it.date==date.toString()};val due=bills.any {Finance.occurrences(it,month.atEndOfMonth()).contains(date)};Column(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(if(selected==date)MaterialTheme.colorScheme.primary.copy(alpha=.2f) else Color.Transparent,RoundedCornerShape(12.dp)).clickable {selected=date},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(day.toString(),fontWeight=if(selected==date)FontWeight.Bold else FontWeight.Normal);Text(UiCopy.text(if(activity&&due) "••" else if(activity||due) "•" else ""),fontSize=10.sp,color=if(due)Coral else Mint)}}}}}}}
+    selectedBill?.let {V6BillDetail(vm,it){selectedBill=null}}
+    val hidden by vm.hidden.collectAsState()
+    PageTitle(UiCopy.text("Calendar"),"")
+    GradientSummaryCard(v6Text("Tagihan bulan ini","Bills this month"),hidden,{vm.setting("hidden",!hidden)}){V6MoneyText(visibleMoney(hidden,BillOccurrences.summary(bills,month).total),fontSize=32.sp,fontWeight=FontWeight.SemiBold,color=HeroForeground)}
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){IconButton({month=month.minusMonths(1);selected=month.atDay(1)}){Icon(ArqIcons.ChevronLeft,UiCopy.key(R.string.ui_previous_month_f5aa9e69))};MonthPicker(month,emptyList()){month=it;selected=it.atDay(1)};IconButton({month=month.plusMonths(1);selected=month.atDay(1)}){Icon(ArqIcons.ChevronRight,UiCopy.key(R.string.ui_next_month_c6a68e06))}}
+    Panel {Row {if(UiCopy.language=="en")listOf("M","T","W","T","F","S","S")else listOf("S","S","R","K","J","S","M").forEach {Text(it,Modifier.weight(1f),textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.onSurfaceVariant)}};val offset=month.atDay(1).dayOfWeek.value-1;val count=((offset+month.lengthOfMonth()+6)/7)*7;(0 until count step 7).forEach {start->Row {repeat(7){col->val day=start+col-offset+1;Box(Modifier.weight(1f).height(52.dp),contentAlignment=Alignment.Center){if(day in 1..month.lengthOfMonth()){val date=month.atDay(day);val activity=tx.any {it.date==date.toString()};val due=bills.any {Finance.occurrences(it,month.atEndOfMonth()).contains(date)};Column(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(if(selected==date)MaterialTheme.colorScheme.primary.copy(alpha=.2f) else Color.Transparent,RoundedCornerShape(12.dp)).clickable {selected=date},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(day.toString(),fontWeight=if(selected==date)FontWeight.Bold else FontWeight.Normal);Text(UiCopy.text(if(activity&&due) "••" else if(activity||due) "•" else ""),fontSize=10.sp,color=if(due)Coral else Mint)}}}}}}}
     Section(selected.format(DateTimeFormatter.ofPattern("d MMMM").withLocale(UiCopy.locale)))
-    val rows=tx.filter {it.date==selected.toString()};if(rows.isEmpty())Caption(R.string.ui_no_recorded_transactions_on_this_day_b39d7044) else Panel {rows.forEach {EntryRow(it,accounts){edit(it)}}}
-    bills.filter {Finance.occurrences(it,selected).contains(selected)}.forEach {b->BillPill(b){selectedBill=b}}
+    val rows=tx.filter {it.date==selected.toString()};if(rows.isEmpty())Caption(R.string.ui_no_recorded_transactions_on_this_day_b39d7044) else Panel {rows.forEach {EntryRow(it,accounts,hidden){edit(it)}}}
+    bills.filter {Finance.occurrences(it,selected).contains(selected)}.forEach {b->BillPill(b,hidden){selectedBill=b}}
 }
 
 @Composable fun LegacyDebtScreen(vm:LedgerViewModel,edit:(Entry)->Unit) {

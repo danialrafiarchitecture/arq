@@ -37,7 +37,7 @@ class MainActivity:FragmentActivity() {
     private var unlocked by mutableStateOf(false)
     private var backgroundAt=0L
     override fun onCreate(savedInstanceState:Bundle?) {
-        super.onCreate(savedInstanceState); enableEdgeToEdge()
+        super.onCreate(savedInstanceState); enableEdgeToEdge(); window.isNavigationBarContrastEnforced=false
         vm=ViewModelProvider(this)[LedgerViewModel::class.java]
         setContent {
             val appearance by vm.appearance.collectAsState(); val dark=when(appearance) {"Dark"->true;"Light"->false;else->isSystemInDarkTheme()}; val lock by vm.locked.collectAsState()
@@ -71,12 +71,12 @@ class MainActivity:FragmentActivity() {
 
 val Mint=Color(0xFF5EC9A1)
 val Coral=Color(0xFFF08070)
-val Lavender=Color(0xFFF5CE08)
+val Lavender=Color(0xFFFBD102)
 val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,Color(0xFFC495CF))
 @Composable fun LedgerTheme(dark:Boolean,content:@Composable ()->Unit) {
-    val colors=if(dark) darkColorScheme(primary=Lavender,onPrimary=Color.Black,background=Color.Black,surface=Color(0xFF171717),surfaceVariant=Color(0xFF262626),onBackground=Color(0xFFF5F5F2),onSurface=Color(0xFFF5F5F2),onSurfaceVariant=Color(0xFFADADAA),outline=Color(0xFF424242),secondaryContainer=Color(0xFF363636),secondary=Mint)
-    else lightColorScheme(primary=Color(0xFF786200),onPrimary=Color.White,primaryContainer=Lavender,onPrimaryContainer=Color.Black,background=Color(0xFFF5F5F2),surface=Color.White,surfaceVariant=Color(0xFFEAEAE5),onBackground=Color(0xFF151515),onSurface=Color(0xFF151515),onSurfaceVariant=Color(0xFF62625E),outline=Color(0xFFCECEC8),secondaryContainer=Color(0xFFE0E0DA),secondary=Color(0xFF167859))
-    val font=FontFamily(Font(R.font.sf_regular),Font(R.font.sf_medium,FontWeight.Medium),Font(R.font.sf_bold,FontWeight.Bold))
+    val colors=if(dark) darkColorScheme(primary=Lavender,onPrimary=Color.Black,background=Color.Black,surface=Color(0xFF111111),surfaceVariant=Color(0xFF171717),onBackground=Color(0xFFF4F4EF),onSurface=Color(0xFFF4F4EF),onSurfaceVariant=Color(0xFFA2A49C),outline=Color(0xFF282A25),secondaryContainer=Color(0xFF363636),secondary=Color(0xFF91D6AC),error=Color(0xFFF2A18E),onError=Color(0xFF191A18))
+    else lightColorScheme(primary=Color(0xFF806400),onPrimary=Color.White,primaryContainer=Lavender,onPrimaryContainer=Color.Black,background=Color(0xFFFAF8F4),surface=Color(0xFFF0EDE7),surfaceVariant=Color(0xFFF0EDE7),onBackground=Color(0xFF191A18),onSurface=Color(0xFF191A18),onSurfaceVariant=Color(0xFF777970),outline=Color(0xFFE6E3DC),secondaryContainer=Color(0xFFE0E0DA),secondary=Color(0xFF347454),error=Color(0xFFB55642),onError=Color.White)
+    val font=FontFamily(Font(R.font.inter_regular),Font(R.font.inter_medium,FontWeight.Medium),Font(R.font.inter_semibold,FontWeight.SemiBold),Font(R.font.inter_bold,FontWeight.Bold))
     val t=Typography()
     MaterialTheme(colorScheme=colors,typography=Typography(
         displayLarge=t.displayLarge.copy(fontFamily=font),displayMedium=t.displayMedium.copy(fontFamily=font),displaySmall=t.displaySmall.copy(fontFamily=font),
@@ -87,93 +87,126 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
 }
 
 @Composable fun LedgerApp(vm:LedgerViewModel,initialPage:String="Home") {
-    val accounts by vm.accounts.collectAsState(); val ready by vm.ready.collectAsState()
-    val initialAssistant=vm.aiUxV2&&initialPage in listOf("Assistant","Scan")
-    var history by rememberSaveable { mutableStateOf(listOf("Home").let {if(initialPage=="Home"||initialAssistant)it else it+initialPage}) }
+    V6MotionPolicy { V6LedgerApp(vm,initialPage) }
+}
+
+@Composable private fun V6LedgerApp(vm:LedgerViewModel,initialPage:String) {
+    val accounts by vm.accounts.collectAsState();val entries by vm.entries.collectAsState();val ready by vm.ready.collectAsState()
+    val initial=V6Navigation.canonical(initialPage)
+    var history by rememberSaveable {mutableStateOf(if(initial in listOf("Home","Assistant","Scan"))listOf("Home")else listOf("Home",initial))}
     val page=history.last()
-    var ask by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf(initialAssistant)}
-    var startCamera by rememberSaveable {mutableStateOf(initialAssistant&&initialPage=="Scan")}
-    val navigate:(String)->Unit={if(it=="Assistant"||it=="Scan"){startCamera=it=="Scan";ask=true}else if(it!=page)history=history+it}
-    val requested by vm.requestedPage.collectAsState();LaunchedEffect(requested){requested?.let {navigate(it);vm.requestedPage.value=null}}
+    var ask by rememberSaveable {mutableStateOf(initial in listOf("Assistant","Scan"))}
+    var startCamera by rememberSaveable {mutableStateOf(initial=="Scan")}
+    var accountId by rememberSaveable {mutableStateOf("")}
+    var entryId by rememberSaveable {mutableStateOf("")}
     var transactionType by remember {mutableStateOf("Expense")}
-    var modal by remember { mutableStateOf("") }; var editing by remember { mutableStateOf<Entry?>(null) }
-    BackHandler(history.size>1 && modal.isEmpty() && !ask) {history=history.dropLast(1)}
-    val scroll=rememberScrollState()
-    val opening=remember {Animatable(1f)}
-    val context=androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(page){if(android.provider.Settings.Global.getFloat(context.contentResolver,android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)>0f){opening.snapTo(.82f);opening.animateTo(1f,tween(ArqMotion.Enter,easing=androidx.compose.animation.core.FastOutSlowInEasing))}}
-    val message by vm.message.collectAsState(); val snack=remember { SnackbarHostState() }
-    LaunchedEffect(page) { scroll.scrollTo(0); snack.currentSnackbarData?.dismiss(); vm.message.value=null }
-    LaunchedEffect(message) { if(modal.isEmpty()) message?.let { snack.showSnackbar(UiCopy.text(it)); vm.message.value=null } }
-    val edit:(Entry)->Unit={ editing=it; modal="Transaction" }
-    val requestedEntry by vm.requestedEntry.collectAsState();LaunchedEffect(requestedEntry,accounts){requestedEntry?.let {id->vm.entries.value.firstOrNull {it.id==id}?.let {edit(it);vm.requestedEntry.value=null}}}
+    var modal by remember {mutableStateOf("")};var editing by remember {mutableStateOf<Entry?>(null)}
+    var accountEditRequested by remember {mutableStateOf(false)}
+    var newPlanRequested by remember {mutableStateOf(false)}
+    var recorded by remember {mutableStateOf<Entry?>(null)}
+    val navigate:(String)->Unit={raw->val route=V6Navigation.canonical(raw);if(route=="Add"){transactionType="Expense";editing=null;modal=if(accounts.isEmpty())"Account"else"Transaction"}else if(route in listOf("Assistant","Scan")){startCamera=route=="Scan";ask=true}else if(route!=page){history=if(route in V6Navigation.roots)listOf(route)else history+route}}
+    val back:()->Unit={history=if(history.size>1)history.dropLast(1)else listOf("Home")}
+    val edit:(Entry)->Unit={entry->if(entries.any {it.id==entry.id}){entryId=entry.id;navigate("Transaction")}else {editing=entry;modal="Transaction"}}
+    val openAccount:(Account)->Unit={accountId=it.id;navigate("Account")}
+    val add:()->Unit={transactionType="Expense";editing=null;modal=if(accounts.isEmpty())"Account"else"Transaction"}
+    val requested by vm.requestedPage.collectAsState();LaunchedEffect(requested){requested?.let {navigate(it);vm.requestedPage.value=null}}
+    val requestedEntry by vm.requestedEntry.collectAsState();LaunchedEffect(requestedEntry,entries){requestedEntry?.let {id->entries.firstOrNull {it.id==id}?.let {entryId=id;if(history.lastOrNull()!="Transaction")history=history+"Transaction";vm.requestedEntry.value=null}}}
     val requestedType by vm.requestedTransactionType.collectAsState();LaunchedEffect(requestedType){requestedType?.let {transactionType=it;editing=null;modal="Transaction";vm.requestedTransactionType.value=null}}
-    val add:()->Unit={transactionType="Expense";editing=null; modal=if(accounts.isEmpty()) "Account" else "Transaction"}
+    BackHandler(modal.isEmpty()&&!ask&&page!="Home"){back()}
+    val scroll=rememberScrollState();val opening=remember {Animatable(1f)};val reduced=LocalV6ReduceMotion.current
+    LaunchedEffect(page,reduced){scroll.scrollTo(0);if(!reduced){opening.snapTo(0f);opening.animateTo(1f,tween(480,easing=V6Ease))}else opening.snapTo(1f)}
+    val message by vm.message.collectAsState();val snack=remember {SnackbarHostState()}
+    LaunchedEffect(message){if(modal.isEmpty())message?.let {snack.showSnackbar(UiCopy.text(it));vm.message.value=null}}
     val keyboard=WindowInsets.ime.getBottom(LocalDensity.current)>0
-    Scaffold(containerColor=MaterialTheme.colorScheme.background,snackbarHost={SnackbarHost(snack)},bottomBar={
-        if((accounts.isNotEmpty() || page=="Settings") && !keyboard && page!="Search" && !ask) Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(0f to MaterialTheme.colorScheme.background.copy(alpha=0f),.55f to MaterialTheme.colorScheme.background,.999f to MaterialTheme.colorScheme.background)).padding(top=72.dp).navigationBarsPadding().padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Surface(Modifier.weight(1f),shape=CircleShape,color=MaterialTheme.colorScheme.surface,shadowElevation=3.dp) {
-                Row(Modifier.padding(5.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
-                    val names=listOf("Home","Transactions","Insight","More")
-                    val filled=listOf(ArqIcons.Home,ArqIcons.CurrencyExchange,ArqIcons.BarChart,ArqIcons.MoreHoriz)
-                    val outline=listOf(ArqIcons.Home,ArqIcons.CurrencyExchange,ArqIcons.BarChart,ArqIcons.MoreHoriz)
-                    names.forEachIndexed {i,name->val selected=page==name || (name=="More" && page !in names)
-                        Column(Modifier.weight(1f).clip(CircleShape).clickable {history=if(name=="Home")listOf("Home") else listOf("Home",name)}.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                            Icon(if(selected)filled[i] else outline[i],null,Modifier.size(23.dp),tint=if(selected)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(UiCopy.text(name),fontSize=10.sp,maxLines=1,color=if(selected)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+    val root=page in V6Navigation.roots
+    val statusInset=WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navigationInset=WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val headerHeight=statusInset+64.dp
+    val showDock=ready&&accounts.isNotEmpty()&&root&&!ask&&!keyboard
+    val footerHeight=if(showDock)navigationInset+100.dp else navigationInset+24.dp
+    Scaffold(containerColor=MaterialTheme.colorScheme.background,snackbarHost={SnackbarHost(snack)}) {
+        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter){
+        CompositionLocalProvider(LocalV6ContentInsets provides PaddingValues(top=headerHeight+18.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
+            if(!ready)V6LedgerLoading()
+            else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
+            else Column(Modifier.widthIn(max=650.dp).fillMaxSize()){
+                Box(Modifier.weight(1f).graphicsLayer {alpha=.7f+opening.value*.3f;translationY=(1-opening.value)*12.dp.toPx()}){
+                    when(page){
+                        "Transactions"->LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true})
+                        "Search"->TransactionSearch(vm,edit,back)
+                        "Settings"->V6SettingsIndex(navigate)
+                        else->Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal=24.dp).padding(top=headerHeight+18.dp,bottom=footerHeight+32.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+                            when(page){
+                                "Home"->V6Wallet(vm,navigate,openAccount,edit,add,{ask=true})
+                                "Insight"->V6Flow(vm,navigate){ask=true}
+                                "Plan"->V6Plan(vm,navigate){ask=true}
+                                "Features"->V6Features(navigate)
+                                "Monthly Budgets"->BudgetScreen(vm,{modal="Budget"}){ask=true}
+                                "Accounts"->V6Accounts(vm,{modal="Account"},openAccount){ask=true}
+                                "Account"->accounts.firstOrNull {it.id==accountId}?.let {V6AccountDetail(vm,it,edit,accountEditRequested){accountEditRequested=false}}?:Empty(v6Text("Rekening tidak ditemukan","Account not found"),v6Text("Kembali ke daftar rekening.","Return to your accounts."))
+                                "Transaction"->entries.firstOrNull {it.id==entryId}?.let {e->V6TransactionDetail(vm,e,{editing=e;modal="Transaction"},back)}?:Empty(v6Text("Transaksi tidak tersedia","Transaction unavailable"),v6Text("Catatan telah dihapus atau berubah.","The record was removed or changed."))
+                                "Bills"->BillsScreen(vm,{modal="Bill"}){ask=true}
+                                "Goals"->V6Goals(vm,{modal="Goal"}){ask=true}
+                                "Calendar"->CalendarScreen(vm,edit)
+                                "Loans"->DebtScreen(vm,edit,newPlanRequested,{newPlanRequested=false}){ask=true}
+                                "Settings","Privacy","Backup create","Backup restore","Export","Reminders","Budget method","Profile","About"->SettingsScreen(vm,page)
+                                "Appearance"->V6Appearance(vm)
+                                "Backup"->V6BackupMenu(navigate)
+                                "Local AI"->V6AiSettingsHome(vm,navigate)
+                                "AI install","AI preferences","AI capabilities","AI benchmark","AI feedback"->AiSettings(vm,page)
+                                "AI guide"->V6AiGuide(navigate)
+                                "Cashback"->RewardsScreen(vm)
+                                "Rules"->RulesScreen(vm)
+                                "Merchant rules"->RulesScreen(vm,merchantRules=true)
+                                "Category list"->RulesScreen(vm,categoryList=true)
+                                "Import"->SmartImportScreen(vm)
+                                else->V6Features(navigate)
+                            }
                         }
                     }
                 }
             }
-            AiOrb({ask=true},Modifier.size(64.dp))
         }
-    }) { inset ->
-        Box(Modifier.fillMaxSize().graphicsLayer {alpha=opening.value;translationY=(1-opening.value)*10.dp.toPx()}.padding(top=if(ready && accounts.isEmpty() && page!="Settings")0.dp else inset.calculateTopPadding(),bottom=if(page=="Search")0.dp else (inset.calculateBottomPadding()-72.dp).coerceAtLeast(0.dp)),contentAlignment=Alignment.TopCenter) {
-            if(ready && accounts.isEmpty() && page!="Settings") Onboarding({modal="Account"},{vm.demo()},{navigate("Settings")}) else if(page=="Search") TransactionSearch(vm,edit,{history=history.dropLast(1)}) else if(ready && page=="Transactions") LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true}) else Column(Modifier.widthIn(max=650.dp).fillMaxWidth().verticalScroll(scroll).padding(horizontal=20.dp).padding(top=12.dp,bottom=90.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-                if(history.size>1 && page !in listOf("Transactions","Insight","More")) TextButton({history=history.dropLast(1)}) {Icon(ArqIcons.ArrowBack,null);Text(UiCopy.key(R.string.ui_back_06301ea1))}
-                if(page in listOf("Transactions","Insight","More")) BrandHeader {navigate("Settings")}
-                if(!ready) { Text(UiCopy.key(R.string.ui_opening_your_encrypted_ledger_59232628)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                else if(accounts.isEmpty() && page!="Settings") Onboarding({modal="Account"},{vm.demo()},{navigate("Settings")})
-                else {
-                when(page) {
-                    "Home" -> ArqHome(vm,navigate,edit,{modal=it})
-                    "Transactions" -> LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true})
-                    "Monthly Budgets" -> BudgetScreen(vm,{modal="Budget"}){ask=true}
-                    "Accounts" -> AccountsScreen(vm,{modal="Account"}){ask=true}
-                    "Insight" -> ReportsScreen(vm){ask=true}
-                    "Bills" -> BillsScreen(vm,{modal="Bill"}){ask=true}
-                    "Goals" -> GoalsScreen(vm,{modal="Goal"}){ask=true}
-                    "Calendar" -> CalendarScreen(vm,edit)
-                    "Loans" -> DebtScreen(vm,edit){ask=true}
-                    "Assistant" -> AssistantScreen(vm,{editing=it;modal="Transaction"})
-                    "Settings" -> SettingsScreen(vm)
-                    "Local AI" -> AiSettings(vm)
-                    "Cashback" -> RewardsScreen(vm)
-                    "Rules" -> RulesScreen(vm)
-                    "Import" -> SmartImportScreen(vm)
-                    "Scan" -> ImportScreen(vm,edit,true)
-                    else -> ArqMore(vm,navigate)
-                }}
+            if(ready&&(accounts.isNotEmpty()||page in listOf("Settings","Backup","Appearance","Privacy","Backup create","Backup restore","Export","Local AI"))&&!ask){
+                V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height((statusInset+24.dp).coerceAtLeast(45.dp)))
+                Box(Modifier.align(Alignment.TopCenter).widthIn(max=650.dp).fillMaxWidth().statusBarsPadding().padding(horizontal=if(root)24.dp else 12.dp).padding(top=26.dp)){
+                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->CoolIcons.Calendar;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->UiCopy.text("Calendar");else->UiCopy.text("Settings")}){navigate(when(page){"Insight"->"Search";"Plan"->"Calendar";else->"Settings"})}
+                    else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                        IconButton(back,Modifier.clip(CircleShape)){Icon(CoolIcons.Back,UiCopy.key(R.string.ui_back_06301ea1),tint=MaterialTheme.colorScheme.onBackground)}
+                        Spacer(Modifier.weight(1f))
+                        if(page=="Account")IconButton({accountEditRequested=true}){Icon(CoolIcons.Settings,UiCopy.text("Edit account"),tint=MaterialTheme.colorScheme.onBackground)}
+                        if(page in listOf("Accounts","Bills","Goals","Loans"))IconButton({if(page=="Loans")newPlanRequested=true else modal=when(page){"Accounts"->"Account";"Bills"->"Bill";else->"Goal"}}){Icon(CoolIcons.Add,v6Text("Tambah","Add"),tint=MaterialTheme.colorScheme.onBackground)}
+                    }
+                }
             }
+            if(showDock){
+                V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationInset+98.dp))
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=10.dp),contentAlignment=Alignment.Center){V6Dock(page,navigate)}
+            }else if(!ask&&ready&&page !in listOf("Transactions","Search","Settings"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationInset+38.dp))
         }
     }
-    if(ask)AskArq(vm,page,startCamera=startCamera){ask=false;startCamera=false}
-    when(modal) {
-        "Transaction" -> TransactionDialog(vm,editing,{modal=""},{modal="";navigate("Scan")},{modal="";navigate("Assistant")},initialType=transactionType)
-        "Account" -> AccountDialog(vm,{modal=""})
-        "Budget" -> BudgetDialog(vm,null,{modal=""})
-        "Bill" -> BillDialog(vm,{modal=""})
-        "Goal" -> GoalDialog(vm,null,{modal=""})
+    if(ask)AskArq(vm,page,startCamera=startCamera,rootNavigation={route->ask=false;startCamera=false;navigate(route)}){ask=false;startCamera=false}
+    when(modal){
+        "Transaction"->TransactionDialog(vm,editing,{modal=""},{modal="";navigate("Scan")},{modal="";navigate("Assistant")},onSaved={recorded=it},initialType=transactionType,expectedOriginal=editing?.takeIf {e->entries.any {it.id==e.id}})
+        "Account"->AccountDialog(vm,{modal=""})
+        "Budget"->BudgetDialog(vm,null,{modal=""})
+        "Bill"->BillDialog(vm,{modal=""})
+        "Goal"->GoalDialog(vm,null,{modal=""})
     }
-    if(!vm.aiUxV2&&message!=null && modal.isNotEmpty()) AlertDialog(onDismissRequest={vm.message.value=null},title={Text(UiCopy.key(R.string.ui_please_check_this_entry_2542acae))},text={Text(UiCopy.text(message.orEmpty()))},confirmButton={TextButton({vm.message.value=null}){Text(UiCopy.key(R.string.ui_ok_2b2821ec))}})
+    recorded?.let {entry->V6Recorded(entry,accounts,vm.hidden.value,{recorded=null}){recorded=null;vm.openEntry(entry.id)}}
+    if(!vm.aiUxV2&&message!=null&&modal.isNotEmpty())AlertDialog(onDismissRequest={vm.message.value=null},title={Text(UiCopy.key(R.string.ui_please_check_this_entry_2542acae))},text={Text(UiCopy.text(message.orEmpty()))},confirmButton={TextButton({vm.message.value=null}){Text(UiCopy.key(R.string.ui_ok_2b2821ec))}})
 }
 
 @Composable fun PageTitle(title:String,subtitle:String,action:(@Composable ()->Unit)?=null) {
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(UiCopy.text(title),style=MaterialTheme.typography.headlineMedium,letterSpacing=(-.8).sp); Text(UiCopy.text(subtitle),color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=13.sp) }; action?.invoke() }
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){
+        val section=LocalV6PageSection.current
+        if(section.isNotBlank()){Text(section,fontSize=9.sp,letterSpacing=1.1.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(12.dp))}
+        Text(UiCopy.text(title),fontSize=29.sp,lineHeight=34.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-1).sp)
+    };action?.invoke()}
 }
 @Composable fun Section(title:String,action:String?=null,onClick:()->Unit={}) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(UiCopy.text(title),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis); if(action!=null) TextButton(onClick=onClick) {Text(UiCopy.text(action),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} } }
 @Composable fun Panel(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) { Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(24.dp)).border(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.24f),RoundedCornerShape(24.dp)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content) }
-@Composable fun Caption(text:String) { Text(UiCopy.text(text),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant) }
+@Composable fun Caption(text:String) { Text(UiCopy.text(text),fontSize=11.sp,lineHeight=17.sp,color=v6SummaryMuted(LocalV6SummaryTone.current)) }
 @Composable fun Empty(title:String,body:String) { Panel { Text(UiCopy.text(title),fontWeight=FontWeight.SemiBold); Caption(body) } }
 @Composable fun categoryIcon(category:String):ImageVector=CategoryIcons.vector(category)
 @Composable fun TileIcon(icon:ImageVector,color:Color=Lavender) { Box(Modifier.size(44.dp).background(color.copy(alpha=.13f),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Icon(icon,null,Modifier.size(22.dp),tint=color) } }

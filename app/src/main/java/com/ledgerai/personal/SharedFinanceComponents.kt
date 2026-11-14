@@ -10,20 +10,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable fun QuickTransactionComposer(amount:String,onAmount:(String)->Unit,type:String,onType:(String)->Unit) {
-    TransactionAmountInput(amount,onAmount)
     val core=listOf("Expense","Income","Transfer")
-    PillTabs(core,type,onType)
-    var more by remember {mutableStateOf(type !in core)}
-    TextButton({more=!more}){Text(UiCopy.key(R.string.aiux_more_transaction_types),maxLines=1)}
-    if(more)Choice(R.string.ui_type_0150b119,type,listOf("Refund","Savings","Savings withdrawal","Loan payment","Borrow","Repay","Lend","Collect"),onType)
+    V6CaptureTypes(core,type,onType)
+    if(type !in core)Text(UiCopy.text(type),Modifier.fillMaxWidth(),fontSize=10.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(15.dp))
+    TransactionAmountInput(amount,onAmount)
 }
 
 @Composable fun TransactionAmountInput(amount:String,onAmount:(String)->Unit) {
-    OutlinedTextField(amount,onAmount,visualTransformation=RupiahVisualTransformation,
-        label={Text(UiCopy.key(R.string.ui_amount_idr_a68fbf3c))},prefix={Text("Rp",fontSize=22.sp)},
-        textStyle=MaterialTheme.typography.headlineLarge.copy(fontWeight=FontWeight.Bold),singleLine=true,
-        shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth(),
-        keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Decimal))
+    Column(Modifier.padding(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(17.dp)){
+        Text(v6Text("Jumlah","Amount"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+            Text("Rp ",fontSize=38.sp,fontWeight=FontWeight.SemiBold)
+            androidx.compose.foundation.text.BasicTextField(amount,onAmount,textStyle=LocalTextStyle.current.copy(fontSize=38.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onBackground),singleLine=true,visualTransformation=RupiahVisualTransformation,cursorBrush=androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),modifier=Modifier.weight(1f),keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Decimal),decorationBox={field->if(amount.isBlank())Text("0",fontSize=38.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
+        }
+        HorizontalDivider(color=MaterialTheme.colorScheme.outline.copy(alpha=.3f))
+    }
 }
 
 @Composable fun AccountSelector(accounts:List<Account>,selected:String,onSelect:(String)->Unit,label:Int=R.string.ui_account_9a4a5c23) {
@@ -36,7 +38,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable fun AdaptiveReviewSheet(title:String,dismiss:()->Unit,inline:Boolean=false,content:@Composable ColumnScope.()->Unit) {
     if(inline)Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
-    else Form(title,dismiss,content)
+    else Form(title,dismiss,content=content)
 }
 
 data class ContextualAction(val label:Int,val invoke:()->Unit)

@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.*
     }
 }
 
-@Composable fun Onboarding(start:()->Unit,demo:()->Unit,restore:()->Unit) {
+@Composable fun LegacyOnboarding(start:()->Unit,demo:()->Unit,restore:()->Unit) {
     var step by remember {mutableIntStateOf(0)}
     Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background,contentColor=MaterialTheme.colorScheme.onBackground) {
     Box(Modifier.fillMaxSize()) {
@@ -73,7 +73,7 @@ import androidx.compose.ui.unit.*
 
 }
 
-@Composable fun LockScreen(unlock:()->Unit) {
+@Composable fun LegacyLockScreen(unlock:()->Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal=26.dp,vertical=20.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(18.dp)) {
             Text(UiCopy.key(R.string.ui_arq_d9b9171c),fontSize=32.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1).sp)

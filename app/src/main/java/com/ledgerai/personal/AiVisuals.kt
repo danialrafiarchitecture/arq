@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 
     val position=if(resumed&&!reduced){val transition=rememberInfiniteTransition(label="arq aurora");transition.animateFloat(.25f,.75f,infiniteRepeatable(tween(ArqMotion.Aura,easing=LinearEasing),RepeatMode.Reverse),label="warm light").value}else .5f
 
-    Canvas(modifier){val radius=size.width*.6f;drawCircle(Brush.radialGradient(listOf(Color(0xFFFFC04D).copy(alpha=.32f),Color.Transparent),Offset(size.width*position,size.height),radius),radius,Offset(size.width*position,size.height));drawCircle(Brush.radialGradient(listOf(Color(0xFFF5CE08).copy(alpha=.24f),Color.Transparent),Offset(size.width*(1-position),size.height*.8f),radius*.7f),radius*.7f,Offset(size.width*(1-position),size.height*.8f))}
+    Canvas(modifier){val radius=size.width*.6f;drawCircle(Brush.radialGradient(listOf(Color(0xFFFFC04D).copy(alpha=.15f),Color.Transparent),Offset(size.width*position,size.height),radius),radius,Offset(size.width*position,size.height));drawCircle(Brush.radialGradient(listOf(Color(0xFFF5CE08).copy(alpha=.10f),Color.Transparent),Offset(size.width*(1-position),size.height*.8f),radius*.7f),radius*.7f,Offset(size.width*(1-position),size.height*.8f))}
 
 }
 

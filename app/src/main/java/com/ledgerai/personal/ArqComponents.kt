@@ -34,9 +34,9 @@ import java.time.format.DateTimeFormatter
 
 
 
-val HeroGradient:Brush @Composable get()=if(MaterialTheme.colorScheme.background==Color.Black)Brush.linearGradient(listOf(Color(0xFF27200B),Color(0xFF17150E),Color(0xFF171717)))else Brush.linearGradient(listOf(Color(0xFFFFE7A0),Color(0xFFFFF4D5),Color(0xFFFAFAF5)))
+val HeroGradient:Brush @Composable get()=Brush.linearGradient(listOf(Lavender,Color(0xFFFFDA33)))
 
-val HeroForeground:Color @Composable get()=if(MaterialTheme.colorScheme.background==Color.Black)Color.White else Color(0xFF242015)
+val HeroForeground:Color @Composable get()=v6SummaryInk(LocalV6SummaryTone.current)
 
 @Composable fun BrandHeader(settings:()->Unit) {
 
@@ -52,51 +52,27 @@ val HeroForeground:Color @Composable get()=if(MaterialTheme.colorScheme.backgrou
 
 }
 
-@Composable fun PillTabs(options:List<String>,selected:String,select:(String)->Unit) {
-
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-
-        options.forEach {name->Surface(onClick={select(name)},shape=CircleShape,color=if(name==selected)Lavender else MaterialTheme.colorScheme.surface,contentColor=if(name==selected)Color.Black else MaterialTheme.colorScheme.onSurface,modifier=Modifier.heightIn(min=46.dp)) {Box(Modifier.padding(horizontal=22.dp,vertical=13.dp),contentAlignment=Alignment.Center){Text(UiCopy.text(name),maxLines=1,fontSize=13.sp,fontWeight=if(name==selected)FontWeight.SemiBold else FontWeight.Normal)}}}
-
-    }
-
-}
+@Composable fun PillTabs(options:List<String>,selected:String,select:(String)->Unit)=V6SegmentedTabs(options,selected,select)
 
 @Composable fun MonthPicker(month:YearMonth,available:List<YearMonth>,change:(YearMonth)->Unit) {
-
-    var expanded by remember {mutableStateOf(false)}
-
-    Box {TextButton({expanded=true}){Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale)),color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.Medium);Icon(ArqIcons.ExpandMore,null)}
-
-        DropdownMenu(expanded,{expanded=false}) {(available+month+YearMonth.now()).distinct().sortedDescending().forEach {m->DropdownMenuItem(text={Text(m.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale)))},onClick={change(m);expanded=false})}}
-
+    var expanded by remember {mutableStateOf(false)};var year by remember(month){mutableIntStateOf(month.year)}
+    TextButton({expanded=true}){Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale)),color=MaterialTheme.colorScheme.onSurface,fontSize=12.sp);Icon(ArqIcons.ExpandMore,null,Modifier.size(16.dp))}
+    if(expanded)Form(v6Text("Pilih bulan","Choose month"),{expanded=false}){
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){IconButton({if(year>1900)year--}){Icon(CoolIcons.Back,v6Text("Tahun sebelumnya","Previous year"))};Text(year.toString(),fontWeight=FontWeight.SemiBold);IconButton({if(year<2200)year++}){Icon(CoolIcons.Forward,v6Text("Tahun berikutnya","Next year"))}}
+        (1..12).chunked(3).forEach {months->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){months.forEach {m->val value=YearMonth.of(year,m);Surface(onClick={change(value);expanded=false},modifier=Modifier.weight(1f).height(48.dp),shape=RoundedCornerShape(16.dp),color=if(value==month)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,contentColor=if(value==month)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface){Box(contentAlignment=Alignment.Center){Text(value.format(DateTimeFormatter.ofPattern("MMM").withLocale(UiCopy.locale)),fontSize=12.sp)}}}}}
     }
-
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-
 @Composable fun DateField(label:String,value:String,change:(String)->Unit) {
-
     var open by remember {mutableStateOf(false)}
-
-    val parsedDate=runCatching {LocalDate.parse(value)}.getOrNull()
-    val date=parsedDate?:LocalDate.now()
-
-    Surface(onClick={open=true},shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.45f),modifier=Modifier.fillMaxWidth()) {
-
-        Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Icon(ArqIcons.CalendarMonth,null);Column(Modifier.weight(1f)){Caption(label);Text(if(parsedDate==null)UiCopy.key(R.string.ui_choose_3d0e4d30)else date.format(DateTimeFormatter.ofPattern("d MMM yyyy").withLocale(UiCopy.locale)),fontWeight=FontWeight.Medium)};Icon(ArqIcons.ChevronRight,null)}
-
+    val date=runCatching {LocalDate.parse(value)}.getOrNull()
+    Surface(onClick={open=true},modifier=Modifier.fillMaxWidth().heightIn(min=61.dp),shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface){
+        Row(Modifier.padding(start=17.dp,end=19.dp,top=11.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){
+            Text(UiCopy.text(label),fontSize=9.sp,lineHeight=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(7.dp))
+            Text(date?.format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale))?:UiCopy.key(R.string.ui_choose_3d0e4d30),fontSize=12.sp,lineHeight=16.sp)
+        };Icon(ArqIcons.ExpandMore,null,Modifier.size(16.dp))}
     }
-
-    if(open) LocalizedControls {
-
-        val state=rememberDatePickerState(initialSelectedDateMillis=date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-
-        DatePickerDialog(onDismissRequest={open=false},confirmButton={TextButton({state.selectedDateMillis?.let {change(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString())};open=false}){Text(UiCopy.key(R.string.ui_choose_date_342f5f4f))}},dismissButton={TextButton({open=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}}){DatePicker(state)}
-
-    }
-
+    if(open)Form(v6Text("Pilih tanggal","Choose date"),{open=false}){V6DatePicker(date?:LocalDate.now()){change(it.toString());open=false}}
 }
 
 @Composable fun TrendLine(values:List<Long>,modifier:Modifier=Modifier,color:Color=Lavender) {

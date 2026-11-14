@@ -8,17 +8,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-@Composable fun RulesScreen(vm:LedgerViewModel) {
+@Composable fun RulesScreen(vm:LedgerViewModel,merchantRules:Boolean=false,categoryList:Boolean=false) {
     val rules by vm.rules.collectAsState();val cats by vm.categories.collectAsState()
     var rule by remember {mutableStateOf<Rule?>(null)};var category by remember {mutableStateOf<Category?>(null)};var create by remember {mutableStateOf(false)};var deleting by remember {mutableStateOf<Category?>(null)}
-    PageTitle(R.string.ui_rules_categories_de8461ab,"Organize how your money is classified")
+    PageTitle(if(merchantRules)UiCopy.text("Merchant rules")else UiCopy.text("Categories"),"")
+    if(!merchantRules&&!categoryList){
+        V6MenuGroup {
+            V6Link(v6Text("Kategori transaksi","Transaction categories"),CoolIcons.Shopping){vm.requestedPage.value="Category list"}
+            V6Link(UiCopy.text("Merchant rules"),ArqIcons.Rule){vm.requestedPage.value="Merchant rules"}
+        }
+        return
+    }
+    if(merchantRules){
     Section(R.string.ui_merchant_rules_7f1084ab,"Add"){rule=Rule(category=cats.firstOrNull()?.name.orEmpty())}
-    Caption(R.string.ui_the_first_matching_rule_suggests_a_category_for_receipts_and_t_590e5fe4)
+
     rules.forEach {r->Panel {Text(UiCopy.text("${r.contains} → ${r.category}"),fontWeight=FontWeight.Medium);Row {TextButton({rule=r}){Text(UiCopy.key(R.string.ui_edit_d063e592))};TextButton({vm.remove(r)}){Text(UiCopy.key(R.string.ui_delete_f7083080))}}}}
+    }
+    if(!merchantRules){
     Section(R.string.ui_categories_6ba95bb5,"Add"){create=true}
     listOf("Expense","Income").forEach {group->
         Section(group)
         cats.filter {it.group==group}.forEach {c->Panel {Row {Icon(categoryIcon(c.name),null,Modifier.size(24.dp));Spacer(Modifier.width(10.dp));Text(UiCopy.text(c.name),fontWeight=FontWeight.Medium)};val aliases=Taxonomy.aliasesFor(c.name);if(aliases.isNotEmpty())Caption("Includes: ${aliases.joinToString {UiCopy.text(it)}}");Row {TextButton({category=c}){Text(UiCopy.key(R.string.ui_edit_d063e592))};TextButton({deleting=c}){Text(UiCopy.key(R.string.ui_delete_merge_11ba9d51))}}}}
+    }
     }
     rule?.let {original->var text by remember(original.id){mutableStateOf(original.contains)};var target by remember(original.id){mutableStateOf(original.category)}
         Form(R.string.ui_merchant_rule_f2b49c15,{rule=null}){Field(R.string.ui_description_contains_e39ea702,text,{text=it});Choice(R.string.ui_category_ef14a663,target,cats.map {it.name}){target=it};SaveButton(R.string.ui_save_rule_f97b2405){vm.save(original.copy(contains=text.trim(),category=target)){rule=null}}}

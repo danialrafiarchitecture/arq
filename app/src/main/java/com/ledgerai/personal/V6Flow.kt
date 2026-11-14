@@ -1,0 +1,55 @@
+package com.ledgerai.personal
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
+import java.time.*
+import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
+
+@Composable fun V6Flow(vm:LedgerViewModel,navigate:(String)->Unit,ask:()->Unit) {
+    val index by vm.entryIndex.collectAsState();val tab by vm.insightTab.collectAsState();val month by vm.insightMonth.collectAsState();val hidden by vm.hidden.collectAsState();val accounts by vm.accounts.collectAsState()
+    val mode=tab.takeIf {it in listOf("Income","Spending")}?:"Overview"
+    V6Heading("Flow",v6Text("Kenali aliran uangmu.","Know your money flow."))
+    V6SegmentedTabs(listOf("Overview","Income","Spending"),mode,{vm.insightTab.value=it}){if(it=="Spending")UiCopy.text("Expense")else UiCopy.text(it)}
+    MonthPicker(month,index.months){vm.insightMonth.value=it}
+    val entries by vm.entries.collectAsState()
+    val computed by produceState<V6FlowData.Presentation?>(null,entries,month,mode){value=null;value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){V6FlowData.presentation(entries,month,mode)}}
+    val model=computed
+    if(model==null){LinearProgressIndicator(Modifier.fillMaxWidth());return}
+    val data=model.chart
+    val total=if(data.cutoff>0)data.current[data.cutoff-1]else 0L
+    GradientSummaryCard(when(mode){"Income"->v6Text("Total pemasukan","Total income");"Spending"->v6Text("Pengeluaran bersih","Net spending");else->v6Text("Selisih pemasukan & pengeluaran","Income minus spending")},hidden,{vm.setting("hidden",!hidden)}){
+        V6MoneyText(visibleMoney(hidden,total),fontSize=32.sp,fontWeight=FontWeight.SemiBold)
+    }
+    if(mode=="Overview")Text(v6Text(if(total>=0)"Surplus tercatat"else"Defisit tercatat",if(total>=0)"Recorded surplus"else"Recorded deficit"),color=if(total>=0)Mint else Coral,fontSize=11.sp)
+    V6ComparisonGraph(data,hidden)
+    V6PeriodTable(model,mode,hidden)
+    ContextInsight(vm,mode,month,ask)
+    if(mode!="Overview"){
+        val categoryTotals=remember(entries,month,mode){Finance.categoryTotals(entries,month,mode=="Income").toList().sortedByDescending {it.second}}
+        val groups=categoryTotals.filter {it.second>0}
+        var category by remember(month,mode){mutableStateOf<String?>(null)}
+        Panel {CategorySummary(total,groups,mode=="Income",hidden){category=groups.getOrNull(it)?.first};categoryTotals.filter {it.second<0}.forEach {Caption("${UiCopy.text(it.first)} · ${visibleMoney(hidden,it.second)}")}}
+        category?.let {name->Form(UiCopy.text(name),{category=null}){
+            V6MoneyText(visibleMoney(hidden,categoryTotals.firstOrNull {it.first==name}?.second?:0),fontSize=28.sp,fontWeight=FontWeight.Bold)
+            val rows=index.month(month).filter {e->if(mode=="Income")Taxonomy.canonical(e.category)==name&&e.type=="Income"else Finance.spent(listOf(e),name,month)!=0L}
+            rows.take(80).forEach {entry->EntryRow(if(mode=="Income")entry else entry.copy(amount=kotlin.math.abs(Finance.spent(listOf(entry),name,month)),category=name),accounts,hidden){category=null;vm.openEntry(entry.id)}}
+            if(rows.size>80)TextButton({category=null;navigate("Transactions")}){Text(v6Text("Lihat semua transaksi","View all transactions"))}
+        }}
+    }
+}

@@ -27,30 +27,26 @@ import java.time.format.DateTimeFormatter
 
 @Composable fun LedgerScreen(vm:LedgerViewModel,edit:(Entry)->Unit,search:()->Unit,settings:()->Unit,add:()->Unit={},ask:()->Unit={}) {
     val index by vm.entryIndex.collectAsState();val accounts by vm.accounts.collectAsState();val hidden by vm.hidden.collectAsState()
-    var month by remember {mutableStateOf(YearMonth.now())};var filter by remember {mutableStateOf("All")}
-    var visibleCount by remember(month,filter) { mutableIntStateOf(60) }
-    val months=remember(index){index.months}
-    val rows=remember(index,month,filter){index.month(month).filter {filter=="All" || it.type==filter || (filter=="Savings"&&it.type=="Savings withdrawal") || (filter=="Loans"&&it.type in listOf("Borrow","Repay","Lend","Collect","Loan payment"))}}
-    LazyColumn(Modifier.widthIn(max=650.dp).fillMaxSize(),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=12.dp,bottom=90.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        item {BrandHeader(settings)}
-        item {PageTitle(R.string.ui_transactions_bb464462,"Track your money, day by day.")}
-        item {Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
-            Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton(add){Icon(ArqIcons.Add,UiCopy.key(R.string.ui_add_transaction_86dd29fb))}}
-            Spacer(Modifier.width(8.dp))
-            Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton(search){Icon(ArqIcons.Search,UiCopy.key(R.string.ui_search_transactions_5f98160e))}}
-            Spacer(Modifier.width(8.dp))
-            Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){MoneyVisibilityButton(hidden){vm.setting("hidden",!hidden)}}
-        }}
-        item {PillTabs(listOf("All","Expense","Income","Refund","Transfer","Savings","Loans"),filter){filter=it}}
-        item {ContextInsight(vm,"Transactions",month,ask=ask)}
-        item {MonthPicker(month,months){month=it}}
-        if(vm.lastDeleted!=null)item {TextButton({vm.undo()}){Text(UiCopy.key(R.string.ui_undo_last_deletion_9fe4c486))}}
-        if(rows.isEmpty())item {Empty(R.string.ui_no_transactions_this_month_01d18219,"Choose another month or add a transaction.")}
-        rows.take(visibleCount).groupBy {it.date}.forEach {(date,entries)->
-            item(key="date-$date") {Caption(LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale)))}
-            items(entries,key={it.id}) {e->Surface(shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surface){Box(Modifier.padding(horizontal=16.dp,vertical=5.dp)){EntryRow(e,accounts,hidden){edit(e)}}}}
+    var month by remember {mutableStateOf(YearMonth.now())};var filter by remember {mutableStateOf("All")};var query by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf("")}
+    var visibleCount by remember(month,filter,query){mutableIntStateOf(60)}
+    val rows=remember(index,month,filter,query){index.month(month).filter {entry->(filter=="All"||entry.type==filter||(filter=="Savings"&&entry.type=="Savings withdrawal")||(filter=="Loans"&&entry.type in listOf("Borrow","Repay","Lend","Collect","Loan payment")))&&(query.isBlank()||(entry.merchant+" "+entry.category+" "+entry.note).contains(query.trim(),true))}}
+    Box(Modifier.widthIn(max=650.dp).fillMaxSize().imePadding()){
+        LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=24.dp,end=24.dp,top=LocalV6ContentInsets.current.calculateTopPadding()+8.dp,bottom=130.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+            item{PageTitle(UiCopy.text("Transactions"),""){IconButton(add){Icon(CoolIcons.Add,UiCopy.key(R.string.ui_add_transaction_86dd29fb))}}}
+            item{Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){MonthPicker(month,index.months){month=it};Spacer(Modifier.weight(1f));V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}}
+            item{PillTabs(listOf("All","Expense","Income","Refund","Transfer","Savings","Loans"),filter){filter=it}}
+            item{ContextInsight(vm,"Transactions",month,ask)}
+            if(vm.lastDeleted!=null)item{TextButton({vm.undo()}){Text(UiCopy.key(R.string.ui_undo_last_deletion_9fe4c486))}}
+            if(rows.isEmpty())item{Empty(v6Text("Tidak ada transaksi","No transactions"),v6Text("Ubah pencarian, filter, atau bulan.","Change your search, filter or month."))}
+            rows.take(visibleCount).groupBy {it.date}.forEach {(date,entries)->
+                item(key="date-$date"){Caption(LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale)))}
+                items(entries,key={it.id}){entry->EntryRow(entry,accounts,hidden){edit(entry)}}
+            }
+            if(rows.size>visibleCount)item{TextButton({visibleCount+=60}){Text(v6Text("Tampilkan lagi","Show more"))}}
         }
-        if(rows.size>visibleCount)item {TextButton({visibleCount+=60}){Text(UiCopy.text("Show more · ${rows.size-visibleCount} remaining"))}}
+        V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp))
+        V6SearchField(query,{query=it},v6Text("Cari transaksi","Search transactions"),Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=24.dp,vertical=6.dp),trailing={IconButton(search,Modifier.size(32.dp)){Icon(ArqIcons.Tune,v6Text("Filter pencarian","Search filters"),Modifier.size(18.dp))}})
+
     }
 }
 
@@ -62,7 +58,7 @@ import java.time.format.DateTimeFormatter
     fun record(){if(query.isNotBlank()){recent=(listOf(query.trim())+recent).distinct().take(6);vm.prefs.edit().putString("recentSearches",recent.joinToString("\n")).apply()}}
     LaunchedEffect(Unit){focus.requestFocus();keyboard?.show()}
     BackHandler {back()}
-    Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding().padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).imePadding().navigationBarsPadding().padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically){IconButton(back){Icon(ArqIcons.ArrowBack,UiCopy.key(R.string.ui_back_from_search_5741de6d))};Text(UiCopy.key(R.string.ui_search_transactions_5f98160e),fontSize=20.sp,fontWeight=FontWeight.SemiBold)}
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(15.dp)) {
             Text(UiCopy.key(R.string.ui_popular_searches_98746cb2),fontWeight=FontWeight.Medium)
@@ -129,7 +125,7 @@ import java.time.format.DateTimeFormatter
     }
 }
 
-@Composable fun BudgetScreen(vm:LedgerViewModel,add:()->Unit,ask:()->Unit={}) {
+@Composable fun LegacyBudgetScreen(vm:LedgerViewModel,add:()->Unit,ask:()->Unit={}) {
     val budgets by vm.budgets.collectAsState();val tx by vm.entries.collectAsState();val bills by vm.bills.collectAsState();val envelope by vm.envelope.collectAsState();val hidden by vm.hidden.collectAsState();val metrics by vm.homeMetrics.collectAsState()
     var month by remember {mutableStateOf(YearMonth.now())};var editing by remember {mutableStateOf<Budget?>(null)};var move by remember {mutableStateOf(false)};var creating by remember {mutableStateOf(false)}
     PageTitle(R.string.ui_monthly_budgets_9067ca93,"Give every category room.")
