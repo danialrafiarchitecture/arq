@@ -1,40 +1,57 @@
-# V6 QA checkpoint — 15 November 2026
+# V6 release candidate QA — 15 November 2026
 
-Status: tested internal integration checkpoint, **not a verified final V6 release**.
+Candidate: **0.3.0.9-v6-rc1 / code 21**, package com.ledgerai.personal. Status: signed, installable candidate with the checks below; **not certification of exact parity across all 244 design frames**. No failed result is counted as passed.
 
-## Latest verification
+## Final automated verification
 
 | Check | Actual result |
 | --- | --- |
-| Offline build | `testDebugUnitTest assembleDeviceTest assembleDeviceTestAndroidTest -ParqTestBuildType=deviceTest` succeeded in 15 seconds. |
-| JVM regression | 281 tests, zero failures/errors. |
-| Widget suite | 10/10 passed in the combined run. |
-| V6 UI suite | 12/12 passed in the combined run. |
-| Combined instrumentation | **22/22 passed in 113.277 seconds** on owned emulator-5580. |
-| Bright-card text | Resolved rendered text colors checked for Wallet, Plan, Accounts, Budgets, Onboarding, legacy hero and shared summary, in Light/OLED. Exact summary monetary ink and related caption/detail layout also checked. |
-| Financial writes | No save before review; confirmed text/audio/photo proposal fixtures saved exactly once even on double-tap/re-display. Transfer fee/debit and automatic Savings classification checked. Fixtures soft-deleted and original visible ledger equality asserted. |
-| Widget privacy boundary | Private separate activity/task, unchanged main lock preference, no dock/settings bypass, unrelated navigation blocked, related record detail returns to Ask, Back exits. |
-| Input controls | Editable transcript boundary, enabled voice/camera controls, image/scan/document attachment entries and in-Ask import verified. No real recording was started. |
-| Lifecycle | A user-started bounded request survived activity stop; work completion closed the service. This is an activity lifecycle test, not proof of physical Doze/thermal behavior. |
-| Motion | Actual vertical swipe, incoming/outgoing geometry, action during animation, reduced motion and main Wallet scroll-container gesture verified. |
-| Themes/routes | Main routes, secondary states, all eleven manual transaction types, review/duplicate/no-auto-write and display controls checked by the existing expanded V6 suite. |
+| Offline build | Final testDebugUnitTest / assembleRelease / assembleDeviceTest / assembleDeviceTestAndroidTest / lintRelease succeeded in 63 seconds. |
+| JVM | **284 tests; zero failures/errors**, including receipt payment evidence, ambiguous/duplicate accounts, multiple payment methods, channel names and embedded instructions. |
+| Release lint | Zero errors; **549 warnings and one hint remain**. No baseline was added to hide failures. Android 9 navigation-bar API guards and explicit Scaffold inset handling fixed the five initial errors. Android 9 hardware execution itself was not performed. |
+| UI / domain / migrations | **25/25 passed in 143.087s** on the owned emulator: V6UiTest (12), QuickAskWidgetTest (10), OnePatchMigrationTest, V023MigrationTest and OnePatchReviewedWriteTest. This run includes the inset/API fixes and predates the final receipt-only change. |
+| Process death | Prepare → host force-stop → recover, **two phases passed in distinct processes**, loading encrypted records, persisted commit and reconciled task context. |
+| Smaller layout | **3/3 passed in 30.227s** at 1080×2400 px / density 480 (360×800dp), font 115%: root navigation, secondary editors/reviews in both themes and seven bright-card contexts in both themes. Size/density/font restored. This proves selected assertions, not all-text clipping or a refresh-rate matrix. |
+| Upgrade | Old signed RC2/code20 installed fresh on emulator; synthetic Snapshot seeded/saved. Candidate installed with -r; entire canonical Snapshot, language/decimal preferences, schema10, Agent V2, certificate and model-directory marker retained. Final rebuilt candidate verification passed in 2.594s. No primary-phone upgrade was attempted. |
+| Artifact | Package/version, non-debuggable status, SDK/ABIs, SHA-256 and matching existing certificate verified during packaging. The local candidate-verification.json binds artifact to source commit. |
 
-The proposal fixtures enter at the real agent-output contract. They verify the financial/UI pipeline; they do **not** measure model comprehension, voice accuracy or receipt recognition. The emulator contains no installed model. Main application/phone data was not used.
+No new destructive migration or signing key was created. The upgrade marker proves external directory retention, not validity of every model file. Migration fixtures and upgrade demo data are synthetic; user financial data was never copied into tests.
 
-## Screenshot correction
+## S25 Edge: explicitly approved separate QA
 
-Earlier UiAutomation captures could lag one route/theme behind. Those old image names are not reliable visual evidence. The harness now waits for the actual route tag and captures the visible Compose window, choosing the real window root when a dialog has a zero-size host root. Root screenshots also assert theme background pixels. Final selected screenshots were retrieved again and inspected: Plan, Accounts and Budgets in Light/OLED, plus the corrected widget at 48/72dp height. Some older local cached PNGs were not refreshed; use the latest emulator-run captures or explicitly retrieve the needed file before comparison.
+The user authorized the benchmark package only. The primary package was not installed over, cleared, launched for QA, or uninstalled. A temporary copy of the existing public Gemma model was made into the benchmark directory and checksum-verified. No personal ledger was read/copied.
 
-The initial isolated motion test used a frozen clock for both gesture and animation. Animation sampling and real input were separated; the final test and the main-page swipe check passed. A temporary ContextInsight signature change broke an older trailing-lambda caller during compilation; its original API was restored before the passing build. No failing run is treated as a passing release gate.
+| Real model case | Actual result |
+| --- | --- |
+| Chat → correction → review → save → recall | Passed, 30.686s total test. First request 16.528s including 9.314s model initialization; correction 3.431s; recall 8.848s. Correct amount/account retained across correction, same draft identity, no write before review, exactly one confirmed entry, correct recalled amount/GoPay. Synthetic entry removed and original visible ledger equality asserted. |
+| Receipt image + OCR → review | Initial run read merchant/total but omitted the explicit wallet; test failed and was not counted as passing. Added strict evidence-based wallet recovery. Final run passed in 22.447s, request 20.058s (6.153s initialization, 13.532s generation). Merchant, Rp53.750, account and exact PAYMENT GOPAY evidence matched. No record saved. |
+| Isolation | Physical tests use QuickAskActivity, main lock preference remains true and unrelated dock absent. More exhaustive task/back/navigation/review boundaries passed on emulator. |
 
-## Still unverified / release gates open
+The photo test passed generated image bytes through the real normalization/model/review path. It did **not** operate the physical camera or gallery picker. This continuation did not record live microphone audio. Previous voice results are historical, not new V6 hardware proof.
 
-- All 122 states × two themes have not passed per-frame exact visual comparison. SCREEN-MAPPING.csv remains conservative.
-- Actual HTML runtime interaction is still blocked by the previously reported browser access boundary. Source CSS/JS and FigCraft exports were inspected; no browser-policy bypass used.
-- Physical One UI masking/widget host sizing, model inference from widget, actual microphone/camera behavior, physical screen-off/Doze recovery and device refresh rates are not verified by this emulator run.
-- Alternate viewport/font-scale matrix remains open.
-- No V6 production upgrade or release-signature/install validation was performed, and no final V6 release APK is claimed.
+These few warm correctness cases are **not** median/P90 benchmarks or proof for arbitrary inputs. Cold inference still takes seconds; there is no claim of every task under five seconds. Android thermal status was Normal before/after chat and reached Moderate at cleanup; no Severe/overheat stress run was performed.
 
-Request fresh confirmation before physical USB QA. Never install over or clear the primary application without explicit permission. Remove owned test artifacts after verification.
+The first model-copy setup failed because shell-created files were inaccessible to the app UID. Only the owned copy was removed and recreated with the benchmark UID; checksum setup then passed. This was QA setup, not a primary-model modification.
 
-Cleanup completed for this run: both benchmark test packages uninstalled successfully; package query returned none remaining. The owned Ledger_QA emulator was stopped after verifying its process ownership. Final selected screenshots/logs remain only in the ignored local tools folder. No phone or primary application was touched.
+## Native UI and visual evidence
+
+- Bright-card tests inspect resolved rendered text colors across Wallet, Plan, Accounts, Budgets, Onboarding, legacy hero and shared summary, Light/OLED. Monetary text inherits the surface ink. The latest readability correction takes precedence over older light-gray design text.
+- Actual reviewed proposal fixtures cover text/audio/photo financial pipelines, transfer fee/debit, automatic Savings classification, no premature write and duplicate-safe saves. A fixture is not model comprehension evidence.
+- Wallet swipe/motion geometry, immediate touch during animation and reduced motion pass focused tests. Activity-stop service completion is tested; physical Doze/thermal behavior is not certified.
+- Route matrix covers 34 native pages in both themes; secondary forms/reviews and eleven manual transaction types have additional tests. This does not mean every reference state has exact geometry.
+- Fresh selected captures were compared with V6 exports: Wallet, Flow, Plan, Ask and Accounts, including Light examples. Financial amounts/content differ intentionally because native screens render synthetic ledger data, not prototype data. Older compositor-lagged PNGs are not valid proof; the corrected harness captures the visible Compose window.
+- All 122 OLED reference trees were inspected and all 244 reference frames exported in earlier checkpoints. SCREEN-MAPPING.csv still marks exact visual verification pending. A reference export is not runtime testing.
+
+## Known limits and remaining design work
+
+1. Exact per-state parity for all 122 states in Light/OLED is not certified. Dedicated V6 insight detail/category-report and period-report layouts (mapping states 23, 84, 85) remain incomplete; existing grounded native insights/period controls remain available. Uncommon error/permission/keyboard/scroll states and remaining icon coverage also need comparison.
+2. Actual HTML runtime was not run: remote browser could not reach local preview and Chrome Computer Use permission was denied. Source CSS/JS and FigCraft exports were inspected. No alternate browser automation bypass was used.
+3. One UI launcher masking, notification tint/size and actual home-screen widget hosting were not visually certified. Native widget rendering and restricted activity tests passed; those are different checks.
+4. Actual camera/microphone capture, physical refresh-rate matrix, Doze/low-memory/thermal stress and primary-device upgrade/restore remain unverified for this candidate. Tablet QA was explicitly waived.
+5. Receipt account recovery intentionally leaves QRIS/acquirer-only, conflicting, unknown, duplicate or multiple-method evidence unresolved. User review remains necessary. No model weights were trained by this patch.
+
+## Cleanup
+
+Both phone benchmark packages uninstalled successfully; package query showed only the existing primary package. The entire benchmark external directory, including the 2.588GB copied model and synthetic logs, was confirmed absent. Original primary model still had its original size/date. No global screen-timeout/lock settings were changed. KEEP_SCREEN_ON existed only on the test window and was cleared.
+
+All four owned emulator packages were removed; package query was empty. The owned Ledger_QA process was identified and stopped. Logs, generated synthetic images and QA reports remain only in ignored local tooling folders on the PC. No additional APK or file was left in phone Downloads/shared storage. The candidate is delivered locally for the user to install voluntarily; no merge or GitHub binary publication is implied.

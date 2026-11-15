@@ -56,7 +56,7 @@ object AiSkills {
 
     /** A visual draft must cite an explicit printed payment method before choosing an account. */
 
-    fun visualAccount(p:AiProposal,accounts:List<Account>):AiProposal {
+    fun visualAccount(p:AiProposal,accounts:List<Account>,receiptText:String=""):AiProposal {
 
         val evidence=p.accountEvidence.trim()
 
@@ -66,7 +66,22 @@ object AiSkills {
 
         val matched=accounts.filter {it.name.equals(name,true)}.singleOrNull()
 
-        return p.copy(account=if(!channel&&evidence.isNotEmpty()&&name.isNotEmpty()&&evidence.contains(name,true))matched?.id.orEmpty()else "")
+        if(!channel&&evidence.isNotEmpty()&&name.isNotEmpty()&&evidence.contains(name,true)&&matched!=null)return p.copy(account=matched.id)
+
+        // Recover an omitted wallet only from a complete, explicitly labelled OCR line.
+        // A terminal/acquirer name, merchant header, ambiguous wallet or conflicting model
+        // claim must still leave the account unresolved for the user to select.
+        if(name.isNotBlank()||evidence.isNotBlank())return p.copy(account="")
+        val labelled=Regex("(?i)^\\s*(?:payment(?: method)?|paid (?:with|via)|metode pembayaran|pembayaran|bayar (?:pakai|dengan))\\s*[:=-]?\\s*(.+?)\\s*$")
+        val paymentLines=receiptText.lineSequence().mapNotNull {line->labelled.matchEntire(line)?.groupValues?.get(1)?.let {it to line.trim()}}.toList()
+        if(paymentLines.map {Taxonomy.normalized(it.first)}.distinct().size!=1)return p.copy(account="")
+        val printed=paymentLines.mapNotNull {(method,line)->
+            if(Regex("(?i)qris|gofood|merchant|acquir|terminal").containsMatchIn(method))return@mapNotNull null
+            val candidates=accounts.filter {it.type=="E-wallet"&&Taxonomy.normalized(it.name)==Taxonomy.normalized(method)}
+            candidates.singleOrNull()?.let {it to line}
+        }.toList()
+        val wallet=printed.map {it.first.id}.distinct().singleOrNull()
+        return if(wallet!=null)p.copy(account=wallet,accountEvidence=printed.first {it.first.id==wallet}.second)else p.copy(account="")
 
     }
 

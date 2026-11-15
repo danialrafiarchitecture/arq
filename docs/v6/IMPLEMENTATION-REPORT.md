@@ -1,6 +1,16 @@
 # V6 native implementation checkpoint — updated 15 November 2026
 
-This is an internal checkpoint, not a completed release or a claim of exact parity for all 244 design frames. Continue on `integration/ARQ-V6-UI`.
+This is the source report for signed candidate **0.3.0.9-v6-rc1**, not a completed exact-parity release for all 244 design frames. Continue on `integration/ARQ-V6-UI`.
+
+## Candidate delivery checkpoint
+
+The latest build/lint passed; 284 JVM tests passed. Native UI/financial/migration suite: 25/25; process-death prepare/recover: both passed; smaller viewport/font tests: 3/3. Old signed RC2 upgrade and final rebuilt candidate preservation check passed on the owned emulator. Real S25 separate-widget chat/correction/review/save/recall and final receipt vision passed. No primary-phone upgrade was performed. All phone/emulator test packages and copied phone model/logs were removed; the owned emulator stopped. Full evidence, failures and limits are in QA-REPORT.md.
+
+Latest source changes: `app/build.gradle.kts` sets candidate identity/default V2; `MainActivity.kt` and `QuickAskActivity.kt` guard Android 9 API access and consume explicit V6 insets; `AiSkills.kt` and `AgentOrchestrator.kt` add conservative printed-wallet evidence recovery. Added `V6PhoneWidgetTest.kt`, `V6ReleaseUpgradeTest.kt` and `ReceiptPaymentEvidenceTest.kt`. Earlier integrated V6 files and their feature owners remain mapped in SCREEN-MAPPING.csv.
+
+The local deliverable contains the signed APK, checksum/identity/source manifest and architecture/implementation/migration/QA/changelog reports. No APK is committed to Git. The app is not installed over the phone's primary package automatically. It retains schema10, financial IDs/relationships, existing model assets, legacy contracts and existing signing identity.
+
+Remaining work is explicit: exact per-frame parity, dedicated V6 insight/category-report/period layouts, rare states/icons and unverified physical capture/One UI/refresh/Doze behavior. This delivery must be described as a candidate, not completion of every original V6 acceptance criterion. Sections below retain historical checkpoint evidence; their older test counts/no-phone statements do not describe the latest run.
 
 ## Latest continuation — 15 November
 

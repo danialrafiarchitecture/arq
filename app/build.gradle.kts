@@ -12,9 +12,9 @@ android {
         minSdk = 28
         targetSdk = 35
         manifestPlaceholders["appLabel"]="arq."
-        versionCode = providers.gradleProperty("arqVersionCode").orElse("19").get().toInt()
-        versionName = providers.gradleProperty("arqVersionName").orElse("0.3.0.7").get()
-        buildConfigField("boolean","ARQ_AGENT_V2_DEFAULT",providers.gradleProperty("arqAgentV2Default").orElse("false").get().toBooleanStrict().toString())
+        versionCode = providers.gradleProperty("arqVersionCode").orElse("21").get().toInt()
+        versionName = providers.gradleProperty("arqVersionName").orElse("0.3.0.9-v6-rc1").get()
+        buildConfigField("boolean","ARQ_AGENT_V2_DEFAULT",providers.gradleProperty("arqAgentV2Default").orElse("true").get().toBooleanStrict().toString())
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

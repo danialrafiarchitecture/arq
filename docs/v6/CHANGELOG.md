@@ -1,0 +1,12 @@
+# 0.3.0.9-v6-rc1 — release candidate
+
+- Integrate the V6 Wallet/Flow/Plan/Ask presentation, nested native screens, shared full-screen review/edit flows, Light/OLED themes, edge fades, chart interaction and wallet stack motion.
+- Apply dark monetary/text ink throughout yellow and other bright cards, including retained shared/legacy surfaces. Improve Light secondary-text contrast.
+- Refine adaptive launcher/notification mark proportions and add the centered 2×1 Ask pill widget with its restricted separate task and shared AI capabilities.
+- Preserve financial review, idempotency, validation, account reconciliation, automatic Savings transfer classification, chat retention and existing model/signing/database compatibility.
+- Guard navigation-bar contrast API calls on Android 9 and explicitly consume V6's Scaffold insets without introducing solid header/footer surfaces.
+- Resolve omitted receipt wallet accounts only from unique, exact labelled payment evidence; retain ambiguity/channel/conflict safeguards and mandatory review.
+- Set reproducible candidate defaults to versionCode 21 and Agent V2 enabled; explicit existing preferences are retained.
+- Add physical widget/model regression and emulator-only old-release upgrade tests. Actual passing results, initial failures and unverified areas are in QA-REPORT.md.
+
+This candidate does not replace or fine-tune model weights. Exact parity of all 122 states in both themes, the complete HTML runtime, physical camera/microphone capture, One UI widget hosting and refresh-rate/Doze/thermal matrix remain outside the verified result unless separately recorded in the QA report. Tablet QA was waived by the user. No automatic installation over the phone's primary app is authorized.

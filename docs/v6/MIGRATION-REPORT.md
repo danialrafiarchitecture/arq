@@ -1,5 +1,13 @@
 # V6 compatibility checkpoint
 
+## Signed candidate validation — 15 November 2026
+
+No V6 schema migration was needed: current Room/SQLCipher schema remains10. A fresh **owned emulator** installed the actual old signed 0.3.0.8-rc2/code20, generated a synthetic baseline via its existing VM/Backup APIs, then installed 0.3.0.9-v6-rc1/code21 with `-r`. The entire canonical Snapshot compared equal after upgrade. Language and decimal preferences, Agent V2 default, original certificate and external model-directory marker were checked. Final rebuilt candidate verification passed in2.594s. The marker is not a real model integrity/inference test.
+
+Existing v9→v10 and encrypted v5→v10 migration tests passed in the25-test batch. Reviewed write/restart/idempotency and actual process-death recovery tests also passed. No new destructive fallback, financial-table rebuild or account recreation was added. This is synthetic emulator evidence; the primary phone was never upgraded, cleared, uninstalled or used as a test ledger.
+
+The older paragraphs below record earlier checkpoints, before this upgrade validation. User-specific upgrade/restore remains unverified; no backup of personal ledger data was copied to the PC in this continuation. The APK retains the existing signing certificate and must be installed as an update, without uninstalling the user's app.
+
 Room remains schema **10**. No table is recreated, no migration is added and no destructive fallback is introduced by the visual checkpoint. Signing configuration, encryption, ledger IDs, amounts, existing model files and legacy agent adapters are retained.
 
 Allocation history is backed by the existing `allocations` entity/flow, already present in snapshots. The new page lists actual dated moves. It does not invent allocation creation dates or claim that current monthly budget rows form a complete audit trail.

@@ -2,6 +2,7 @@ package com.ledgerai.personal
 
 import android.app.KeyguardManager
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -22,7 +23,8 @@ class QuickAskActivity:FragmentActivity() {
     private var closing=false
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge();window.isNavigationBarContrastEnforced=false
+        enableEdgeToEdge()
+        if(Build.VERSION.SDK_INT>=29)window.isNavigationBarContrastEnforced=false
         vm=ViewModelProvider(this)[LedgerViewModel::class.java]
         vm.quickAskOnly=true
         setContent {

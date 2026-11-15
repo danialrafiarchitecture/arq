@@ -38,7 +38,8 @@ class MainActivity:FragmentActivity() {
     private var unlocked by mutableStateOf(false)
     private var backgroundAt=0L
     override fun onCreate(savedInstanceState:Bundle?) {
-        super.onCreate(savedInstanceState); enableEdgeToEdge(); window.isNavigationBarContrastEnforced=false
+        super.onCreate(savedInstanceState); enableEdgeToEdge()
+        if(android.os.Build.VERSION.SDK_INT>=29)window.isNavigationBarContrastEnforced=false
         vm=ViewModelProvider(this)[LedgerViewModel::class.java]
         setContent {
             val appearance by vm.appearance.collectAsState(); val dark=when(appearance) {"Dark"->true;"Light"->false;else->isSystemInDarkTheme()}; val lock by vm.locked.collectAsState()
@@ -125,8 +126,9 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     val headerHeight=statusInset+64.dp
     val showDock=ready&&accounts.isNotEmpty()&&root&&!ask&&!keyboard
     val footerHeight=if(showDock)navigationInset+100.dp else navigationInset+24.dp
-    Scaffold(containerColor=MaterialTheme.colorScheme.background,snackbarHost={SnackbarHost(snack)}) {
-        Box(Modifier.fillMaxSize().testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
+    // V6 positions its fading header/dock using the explicit system insets above.
+    Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack)}) { scaffoldInsets->
+        Box(Modifier.fillMaxSize().consumeWindowInsets(scaffoldInsets).testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
         CompositionLocalProvider(LocalV6ContentInsets provides PaddingValues(top=headerHeight+18.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
             else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
