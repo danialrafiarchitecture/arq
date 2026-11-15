@@ -9,16 +9,17 @@ import androidx.compose.ui.unit.*
 
 @Composable fun V6AiSettingsHome(vm:LedgerViewModel,navigate:(String)->Unit) {
     val status by vm.ai.status.collectAsState()
+    val busy by vm.ai.busy.collectAsState();val progress by vm.ai.progress.collectAsState()
     PageTitle(v6Text("Model & kemampuan AI","Model & AI capabilities"),"")
-    Panel {Icon(CoolIcons.Sparkles,null);Text(vm.ai.model.name,fontSize=20.sp,fontWeight=FontWeight.SemiBold);Caption(UiCopy.text(status))}
-    listOf(
+    Panel {Icon(CoolIcons.Sparkles,null);Text(vm.ai.model.name,fontSize=16.sp,fontWeight=FontWeight.SemiBold);Caption(when {busy->v6Text("Model sedang digunakan","Model is in use");progress>0&&!vm.ai.installed()->v6Text("Mengunduh model","Downloading model");vm.ai.installed()->v6Text("Siap · ","Ready · ")+vm.ai.model.name;else->v6Text("Model belum terpasang","No model installed")})}
+    V6MenuGroup {listOf(
         Triple("AI install",v6Text("Pasang / impor model","Install / import model"),CoolIcons.File),
         Triple("AI preferences",v6Text("Pengaturan model","Model preferences"),CoolIcons.Settings),
         Triple("AI capabilities",v6Text("Kemampuan AI","AI capabilities"),CoolIcons.Sparkles),
         Triple("AI benchmark",v6Text("Benchmark lokal","Local benchmark"),CoolIcons.Chart),
         Triple("AI feedback",v6Text("Feedback AI","AI feedback"),ArqIcons.ThumbUp),
         Triple("AI guide",v6Text("Panduan AI","AI guide"),CoolIcons.File)
-    ).forEach {(route,title,icon)->V6Link(title,icon){navigate(route)}}
+    ).forEach {(route,title,icon)->V6Link(title,icon){navigate(route)}}}
 }
 
 @Composable fun V6BackupMenu(navigate:(String)->Unit) {

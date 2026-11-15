@@ -1,3 +1,5 @@
+> Current update: see [V0.3.1-REPORT.md](V0.3.1-REPORT.md) for version0.3.1/code22 corrections and actual verification. The candidate-specific results below are historical.
+
 # ARQ V6 release candidate architecture
 
 Candidate: 0.3.0.9-v6-rc1, versionCode 21. This is an integrated native Android candidate, not a claim of exact visual parity across every design state.

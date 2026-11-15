@@ -180,15 +180,16 @@ class QuickAskWidgetTest {
         Assert.assertEquals(QuickAskActivity::class.java.name,AskArqWidget.launchIntent(context).component?.className)
         Assert.assertTrue(AskArqWidget.launchIntent(context).flags and Intent.FLAG_ACTIVITY_CLEAR_TASK!=0)
         compose.runOnUiThread {
-            for(width in listOf(160,200,280))for(height in listOf(48,72)){
-                val root=AskArqWidget.views(context,7001).apply(context,FrameLayout(context))
+            for(width in listOf(160,200,280))for(height in listOf(48,72,96)){
+                val root=AskArqWidget.views(context,7001,height).apply(context,FrameLayout(context))
                 val density=context.resources.displayMetrics.density
                 root.measure(View.MeasureSpec.makeMeasureSpec((width*density).toInt(),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec((height*density).toInt(),View.MeasureSpec.EXACTLY))
                 root.layout(0,0,root.measuredWidth,root.measuredHeight)
                 val label=root.findViewById<TextView>(R.id.widgetAskText)
                 val logo=root.findViewById<ImageView>(R.id.widgetAskLogo)
                 val ring=logo.parent as View
-                Assert.assertEquals(22f,logo.width/density,.5f)
+                Assert.assertEquals(.30f,logo.width/root.findViewById<View>(R.id.widgetAskPill).height.toFloat(),.04f)
+                Assert.assertTrue(label.left-ring.right in 0..(8*density).toInt())
                 Assert.assertEquals(ring.width/2f,logo.x+logo.width/2f,1f)
                 Assert.assertEquals(ring.height/2f,logo.y+logo.height/2f,1f)
                 Assert.assertEquals("Ask arq.",label.text.toString());Assert.assertEquals(1,label.maxLines)

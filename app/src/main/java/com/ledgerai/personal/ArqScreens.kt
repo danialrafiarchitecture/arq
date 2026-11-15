@@ -32,8 +32,8 @@ import java.time.format.DateTimeFormatter
     val rows=remember(index,month,filter,query){index.month(month).filter {entry->(filter=="All"||entry.type==filter||(filter=="Savings"&&entry.type=="Savings withdrawal")||(filter=="Loans"&&entry.type in listOf("Borrow","Repay","Lend","Collect","Loan payment")))&&(query.isBlank()||(entry.merchant+" "+entry.category+" "+entry.note).contains(query.trim(),true))}}
     Box(Modifier.widthIn(max=650.dp).fillMaxSize().imePadding()){
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=24.dp,end=24.dp,top=LocalV6ContentInsets.current.calculateTopPadding()+8.dp,bottom=130.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
-            item{PageTitle(UiCopy.text("Transactions"),""){IconButton(add){Icon(CoolIcons.Add,UiCopy.key(R.string.ui_add_transaction_86dd29fb))}}}
-            item{Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){MonthPicker(month,index.months){month=it};Spacer(Modifier.weight(1f));V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}}
+            item{PageTitle(UiCopy.text("Transactions"),"")}
+            item{Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){MonthPicker(month,index.months){month=it};Spacer(Modifier.weight(1f));Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton(add,Modifier.size(40.dp)){Icon(CoolIcons.Add,UiCopy.key(R.string.ui_add_transaction_86dd29fb),Modifier.size(22.dp))}};Spacer(Modifier.width(8.dp));V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}}
             item{PillTabs(listOf("All","Expense","Income","Refund","Transfer","Savings","Loans"),filter){filter=it}}
             item{ContextInsight(vm,"Transactions",month,ask)}
             if(vm.lastDeleted!=null)item{TextButton({vm.undo()}){Text(UiCopy.key(R.string.ui_undo_last_deletion_9fe4c486))}}
@@ -45,7 +45,7 @@ import java.time.format.DateTimeFormatter
             if(rows.size>visibleCount)item{TextButton({visibleCount+=60}){Text(v6Text("Tampilkan lagi","Show more"))}}
         }
         V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp))
-        V6SearchField(query,{query=it},v6Text("Cari transaksi","Search transactions"),Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=24.dp,vertical=6.dp),trailing={IconButton(search,Modifier.size(32.dp)){Icon(ArqIcons.Tune,v6Text("Filter pencarian","Search filters"),Modifier.size(18.dp))}})
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start=24.dp,end=24.dp,bottom=6.dp),contentAlignment=Alignment.Center){V6SearchLauncher(v6Text("Cari transaksi","Search transactions"),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp),search)}
 
     }
 }
@@ -58,8 +58,8 @@ import java.time.format.DateTimeFormatter
     fun record(){if(query.isNotBlank()){recent=(listOf(query.trim())+recent).distinct().take(6);vm.prefs.edit().putString("recentSearches",recent.joinToString("\n")).apply()}}
     LaunchedEffect(Unit){focus.requestFocus();keyboard?.show()}
     BackHandler {back()}
-    Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).imePadding().navigationBarsPadding().padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically){IconButton(back){Icon(ArqIcons.ArrowBack,UiCopy.key(R.string.ui_back_from_search_5741de6d))};Text(UiCopy.key(R.string.ui_search_transactions_5f98160e),fontSize=20.sp,fontWeight=FontWeight.SemiBold)}
+    Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).imePadding().navigationBarsPadding().padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Text(UiCopy.key(R.string.ui_search_transactions_5f98160e),fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(15.dp)) {
             Text(UiCopy.key(R.string.ui_popular_searches_98746cb2),fontWeight=FontWeight.Medium)
             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {(listOf("Coffee","Groceries")+accounts.take(2).map {it.name}).forEach {term->SuggestionChip({if(accounts.any {it.name==term})account=term else query=term},label={Text(term)},shape=CircleShape)}}
@@ -74,7 +74,7 @@ import java.time.format.DateTimeFormatter
                 if(filtered.isEmpty())Caption(R.string.ui_try_another_word_account_or_date_84ec2d56)
             }
         }
-        OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().focusRequester(focus).padding(bottom=8.dp),placeholder={Text(UiCopy.key(R.string.ui_search_transactions_5f98160e))},leadingIcon={Icon(ArqIcons.Search,null)},trailingIcon={if(query.isNotEmpty())IconButton({query=""}){Icon(ArqIcons.Close,UiCopy.key(R.string.ui_clear_search_7e12aa8b))}},singleLine=true,shape=CircleShape,keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={record();keyboard?.hide()}))
+        Box(Modifier.fillMaxWidth().padding(bottom=8.dp),contentAlignment=Alignment.Center){V6SearchField(query,{query=it},UiCopy.key(R.string.ui_search_transactions_5f98160e),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp),fieldModifier=Modifier.focusRequester(focus),onSearch={record();keyboard?.hide()})}
     }
 }
 
@@ -138,7 +138,7 @@ import java.time.format.DateTimeFormatter
         LinearProgressIndicator(progress={if(assigned>0)(spent.toFloat()/assigned).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth().height(8.dp),color=Lavender)
         Text(UiCopy.text(Finance.budgetStatus(spent,assigned,active.isNotEmpty())),fontSize=12.sp,color=HeroForeground)
     }
-    ContextInsight(vm,"Monthly Budgets",month,ask)
+
     if(envelope)Caption("Available to assign now: ${visibleMoney(hidden,vm.availableToAssign())} · excludes savings and investments. Future allocations are plans, not cash reservations.")
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_categories_6ba95bb5),Modifier.weight(1f),fontSize=19.sp,fontWeight=FontWeight.SemiBold);Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton({creating=true}){Icon(ArqIcons.Add,UiCopy.key(R.string.ui_create_budget_5b9509db))}}}
     if(active.isEmpty())Empty(R.string.ui_no_budget_for_this_month_a9821209,"Tap + to assign a category budget.")

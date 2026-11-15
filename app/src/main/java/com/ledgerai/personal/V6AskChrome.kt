@@ -59,7 +59,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 }
 
 /** Indeterminate response cue, not a fabricated percentage or a model thought transcript. */
-@Composable fun V6ThinkingIndicator(stop:()->Unit) {
+@Composable fun V6ThinkingIndicator(stop:()->Unit) {V6ResponseDots(stop)}
+
+@Composable fun V6ResponseDots(stop:(()->Unit)?=null) {
     val owner=LocalLifecycleOwner.current
     var resumed by remember {mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
     DisposableEffect(owner){val observer=LifecycleEventObserver{_,_->resumed=owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)};owner.lifecycle.addObserver(observer);onDispose{owner.lifecycle.removeObserver(observer)}}
@@ -70,7 +72,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
             repeat(3){i->val wave=kotlin.math.sin((phase*2*Math.PI-i*.7)).toFloat();drawCircle(ink.copy(alpha=.45f+.55f*(wave+1f)/2f),1.7.dp.toPx(),Offset(5.dp.toPx()+i*6.dp.toPx(),size.height/2-wave*2.2.dp.toPx()))}
         }
         Spacer(Modifier.weight(1f))
-        IconButton(stop,Modifier.size(40.dp)){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_stop_4c65829a),Modifier.size(17.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
+        if(stop!=null)IconButton(stop,Modifier.size(40.dp)){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_stop_4c65829a),Modifier.size(17.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
     }
 }
 

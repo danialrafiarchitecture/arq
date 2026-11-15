@@ -68,8 +68,8 @@ val HeroForeground:Color @Composable get()=v6SummaryInk(LocalV6SummaryTone.curre
     val date=runCatching {LocalDate.parse(value)}.getOrNull()
     Surface(onClick={open=true},modifier=Modifier.fillMaxWidth().heightIn(min=61.dp),shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface){
         Row(Modifier.padding(start=17.dp,end=19.dp,top=11.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){
-            Text(UiCopy.text(label),fontSize=9.sp,lineHeight=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(7.dp))
-            Text(date?.format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale))?:UiCopy.key(R.string.ui_choose_3d0e4d30),fontSize=12.sp,lineHeight=16.sp)
+            Text(UiCopy.text(label),fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(5.dp))
+            Text(date?.format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale))?:UiCopy.key(R.string.ui_choose_3d0e4d30),fontSize=13.sp,lineHeight=19.sp)
         };Icon(ArqIcons.ExpandMore,null,Modifier.size(16.dp))}
     }
     if(open)Form(v6Text("Pilih tanggal","Choose date"),{open=false}){V6DatePicker(date?:LocalDate.now()){change(it.toString());open=false}}

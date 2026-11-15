@@ -476,14 +476,16 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     LaunchedEffect(status,busy){if(!busy)selectedModel=vm.ai.model}
 
+    PageTitle(v6Text(when(section){"AI install"->"Pasang model";"AI preferences"->"Pengaturan model";"AI capabilities"->"Kemampuan AI";"AI benchmark"->"Benchmark lokal";"AI feedback"->"Feedback AI";else->"Model & AI"},when(section){"AI install"->"Install model";"AI preferences"->"Model preferences";"AI capabilities"->"AI capabilities";"AI benchmark"->"Local benchmark";"AI feedback"->"AI feedback";else->"Model & AI"}),"")
+
     if(section in listOf("All","AI install"))Choice(R.string.ui_ai_model_be7bb2d4,selectedModel.label,AiModels.all.map {it.label}){label->if(!busy)scope.launch {runCatching {val pack=AiModels.all.first {it.label==label};vm.ai.select(pack);selectedModel=pack;vm.aiOverviewText.clear()}.onFailure {error=it.message}}}
 
-    Text(selectedModel.name,fontSize=20.sp,fontWeight=FontWeight.Bold);Caption(if(selectedModel.multimodal)"Teks, foto dan suara"else"Teks · foto melalui OCR · suara melalui pengenal offline HP atau Gemma");Caption(status);if(progress>0&&!vm.ai.installed())LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth())
+    Panel {Text(selectedModel.name,fontSize=15.sp,fontWeight=FontWeight.SemiBold);Caption(if(selectedModel.multimodal)v6Text("Teks, foto dan suara","Text, photo and voice")else v6Text("Teks, OCR foto, dan pengenal suara yang tersedia","Text, photo OCR, and an available speech recognizer"));Caption(when {busy->v6Text("Model sedang digunakan","Model is in use");progress>0&&!vm.ai.installed()->v6Text("Mengunduh model","Downloading model");vm.ai.installed()->v6Text("Siap","Ready");else->v6Text("Model belum terpasang","No model installed")})};if(progress>0&&!vm.ai.installed())LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth())
 
     if(!selectedModel.multimodal)Caption(R.string.ui_experimental_model_check_benchmark_accuracy_before_making_it_y_ddd47f09)
 
     if(section in listOf("All","AI install")){
-    if(!vm.ai.installed()){Caption("${selectedModel.size/1_000_000} MB · offline after installation");Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_wi_fi_download_only_40b1ba66),Modifier.weight(1f));Switch(wifi,{wifi=it})};SaveButton(R.string.ui_download_model_42c1c653){runCatching {vm.ai.startDownload(wifi)}.onFailure {error=it.message}};OutlinedButton({picker.launch(arrayOf("*/*"))},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_import_verified_litertlm_model_20ce9ff7))}}
+    if(!vm.ai.installed()){Caption(v6Text("${selectedModel.size/1_000_000} MB · tersedia offline setelah pemasangan","${selectedModel.size/1_000_000} MB · offline after installation"));Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_wi_fi_download_only_40b1ba66),Modifier.weight(1f));Switch(wifi,{wifi=it})};SaveButton(R.string.ui_download_model_42c1c653){runCatching {vm.ai.startDownload(wifi)}.onFailure {error=it.message}};OutlinedButton({picker.launch(arrayOf("*/*"))},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_import_verified_litertlm_model_20ce9ff7))}}
 
     else {var backend by remember {mutableStateOf(vm.prefs.getString("aiBackend","GPU")?:"GPU")};Choice(R.string.ui_acceleration_ad0c2017,backend,listOf("GPU","CPU")){if(!busy){backend=it;vm.prefs.edit().putString("aiBackend",it).apply();vm.run {vm.ai.release()}}}}
 

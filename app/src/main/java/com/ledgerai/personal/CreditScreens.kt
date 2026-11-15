@@ -69,7 +69,7 @@ import kotlinx.coroutines.delay
         paid.forEach {b->V6Link(b.name,CoolIcons.Check,b.due,visibleMoney(hidden,b.amount)){selected=b}}
     }
     if(rows.isEmpty())Empty(R.string.ui_nothing_due_this_month_3716c54f,"Choose another month or add a bill.")
-    ContextInsight(vm,"Bills",month,ask)
+
     group?.let {(id,due)->V6CreditStatement(vm,id,due,{group=null}){bill->group=null;selected=bill}}
     selected?.let {V6BillDetail(vm,it){selected=null}}
 }
@@ -124,7 +124,7 @@ import kotlinx.coroutines.delay
         V6Link(v6Text("Utang & piutang personal","Personal debts & receivables"),CoolIcons.Wallet,value=visibleMoney(hidden,personalOwed)){personalOpen=true}
         V6Link(v6Text("Pengaturan kredit","Credit settings"),CoolIcons.Settings){val choices=accounts.filter {it.type=="Credit"};if(choices.size==1)creditSettings=choices.first()else pickCredit=true}
     }
-    ContextInsight(vm,"Loans",ask=ask)
+
     if(personalOpen)Form(v6Text("Utang & piutang personal","Personal debts & receivables"),{personalOpen=false},fullScreen=true){
         tx.filter {it.type in listOf("Borrow","Repay","Lend","Collect")}.groupBy {it.merchant.trim().lowercase()}.forEach {(_,rows)->
         val owed=rows.sumOf {when(it.type){"Borrow"->it.amount;"Repay"->-it.amount;else->0L}};val receivable=rows.sumOf {when(it.type){"Lend"->it.amount;"Collect"->-it.amount;else->0L}}

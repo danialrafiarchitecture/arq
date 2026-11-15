@@ -5,13 +5,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable fun QuickTransactionComposer(amount:String,onAmount:(String)->Unit,type:String,onType:(String)->Unit) {
     val group=when(type){"Savings","Savings withdrawal"->"Savings";"Borrow","Repay","Loan payment"->"Loans";"Lend","Collect"->"Receivables";else->type}
-    V6CaptureTypes(listOf("Expense","Income","Transfer","Refund","Savings","Loans","Receivables"),group){onType(when(it){"Loans"->"Borrow";"Receivables"->"Lend";else->it})}
+    V6CaptureTypes(listOf("Expense","Income","Transfer","Refund","Savings","Loans","Receivables"),group,select={onType(when(it){"Loans"->"Borrow";"Receivables"->"Lend";else->it})})
     val directions=when(group){"Savings"->listOf("Savings","Savings withdrawal");"Loans"->listOf("Borrow","Repay","Loan payment");"Receivables"->listOf("Lend","Collect");else->emptyList()}
     Spacer(Modifier.height(15.dp))
     TransactionAmountInput(amount,onAmount)
@@ -28,9 +29,10 @@ import androidx.compose.ui.unit.sp
 @Composable fun TransactionAmountInput(amount:String,onAmount:(String)->Unit) {
     Column(Modifier.padding(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(17.dp)){
         Text(v6Text("Jumlah","Amount"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        val amountStyle=LocalTextStyle.current.copy(fontSize=38.sp,lineHeight=46.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onBackground,platformStyle=androidx.compose.ui.text.PlatformTextStyle(includeFontPadding=false))
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-            Text("Rp ",fontSize=38.sp,fontWeight=FontWeight.SemiBold)
-            androidx.compose.foundation.text.BasicTextField(amount,onAmount,textStyle=LocalTextStyle.current.copy(fontSize=38.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onBackground),singleLine=true,visualTransformation=RupiahVisualTransformation,cursorBrush=androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),modifier=Modifier.weight(1f),keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Decimal),decorationBox={field->if(amount.isBlank())Text("0",fontSize=38.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
+            Text("Rp ",Modifier.alignByBaseline(),style=amountStyle)
+            androidx.compose.foundation.text.BasicTextField(amount,onAmount,textStyle=amountStyle,singleLine=true,visualTransformation=RupiahVisualTransformation,cursorBrush=androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),modifier=Modifier.weight(1f).alignByBaseline().testTag("transaction-amount-input"),keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Decimal),decorationBox={field->Box(contentAlignment=androidx.compose.ui.Alignment.CenterStart){if(amount.isBlank())Text("0",style=amountStyle.copy(color=MaterialTheme.colorScheme.onSurfaceVariant));field()}})
         }
         HorizontalDivider(color=MaterialTheme.colorScheme.outline.copy(alpha=.3f))
     }
@@ -54,7 +56,7 @@ data class ContextualAction(val label:Int,val invoke:()->Unit)
     var expanded by remember {mutableStateOf(false)}
     Box {
         IconButton({expanded=true}){Icon(ArqIcons.MoreVert,UiCopy.key(R.string.aiux_account_actions))}
-        DropdownMenu(expanded,{expanded=false}) {actions.forEach {action->
+        V6DropdownMenu(expanded,{expanded=false}) {actions.forEach {action->
             DropdownMenuItem(text={Text(UiCopy.key(action.label),maxLines=1)},onClick={expanded=false;action.invoke()})
         }}
     }

@@ -55,7 +55,7 @@ class V6UiTest {
         File(folder,"$name-metrics.txt").writeText("density=${context.resources.displayMetrics.density};height=${context.resources.displayMetrics.heightPixels};roots=$roots")
         // Capture the current Compose window, not the compositor's previous surface buffer.
         // Dialogs have a second root; choose the actual visible root rather than the zero-size host.
-        val root=compose.onAllNodes(isRoot(),useUnmergedTree=true).fetchSemanticsNodes().maxBy {it.boundsInWindow.width*it.boundsInWindow.height}
+        val root=compose.onAllNodes(isDialog(),useUnmergedTree=true).fetchSemanticsNodes().lastOrNull {it.boundsInWindow.width>0&&it.boundsInWindow.height>0}?:compose.onAllNodes(isRoot(),useUnmergedTree=true).fetchSemanticsNodes().maxBy {it.boundsInWindow.width*it.boundsInWindow.height}
         compose.onNode(SemanticsMatcher("visible window root"){it.id==root.id},useUnmergedTree=true).captureToImage().asAndroidBitmap().let {bitmap->
             val themedRoots=setOf("Home","Insight","Plan","Accounts","Bills","Goals","Loans","Import","Features")
             val prefix=name.substringBefore('-');val route=name.substringAfter('-',"")

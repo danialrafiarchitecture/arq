@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.lifecycle.ViewModelProvider
+import androidx.room.withTransaction
 import com.google.gson.Gson
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -40,7 +41,17 @@ class V6ReleaseUpgradeTest {
             waitFor {vm.ready.value}
             assertTrue("The old release must be a fresh emulator install",vm.accounts.value.isEmpty())
             scenario.onActivity {vm.demo()};waitFor {vm.accounts.value.isNotEmpty()&&vm.entries.value.isNotEmpty()}
-            val snapshot=runBlocking {Backup.snapshot(vm)}
+            // demo() inserts legacy fixture aliases after startup initialization. Settle them
+            // with the OLD APK's own existing initializer before freezing an upgrade baseline.
+            val snapshot=runBlocking {
+                val original=Backup.snapshot(vm)
+                vm.db.withTransaction {Taxonomy.initialize(vm.db.ledger())}
+                val settled=Backup.snapshot(vm)
+                assertEquals(original.entries.sortedBy {it.id},settled.entries.sortedBy {it.id})
+                assertEquals(original.budgets.sumOf {it.amount},settled.budgets.sumOf {it.amount})
+                original.budgets.forEach {row->assertTrue(settled.budgets.any {it.id==row.id}||settled.histories.any {it.planId=="taxonomy"&&it.payload.contains(row.id)})}
+                settled
+            }
             File(context.filesDir,"v6-upgrade-baseline.json").writeText(canonical(snapshot))
             File(context.getExternalFilesDir(null),"models/qa-upgrade-sentinel.txt").apply {parentFile!!.mkdirs();writeText("Owned synthetic model-directory preservation marker")}
             context.getSharedPreferences("settings",0).edit().putString("language","id").putBoolean("moneyDecimals",false).commit()

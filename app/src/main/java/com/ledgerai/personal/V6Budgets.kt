@@ -46,7 +46,7 @@ import java.time.format.DateTimeFormatter
         V6Link(v6Text("Rollover & metode","Rollover & method"),CoolIcons.Calendar){vm.requestedPage.value="Budget method"}
         V6Link(v6Text("Riwayat alokasi","Allocation history"),CoolIcons.File){history=true}
     }
-    ContextInsight(vm,"Monthly Budgets",month,ask)
+
     if(create)BudgetDialog(vm,null,{create=false},month)
     edit?.let {BudgetDialog(vm,it,{edit=null},month)}
     detail?.let {category->active.firstOrNull {it.category==category}?.let {b->

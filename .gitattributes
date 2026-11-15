@@ -1,0 +1,4 @@
+# Preserve the byte-level provenance of bundled Coolicons on Windows checkouts.
+app/src/main/assets/icons/coolicons/*.svg text eol=lf
+app/src/main/assets/icons/coolicons/LICENSE text eol=lf
+app/src/main/assets/icons/coolicons/SOURCES.json text eol=lf

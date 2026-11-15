@@ -35,9 +35,10 @@ val LocalV6InsideMenu=staticCompositionLocalOf {false}
 val LocalV6ContentInsets=staticCompositionLocalOf {PaddingValues()}
 
 /** Non-interactive edge scrims. Content scrolls behind them; no opaque Scaffold bars. */
-@Composable fun V6EdgeFade(top:Boolean,modifier:Modifier=Modifier) {
+@Composable fun V6EdgeFade(top:Boolean,modifier:Modifier=Modifier,transitionOnly:Boolean=false) {
     val background=MaterialTheme.colorScheme.background
-    val colors=if(top)arrayOf(0f to background,.84f to background,1f to Color.Transparent)
+    val colors=if(transitionOnly)if(top)arrayOf(0f to background,1f to Color.Transparent)else arrayOf(0f to Color.Transparent,1f to background)
+        else if(top)arrayOf(0f to background,.84f to background,1f to Color.Transparent)
         else arrayOf(0f to Color.Transparent,.28f to background,1f to background)
     Box(modifier.background(Brush.verticalGradient(*colors)))
 }
@@ -81,6 +82,7 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
 }
 
 @Composable fun V6Heading(section:String,title:String) {
+    if(LocalV6InsideMenu.current){Text(title,fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=4.dp,bottom=12.dp));return}
     Column(Modifier.padding(top=12.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         if(section.isNotBlank())Text(section.uppercase(UiCopy.locale),fontSize=9.sp,lineHeight=11.sp,letterSpacing=1.1.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
         Text(title,fontSize=29.sp,lineHeight=34.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-1).sp)
@@ -97,15 +99,15 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically){
             Surface(shape=CircleShape,color=fill,contentColor=ink){MoneyVisibilityButton(hidden,toggle)}
             Surface(shape=CircleShape,color=fill,contentColor=ink){IconButton({DisplayMoney.decimals=!DisplayMoney.decimals;context.getSharedPreferences("settings",0).edit().putBoolean("moneyDecimals",DisplayMoney.decimals).apply()},Modifier.size(40.dp).semantics {stateDescription=if(DisplayMoney.decimals)v6Text("Desimal aktif","Decimals on")else v6Text("Desimal nonaktif","Decimals off")}){
-                Text("#",fontSize=24.sp,color=ink,modifier=Modifier.semantics {contentDescription=v6Text("Tampilkan desimal","Show decimals")})
+                Icon(CoolIcons.Hash,v6Text("Tampilkan desimal","Show decimals"),Modifier.size(22.dp),tint=ink)
             }}
         }
     }
 }
 
 @Composable fun V6Link(title:String,icon:ImageVector,subtitle:String="",value:String="",click:()->Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick=click).heightIn(min=76.dp).padding(vertical=16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
-        Box(Modifier.size(40.dp).background(if(LocalV6InsideMenu.current)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(22.dp))}
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick=click).heightIn(min=64.dp).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(34.dp).background(if(LocalV6InsideMenu.current)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,CircleShape),contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(19.dp))}
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(title,fontSize=13.sp,fontWeight=FontWeight.SemiBold);if(subtitle.isNotEmpty())Text(subtitle,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         if(value.isNotEmpty())Text(value,fontSize=13.sp,fontWeight=FontWeight.Medium)else Icon(CoolIcons.ChevronRight,null,Modifier.size(19.dp))
     }

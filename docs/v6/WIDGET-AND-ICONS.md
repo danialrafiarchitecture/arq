@@ -1,3 +1,11 @@
+# v0.3.1 — latest widget and icon correction
+
+The current passive 2×1 pill uses4dp top/bottom insets, a scalable circular badge ring at about67% of pill height, centered original mark at30%, and left-aligned Inter Semibold text starting4dp after the badge. Scalable amber glow and compact/older-Android fallback remain. Native RemoteViews rendered and passed at9 width/height combinations:160/200/280dp ×48/72/96dp. Physical One UI9 hosting remains unverified.
+
+All66 ArqIcons symbols now alias Coolicons; no handcrafted UI glyph implementation remains. Forty extra official SVGs, MIT LICENSE and URL/SHA-256 provenance are bundled under app/src/main/assets/icons/coolicons. All40 hashes were verified. The supplied hash icon is also bundled. Original arq launcher, monochrome and notification brand marks are retained.
+
+See V0.3.1-REPORT.md for current tests and privacy boundaries. The older incremental results below remain historical.
+
 # Widget and icon checkpoint — 15 November 2026
 
 Internal checkpoint on `integration/ARQ-V6-UI`; not a completed V6 release.

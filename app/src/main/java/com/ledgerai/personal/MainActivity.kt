@@ -129,7 +129,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     // V6 positions its fading header/dock using the explicit system insets above.
     Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack)}) { scaffoldInsets->
         Box(Modifier.fillMaxSize().consumeWindowInsets(scaffoldInsets).testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
-        CompositionLocalProvider(LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
+        CompositionLocalProvider(LocalV6InsideMenu provides (page in listOf("Settings","Appearance","Budget method","Profile","Reminders","Privacy","Backup","Backup create","Backup restore","Export","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide")),LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
             else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
             else Column(Modifier.widthIn(max=650.dp).fillMaxSize()){
@@ -202,9 +202,9 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
 
 @Composable fun PageTitle(title:String,subtitle:String,action:(@Composable ()->Unit)?=null) {
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){
-        val section=LocalV6PageSection.current
+        val section=if(LocalV6InsideMenu.current)""else LocalV6PageSection.current
         if(section.isNotBlank()){Text(section,fontSize=9.sp,letterSpacing=1.1.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(12.dp))}
-        Text(UiCopy.text(title),fontSize=29.sp,lineHeight=34.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-1).sp)
+        Text(UiCopy.text(title),fontSize=if(LocalV6InsideMenu.current)24.sp else 29.sp,lineHeight=if(LocalV6InsideMenu.current)30.sp else 34.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-.7).sp)
     };action?.invoke()}
 }
 @Composable fun Section(title:String,action:String?=null,onClick:()->Unit={}) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(UiCopy.text(title),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis); if(action!=null) TextButton(onClick=onClick) {Text(UiCopy.text(action),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} } }

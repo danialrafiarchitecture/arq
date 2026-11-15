@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter
         Text(visibleMoney(hidden,Finance.netWorth(accounts,tx)),fontSize=30.sp,fontWeight=FontWeight.Bold,color=HeroForeground)
         Text(UiCopy.text("Account assets ${visibleMoney(hidden,values.filter {it>0}.sum())} · Account liabilities ${visibleMoney(hidden,-values.filter {it<0}.sum())}"),fontSize=12.sp,color=HeroForeground)
     }
-    ContextInsight(vm,"Accounts",ask=ask)
+
     CircleAdd(R.string.ui_create_account_7ea27285,add)
     var accountFilter by remember {mutableStateOf("All")}
     PillTabs(listOf("All")+accounts.map {it.type}.distinct(),accountFilter){accountFilter=it}
@@ -55,7 +55,7 @@ import java.time.format.DateTimeFormatter
     val hidden by vm.hidden.collectAsState()
     val saved=remember(goals,tx){goals.sumOf {Finance.goalSaved(it,tx,goals)}};val target=goals.sumOf {it.target}
     GradientSummaryCard(R.string.ui_goals_5c8521f2,hidden,{vm.setting("hidden",!hidden)}){Text(visibleMoney(hidden,saved),fontSize=30.sp,fontWeight=FontWeight.Bold,color=HeroForeground);Text(UiCopy.text("${goals.size} goals · ${visibleMoney(hidden,(target-saved).coerceAtLeast(0))} remaining"),color=HeroForeground,fontSize=12.sp)}
-    ContextInsight(vm,"Goals",ask=ask)
+
     if(goals.isEmpty()) Empty(R.string.ui_what_s_next_for_you_ec07d70d,"An emergency fund, a holiday, or something just for you. Tap + above to start.")
     goals.forEach {GoalCard(it.copy(saved=Finance.goalSaved(it,tx,goals)),hidden){edit=it}}
     edit?.let {GoalDialog(vm,it,{edit=null})}

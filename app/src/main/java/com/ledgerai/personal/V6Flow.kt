@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
@@ -33,13 +34,19 @@ import kotlin.math.roundToInt
     if(model==null){LinearProgressIndicator(Modifier.fillMaxWidth());return}
     val data=model.chart
     val total=if(data.cutoff>0)data.current[data.cutoff-1]else 0L
-    GradientSummaryCard(when(mode){"Income"->v6Text("Total pemasukan","Total income");"Spending"->v6Text("Pengeluaran bersih","Net spending");else->v6Text("Selisih pemasukan & pengeluaran","Income minus spending")},hidden,{vm.setting("hidden",!hidden)}){
+    Column(Modifier.testTag("flow-highlight-card")){GradientSummaryCard(when(mode){"Income"->v6Text("Total pemasukan","Total income");"Spending"->v6Text("Pengeluaran bersih","Net spending");else->v6Text("Selisih pemasukan & pengeluaran","Income minus spending")},hidden,{vm.setting("hidden",!hidden)}){
         V6MoneyText(visibleMoney(hidden,total),fontSize=32.sp,fontWeight=FontWeight.SemiBold)
+        HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+        ContextInsightContent(vm,mode,month,ask,presentation={text,generated,loading->
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){Icon(CoolIcons.Sparkles,null,Modifier.size(16.dp),tint=MaterialTheme.colorScheme.primary);Text(if(generated||loading)"arq. insight"else v6Text("Ringkasan catatan","Record summary"),fontSize=11.sp,fontWeight=FontWeight.SemiBold)}
+            Text(text,fontSize=13.sp,lineHeight=20.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(loading)V6ResponseDots()
+        })
+    }
     }
     if(mode=="Overview")Text(v6Text(if(total>=0)"Surplus tercatat"else"Defisit tercatat",if(total>=0)"Recorded surplus"else"Recorded deficit"),color=if(total>=0)Mint else Coral,fontSize=11.sp)
     V6ComparisonGraph(data,hidden)
     V6PeriodTable(model,mode,hidden)
-    ContextInsight(vm,mode,month,ask)
     if(mode!="Overview"){
         val categoryTotals=remember(entries,month,mode){Finance.categoryTotals(entries,month,mode=="Income").toList().sortedByDescending {it.second}}
         val groups=categoryTotals.filter {it.second>0}

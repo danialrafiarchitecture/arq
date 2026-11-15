@@ -1,0 +1,242 @@
+[
+  {
+    "name": "House",
+    "svg": "house.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/house.svg",
+    "sha256": "fef1379311780488ad323830e459e32953a160c4e553f4e8dbb830b9cac76b1e"
+  },
+  {
+    "name": "ThumbUp",
+    "svg": "thumbs-up.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/thumbs-up.svg",
+    "sha256": "10f55c8734b9b82c98707db40dd17683c8427b2f7ddc931e23f23852f08bf226"
+  },
+  {
+    "name": "ThumbDown",
+    "svg": "thumbs-down.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/thumbs-down.svg",
+    "sha256": "8f1e88599d903d19be9ff9cae53bc195118353a6c38b4eb2cb65c26467a0b22d"
+  },
+  {
+    "name": "Trash",
+    "svg": "trash.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/trash.svg",
+    "sha256": "7061e3702a8ccf0e2fd256b938e95749304f79cef5e6c0d5de1bfd24b297be46"
+  },
+  {
+    "name": "Pencil",
+    "svg": "pencil.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/pencil.svg",
+    "sha256": "9ee8630b542058465da1a1111a5f8d5dbbfbc5a9b6537e7598a99c9549735bed"
+  },
+  {
+    "name": "Transfer",
+    "svg": "arrow-left-right.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/arrow-left-right.svg",
+    "sha256": "98f4e5c6849aaabc6132ab8044e7977ab6150c32c72d237d133f13796c30848a"
+  },
+  {
+    "name": "MoreHorizontal",
+    "svg": "more-horizontal.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/more-horizontal.svg",
+    "sha256": "9a266c2842a8665a6ccc7d3a850045a61f9e19bff4607fb32d9a30b6a7bb164d"
+  },
+  {
+    "name": "MoreVertical",
+    "svg": "more-vertical.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/more-vertical.svg",
+    "sha256": "c59604769c67c8b1b851da50c96c4f1dfe0685393f2c69bfd9bcc1d12ca47bab"
+  },
+  {
+    "name": "Bank",
+    "svg": "bank.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/bank.svg",
+    "sha256": "26e598f91659f6e9c5a6b66b0b10911bab0da81d74a2e74786b38818008c58c1"
+  },
+  {
+    "name": "Car",
+    "svg": "car.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/car.svg",
+    "sha256": "8acdc11bfce41693bd89038dce35c00ca8b6124e99737d710285fb2db180131d"
+  },
+  {
+    "name": "Pie",
+    "svg": "chart-pie.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/chart-pie.svg",
+    "sha256": "2c257ac6b7fb4257c6e7464d09e7cc62c93c345d795df0b5a23824c936a750cd"
+  },
+  {
+    "name": "Play",
+    "svg": "circle-play.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/circle-play.svg",
+    "sha256": "a242c2492971e4d142f51aa3a26df2515cd3f84c0dd0f8c1acf687981ce490a8"
+  },
+  {
+    "name": "Lock",
+    "svg": "lock.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/lock.svg",
+    "sha256": "bfcf82b4e607c7e66695025dd8991db1ec0af72000a7531293cb9c8c79fc6ff7"
+  },
+  {
+    "name": "Handshake",
+    "svg": "handshake.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/handshake.svg",
+    "sha256": "9581d9d9b937ab72d85c201d445879100ea7d87a284b5052bc5bffa0f0c4c861"
+  },
+  {
+    "name": "Grid",
+    "svg": "grid.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/grid.svg",
+    "sha256": "9ec0b2abff8a3c772f23702fc53c00e5246ea4bf4861c7ba48fb7c03bbb4970e"
+  },
+  {
+    "name": "History",
+    "svg": "history.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/history.svg",
+    "sha256": "f587433b2ba5ceee109111ccbf98cb7906f7926c8cd909eb3539a6ffe8f13b35"
+  },
+  {
+    "name": "Paw",
+    "svg": "paw.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/paw.svg",
+    "sha256": "a220e92ef241d6a1914c126db860f9a6a3c34ef76ca45d701890c4110085bf2b"
+  },
+  {
+    "name": "Heart",
+    "svg": "heart.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/heart.svg",
+    "sha256": "8a6ebd1d7d34ffdab96918366a26b45b6aace3660eeee415f400c639f17cc761"
+  },
+  {
+    "name": "Users",
+    "svg": "users.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/users.svg",
+    "sha256": "6c7b00142605c120a11f14754fbdb9a6a33746ea524dc5fbbe87fa7b2489ddd4"
+  },
+  {
+    "name": "Medical",
+    "svg": "medical-cross.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/medical-cross.svg",
+    "sha256": "8164edd4ab99522e9b3b5bf93150152ae933de469a20bb334de086bbdb2bb846"
+  },
+  {
+    "name": "Book",
+    "svg": "book-open.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/book-open.svg",
+    "sha256": "5987ba869c6c0fbd2d5a8e4ea17eb12264033f515fa39cf3762c3e092d49b7c0"
+  },
+  {
+    "name": "Briefcase",
+    "svg": "briefcase.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/briefcase.svg",
+    "sha256": "b3aab2f64f5866ab5f163845d21f05745d76e2241b95d76af8a1114655a8091d"
+  },
+  {
+    "name": "Building",
+    "svg": "building-1.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/building-1.svg",
+    "sha256": "72b78668270f5d7339ad939d3c30c8ec54f7f1bfe1fd2c45f9afe1bceec5c5c0"
+  },
+  {
+    "name": "Image",
+    "svg": "image.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/image.svg",
+    "sha256": "636b950cfded465fe26cbe870c77d213b7a8052f9b3357b80415da4e70f7b629"
+  },
+  {
+    "name": "Scan",
+    "svg": "scan.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/scan.svg",
+    "sha256": "d082f4ec20a60e7eb08aabd4ee1c590a1b4c397ac45b178414a104a19238d2be"
+  },
+  {
+    "name": "Eye",
+    "svg": "eye.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/eye.svg",
+    "sha256": "db02554dabe19df0478cf6aa8a66b7557df122637994deae1b85af759ce3fccc"
+  },
+  {
+    "name": "EyeOff",
+    "svg": "eye-off.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/eye-off.svg",
+    "sha256": "1ddc65fc83e05afa2a237c08adbd30edacd84c51fac76ecd13722f7625c7a48f"
+  },
+  {
+    "name": "Menu",
+    "svg": "menu.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/menu.svg",
+    "sha256": "99af61315a8c39094f382d3041f2f30999c63f4178fe78b7d9dcab8b522e27cb"
+  },
+  {
+    "name": "ChevronDown",
+    "svg": "chevron-down.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/chevron-down.svg",
+    "sha256": "7d99851fa816fb7ac14d3c02ef6b563304cf566e80d7715b01af0ff3434b5507"
+  },
+  {
+    "name": "ChevronLeft",
+    "svg": "chevron-left.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/chevron-left.svg",
+    "sha256": "c57ee4d6a3a73002c029fb9e83cb668ed84320e9fc35d700da591f4d28a77e19"
+  },
+  {
+    "name": "UpLeft",
+    "svg": "arrow-up-left.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/arrow-up-left.svg",
+    "sha256": "f1c308c782c62553c19a968766c87ffc565b014055917074c16c3a43d1a37ee2"
+  },
+  {
+    "name": "DownRight",
+    "svg": "arrow-down-right.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/arrow-down-right.svg",
+    "sha256": "e8997224a935193e4e5ba8c00f7de49803b92efa6bfd666c7c23729ff4b073e1"
+  },
+  {
+    "name": "Trending",
+    "svg": "trending-up.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/trending-up.svg",
+    "sha256": "654633ec0c1dd13bc644de75de5a39e9895f04c6960fabe7a55ecd9b29e1684e"
+  },
+  {
+    "name": "Zap",
+    "svg": "zap.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/zap.svg",
+    "sha256": "d772a5380c342990e1e26ab49305541517dbe42f3906da9453b29007fdcf09d6"
+  },
+  {
+    "name": "Controls",
+    "svg": "settings-alt.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/settings-alt.svg",
+    "sha256": "2110e6a023cf833c207c50b1446ef7937236518cf0792f9cc0bfb38e54c08e84"
+  },
+  {
+    "name": "Filter",
+    "svg": "list-filter.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/list-filter.svg",
+    "sha256": "d47ffe5516c4660aa43d183ded0d1f4a712450f0eb940ba6b6f4c2943f223ec5"
+  },
+  {
+    "name": "Utensils",
+    "svg": "utensils.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/utensils.svg",
+    "sha256": "10be85a9f119555140599c50aa1558312dc2d411c8759abc372aee1e86464a18"
+  },
+  {
+    "name": "Savings",
+    "svg": "piggy-bank.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/piggy-bank.svg",
+    "sha256": "9e7620a45ecd0678b37c63e8d054f99185c63137dc8bebbca6e43bcc9da2b326"
+  },
+  {
+    "name": "Sun",
+    "svg": "sun.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/sun.svg",
+    "sha256": "1cd0406f318319ff0373a037c1d8c570e0b45732362dc965b2abac6c8267a89c"
+  },
+  {
+    "name": "User",
+    "svg": "user.svg",
+    "source": "https://github.com/krystonschwarze/coolicons/blob/main/icons/svg/line/regular/user.svg",
+    "sha256": "4ecf4c74cfaacfa5ac4b33bb53b6c6fe5efe2259d801a77d87def06e6809cc80"
+  }
+]

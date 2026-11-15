@@ -1,3 +1,5 @@
+> Current update: see [V0.3.1-REPORT.md](V0.3.1-REPORT.md) for version0.3.1/code22 corrections and actual verification. The candidate-specific results below are historical.
+
 # V6 release candidate QA — 15 November 2026
 
 Candidate: **0.3.0.9-v6-rc1 / code 21**, package com.ledgerai.personal. Status: signed, installable candidate with the checks below; **not certification of exact parity across all 244 design frames**. No failed result is counted as passed.

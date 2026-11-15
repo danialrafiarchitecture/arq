@@ -1,3 +1,11 @@
+# v0.3.1 / code22 — latest synthetic upgrade
+
+Actual signed code21→code22 update on the owned emulator passed. Old-release preparation: 3.002s; initial candidate verification: 2.359s. Final rebuilt APK verification passed in2.503s. Entire canonical financial Snapshot, language/decimals, Agent V2, schema10, original signing certificate and external model-directory marker are checked.
+
+The earlier failed test froze demo legacy aliases before the old APK had normalized them. The preparer now invokes that old APK's existing Taxonomy initializer transactionally and proves entries unchanged, budget totals unchanged and all old budget IDs retained or present in taxonomy audit history. Only the settled Snapshot becomes the upgrade baseline. No production migration or normalization logic was changed. No personal ledger or physical phone was used. The directory marker is not a model inference test.
+
+## Historical candidate checks
+
 # V6 compatibility checkpoint
 
 ## Signed candidate validation — 15 November 2026

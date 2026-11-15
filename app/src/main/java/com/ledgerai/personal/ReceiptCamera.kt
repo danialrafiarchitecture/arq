@@ -74,7 +74,7 @@ private class ReceiptCameraController(val context:Context,val failure:(String)->
         } catch(e:Exception){stop();failure("Camera unavailable. You can still choose a receipt from Gallery.")}
     }
     fun stop(){runCatching {camera?.stopPreview()};camera?.release();camera=null}
-    fun flash(enabled:Boolean){runCatching {camera?.let {c->val p=c.parameters;val mode=if(enabled)Camera.Parameters.FLASH_MODE_TORCH else Camera.Parameters.FLASH_MODE_OFF;if(p.supportedFlashModes?.contains(mode)==true){p.flashMode=mode;c.parameters=p}}}}
+    fun flash(enabled:Boolean):Boolean=runCatching {val c=camera?:return false;val p=c.parameters;val mode=if(enabled)Camera.Parameters.FLASH_MODE_TORCH else Camera.Parameters.FLASH_MODE_OFF;if(p.supportedFlashModes?.contains(mode)!=true)return false;p.flashMode=mode;c.parameters=p;true}.getOrDefault(false)
     fun capture(done:(Uri)->Unit) {
         val active=camera?:return failure("Camera is not ready. Try Gallery or reopen Scan.")
         runCatching {active.takePicture(null,null){bytes,_->
@@ -107,22 +107,8 @@ private class ReceiptCameraController(val context:Context,val failure:(String)->
     Dialog(onDismissRequest=dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
         Box(Modifier.fillMaxSize().testTag("receipt-camera").background(Color.Black),contentAlignment=Alignment.Center) {
             if(permitted)AndroidView(factory={TextureView(it).also {view->controller.texture=view;view.surfaceTextureListener=controller}},modifier=Modifier.fillMaxSize()) else Text(UiCopy.key(R.string.ui_allow_camera_access_or_choose_gallery_c5802a72),color=Color.White)
-            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(bottom=28.dp).padding(horizontal=20.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){FilledIconButton(dismiss,shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Color(0xCC171717),contentColor=Color.White)){Icon(ArqIcons.ArrowBack,UiCopy.key(R.string.ui_close_camera_6a8adc94))};FilledIconButton({flash=!flash;controller.flash(flash)},shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Color(0xCC171717),contentColor=if(flash)Lavender else Color.White)){Icon(ArqIcons.Flashlight,UiCopy.key(if(flash)R.string.aiux_flashlight_off else R.string.aiux_flashlight_on))}}
-                Spacer(Modifier.height(18.dp))
-                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=6.dp).border(1.dp,Lavender.copy(alpha=.6f),RoundedCornerShape(28.dp))) {
-                    Box(Modifier.fillMaxWidth().fillMaxHeight(scan),contentAlignment=Alignment.BottomCenter){Box(Modifier.fillMaxWidth().height(3.dp).background(Brush.verticalGradient(listOf(Color.Transparent,Lavender.copy(alpha=.4f)))))}
-                }
-                Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black))).padding(top=18.dp,bottom=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    if(error.isNotEmpty())Text(UiCopy.text(error),color=Color.White)
-                    Text(UiCopy.key(R.string.ui_scan_receipt_13ea7e52),color=Color.White)
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
-                        FilledIconButton({gallery.launch("image/*")},shape=CircleShape){Icon(ArqIcons.PhotoLibrary,UiCopy.key(R.string.ui_choose_image_346eea72))}
-                        FilledIconButton(onClick={taking=true;controller.capture {uri->preview=uri;taking=false;controller.stop()}},enabled=permitted&&!taking,modifier=Modifier.size(72.dp).testTag("receipt-shutter"),shape=CircleShape){Icon(ArqIcons.CameraAlt,UiCopy.key(R.string.ui_capture_receipt_ae74ddd9))}
-                        Spacer(Modifier.size(48.dp))
-                    }
-                }
-            }
+            V6ScannerChrome(permitted,taking,error,flash,dismiss,{val next=!flash;if(controller.flash(next))flash=next else error=v6Text("Flash tidak tersedia di kamera ini.","Flash is unavailable on this camera.")},{gallery.launch("image/*")},{taking=true;controller.capture {uri->preview=uri;taking=false;controller.stop()}},scan)
+
         }
     }
 }

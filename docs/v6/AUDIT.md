@@ -1,3 +1,5 @@
+> Current update: see [V0.3.1-REPORT.md](V0.3.1-REPORT.md) for version0.3.1/code22 corrections and actual verification. The candidate-specific results below are historical.
+
 # V6 implementation audit — 14 November 2026
 
 Status: WORK IN PROGRESS. This is not release approval or a claim of 244-screen parity.

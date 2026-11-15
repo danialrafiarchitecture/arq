@@ -34,7 +34,7 @@ import java.time.format.DateTimeFormatter
             Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.text(a.type),Modifier.weight(1f),fontSize=11.sp);V6MoneyText(visibleMoney(hidden,balances[a.id]?:a.opening),fontSize=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)}
         }}
     }
-    ContextInsight(vm,"Accounts",ask=ask)
+
 }
 
 @Composable fun V6Goals(vm:LedgerViewModel,add:()->Unit,ask:()->Unit) {
@@ -53,7 +53,7 @@ import java.time.format.DateTimeFormatter
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button({movement(goal,false)},Modifier.weight(1f),shape=CircleShape,colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("+ Setor","+ Save"),maxLines=1)};OutlinedButton({selected=goal},Modifier.weight(1f),shape=CircleShape){Text(v6Text("Lihat detail ↗","View details ↗"),maxLines=1)}}
         }}
     }
-    ContextInsight(vm,"Goals",ask=ask)
+
     selected?.let {goal->Form(goal.name,{selected=null},fullScreen=true){
         val saved=Finance.goalSaved(goal,entries,goals)
         GradientSummaryCard(v6Text("Progres tujuan","Goal progress"),hidden,{vm.setting("hidden",!hidden)}){V6MoneyText(visibleMoney(hidden,saved),fontSize=30.sp,fontWeight=FontWeight.Bold,color=HeroForeground)}

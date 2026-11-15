@@ -37,16 +37,16 @@ import java.time.format.DateTimeFormatter
     V6WalletStack(cards,current,{index=it},::cardColor,::cardLabel){card,modifier,interactive->
         val selected=accounts.getOrNull(card-1)
         val yellow=card==0
-        Surface(onClick={when {yellow->navigate("Accounts");selected!=null->account(selected);else->ask()}},enabled=interactive,modifier=modifier.v6BrightSurface(selected?.type!="Credit"),shape=RoundedCornerShape(28.dp),color=cardColor(card)) {
+        Surface(onClick={when {yellow->navigate("Accounts");selected!=null->account(selected);else->{vm.insightTab.value="Overview";navigate("Insight")}}},enabled=interactive,modifier=modifier.v6BrightSurface(selected?.type!="Credit"),shape=RoundedCornerShape(28.dp),color=cardColor(card)) {
             val ink=if(selected?.type=="Credit")Color(0xFFF4EEDB)else BrightCardInk
             Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
-                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)"TOTAL NET WORTH"else selected?.name?:v6Text("ARQ. INSIGHT","ARQ. INSIGHT"),Modifier.weight(1f),fontSize=11.sp,color=ink);Icon(if(selected?.type=="Credit")CoolIcons.CreditCard else CoolIcons.Wallet,null,tint=ink)}
+                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)"TOTAL NET WORTH"else selected?.name?:v6Text("ARQ. INSIGHT","ARQ. INSIGHT"),Modifier.weight(1f),fontSize=11.sp,color=ink);Icon(if(card==cards-1)CoolIcons.Sparkles else if(selected?.type=="Credit")CoolIcons.CreditCard else CoolIcons.Wallet,null,tint=ink)}
                 Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
-                    Text(if(yellow)v6Text("Kekayaan bersih tercatat","Recorded net worth")else selected?.let {UiCopy.text(it.type)}?:v6Text("Pola dari catatanmu","Patterns in your records"),fontSize=12.sp,color=ink)
+                    if(card!=cards-1)Text(if(yellow)v6Text("Kekayaan bersih tercatat","Recorded net worth")else selected?.let {UiCopy.text(it.type)}?:v6Text("Pola dari catatanmu","Patterns in your records"),fontSize=12.sp,color=ink)
                     if(card==cards-1)WalletInsightHeadline(vm,ink)
                     else V6MoneyText(visibleMoney(hidden,if(yellow)netWorth else selected?.let {balances[it.id]?:it.opening}?:0),fontSize=32.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis,color=ink)
                 }
-                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)v6Text("Berdasarkan catatan rekening & utang","Based on recorded accounts & debt")else selected?.let {v6Text("Aktivitas rekening","Account activity")}?:v6Text("Bahas dengan arq.","Discuss with arq."),Modifier.weight(1f),fontSize=10.sp,color=ink);Icon(CoolIcons.Outgoing,null,tint=ink,modifier=Modifier.size(18.dp))}
+                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)v6Text("Berdasarkan catatan rekening & utang","Based on recorded accounts & debt")else selected?.let {v6Text("Aktivitas rekening","Account activity")}?:v6Text("Lihat Flow","View Flow"),Modifier.weight(1f),fontSize=10.sp,color=ink);Icon(CoolIcons.Outgoing,null,tint=ink,modifier=Modifier.size(18.dp))}
             }
         }
     }
@@ -105,8 +105,8 @@ private fun Modifier.alignForWallet()=fillMaxWidth()
 
 @Composable private fun WalletInsightHeadline(vm:LedgerViewModel,ink:Color) {
     // Same grounded narrative, privacy mask and cache as other pages; only when this card is shown.
-    ContextInsightContent(vm,"Home",ask={},presentation={text,generated,loading->
-        Text(text,fontSize=18.sp,lineHeight=24.sp,fontWeight=FontWeight.Medium,color=ink,maxLines=4,overflow=TextOverflow.Ellipsis)
+    ContextInsightContent(vm,"Home",ask={},compact=true,presentation={text,generated,loading->
+        Text(text,fontSize=14.sp,lineHeight=20.sp,fontWeight=FontWeight.Medium,color=ink,maxLines=5)
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp),color=ink,trackColor=ink.copy(alpha=.15f))
         if(!generated&&!loading)Text(v6Text("Analisis catatan lokal","Local record analysis"),fontSize=9.sp,color=ink.copy(alpha=.7f))
     })
@@ -145,7 +145,7 @@ private fun Modifier.alignForWallet()=fillMaxWidth()
         TextButton({navigate("Goals")},Modifier.fillMaxWidth()){Text(v6Text("Lihat progres →","View progress →"),fontSize=11.sp)}
     }}
     selectedBill?.let {V6BillDetail(vm,it){selectedBill=null}}
-    ContextInsight(vm,"Monthly Budgets",ask=ask)
+
     V6Link(v6Text("Semua fitur","All features"),ArqIcons.Category){navigate("Features")}
 }
 

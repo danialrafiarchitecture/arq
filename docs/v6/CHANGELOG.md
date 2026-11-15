@@ -1,5 +1,11 @@
 # arq. v.0.3.1
 
+- Fade Settings list edges into the header and bottom search, including scrolled Light/Dark states.
+- Unify numeric editor metrics, designed selection sheets and Coolicons throughout the UI.
+- Integrate Flow insights, bound Wallet copy, simplify nested Settings and repair transaction search/camera hierarchy.
+- Match the 2×1 widget pill proportions, scale its badge/logo and clearly left-align Ask arq.
+- Resolve the old-release synthetic taxonomy fixture and verify the real signed v21→v22 upgrade without changing production migrations.
+
 - Replace Ask progress bar with lifecycle-aware response dots and compact cancellation.
 - Restore the reference full-access Ask footer; preserve private-widget navigation isolation.
 - Use the supplied Coolicons fingerprint,restore Wallet attention and reference navigation actions.

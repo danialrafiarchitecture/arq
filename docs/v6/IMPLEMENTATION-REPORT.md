@@ -1,3 +1,5 @@
+> Current update: see [V0.3.1-REPORT.md](V0.3.1-REPORT.md) for version0.3.1/code22 corrections and actual verification. The candidate-specific results below are historical.
+
 # V6 native implementation checkpoint — updated 15 November 2026
 
 This is the source report for signed candidate **0.3.0.9-v6-rc1**, not a completed exact-parity release for all 244 design frames. Continue on `integration/ARQ-V6-UI`.

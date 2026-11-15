@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.*
     val bottom=WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(24.dp)
     val footerHeight=with(density){footerPixels.toDp()}
     Box(Modifier.fillMaxSize().imePadding()){
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(top=status+98.dp,bottom=if(footer==null)bottom+40.dp else footerHeight+36.dp)){
+        // Reserve the fixed footer in the scroll viewport, so focused/scroll-to fields
+        // are brought above the action rather than underneath its hit target.
+        Column(Modifier.fillMaxSize().padding(bottom=if(footer==null)0.dp else footerHeight+16.dp).verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(top=status+98.dp,bottom=if(footer==null)bottom+40.dp else 36.dp)){
             V6Heading(if(title in listOf("Add transaction","Review before saving","Review transaction","Review transaksi"))v6Text("CATAT","CAPTURE")else if(title in listOf("Transaction details","Detail transaksi"))v6Text("TRANSAKSI","TRANSACTION")else LocalV6PageSection.current,when(title){"Add transaction"->v6Text("Catat transaksi","Record transaction");else->UiCopy.text(title)})
             Spacer(Modifier.height(16.dp))
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(11.dp),content=content)

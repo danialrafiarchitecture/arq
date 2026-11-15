@@ -37,10 +37,15 @@ import java.time.LocalDate
 }
 @Composable fun Field(label:String,value:String,onChange:(String)->Unit,single:Boolean=true) {
     if(label.contains("date",true))DateField(label.substringBefore(" ·"),value,onChange)
-    else androidx.compose.foundation.text.BasicTextField(value,onChange,modifier=Modifier.fillMaxWidth(),singleLine=single,textStyle=LocalTextStyle.current.copy(fontSize=12.sp,lineHeight=16.sp,color=MaterialTheme.colorScheme.onSurface),cursorBrush=androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),visualTransformation=if(label.contains("IDR")||label=="Amount")RupiahVisualTransformation else androidx.compose.ui.text.input.VisualTransformation.None,keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=if(label.contains("IDR")||label=="Amount")androidx.compose.ui.text.input.KeyboardType.Decimal else androidx.compose.ui.text.input.KeyboardType.Text),decorationBox={field->
-        Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface){Column(Modifier.fillMaxWidth().heightIn(min=if(single)61.dp else 92.dp).padding(start=17.dp,end=17.dp,top=11.dp,bottom=12.dp)){
-            Text(UiCopy.text(label),fontSize=9.sp,lineHeight=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(7.dp));field()
+    else V6EditableField(label,value,onChange,single)
+}
+@Composable fun V6PasswordField(label:String,value:String,onChange:(String)->Unit)=V6EditableField(label,value,onChange,password=true)
+@Composable private fun V6EditableField(label:String,value:String,onChange:(String)->Unit,single:Boolean=true,password:Boolean=false){
+    val numeric=label.contains("IDR")||label=="Amount"
+    androidx.compose.foundation.text.BasicTextField(value,onChange,modifier=Modifier.fillMaxWidth(),singleLine=single,textStyle=LocalTextStyle.current.copy(fontSize=13.sp,lineHeight=19.sp,color=MaterialTheme.colorScheme.onSurface,platformStyle=androidx.compose.ui.text.PlatformTextStyle(includeFontPadding=false)),cursorBrush=androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),visualTransformation=when {password->androidx.compose.ui.text.input.PasswordVisualTransformation();numeric->RupiahVisualTransformation;else->androidx.compose.ui.text.input.VisualTransformation.None},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=when {password->androidx.compose.ui.text.input.KeyboardType.Password;numeric->androidx.compose.ui.text.input.KeyboardType.Decimal;else->androidx.compose.ui.text.input.KeyboardType.Text}),decorationBox={field->
+        Surface(shape=RoundedCornerShape(22.dp),color=if(LocalV6InsideMenu.current)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.5f))){Column(Modifier.fillMaxWidth().heightIn(min=if(single)61.dp else 92.dp).padding(horizontal=17.dp,vertical=12.dp)){
+            Text(UiCopy.text(label),fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(5.dp));field()
         }}
     })
 }
@@ -48,12 +53,14 @@ import java.time.LocalDate
     var expanded by remember {mutableStateOf(false)}
     val focus=androidx.compose.ui.platform.LocalFocusManager.current;val keyboard=androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val entity=label in listOf("Account","Akun","Dari","From","To","Ke","Pay from","Savings account","Received into","Existing plan","Bill","Goal","Target goal")
-    Box {Surface(onClick={focus.clearFocus();keyboard?.hide();expanded=true},modifier=Modifier.fillMaxWidth().heightIn(min=61.dp),shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface){
-        Row(Modifier.padding(start=17.dp,end=19.dp,top=11.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){
-            if(label.isNotBlank()){Text(UiCopy.text(label),fontSize=9.sp,lineHeight=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(7.dp))}
-            Text(if(entity)value.ifBlank {UiCopy.key(R.string.ui_choose_3d0e4d30)}else UiCopy.text(value.ifBlank {"Choose"}),fontSize=12.sp,lineHeight=16.sp,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        };Icon(ArqIcons.ExpandMore,null,Modifier.size(16.dp))}
-    };DropdownMenu(expanded,{expanded=false},Modifier.heightIn(max=360.dp)){options.forEach {option->DropdownMenuItem(text={Text(if(entity)option else UiCopy.text(option),fontSize=13.sp)},onClick={change(option);expanded=false})}}}
+    val display:(String)->String={if(entity)it else UiCopy.text(it)}
+    Surface(onClick={focus.clearFocus();keyboard?.hide();expanded=true},modifier=Modifier.fillMaxWidth().heightIn(min=61.dp),shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface){
+        Row(Modifier.padding(horizontal=17.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){
+            if(label.isNotBlank()){Text(UiCopy.text(label),fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(5.dp))}
+            Text(display(value).ifBlank {UiCopy.text("Choose")},fontSize=13.sp,lineHeight=19.sp)
+        };Icon(CoolIcons.ChevronDown,null,Modifier.size(18.dp))}
+    }
+    if(expanded)V6OptionPicker(UiCopy.text(label),options,value,display,change){expanded=false}
 }
 @Composable fun ErrorText(error:String?)=InlineValidationMessage(error)
 @Composable fun SaveButton(text:String="Save",save:()->Unit) { Button(save,Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(50),colors=ButtonDefaults.buttonColors(containerColor=Lavender,contentColor=androidx.compose.ui.graphics.Color(0xFF191C16))) {Text(UiCopy.text(text),fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} }
@@ -102,7 +109,7 @@ import java.time.LocalDate
         }.onFailure {error=it.message?:"Check the amount and date"}
     }}
     Form(if(original==null || entries.none {it.id==original.id})if(reviewRequestId==null)"Add transaction"else"Review before saving"else"Transaction details",dismiss,fullScreen=reviewRequestId==null&&reviewProposal==null,actions={
-        Box{IconButton({actionOpen=true}){Icon(ArqIcons.MoreVert,UiCopy.text("More options"))};DropdownMenu(actionOpen,{actionOpen=false}){
+        Box{IconButton({actionOpen=true}){Icon(ArqIcons.MoreVert,UiCopy.text("More options"))};V6DropdownMenu(actionOpen,{actionOpen=false}){
             DropdownMenuItem(text={Text(UiCopy.text("Scan receipt"))},onClick={actionOpen=false;scan()})
             DropdownMenuItem(text={Text("Ask arq.")},onClick={actionOpen=false;typeIt()})
         }}
