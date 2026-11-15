@@ -63,7 +63,7 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
     val labels=listOf("Wallet","Flow","Plan","Ask arq.");val icons=listOf(CoolIcons.Wallet,CoolIcons.Chart,CoolIcons.Calendar,CoolIcons.Sparkles)
     BoxWithConstraints(Modifier.widthIn(max=520.dp).fillMaxWidth().height(64.dp).testTag("v6-dock").clip(CircleShape).background(Color(0xFF121410)).border(1.dp,Color(0xFF33352D),CircleShape).padding(7.dp)){
         val unit=maxWidth/4.65f
-        val left by animateDpAsState(unit*index,tween(if(LocalV6ReduceMotion.current)0 else 600,easing=V6Ease),label="dock capsule position")
+        val left by animateDpAsState(unit*index,tween(if(LocalV6ReduceMotion.current)0 else 260,easing=V6Ease),label="dock capsule position")
         Row(Modifier.fillMaxSize()){
             V6Navigation.roots.forEachIndexed {i,route->Box(Modifier.weight(if(i==index)1.65f else 1f).fillMaxHeight().clip(CircleShape).semantics {role=Role.Tab;this.selected=i==index;contentDescription=labels[i]}.clickable {navigate(route)},contentAlignment=Alignment.Center){Icon(icons[i],null,Modifier.size(23.dp),tint=if(i==index)Color.Transparent else Color.White)}}
         }
@@ -73,10 +73,11 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
     }
 }
 
-@Composable fun V6Brand(actionIcon:ImageVector=CoolIcons.Settings,actionLabel:String=UiCopy.key(R.string.ui_settings_6a43beef),action:()->Unit) {
+@Composable fun V6Brand(actionIcon:ImageVector=CoolIcons.Settings,actionLabel:String=UiCopy.key(R.string.ui_settings_6a43beef),beforeAction:(@Composable RowScope.()->Unit)?=null,action:()->Unit) {
     Row(Modifier.fillMaxWidth().height(52.dp),verticalAlignment=Alignment.CenterVertically){
         Image(painterResource(R.drawable.arq_mark),"arq.",Modifier.size(31.dp))
         Spacer(Modifier.width(7.dp));Text("arq.",Modifier.weight(1f),fontSize=28.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1).sp)
+        beforeAction?.invoke(this)
         IconButton(action,Modifier.clip(CircleShape)){Icon(actionIcon,actionLabel,Modifier.size(24.dp))}
     }
 }
@@ -111,4 +112,10 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(title,fontSize=13.sp,fontWeight=FontWeight.SemiBold);if(subtitle.isNotEmpty())Text(subtitle,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         if(value.isNotEmpty())Text(value,fontSize=13.sp,fontWeight=FontWeight.Medium)else Icon(CoolIcons.ChevronRight,null,Modifier.size(19.dp))
     }
+}
+
+@Composable fun V6WalletHeaderControls(vm:LedgerViewModel){
+    val hidden by vm.hidden.collectAsState();val context=LocalContext.current
+    IconButton({vm.setting("hidden",!hidden)},Modifier.size(40.dp).semantics {stateDescription=if(hidden)"Hidden"else"Visible"}){Icon(if(hidden)CoolIcons.EyeOff else CoolIcons.Eye,v6Text(if(hidden)"Tampilkan nominal"else"Sembunyikan nominal",if(hidden)"Show amounts"else"Hide amounts"),Modifier.size(24.dp))}
+    IconButton({DisplayMoney.decimals=!DisplayMoney.decimals;context.getSharedPreferences("settings",0).edit().putBoolean("moneyDecimals",DisplayMoney.decimals).apply()},Modifier.size(40.dp).semantics {stateDescription=if(DisplayMoney.decimals)"Decimals on"else"Decimals off"}){Icon(CoolIcons.Hash,v6Text("Tampilkan desimal","Show decimals"),Modifier.size(24.dp))}
 }

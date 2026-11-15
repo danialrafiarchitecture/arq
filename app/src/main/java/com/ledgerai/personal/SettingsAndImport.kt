@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
@@ -30,44 +31,108 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 @Composable fun Toggle(title:String,subtitle:String,value:Boolean,set:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).toggleable(value=value,role=Role.Switch,onValueChange=set),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).toggleable(value=value,role=Role.Switch,onValueChange=set),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(UiCopy.text(title),fontSize=13.sp,lineHeight=19.sp,fontWeight=FontWeight.Medium);if(subtitle.isNotBlank())Text(UiCopy.text(subtitle),fontSize=10.sp,lineHeight=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         Switch(value,null,colors=SwitchDefaults.colors(checkedThumbColor=androidx.compose.ui.graphics.Color(0xFF191A18),checkedTrackColor=Lavender,uncheckedThumbColor=MaterialTheme.colorScheme.onSurfaceVariant,uncheckedTrackColor=MaterialTheme.colorScheme.surfaceVariant))
     }
 }
 @Composable fun SettingsScreen(vm:LedgerViewModel,section:String="Settings") {
-    val context=LocalContext.current;val scope=rememberCoroutineScope();val appearance by vm.appearance.collectAsState();val hidden by vm.hidden.collectAsState();val envelope by vm.envelope.collectAsState();val lock by vm.locked.collectAsState()
-    var repeatPassword by remember {mutableStateOf("")};var password by remember {mutableStateOf("")};var payload by remember {mutableStateOf<ByteArray?>(null)};var pendingRestore by remember {mutableStateOf<Snapshot?>(null)};var confirmErase by remember {mutableStateOf(false)};var modeDialog by remember {mutableStateOf(false)};var busy by remember {mutableStateOf(false)};var status by remember {mutableStateOf("")};var reminders by remember {mutableStateOf(vm.prefs.getBoolean("reminders",false))}
-    fun writeResult(uri:android.net.Uri?) {if(uri!=null)scope.launch {try {withContext(Dispatchers.IO){context.contentResolver.openOutputStream(uri)?.use {it.write(payload?:error("No export data"))}?:error("Cannot write this file")};status="Export saved"}catch(e:Exception){status="Could not save export"}finally{payload=null}}}
-    val exportBackup=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")){writeResult(it)}
-    val exportCsv=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")){writeResult(it)}
-    val exportIcs=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")){writeResult(it)}
-    val restore=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)scope.launch {busy=true;try {pendingRestore=withContext(Dispatchers.IO){val data=context.contentResolver.openInputStream(uri)?.use {it.readLimited(20_000_000)}?:error("Cannot open file");Backup.decrypt(data,password)};status="Backup verified. Review before replacing your ledger."}catch(e:Exception){status=e.message?:"Could not read backup"}finally{busy=false}}}
-    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->reminders=granted;vm.prefs.edit().putBoolean("reminders",granted).putLong("remindersEnabledAt",System.currentTimeMillis()).apply();ReminderScheduler.sync(context);if(granted)ReminderScheduler.checkNow(context) else status="Notifications are disabled in Android settings."}
-    PageTitle(when(section){"Profile"->v6Text("Profil","Profile");"Appearance"->UiCopy.text("Appearance");"Privacy"->UiCopy.text("Privacy & security");"Reminders"->UiCopy.text("Reminders");"Budget method"->v6Text("Metode budget","Budgeting method");"Backup","Backup create","Backup restore","Export"->v6Text(when(section){"Backup create"->"Backup terenkripsi";"Backup restore"->"Restore backup";"Export"->"Export data";else->"Backup & data"},when(section){"Backup create"->"Encrypted backup";"Backup restore"->"Restore backup";"Export"->"Export data";else->"Backup & data"});"About"->v6Text("Tentang arq.","About arq.");else->UiCopy.text("Settings")},"")
-    val profile by vm.profileName.collectAsState();var profileDraft by remember(profile){mutableStateOf(profile)}
-    if(section=="Profile")Panel {Field(R.string.ui_your_name_82075c47,profileDraft,{profileDraft=it});SaveButton(UiCopy.key(R.string.ui_save_name_9caece41)){vm.profileName(profileDraft)}}
-    if(section=="Appearance")Panel {Text(UiCopy.key(R.string.ui_appearance_d58642e8),fontWeight=FontWeight.SemiBold);Choice(R.string.ui_appearance_d58642e8,appearance,listOf("System","Dark","Light")){vm.appearance(it)};Toggle(R.string.ui_hide_overview_balances_b3d4b355,"Mask balances on Home, Transactions and Accounts",hidden){vm.setting("hidden",it)}}
-    if(section=="Appearance")Panel {Text(UiCopy.key(R.string.ui_language_fcea3b53),fontWeight=FontWeight.SemiBold);Choice(R.string.ui_language_fcea3b53,if(UiCopy.language=="en")"English"else"Bahasa Indonesia",listOf("English","Bahasa Indonesia")){UiCopy.set(context,if(it=="English")"en"else"id");vm.aiOverviewText.clear()}}
-    if(section=="Appearance")Panel {Text(UiCopy.key(R.string.ui_amount_display_b10bdf06),fontWeight=FontWeight.SemiBold);Toggle(R.string.ui_show_amount_decimals_b5648f59,"Tampilkan dua angka desimal; perhitungan tetap presisi",DisplayMoney.decimals){DisplayMoney.decimals=it;vm.prefs.edit().putBoolean("moneyDecimals",it).apply()}}
-    if(section=="Local AI")Panel {Text(UiCopy.key(R.string.ui_local_ai_d1c4d455),fontWeight=FontWeight.SemiBold);TextButton({vm.requestedPage.value="Local AI"}){Text(UiCopy.key(R.string.ui_model_skills_82c80d08))}}
-    if(section=="Budget method")Panel {Toggle(R.string.ui_assign_every_rupiah_b5f081d0,"Allocate only cleared money you have",envelope){modeDialog=true};Caption("${if(envelope)"Envelope budgeting" else "Simple category limits"} is active. Transaction history is kept when you switch.")}
-    if(section=="Privacy")Panel {Toggle(R.string.ui_device_authentication_fc1661bf,"Biometric or device PIN; locks after 1 minute away",lock){enabled->val can=BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)==BiometricManager.BIOMETRIC_SUCCESS;if(enabled&&!can)status="Set up a screen lock in Android Settings first." else vm.setting("lock",enabled)};Caption(R.string.ui_encrypted_sqlcipher_database_android_keystore_protected_key_no_ccbdef1d);Caption(R.string.ui_gallery_images_stay_in_your_gallery_camera_photos_are_temporar_b86bb7d4)}
-    if(section=="Reminders")Panel {Toggle(R.string.ui_bills_transaction_check_ins_db7a8201,"Bill alerts one day before and on the due date; six-hour check-ins between 06:00 and 22:00",reminders){enabled->if(enabled&&Build.VERSION.SDK_INT>=33&&androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)permission.launch(Manifest.permission.POST_NOTIFICATIONS) else {reminders=enabled;vm.prefs.edit().putBoolean("reminders",enabled).putLong("remindersEnabledAt",System.currentTimeMillis()).apply();ReminderScheduler.sync(context);if(enabled)ReminderScheduler.checkNow(context)}};Caption(R.string.ui_bill_alerts_include_the_name_and_amount_after_unlocking_lock_s_114244a3)}
-    if(section in listOf("Backup","Backup create","Backup restore","Export"))Panel {Caption(R.string.ui_choose_a_strong_password_for_portable_backups_keep_it_safe_arq_d50ac739);if(section!="Export")V6PasswordField(UiCopy.key(R.string.ui_backup_password_minimum_10_characters_dd33cd3e),password){password=it};if(section=="Backup create")V6PasswordField(v6Text("Ulangi password","Repeat password"),repeatPassword){repeatPassword=it};if(section in listOf("Backup","Backup create"))Button(onClick={scope.launch {busy=true;try {require(section!="Backup create"||password==repeatPassword){v6Text("Password belum sama","Passwords do not match")};payload=withContext(Dispatchers.Default){Backup.encrypt(Backup.snapshot(vm),password)};exportBackup.launch("arq-${LocalDate.now()}.ledger")}catch(e:Exception){status=e.message.orEmpty()}finally{busy=false}}},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_save_encrypted_backup_27fc261f))};if(section in listOf("Backup","Backup restore"))OutlinedButton({restore.launch(arrayOf("*/*"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_restore_a_backup_648a67a5))};if(section in listOf("Backup","Export"))TextButton({payload=Csv.export(vm).toByteArray(Charsets.UTF_8);exportCsv.launch("arq-transactions-${LocalDate.now()}.csv")}){Text(UiCopy.key(R.string.ui_export_transactions_as_csv_f36d5c2e))};if(section in listOf("Backup","Export"))Caption(R.string.ui_csv_is_unencrypted_anyone_with_the_file_can_read_its_financial_0314b63b);if(section in listOf("Backup","Export"))TextButton({payload=CalendarExport.ics(vm.bills.value).toByteArray(Charsets.UTF_8);exportIcs.launch("arq-payment-reminders.ics")}){Text(UiCopy.key(R.string.ui_export_private_calendar_reminders_ics_e4fab037))};if(section in listOf("Backup","Export"))Caption(R.string.ui_ics_includes_next_unpaid_occurrences_with_generic_titles_and_n_0ea776b8)}
-    if(busy)LinearProgressIndicator(Modifier.fillMaxWidth());if(status.isNotBlank())Panel {Text(UiCopy.text(status),fontSize=14.sp)}
-    if(section=="About")Panel {Caption("arq. v.${BuildConfig.VERSION_NAME}");Caption(R.string.ui_offline_financial_assistant_idr_068d31b9);Caption(R.string.ui_cloud_sync_and_automatic_calendar_synchronization_are_not_avai_7f24a8cd);TextButton({confirmErase=true}){Text(UiCopy.key(R.string.ui_erase_all_local_records_96088702),color=MaterialTheme.colorScheme.error)}}
-    if(section=="Privacy"){V6Link(v6Text("Backup & data","Backup & data"),CoolIcons.Shield){vm.requestedPage.value="Backup"};TextButton({confirmErase=true}){Text(v6Text("Hapus data lokal","Erase local data"),color=MaterialTheme.colorScheme.error)}}
-    if(section=="Reminders")V6Link(v6Text("Export kalender ICS","Export calendar ICS"),CoolIcons.Calendar){vm.requestedPage.value="Export"}
-    if(modeDialog)AlertDialog(onDismissRequest={modeDialog=false},title={Text(UiCopy.key(R.string.ui_switch_budgeting_method_c2bfe9ef))},text={Text(UiCopy.key(R.string.ui_existing_category_allocations_and_transactions_stay_in_place_e_65a2c884))},confirmButton={TextButton({vm.setting("envelope",!envelope);modeDialog=false}){Text(UiCopy.key(R.string.ui_switch_method_777fa52c))}},dismissButton={TextButton({modeDialog=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})
-    pendingRestore?.let {s->AlertDialog(onDismissRequest={pendingRestore=null},title={Text(UiCopy.key(R.string.ui_replace_your_current_ledger_0e3073b6))},text={Text(UiCopy.text("This backup contains ${s.accounts.size} accounts and ${s.entries.size} transactions. Restoring replaces your current records. Export a backup first if you want to keep them."))},confirmButton={TextButton({vm.run {Backup.restore(vm,s);status="Backup restored"};pendingRestore=null}){Text(UiCopy.key(R.string.ui_replace_restore_9e77be58))}},dismissButton={TextButton({pendingRestore=null}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})}
-    if(confirmErase){
-        var acknowledged by remember {mutableStateOf(false)}
-        Form(v6Text("Hapus data lokal?","Erase local data?"),{confirmErase=false}){
-            Text(UiCopy.key(R.string.ui_accounts_transactions_bills_budgets_and_goals_will_be_removed__b05e821e))
-            Row(verticalAlignment=Alignment.CenterVertically){Checkbox(acknowledged,{acknowledged=it});Text(v6Text("Saya sudah menyimpan backup","I have saved a backup"),fontSize=12.sp)}
-            Button({vm.erase();confirmErase=false},enabled=acknowledged,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text(v6Text("Hapus data lokal","Erase local data"))}
-            TextButton({confirmErase=false}){Text(UiCopy.text("Cancel"))}
+    val context=LocalContext.current;val scope=rememberCoroutineScope()
+    val envelope by vm.envelope.collectAsState();val lock by vm.locked.collectAsState()
+    var password by remember {mutableStateOf("")};var repeated by remember {mutableStateOf("")}
+    var payload by remember {mutableStateOf<ByteArray?>(null)};var restoreDraft by remember {mutableStateOf<Snapshot?>(null)}
+    var erase by remember {mutableStateOf(false)};var budgetDraft by remember {mutableStateOf<Boolean?>(null)}
+    var busy by remember {mutableStateOf(false)};var status by remember {mutableStateOf("")}
+    var reminders by remember {mutableStateOf(vm.prefs.getBoolean("reminders",false))}
+    fun write(uri:android.net.Uri?){if(uri!=null)scope.launch {
+        try {withContext(Dispatchers.IO){context.contentResolver.openOutputStream(uri)?.use {it.write(payload?:error("No export data"))}?:error("Cannot write this file")};status=v6Text("Ekspor tersimpan","Export saved")}
+        catch(e:Exception){status=v6Text("Ekspor belum tersimpan. Pilih lokasi lain.","Export could not be saved. Choose another location.")}finally{payload=null}
+    }}
+    val backupFile=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")){write(it)}
+    val csvFile=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")){write(it)}
+    val calendarFile=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")){write(it)}
+    val openBackup=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)scope.launch {
+        busy=true;try {restoreDraft=withContext(Dispatchers.IO){val data=context.contentResolver.openInputStream(uri)?.use {it.readLimited(20_000_000)}?:error("Cannot open file");Backup.decrypt(data,password)}}catch(e:Exception){status=e.message?:v6Text("Backup belum bisa dibaca","Could not read backup")}finally{busy=false}
+    }}
+    val notificationPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+        reminders=granted;vm.prefs.edit().putBoolean("reminders",granted).putLong("remindersEnabledAt",System.currentTimeMillis()).apply();ReminderScheduler.sync(context)
+        if(granted)ReminderScheduler.checkNow(context)else status=v6Text("Izinkan notifikasi melalui pengaturan Android.","Allow notifications in Android settings.")
+    }
+    PageTitle(if(V6Preferences.contains(section)&&section!="Settings")V6Preferences.page(section).title else v6Text("Pengaturan","Settings"),"")
+    when(section){
+        "Profile"->{
+            val name by vm.profileName.collectAsState();var draft by remember(name){mutableStateOf(name)}
+            V6PreferenceGroup {Field(R.string.ui_your_name_82075c47,draft,{draft=it});V6PreferenceAction(v6Text("Simpan nama","Save name")){vm.profileName(draft)}}
+        }
+        "Budget method"->V6PreferenceGroup(description=v6Text("Riwayat transaksi tetap tersimpan saat metode diganti.","Changing the method keeps your transaction history.")){
+            Choice(v6Text("Metode aktif","Current method"),if(envelope)v6Text("Anggaran amplop","Envelope budgeting")else v6Text("Batas kategori","Category limits"),listOf(v6Text("Batas kategori","Category limits"),v6Text("Anggaran amplop","Envelope budgeting"))){budgetDraft=it==v6Text("Anggaran amplop","Envelope budgeting")}
+            Caption(if(envelope)v6Text("Alokasikan hanya uang yang sudah tersedia.","Allocate only money you already have.")else v6Text("Tetapkan batas pengeluaran tiap kategori.","Set a spending limit for each category."))
+        }
+        "Privacy"->{
+            V6PreferenceGroup(v6Text("Keamanan","Security")){
+                Toggle(v6Text("Kunci aplikasi","App lock"),v6Text("Biometrik atau PIN · terkunci setelah 1 menit ditinggal","Biometric or PIN · locks after 1 minute away"),lock){enabled->
+                    val available=BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)==BiometricManager.BIOMETRIC_SUCCESS
+                    if(enabled&&!available)status=v6Text("Atur kunci layar di Android terlebih dahulu.","Set up an Android screen lock first.")else vm.setting("lock",enabled)
+                }
+            }
+            V6PreferenceGroup(v6Text("Data lokal","Local data"),v6Text("Database terenkripsi. Foto kamera bersifat sementara; gambar galeri tetap di galeri.","The database is encrypted. Camera captures are temporary; gallery images stay in your gallery.")){
+                V6Link(v6Text("Backup & ekspor","Backup & export"),CoolIcons.Shield){vm.requestedPage.value="Backup"}
+                HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+                V6Link(v6Text("Hapus data lokal","Erase local data"),CoolIcons.Trash){erase=true}
+            }
+        }
+        "Reminders"->{
+            V6PreferenceGroup {
+                Toggle(v6Text("Pengingat tagihan","Bill reminders"),v6Text("Sehari sebelum dan saat jatuh tempo","The day before and on the due date"),reminders){enabled->
+                    if(enabled&&Build.VERSION.SDK_INT>=33&&androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else {reminders=enabled;vm.prefs.edit().putBoolean("reminders",enabled).putLong("remindersEnabledAt",System.currentTimeMillis()).apply();ReminderScheduler.sync(context);if(enabled)ReminderScheduler.checkNow(context)}
+                }
+            }
+            V6PreferenceGroup(v6Text("Jadwal & privasi","Schedule & privacy")){
+                Caption(v6Text("Pemeriksaan setiap 6 jam, pukul 06.00–22.00. Nama dan nominal tagihan terlihat setelah perangkat dibuka.","Check-ins run every 6 hours between 06:00 and 22:00. Bill names and amounts appear after unlocking."))
+                V6Link(v6Text("Ekspor kalender","Export calendar"),CoolIcons.Calendar){vm.requestedPage.value="Export"}
+            }
+        }
+        "Backup create"->V6PreferenceGroup(description=v6Text("Simpan password dengan aman. Password diperlukan untuk restore.","Keep the password safe. You need it to restore this backup.")){
+            V6PasswordField(v6Text("Password · minimal 10 karakter","Password · at least 10 characters"),password){password=it}
+            V6PasswordField(v6Text("Ulangi password","Repeat password"),repeated){repeated=it}
+            V6PreferenceAction(v6Text("Simpan backup terenkripsi","Save encrypted backup"),!busy){scope.launch {
+                busy=true;try {require(password==repeated){v6Text("Password belum sama","Passwords do not match")};payload=withContext(Dispatchers.Default){Backup.encrypt(Backup.snapshot(vm),password)};backupFile.launch("arq-${LocalDate.now()}.ledger")}catch(e:Exception){status=e.message.orEmpty()}finally{busy=false}
+            }}
+        }
+        "Backup restore"->V6PreferenceGroup(description=v6Text("Backup diperiksa terlebih dahulu. Penggantian data tetap membutuhkan konfirmasi.","The backup is verified first. Replacing records requires confirmation.")){
+            V6PasswordField(v6Text("Password backup","Backup password"),password){password=it}
+            V6PreferenceAction(v6Text("Pilih file backup","Choose backup file"),!busy){openBackup.launch(arrayOf("*/*"))}
+        }
+        "Export"->V6PreferenceGroup {
+            V6Link(v6Text("Transaksi · CSV","Transactions · CSV"),CoolIcons.File,subtitle=v6Text("File tidak terenkripsi","Unencrypted file")){payload=Csv.export(vm).toByteArray(Charsets.UTF_8);csvFile.launch("arq-transactions-${LocalDate.now()}.csv")}
+            HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+            V6Link(v6Text("Pengingat kalender · ICS","Calendar reminders · ICS"),CoolIcons.Calendar,subtitle=v6Text("Judul generik, tanpa nominal","Generic titles, no amounts")){payload=CalendarExport.ics(vm.bills.value).toByteArray(Charsets.UTF_8);calendarFile.launch("arq-payment-reminders.ics")}
+        }
+        "About"->V6PreferenceGroup {
+            V6PreferenceInfo(v6Text("Versi","Version"),"arq. v.${BuildConfig.VERSION_NAME}")
+            HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+            Caption(v6Text("Asisten keuangan offline · IDR. Sinkronisasi cloud dan kalender otomatis belum tersedia.","Offline financial assistant · IDR. Cloud and automatic calendar synchronization are unavailable."))
+        }
+    }
+    if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+    if(status.isNotBlank())V6PreferenceGroup {Caption(status)}
+    budgetDraft?.let {next->Form(v6Text("Ganti metode anggaran?","Change budgeting method?"),{budgetDraft=null}){
+        Caption(v6Text("Transaksi dan alokasi kategori yang sudah ada tetap tersimpan.","Existing transactions and category allocations are kept."))
+        V6PreferenceAction(v6Text("Ganti metode","Change method")){vm.setting("envelope",next);budgetDraft=null}
+        TextButton({budgetDraft=null},Modifier.fillMaxWidth()){Text(UiCopy.text("Cancel"))}
+    }}
+    restoreDraft?.let {draft->Form(v6Text("Restore backup?","Restore backup?"),{restoreDraft=null}){
+        Caption(v6Text("${draft.accounts.size} akun · ${draft.entries.size} transaksi. Restore mengganti catatan saat ini. Simpan backup dulu untuk mempertahankannya.","${draft.accounts.size} accounts · ${draft.entries.size} transactions. Restoring replaces current records. Save a backup first to keep them."))
+        V6PreferenceAction(v6Text("Ganti & restore","Replace & restore"),destructive=true){vm.run {Backup.restore(vm,draft);status=v6Text("Backup berhasil direstore","Backup restored")};restoreDraft=null}
+        TextButton({restoreDraft=null},Modifier.fillMaxWidth()){Text(UiCopy.text("Cancel"))}
+    }}
+    if(erase){var acknowledged by remember {mutableStateOf(false)}
+        Form(v6Text("Hapus data lokal?","Erase local data?"),{erase=false}){
+            Caption(UiCopy.key(R.string.ui_accounts_transactions_bills_budgets_and_goals_will_be_removed__b05e821e))
+            Toggle(v6Text("Backup sudah disimpan","I have saved a backup"),"",acknowledged){acknowledged=it}
+            V6PreferenceAction(v6Text("Hapus data lokal","Erase local data"),enabled=acknowledged,destructive=true){vm.erase();erase=false}
+            TextButton({erase=false},Modifier.fillMaxWidth()){Text(UiCopy.text("Cancel"))}
         }
     }
 }

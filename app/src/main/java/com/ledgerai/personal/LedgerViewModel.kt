@@ -60,14 +60,16 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         aiSessionOpen=false;cancelAiRequest();aiRequestJob?.join()
         withContext(NonCancellable){persistChat()}
     }
-    fun deleteChatSession(id:String) {viewModelScope.launch {
-        if(id==aiSessionId) {
-            cancelAiRequest();aiRequestJob?.join()
-            if(id==aiSessionId) {
-                aiSessionEpoch++;aiSessionId=uid();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";aiTranscriptDraft.value=null;aiRequestError.value=""
+    fun deleteChatSession(id:String)=deleteChatSessions(setOf(id))
+    fun deleteChatSessions(ids:Set<String>,done:(Boolean)->Unit={}) {viewModelScope.launch {
+        try {
+            if(aiSessionId in ids){
+                cancelAiRequest();aiRequestJob?.join()
+                if(aiSessionId in ids){aiSessionEpoch++;aiSessionId=uid();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";aiTranscriptDraft.value=null;aiRequestError.value=""}
             }
-        }
-        aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).delete(id)}}
+            aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).delete(ids)}}
+            done(true)
+        }catch(e:CancellationException){throw e}catch(e:Exception){done(false)}
     }}
 
     val aiWorking=MutableStateFlow(false)

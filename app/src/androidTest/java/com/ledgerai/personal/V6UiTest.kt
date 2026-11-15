@@ -205,7 +205,7 @@ class V6UiTest {
             states["duplicate-review"]={V6DuplicateReview(entry.copy(id=uid()),entry,vm.accounts.value,{},{},{})}
             states["receipt-photo-review"]={V6ReceiptPhotoReview(android.net.Uri.fromFile(receipt),{},{})}
             states["import-guide"]={V6ImportGuide {}}
-            states["chat-drawer"]={V6ChatHistory({},{}){androidx.compose.material3.Text("Synthetic session")}}
+            states["chat-drawer"]={V6ChatHistory(true,{},{},listOf(ChatSession(title="Synthetic session")),false,{},{_,done->done(true)})}
             states["onboarding"]={Onboarding({},{},{})}
             states["lock"]={LockScreen {}}
             states["loading"]={V6LedgerLoading()}

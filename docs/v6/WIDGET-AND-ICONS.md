@@ -1,3 +1,5 @@
+> Latest: [v0.3.1.1 report](V0.3.1.1-REPORT.md) and [Settings/motion audit](V0.3.1.1-SETTINGS-AND-MOTION-AUDIT.md). Older candidate results below remain historical.
+
 # v0.3.1 — latest widget and icon correction
 
 The current passive 2×1 pill uses4dp top/bottom insets, a scalable circular badge ring at about67% of pill height, centered original mark at30%, and left-aligned Inter Semibold text starting4dp after the badge. Scalable amber glow and compact/older-Android fallback remain. Native RemoteViews rendered and passed at9 width/height combinations:160/200/280dp ×48/72/96dp. Physical One UI9 hosting remains unverified.

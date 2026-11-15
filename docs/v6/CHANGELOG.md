@@ -1,3 +1,11 @@
+# arq. v.0.3.1.1
+
+- Reposition camera actions, simplify Calendar, share the Wallet/Plan tools card and move Wallet amount controls beside Settings.
+- Redesign every Settings destination/leaf with a searchable hierarchy and shared components.
+- Unify root/secondary navigation and bounded touch feedback; retain native input/keyboard semantics.
+- Match the Recent chat reference, add Edit/checklists/fixed Delete action, and animate both drawer directions. Selected session deletion is transactional and retains financial records.
+- Preserve schema10, signing identity and actual signed upgrade from0.3.1. See V0.3.1.1-REPORT.md for actual checks and limitations.
+
 # arq. v.0.3.1
 
 - Fade Settings list edges into the header and bottom search, including scrolled Light/Dark states.

@@ -20,17 +20,20 @@ import androidx.compose.ui.unit.*
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(260.dp).background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black))))
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=24.dp,vertical=18.dp)){
             val compact=maxHeight<600.dp
-            val frameHeight=(maxHeight*.59f).coerceAtMost(560.dp)
+            val topReach=(maxHeight*.10f).coerceIn(36.dp,88.dp)
+            val bottomReach=(maxHeight*.12f).coerceIn(40.dp,100.dp)
+            val frameHeight=(maxHeight-topReach-bottomReach-222.dp).coerceIn(160.dp,480.dp)
             Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
+                if(!compact)Spacer(Modifier.height(topReach))
                 Row(Modifier.fillMaxWidth().testTag("scanner-toolbar"),verticalAlignment=Alignment.CenterVertically){
                     ScannerIcon(CoolIcons.Back,UiCopy.key(R.string.ui_close_camera_6a8adc94),true,back)
                     Text(UiCopy.key(R.string.ui_scan_receipt_13ea7e52),Modifier.weight(1f),fontSize=13.sp,fontWeight=FontWeight.Medium,color=Color.White,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                     ScannerIcon(CoolIcons.Sun,UiCopy.key(if(flash)R.string.aiux_flashlight_off else R.string.aiux_flashlight_on),permitted&&!taking,toggleFlash,if(flash)Lavender else Color.White)
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(v6Text("Posisikan struk di dalam bingkai","Position the receipt within the frame"),fontSize=11.sp,lineHeight=16.sp,color=Color(0xFFD0D1CB))
                 if(error.isNotBlank())Text(UiCopy.text(error),fontSize=11.sp,lineHeight=16.sp,color=Color.White)
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(12.dp))
                 if(compact){
                     Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(20.dp),verticalAlignment=Alignment.CenterVertically){
                         ScannerFrame(Modifier.weight(1f).fillMaxHeight(),scan)
@@ -50,6 +53,7 @@ import androidx.compose.ui.unit.*
                             Spacer(Modifier.size(46.dp))
                         }
                     }
+                    Spacer(Modifier.height(bottomReach))
                 }
             }
         }

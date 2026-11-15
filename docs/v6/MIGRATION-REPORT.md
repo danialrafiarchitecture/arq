@@ -1,3 +1,5 @@
+> Latest: [v0.3.1.1 report](V0.3.1.1-REPORT.md) and [Settings/motion audit](V0.3.1.1-SETTINGS-AND-MOTION-AUDIT.md). Older candidate results below remain historical.
+
 # v0.3.1 / code22 — latest synthetic upgrade
 
 Actual signed code21→code22 update on the owned emulator passed. Old-release preparation: 3.002s; initial candidate verification: 2.359s. Final rebuilt APK verification passed in2.503s. Entire canonical financial Snapshot, language/decimals, Agent V2, schema10, original signing certificate and external model-directory marker are checked.

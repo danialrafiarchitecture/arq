@@ -26,7 +26,6 @@ import java.time.format.DateTimeFormatter
     val bills by vm.bills.collectAsState();val plans by vm.installments.collectAsState()
     var selectedBill by remember {mutableStateOf<Bill?>(null)}
     V6Heading("Wallet",v6Text("${if(LocalTime.now().hour<12)"Selamat pagi"else if(LocalTime.now().hour<18)"Selamat siang"else"Selamat malam"}${if(name.isBlank())"."else", $name."}","${if(LocalTime.now().hour<12)"Good morning"else if(LocalTime.now().hour<18)"Good afternoon"else"Good evening"}${if(name.isBlank())"."else", $name."}"))
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}
     val balances=metrics.balances
     val netWorth=remember(accounts,entries){Finance.netWorth(accounts,entries)}
     val cards=accounts.size+2
@@ -89,16 +88,20 @@ import java.time.format.DateTimeFormatter
         val detail=if(plan!=null&&days>=0)v6Text("Pembayaran ${bills.count {it.installmentId==plan.id&&it.due<=b.due}} dari ${plan.months}","Payment ${bills.count {it.installmentId==plan.id&&it.due<=b.due}} of ${plan.months}")else timing
         V6CompactRecord(if(b.installmentId.isNotBlank()||b.loanAccount.isNotBlank())CoolIcons.CreditCard else CoolIcons.Receipt,b.name,"${due.format(DateTimeFormatter.ofPattern("d MMM").withLocale(UiCopy.locale))} · $detail",visibleMoney(hidden,b.amount),i==attention.lastIndex){selectedBill=b}
     }}
-    Surface(Modifier.fillMaxWidth().testTag("wallet-all-tools"),shape=RoundedCornerShape(24.dp),color=Color.Transparent,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
+    V6AllToolsCard("wallet-all-tools"){navigate("Features")}
+    selectedBill?.let {V6BillDetail(vm,it){selectedBill=null}}
+}
+
+@Composable fun V6AllToolsCard(tag:String,open:()->Unit) {
+    Surface(Modifier.fillMaxWidth().testTag(tag),shape=RoundedCornerShape(24.dp),color=Color.Transparent,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
         Row(Modifier.padding(15.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 Text(v6Text("Semua alat keuanganmu","All your financial tools"),fontSize=12.sp,fontWeight=FontWeight.SemiBold)
                 Text(v6Text("Akun, cashback, aturan, rekonsiliasi, dan lainnya.","Accounts, cashback, rules, reconciliation, and more."),fontSize=10.sp,lineHeight=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Button({navigate("Features")},shape=CircleShape,contentPadding=PaddingValues(horizontal=15.dp,vertical=9.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Buka semua","View all"),fontSize=10.sp,maxLines=1)}
+            Button(open,shape=CircleShape,contentPadding=PaddingValues(horizontal=15.dp,vertical=9.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Buka semua","View all"),fontSize=10.sp,maxLines=1)}
         }
     }
-    selectedBill?.let {V6BillDetail(vm,it){selectedBill=null}}
 }
 
 private fun Modifier.alignForWallet()=fillMaxWidth()
@@ -146,7 +149,7 @@ private fun Modifier.alignForWallet()=fillMaxWidth()
     }}
     selectedBill?.let {V6BillDetail(vm,it){selectedBill=null}}
 
-    V6Link(v6Text("Semua fitur","All features"),ArqIcons.Category){navigate("Features")}
+    V6AllToolsCard("plan-all-tools"){navigate("Features")}
 }
 
 @Composable fun V6Features(navigate:(String)->Unit) {

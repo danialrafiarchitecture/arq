@@ -29,8 +29,8 @@ import java.time.LocalDate
         var error by remember {mutableStateOf("")}
         LaunchedEffect(record.id){try {withContext(Dispatchers.IO){AiFeedbackLog.record(context,record.id)}?.let {note=it.note;expected=it.expectedAnswer}}catch(e:Exception){error="Catatan lama belum bisa dibaca."}finally{loading=false}}
         Form(R.string.ui_feedback_notes_1c2e8551,{editor=false}) {
-            OutlinedTextField(note,{note=it.take(2000)},label={Text(UiCopy.key(R.string.ui_what_needs_improvement_optional_ab6f78bc))},modifier=Modifier.fillMaxWidth(),maxLines=4,enabled=!loading&&!saving)
-            OutlinedTextField(expected,{expected=it.take(4000)},label={Text(UiCopy.key(R.string.ui_correct_answer_or_draft_optional_f4f22da0))},modifier=Modifier.fillMaxWidth(),maxLines=6,enabled=!loading&&!saving)
+            Field(UiCopy.key(R.string.ui_what_needs_improvement_optional_ab6f78bc),note,{if(!loading&&!saving)note=it.take(2000)},single=false)
+            Field(UiCopy.key(R.string.ui_correct_answer_or_draft_optional_f4f22da0),expected,{if(!loading&&!saving)expected=it.take(4000)},single=false)
             if(error.isNotBlank())Caption(error)
             Button({saving=true;vm.annotateAiResponse(record,note,expected){saved->saving=false;if(saved)editor=false else error="Belum tersimpan. Coba lagi."}},enabled=!loading&&!saving,modifier=Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_save_notes_3f8f022e))}
         }
@@ -45,9 +45,8 @@ import java.time.LocalDate
         try {val count=withContext(Dispatchers.IO){context.contentResolver.openOutputStream(uri,"wt")?.bufferedWriter(Charsets.UTF_8)?.use {AiFeedbackLog.export(context,it)}?:error("Tidak bisa membuka file")};status="$count jawaban diekspor"}
         catch(e:Exception){status="Ekspor belum berhasil. Coba lokasi lain."}finally{exporting=false}
     }}
-    TextButton({expanded=!expanded}){Text(UiCopy.key(R.string.ui_ai_logs_feedback_63866577))}
-    if(expanded) {
-        Caption("${summary.count} jawaban · ${summary.ratings.count {it.value==1}} membantu · ${summary.ratings.count {it.value== -1}} kurang membantu")
+    V6PreferenceGroup {
+        V6PreferenceInfo(v6Text("Jawaban tersimpan","Saved responses"),summary.count.toString());V6PreferenceInfo(v6Text("Membantu","Helpful"),summary.ratings.count {it.value==1}.toString());V6PreferenceInfo(v6Text("Kurang membantu","Unhelpful"),summary.ratings.count {it.value== -1}.toString())
         Caption(R.string.ui_chat_and_drafts_are_encrypted_on_your_phone_jsonl_exports_cont_4ebe6c17)
         Caption(R.string.ui_up_to_1_000_answers_16_mb_old_logs_are_removed_automatically_r_d5590aca)
         Button({export.launch("arq-ai-feedback-${LocalDate.now()}.jsonl")},enabled=summary.count>0&&!exporting,modifier=Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_export_ai_logs_add52227))}
@@ -55,5 +54,9 @@ import java.time.LocalDate
         if(status.isNotBlank())Caption(status)
         if(exporting)LinearProgressIndicator(Modifier.fillMaxWidth())
     }
-    if(confirmClear)AlertDialog(onDismissRequest={confirmClear=false},title={Text(UiCopy.key(R.string.ui_clear_ai_logs_2fa6f3f9))},text={Text(UiCopy.key(R.string.ui_ratings_and_log_notes_will_be_removed_chat_and_transactions_re_1e53193e))},confirmButton={TextButton({vm.clearAiFeedback();confirmClear=false}){Text(UiCopy.key(R.string.ui_delete_f7083080))}},dismissButton={TextButton({confirmClear=false}){Text(UiCopy.key(R.string.ui_cancel_f3a0284d))}})
+    if(confirmClear)Form(v6Text("Hapus log AI?","Clear AI logs?"),{confirmClear=false}){
+        Caption(UiCopy.key(R.string.ui_ratings_and_log_notes_will_be_removed_chat_and_transactions_re_1e53193e))
+        V6PreferenceAction(v6Text("Hapus log","Clear logs"),destructive=true){vm.clearAiFeedback();confirmClear=false}
+        TextButton({confirmClear=false},Modifier.fillMaxWidth()){Text(UiCopy.text("Cancel"))}
+    }
 }

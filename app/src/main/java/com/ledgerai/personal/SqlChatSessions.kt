@@ -52,5 +52,6 @@ class SqlChatSessions(private val context:Context,private val db:LedgerDatabase)
         db.agentState().sessions().filterNot {it.id in ids}.forEach {db.agentState().deleteSession(it.id)}
         load()
     }
-    suspend fun delete(id:String):List<ChatSession> = db.withTransaction {initialize();db.agentState().deleteSession(id);load()}
+    suspend fun delete(id:String):List<ChatSession> = delete(setOf(id))
+    suspend fun delete(ids:Set<String>):List<ChatSession> = db.withTransaction {initialize();ids.forEach {db.agentState().deleteSession(it)};load()}
 }

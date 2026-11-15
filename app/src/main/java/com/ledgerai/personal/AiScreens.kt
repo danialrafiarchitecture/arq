@@ -53,7 +53,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 @OptIn(ExperimentalMaterial3Api::class)
 
-@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,rootNavigation:((String)->Unit)?=null,access:AskArqAccess=AskArqAccess.FULL,dismiss:()->Unit) {
+@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,rootNavigation:((String)->Unit)?=null,access:AskArqAccess=AskArqAccess.FULL,sharedDock:Boolean=false,dismiss:()->Unit) {
 
     val quickOnly=access==AskArqAccess.WIDGET
 
@@ -71,14 +71,9 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
     var sessionReady by remember {mutableStateOf(!vm.aiUxV2)}
     LaunchedEffect(Unit){if(vm.aiUxV2){runCatching {vm.openChatSession(ensureOpen=true)}.onSuccess {sessionReady=true}.onFailure {error=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}}
     fun closeChat(){vm.closeChatSession();dismiss()}
-    if(historyOpen)V6ChatHistory({historyOpen=false},{vm.clearAiChat();historyOpen=false;input=""}) {
-        if(sessions.isEmpty())Caption(R.string.ui_no_saved_chats_0ff15e2f)
-        sessions.forEach {session->Row(verticalAlignment=Alignment.CenterVertically) {
-            TextButton({historyOpen=false;input="";scope.launch {sessionReady=false;runCatching {vm.openChatSession(session.id)}.onSuccess {sessionReady=true}.onFailure {error=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}},modifier=Modifier.weight(1f),enabled=!working){Text(session.title,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
-            IconButton({vm.deleteChatSession(session.id)},enabled=!working){Icon(ArqIcons.Delete,UiCopy.key(R.string.ui_delete_chat_0bbd73ee))}
-        }}
-    }
-
+    V6ChatHistory(historyOpen,{historyOpen=false},{vm.clearAiChat();historyOpen=false;input=""},sessions,working,{session->
+        historyOpen=false;input="";scope.launch {sessionReady=false;runCatching {vm.openChatSession(session.id)}.onSuccess {sessionReady=true}.onFailure {error=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}
+    },{ids,done->vm.deleteChatSessions(ids,done)})
 
     var inputSource by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf(InputSource.TEXT)}
     val pendingTranscript by vm.aiTranscriptDraft.collectAsState()
@@ -160,7 +155,8 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     androidx.activity.compose.BackHandler {closeChat()}
 
-        Surface(Modifier.fillMaxSize().blur(if(historyOpen||attachmentOpen)5.dp else 0.dp).testTag("ask-arq-fullscreen").pointerInput(Unit){detectTapGestures(onTap={})},color=MaterialTheme.colorScheme.background) {
+        val overlayBlur by androidx.compose.animation.core.animateDpAsState(if(historyOpen||attachmentOpen)5.dp else 0.dp,androidx.compose.animation.core.tween(if(LocalV6ReduceMotion.current)0 else 280,easing=V6Ease),label="Ask overlay blur")
+        Surface(Modifier.fillMaxSize().blur(overlayBlur).testTag("ask-arq-fullscreen").pointerInput(Unit){detectTapGestures(onTap={})},color=MaterialTheme.colorScheme.background) {
 
         Box(Modifier.fillMaxSize()) {
 
@@ -204,7 +200,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
                 }
             }
             Spacer(Modifier.height(16.dp))
-            if(!quickOnly&&WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)==0)Box(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(bottom=6.dp).testTag("ask-footer-dock"),contentAlignment=Alignment.Center){V6Dock("Assistant"){route->if(route!="Assistant"){closeChat();if(rootNavigation!=null)rootNavigation(route)else vm.requestedPage.value=route}}}
+            if(!quickOnly&&WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)==0)if(sharedDock)Spacer(Modifier.height(74.dp))else Box(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(bottom=6.dp).testTag("ask-footer-dock"),contentAlignment=Alignment.Center){V6Dock("Assistant"){route->if(route!="Assistant"){closeChat();if(rootNavigation!=null)rootNavigation(route)else vm.requestedPage.value=route}}}
 
         }
 
@@ -465,78 +461,69 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 
 @Composable fun AiSettings(vm:LedgerViewModel,section:String="All") {
-
-    val status by vm.ai.status.collectAsState();val progress by vm.ai.progress.collectAsState();val engineBusy by vm.ai.busy.collectAsState();val requestWorking by vm.aiWorking.collectAsState();val busy=engineBusy||requestWorking;val scope=rememberCoroutineScope();var wifi by remember {mutableStateOf(true)};var error by remember {mutableStateOf<String?>(null)}
-
+    val status by vm.ai.status.collectAsState();val progress by vm.ai.progress.collectAsState()
+    val engineBusy by vm.ai.busy.collectAsState();val requestWorking by vm.aiWorking.collectAsState();val busy=engineBusy||requestWorking
+    val scope=rememberCoroutineScope();var wifi by remember {mutableStateOf(true)};var error by remember {mutableStateOf<String?>(null)}
+    var model by remember {mutableStateOf(vm.ai.model)};var remove by remember {mutableStateOf(false)}
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)scope.launch {runCatching {vm.ai.import(uri)}.onFailure {error=it.message}}}
-
     LaunchedEffect(Unit){while(true){vm.ai.refresh();delay(1500)}}
-
-    var selectedModel by remember {mutableStateOf(vm.ai.model)}
-
-    LaunchedEffect(status,busy){if(!busy)selectedModel=vm.ai.model}
-
-    PageTitle(v6Text(when(section){"AI install"->"Pasang model";"AI preferences"->"Pengaturan model";"AI capabilities"->"Kemampuan AI";"AI benchmark"->"Benchmark lokal";"AI feedback"->"Feedback AI";else->"Model & AI"},when(section){"AI install"->"Install model";"AI preferences"->"Model preferences";"AI capabilities"->"AI capabilities";"AI benchmark"->"Local benchmark";"AI feedback"->"AI feedback";else->"Model & AI"}),"")
-
-    if(section in listOf("All","AI install"))Choice(R.string.ui_ai_model_be7bb2d4,selectedModel.label,AiModels.all.map {it.label}){label->if(!busy)scope.launch {runCatching {val pack=AiModels.all.first {it.label==label};vm.ai.select(pack);selectedModel=pack;vm.aiOverviewText.clear()}.onFailure {error=it.message}}}
-
-    Panel {Text(selectedModel.name,fontSize=15.sp,fontWeight=FontWeight.SemiBold);Caption(if(selectedModel.multimodal)v6Text("Teks, foto dan suara","Text, photo and voice")else v6Text("Teks, OCR foto, dan pengenal suara yang tersedia","Text, photo OCR, and an available speech recognizer"));Caption(when {busy->v6Text("Model sedang digunakan","Model is in use");progress>0&&!vm.ai.installed()->v6Text("Mengunduh model","Downloading model");vm.ai.installed()->v6Text("Siap","Ready");else->v6Text("Model belum terpasang","No model installed")})};if(progress>0&&!vm.ai.installed())LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth())
-
-    if(!selectedModel.multimodal)Caption(R.string.ui_experimental_model_check_benchmark_accuracy_before_making_it_y_ddd47f09)
-
-    if(section in listOf("All","AI install")){
-    if(!vm.ai.installed()){Caption(v6Text("${selectedModel.size/1_000_000} MB · tersedia offline setelah pemasangan","${selectedModel.size/1_000_000} MB · offline after installation"));Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_wi_fi_download_only_40b1ba66),Modifier.weight(1f));Switch(wifi,{wifi=it})};SaveButton(R.string.ui_download_model_42c1c653){runCatching {vm.ai.startDownload(wifi)}.onFailure {error=it.message}};OutlinedButton({picker.launch(arrayOf("*/*"))},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_import_verified_litertlm_model_20ce9ff7))}}
-
-    else {var backend by remember {mutableStateOf(vm.prefs.getString("aiBackend","GPU")?:"GPU")};Choice(R.string.ui_acceleration_ad0c2017,backend,listOf("GPU","CPU")){if(!busy){backend=it;vm.prefs.edit().putString("aiBackend",it).apply();vm.run {vm.ai.release()}}}}
-
-    if(vm.ai.installed()&&section=="AI install")OutlinedButton({picker.launch(arrayOf("*/*"))},Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_import_verified_litertlm_model_20ce9ff7))}
-    }
-    if(section in listOf("All","AI preferences")){
-    var backend by remember {mutableStateOf(vm.prefs.getString("aiBackend","GPU")?:"GPU")}
-    if(section=="AI preferences")Choice(R.string.ui_acceleration_ad0c2017,backend,listOf("GPU","CPU")){if(!busy){backend=it;vm.prefs.edit().putString("aiBackend",it).apply();vm.run {vm.ai.release()}}}
-    var thinking by remember {mutableStateOf(vm.prefs.getBoolean("aiThinking",true))}
-
-    Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(UiCopy.key(R.string.ui_thinking_5255b29b));Caption(if(selectedModel.multimodal)"Analisis lebih dalam sebelum menjawab"else"Model teks memakai Thinking hanya pada profil Mendalam")};Switch(thinking,{thinking=it;vm.prefs.edit().putBoolean("aiThinking",it).apply()},enabled=!busy)}
-
-    if(thinking) {
-
-        var profile by remember {mutableStateOf(AiReasoningProfile.from(vm.prefs.getString("aiReasoningProfile",null)))}
-
-        Choice(R.string.ui_analysis_depth_49000524,profile.label,AiReasoningProfile.entries.map {it.label}) {label->
-
-            if(!busy){profile=AiReasoningProfile.entries.first {it.label==label};vm.prefs.edit().putString("aiReasoningProfile",profile.name).apply()}
-
+    LaunchedEffect(status,busy){if(!busy)model=vm.ai.model}
+    PageTitle(if(V6Preferences.contains(section))V6Preferences.page(section).title else V6Preferences.page("Local AI").title,"")
+    when(section){
+        "All","AI install"->{
+            V6PreferenceGroup(v6Text("Model di perangkat","On-device model")){
+                Choice(v6Text("Model","Model"),model.label,AiModels.all.map {it.label}){label->if(!busy)scope.launch {runCatching {vm.ai.select(AiModels.all.first {it.label==label});model=vm.ai.model;vm.aiOverviewText.clear()}.onFailure {error=it.message}}}
+                Caption(when {busy->v6Text("Sedang digunakan","In use");progress>0&&!vm.ai.installed()->v6Text("Mengunduh","Downloading");vm.ai.installed()->v6Text("Siap digunakan","Ready");else->v6Text("Belum terpasang","Not installed")})
+                if(!model.multimodal)Caption(UiCopy.key(R.string.ui_experimental_model_check_benchmark_accuracy_before_making_it_y_ddd47f09))
+            }
+            if(!vm.ai.installed())V6PreferenceGroup(v6Text("Pemasangan","Installation")){
+                Caption(v6Text("${model.size/1_000_000} MB · offline setelah terpasang","${model.size/1_000_000} MB · offline once installed"))
+                Toggle(v6Text("Unduh hanya lewat Wi-Fi","Download over Wi-Fi only"),"",wifi){wifi=it}
+                V6PreferenceAction(v6Text("Unduh model","Download model"),!busy){runCatching {vm.ai.startDownload(wifi)}.onFailure {error=it.message}}
+            }
+            V6PreferenceGroup(v6Text("File model","Model file")){
+                V6PreferenceAction(v6Text("Impor model terverifikasi","Import verified model"),!busy){picker.launch(arrayOf("*/*"))}
+                TextButton({remove=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(v6Text("Hapus model / batalkan unduhan","Remove model / cancel download"),color=MaterialTheme.colorScheme.error)}
+            }
+            if(progress>0&&!vm.ai.installed())LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth())
         }
-
-        Caption(if(profile==AiReasoningProfile.BALANCED)"Lebih cepat untuk penggunaan sehari-hari"else"Lebih banyak waktu untuk permintaan rumit")
-
+        "AI preferences"->{
+            var backend by remember {mutableStateOf(vm.prefs.getString("aiBackend","GPU")?:"GPU")}
+            var thinking by remember {mutableStateOf(vm.prefs.getBoolean("aiThinking",true))}
+            V6PreferenceGroup(v6Text("Kinerja","Performance")){
+                Choice(v6Text("Akselerasi","Acceleration"),backend,listOf("GPU","CPU")){if(!busy){backend=it;vm.prefs.edit().putString("aiBackend",it).apply();vm.run {vm.ai.release()}}}
+                Toggle(v6Text("Analisis mendalam","Deeper reasoning"),v6Text("Luangkan waktu lebih untuk permintaan rumit","Spend more time on complex requests"),thinking){if(!busy){thinking=it;vm.prefs.edit().putBoolean("aiThinking",it).apply()}}
+                if(thinking){var profile by remember {mutableStateOf(AiReasoningProfile.from(vm.prefs.getString("aiReasoningProfile",null)))}
+                    Choice(v6Text("Kedalaman analisis","Analysis depth"),profile.label,AiReasoningProfile.entries.map {it.label}){label->if(!busy){profile=AiReasoningProfile.entries.first {it.label==label};vm.prefs.edit().putString("aiReasoningProfile",profile.name).apply()}}
+                }
+            }
+            V6MenuGroup {V6Link(V6Preferences.page("AI advanced").title,CoolIcons.Controls){vm.requestedPage.value="AI advanced"}}
+            if(busy)Caption(v6Text("Tunggu proses AI selesai untuk mengubah kinerja.","Wait for the current request before changing performance."))
+        }
+        "AI advanced"->AiAdvancedSettings(vm,busy)
+        "AI capabilities"->{
+            V6PreferenceGroup(v6Text("Tugas yang diizinkan","Allowed tasks")){
+                listOf("aiCapture" to v6Text("Catat & cashback","Capture & cashback"),"aiEdits" to v6Text("Edit dengan review","Reviewed edits"),"aiInsights" to v6Text("Insight & pencarian","Insights & search"),"aiImports" to v6Text("Impor dokumen","Document imports")).forEachIndexed {index,(key,label)->
+                    var enabled by remember {mutableStateOf(vm.prefs.getBoolean(key,true))}
+                    Toggle(label,"",enabled){enabled=it;vm.prefs.edit().putBoolean(key,it).apply()}
+                    if(index<3)HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+                }
+            }
+            V6PreferenceGroup(v6Text("Analisis","Analysis")){
+                var automatic by remember {mutableStateOf(vm.prefs.getBoolean("aiAutomaticInsights",true))}
+                Toggle(v6Text("Insight otomatis","Automatic insights"),v6Text("Gunakan model lokal untuk ringkasan catatan","Use the local model for record summaries"),automatic){automatic=it;vm.prefs.edit().putBoolean("aiAutomaticInsights",it).apply()}
+            }
+        }
+        "AI benchmark"->AiBenchmarkSettings(vm)
+        "AI feedback"->AiFeedbackSettings(vm)
     }
-
-    var advanced by remember {mutableStateOf(false)}
-
-    TextButton({advanced=!advanced}){Text(UiCopy.text(if(advanced)"Tutup pengaturan lanjutan"else"Pengaturan model & instruksi"))}
-
-    if(advanced)AiAdvancedSettings(vm,busy)
-
+    if(remove)Form(v6Text("Hapus model lokal?","Remove local model?"),{remove=false}){
+        Caption(v6Text("Catatan keuangan tetap tersimpan. Pasang ulang model untuk memakai AI.","Financial records are kept. Reinstall the model to use AI."))
+        V6PreferenceAction(v6Text("Hapus model","Remove model"),enabled=!busy,destructive=true){remove=false;scope.launch {vm.ai.remove()}}
+        TextButton({remove=false},Modifier.fillMaxWidth()){Text(UiCopy.text("Cancel"))}
     }
-    if(section in listOf("All","AI benchmark"))AiBenchmarkSettings(vm)
-
-    if(section in listOf("All","AI feedback"))AiFeedbackSettings(vm)
-
-    if(section in listOf("All","AI capabilities"))listOf("aiCapture" to "Capture & cashback","aiEdits" to "Reviewed edits","aiInsights" to "Insights & search","aiImports" to "Document imports").forEach {(key,label)->var enabled by remember {mutableStateOf(vm.prefs.getBoolean(key,true))};Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.text(label),Modifier.weight(1f));Switch(enabled,{enabled=it;vm.prefs.edit().putBoolean(key,it).apply()})}}
-
-    var automatic by remember {mutableStateOf(vm.prefs.getBoolean("aiAutomaticInsights",true))}
-
-    if(section in listOf("All","AI capabilities"))Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.key(R.string.ui_automatic_ai_analysis_fdca35d5),Modifier.weight(1f));Switch(automatic,{automatic=it;vm.prefs.edit().putBoolean("aiAutomaticInsights",it).apply()})}
-
-    var removeModel by remember {mutableStateOf(false)}
-    if(section in listOf("All","AI install"))TextButton({removeModel=true},enabled=!busy){Text(UiCopy.key(R.string.ui_remove_model_cancel_download_082eed9c),color=MaterialTheme.colorScheme.error)}
-    if(removeModel)AlertDialog(onDismissRequest={removeModel=false},title={Text(v6Text("Hapus model lokal?","Remove local model?"))},text={Text(v6Text("Catatan keuangan tetap tersimpan. Model perlu dipasang lagi untuk menjalankan AI.","Your financial records stay saved. Reinstall the model to use AI again."))},confirmButton={TextButton({removeModel=false;scope.launch {vm.ai.remove()}}){Text(UiCopy.text("Delete"))}},dismissButton={TextButton({removeModel=false}){Text(UiCopy.text("Cancel"))}})
     ErrorText(error)
-
 }
-
-
 
 @Composable private fun AiAdvancedSettings(vm:LedgerViewModel,busy:Boolean) {
 
@@ -544,27 +531,23 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     var tokens by remember {mutableStateOf(defaults.tokens.toString())};var topK by remember {mutableStateOf(defaults.topK.toString())};var topP by remember {mutableStateOf(defaults.topP.toFloat().toString())};var temperature by remember {mutableStateOf(defaults.temperature.toFloat().toString())};var instruction by remember {mutableStateOf(defaults.userInstruction)};var error by remember {mutableStateOf<String?>(null)}
 
-    Choice(R.string.ui_context_space_85e9ec4b,tokens,listOf("4096","8192","16384")){tokens=it}
-
-    Caption(R.string.ui_larger_context_uses_more_ram_for_conversation_tool_data_and_re_a804ead5)
-
-    Field(R.string.ui_top_k_1_100_074dafa5,topK,{topK=it});Field(R.string.ui_top_p_0_05_1_348529c0,topP,{topP=it});Field(R.string.ui_temperature_0_2_16e7bbb7,temperature,{temperature=it})
-
-    Field(R.string.ui_additional_instructions_fd9515cd,instruction,{instruction=it.take(1500)},single=false)
-
-    Caption(R.string.ui_set_tone_and_explanation_style_reviews_and_financial_accuracy__0347a87a)
-
+    V6PreferenceGroup(v6Text("Parameter model","Model parameters")){
+        Choice(v6Text("Kapasitas konteks","Context capacity"),tokens,listOf("4096","8192","16384")){tokens=it}
+        Caption(v6Text("Konteks lebih besar memakai lebih banyak RAM.","A larger context uses more RAM."))
+        V6NumberField("Top K · 1–100",topK){topK=it}
+        V6NumberField("Top P · 0.05–1",topP){topP=it}
+        V6NumberField(v6Text("Temperatur · 0–2","Temperature · 0–2"),temperature){temperature=it}
+    }
+    V6PreferenceGroup(v6Text("Instruksi tambahan","Additional instructions"),v6Text("Mengatur gaya jawaban. Review dan validasi keuangan tetap berlaku.","Changes response style. Financial review and validation still apply.")){
+        Field(v6Text("Instruksi","Instructions"),instruction,{instruction=it.take(1500)},single=false)
+    }
     ErrorText(error)
-
-    Button(onClick={runCatching {
-
-        val k=topK.toInt();val p=topP.replace(',','.').toFloat();val t=temperature.replace(',','.').toFloat();require(k in 1..100&&p in .05f..1f&&t in 0f..2f){"Periksa rentang pengaturan model."}
-
-        vm.prefs.edit().putInt("aiTokens",tokens.toInt()).putInt("aiTopK",k).putFloat("aiTopP",p).putFloat("aiTemperature",t).putString("aiUserInstruction",instruction).apply();vm.aiOverviewText.clear();vm.message.value="Pengaturan AI disimpan";error=null
-
-    }.onFailure {error=it.message}},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(UiCopy.key(R.string.ui_save_ai_settings_00d2dd56))}
-
-    TextButton({tokens="8192";topK="64";topP="0.95";temperature="0.7";instruction="";error=null}){Text(UiCopy.key(R.string.ui_fill_recommended_values_805475b7))}
+    V6PreferenceAction(v6Text("Simpan pengaturan","Save settings"),!busy){runCatching {
+        val k=topK.toInt();val p=topP.replace(',','.').toFloat();val t=temperature.replace(',','.').toFloat()
+        require(k in 1..100&&p in .05f..1f&&t in 0f..2f){v6Text("Periksa rentang parameter model.","Check the model parameter ranges.")}
+        vm.prefs.edit().putInt("aiTokens",tokens.toInt()).putInt("aiTopK",k).putFloat("aiTopP",p).putFloat("aiTemperature",t).putString("aiUserInstruction",instruction).apply();vm.aiOverviewText.clear();vm.message.value=v6Text("Pengaturan AI disimpan","AI settings saved");error=null
+    }.onFailure {error=it.message}}
+    TextButton({tokens="8192";topK="64";topP="0.95";temperature="0.7";instruction="";error=null},Modifier.fillMaxWidth()){Text(v6Text("Isi nilai rekomendasi","Fill recommended values"))}
 
 }
 

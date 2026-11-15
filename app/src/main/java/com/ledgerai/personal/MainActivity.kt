@@ -83,13 +83,13 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     MaterialTheme(colorScheme=colors,typography=Typography(
         displayLarge=t.displayLarge.copy(fontFamily=font),displayMedium=t.displayMedium.copy(fontFamily=font),displaySmall=t.displaySmall.copy(fontFamily=font),
         headlineLarge=t.headlineLarge.copy(fontFamily=font),headlineMedium=t.headlineMedium.copy(fontFamily=font,fontSize=28.sp,lineHeight=34.sp,fontWeight=FontWeight.Bold),headlineSmall=t.headlineSmall.copy(fontFamily=font),
-        titleLarge=t.titleLarge.copy(fontFamily=font,fontSize=19.sp,lineHeight=25.sp,fontWeight=FontWeight.SemiBold),titleMedium=t.titleMedium.copy(fontFamily=font),titleSmall=t.titleSmall.copy(fontFamily=font),
-        bodyLarge=t.bodyLarge.copy(fontFamily=font),bodyMedium=t.bodyMedium.copy(fontFamily=font,fontSize=14.sp,lineHeight=20.sp),bodySmall=t.bodySmall.copy(fontFamily=font,fontSize=13.sp,lineHeight=19.sp),
-        labelLarge=t.labelLarge.copy(fontFamily=font),labelMedium=t.labelMedium.copy(fontFamily=font),labelSmall=t.labelSmall.copy(fontFamily=font)),content=content)
+        titleLarge=t.titleLarge.copy(fontFamily=font,fontSize=19.sp,lineHeight=25.sp,fontWeight=FontWeight.SemiBold),titleMedium=t.titleMedium.copy(fontFamily=font,fontSize=14.sp,lineHeight=20.sp),titleSmall=t.titleSmall.copy(fontFamily=font),
+        bodyLarge=t.bodyLarge.copy(fontFamily=font,fontSize=13.sp,lineHeight=19.sp),bodyMedium=t.bodyMedium.copy(fontFamily=font,fontSize=14.sp,lineHeight=20.sp),bodySmall=t.bodySmall.copy(fontFamily=font,fontSize=13.sp,lineHeight=19.sp),
+        labelLarge=t.labelLarge.copy(fontFamily=font,fontSize=12.sp,lineHeight=18.sp),labelMedium=t.labelMedium.copy(fontFamily=font),labelSmall=t.labelSmall.copy(fontFamily=font)),content={V6MotionPolicy {V6TouchTheme(content)}})
 }
 
 @Composable fun LedgerApp(vm:LedgerViewModel,initialPage:String="Home") {
-    V6MotionPolicy { V6LedgerApp(vm,initialPage) }
+    V6LedgerApp(vm,initialPage)
 }
 
 @Composable private fun V6LedgerApp(vm:LedgerViewModel,initialPage:String) {
@@ -115,25 +115,31 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     val requestedEntry by vm.requestedEntry.collectAsState();LaunchedEffect(requestedEntry,entries){requestedEntry?.let {id->entries.firstOrNull {it.id==id}?.let {entryId=id;if(history.lastOrNull()!="Transaction")history=history+"Transaction";vm.requestedEntry.value=null}}}
     val requestedType by vm.requestedTransactionType.collectAsState();LaunchedEffect(requestedType){requestedType?.let {transactionType=it;editing=null;modal="Transaction";vm.requestedTransactionType.value=null}}
     BackHandler(modal.isEmpty()&&!ask&&page!="Home"){back()}
-    val scroll=rememberScrollState();val opening=remember {Animatable(1f)};val reduced=LocalV6ReduceMotion.current
-    LaunchedEffect(page,reduced){scroll.scrollTo(0);if(!reduced){opening.snapTo(0f);opening.animateTo(1f,tween(480,easing=V6Ease))}else opening.snapTo(1f)}
     val message by vm.message.collectAsState();val snack=remember {SnackbarHostState()}
     LaunchedEffect(message){if(modal.isEmpty())message?.let {snack.showSnackbar(UiCopy.text(it));vm.message.value=null}}
     val keyboard=WindowInsets.ime.getBottom(LocalDensity.current)>0
-    val root=page in V6Navigation.roots
+    val screen=if(ask)"Assistant"else page
+    val root=screen in V6Navigation.roots
     val statusInset=WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navigationInset=WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val headerHeight=statusInset+64.dp
-    val showDock=ready&&accounts.isNotEmpty()&&root&&!ask&&!keyboard
+    val showDock=ready&&accounts.isNotEmpty()&&root&&!keyboard
     val footerHeight=if(showDock)navigationInset+100.dp else navigationInset+24.dp
     // V6 positions its fading header/dock using the explicit system insets above.
+    Box(Modifier.fillMaxSize()){
+    V6PageTransition(screen,history.size){rendered->
+        if(rendered=="Assistant")AskArq(vm,page,startCamera=startCamera,rootNavigation={route->ask=false;startCamera=false;navigate(route)},sharedDock=true){ask=false;startCamera=false}
+        else {
+            val page=rendered
+            val root=page in V6Navigation.roots
+            val scroll=rememberScrollState()
     Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack)}) { scaffoldInsets->
         Box(Modifier.fillMaxSize().consumeWindowInsets(scaffoldInsets).testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
-        CompositionLocalProvider(LocalV6InsideMenu provides (page in listOf("Settings","Appearance","Budget method","Profile","Reminders","Privacy","Backup","Backup create","Backup restore","Export","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide")),LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
+        CompositionLocalProvider(LocalV6InsideMenu provides V6Preferences.contains(page),LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
-            else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
+            else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI advanced","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
             else Column(Modifier.widthIn(max=650.dp).fillMaxSize()){
-                Box(Modifier.weight(1f).graphicsLayer {alpha=.7f+opening.value*.3f;translationY=(1-opening.value)*12.dp.toPx()}){
+                Box(Modifier.weight(1f)){
                     when(page){
                         "Transactions"->LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true})
                         "Search"->TransactionSearch(vm,edit,back)
@@ -156,7 +162,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
                                 "Appearance"->V6Appearance(vm)
                                 "Backup"->V6BackupMenu(navigate)
                                 "Local AI"->V6AiSettingsHome(vm,navigate)
-                                "AI install","AI preferences","AI capabilities","AI benchmark","AI feedback"->AiSettings(vm,page)
+                                "AI install","AI preferences","AI advanced","AI capabilities","AI benchmark","AI feedback"->AiSettings(vm,page)
                                 "AI guide"->V6AiGuide(navigate)
                                 "Cashback"->RewardsScreen(vm)
                                 "Rules"->RulesScreen(vm)
@@ -170,10 +176,10 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
                 }
             }
         }
-            if(ready&&(accounts.isNotEmpty()||page in listOf("Settings","Backup","Appearance","Privacy","Backup create","Backup restore","Export","Local AI"))&&!ask){
+            if(ready&&(accounts.isNotEmpty()||page in listOf("Settings","Backup","Appearance","Privacy","Backup create","Backup restore","Export","Local AI"))){
                 V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(headerHeight+34.dp))
                 Box(Modifier.align(Alignment.TopCenter).widthIn(max=650.dp).fillMaxWidth().statusBarsPadding().padding(horizontal=if(root)24.dp else 12.dp).padding(top=26.dp)){
-                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->CoolIcons.Calendar;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->UiCopy.text("Calendar");else->UiCopy.text("Settings")}){navigate(when(page){"Insight"->"Search";"Plan"->"Calendar";else->"Settings"})}
+                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->CoolIcons.Calendar;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->UiCopy.text("Calendar");else->UiCopy.text("Settings")},beforeAction=if(page=="Home"){{V6WalletHeaderControls(vm)}}else null){navigate(when(page){"Insight"->"Search";"Plan"->"Calendar";else->"Settings"})}
                     else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         IconButton(back,Modifier.clip(CircleShape)){Icon(CoolIcons.Back,UiCopy.key(R.string.ui_back_06301ea1),tint=MaterialTheme.colorScheme.onBackground)}
                         Spacer(Modifier.weight(1f))
@@ -184,11 +190,14 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             }
             if(showDock){
                 V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(footerHeight+24.dp))
-                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=10.dp),contentAlignment=Alignment.Center){V6Dock(page,navigate)}
-            }else if(!ask&&ready&&page !in listOf("Transactions","Search","Settings"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationInset+38.dp))
+            }else if(ready&&page !in listOf("Transactions","Search","Settings"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationInset+38.dp))
         }
     }
-    if(ask)AskArq(vm,page,startCamera=startCamera,rootNavigation={route->ask=false;startCamera=false;navigate(route)}){ask=false;startCamera=false}
+
+        }
+    }
+    if(showDock)Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=10.dp),contentAlignment=Alignment.Center){V6Dock(screen){route->if(route=="Assistant"){ask=true;startCamera=false}else{if(ask)vm.closeChatSession();ask=false;startCamera=false;navigate(route)}}}
+    }
     when(modal){
         "Transaction"->TransactionDialog(vm,editing,{modal=""},{modal="";navigate("Scan")},{modal="";navigate("Assistant")},onSaved={recorded=it},initialType=transactionType,expectedOriginal=editing?.takeIf {e->entries.any {it.id==e.id}})
         "Account"->AccountDialog(vm,{modal=""})
