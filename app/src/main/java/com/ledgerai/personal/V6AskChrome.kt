@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
@@ -41,19 +42,35 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun V6AskComposer(input:String,change:(String)->Unit,add:()->Unit,camera:()->Unit,send:()->Unit,stop:()->Unit,working:Boolean,voice:@Composable ()->Unit) {
     val card=if(MaterialTheme.colorScheme.background==Color.Black)Color(0xFF171717)else Color.White
-    Surface(Modifier.fillMaxWidth().height(60.dp),shape=CircleShape,color=card,contentColor=MaterialTheme.colorScheme.onBackground,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
+    Surface(Modifier.fillMaxWidth().height(58.dp),shape=CircleShape,color=card,contentColor=MaterialTheme.colorScheme.onBackground,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 35.dp){
             Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 IconButton(add,Modifier.size(35.dp),enabled=!working){Icon(CoolIcons.Add,v6Text("Tambahkan gambar atau berkas","Attach image or file"),Modifier.size(21.dp))}
                 BasicTextField(input,change,Modifier.weight(1f).testTag("ask-message-input"),singleLine=true,textStyle=LocalTextStyle.current.copy(fontSize=11.sp,color=MaterialTheme.colorScheme.onBackground),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),decorationBox={field->if(input.isBlank())Text(v6Text("Tanya arq.…","Ask arq.…"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
                 IconButton(camera,Modifier.size(35.dp),enabled=!working){Icon(CoolIcons.Camera,UiCopy.key(R.string.ui_scan_receipt_d6eb9adc),Modifier.size(21.dp))}
                 when {
-                    working->IconButton(stop,Modifier.size(35.dp)){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_stop_4c65829a),Modifier.size(21.dp))}
+                    working->Box(Modifier.size(35.dp),contentAlignment=Alignment.Center){Icon(CoolIcons.Mic,null,Modifier.size(21.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
                     input.isNotBlank()->FilledIconButton(send,Modifier.size(35.dp),shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Lavender,contentColor=Color(0xFF191A18))){Icon(CoolIcons.Forward,UiCopy.key(R.string.ui_send_11c7a905),Modifier.size(19.dp))}
                     else->Box(Modifier.size(35.dp),contentAlignment=Alignment.Center){voice()}
                 }
             }
         }
+    }
+}
+
+/** Indeterminate response cue, not a fabricated percentage or a model thought transcript. */
+@Composable fun V6ThinkingIndicator(stop:()->Unit) {
+    val owner=LocalLifecycleOwner.current
+    var resumed by remember {mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
+    DisposableEffect(owner){val observer=LifecycleEventObserver{_,_->resumed=owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)};owner.lifecycle.addObserver(observer);onDispose{owner.lifecycle.removeObserver(observer)}}
+    val phase=if(resumed&&!LocalV6ReduceMotion.current){rememberInfiniteTransition(label="Response dots").animateFloat(0f,1f,infiniteRepeatable(tween(1350,easing=LinearEasing)),label="Response dot wave").value}else 0f
+    val ink=MaterialTheme.colorScheme.onSurface
+    Row(Modifier.fillMaxWidth().height(44.dp).testTag("ask-thinking").semantics {stateDescription=v6Text("arq. sedang memproses permintaan","arq. is processing your request")},verticalAlignment=Alignment.CenterVertically){
+        Canvas(Modifier.size(30.dp,24.dp).testTag("ask-thinking-dots")){
+            repeat(3){i->val wave=kotlin.math.sin((phase*2*Math.PI-i*.7)).toFloat();drawCircle(ink.copy(alpha=.45f+.55f*(wave+1f)/2f),1.7.dp.toPx(),Offset(5.dp.toPx()+i*6.dp.toPx(),size.height/2-wave*2.2.dp.toPx()))}
+        }
+        Spacer(Modifier.weight(1f))
+        IconButton(stop,Modifier.size(40.dp)){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_stop_4c65829a),Modifier.size(17.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
     }
 }
 

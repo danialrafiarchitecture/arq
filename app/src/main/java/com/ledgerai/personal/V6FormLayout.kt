@@ -18,12 +18,12 @@ import androidx.compose.ui.unit.*
     val bottom=WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(24.dp)
     val footerHeight=with(density){footerPixels.toDp()}
     Box(Modifier.fillMaxSize().imePadding()){
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(top=status+82.dp,bottom=if(footer==null)bottom+40.dp else footerHeight+36.dp)){
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(top=status+98.dp,bottom=if(footer==null)bottom+40.dp else footerHeight+36.dp)){
             V6Heading(if(title in listOf("Add transaction","Review before saving","Review transaction","Review transaksi"))v6Text("CATAT","CAPTURE")else if(title in listOf("Transaction details","Detail transaksi"))v6Text("TRANSAKSI","TRANSACTION")else LocalV6PageSection.current,when(title){"Add transaction"->v6Text("Catat transaksi","Record transaction");else->UiCopy.text(title)})
             Spacer(Modifier.height(16.dp))
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(11.dp),content=content)
         }
-        V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(status+21.dp))
+        V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(status+98.dp))
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground){Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal=12.dp).padding(top=26.dp),verticalAlignment=Alignment.CenterVertically){IconButton(dismiss){Icon(CoolIcons.Back,UiCopy.text("Back"),tint=MaterialTheme.colorScheme.onBackground)};Spacer(Modifier.weight(1f));actions?.invoke()}}
         if(footer!=null){
             V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(footerHeight+35.dp))

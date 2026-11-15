@@ -37,8 +37,8 @@ val LocalV6ContentInsets=staticCompositionLocalOf {PaddingValues()}
 /** Non-interactive edge scrims. Content scrolls behind them; no opaque Scaffold bars. */
 @Composable fun V6EdgeFade(top:Boolean,modifier:Modifier=Modifier) {
     val background=MaterialTheme.colorScheme.background
-    val colors=if(top)arrayOf(0f to background,.70f to background.copy(alpha=.85f),1f to Color.Transparent)
-        else arrayOf(0f to Color.Transparent,.53f to background.copy(alpha=.73f),1f to background)
+    val colors=if(top)arrayOf(0f to background,.84f to background,1f to Color.Transparent)
+        else arrayOf(0f to Color.Transparent,.28f to background,1f to background)
     Box(modifier.background(Brush.verticalGradient(*colors)))
 }
 val V6Ease=CubicBezierEasing(.22f,1f,.36f,1f)

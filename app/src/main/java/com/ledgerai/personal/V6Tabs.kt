@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
@@ -35,8 +36,13 @@ import androidx.compose.ui.unit.*
 }
 
 /** HTML `.v3-type-tabs` deliberately has separate pills rather than a track. */
-@Composable fun V6CaptureTypes(options:List<String>,selected:String,select:(String)->Unit) {
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){
-        options.forEach {option->Surface(onClick={select(option)},modifier=Modifier.weight(1f).height(34.dp),shape=CircleShape,color=if(option==selected)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,contentColor=if(option==selected)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant){Box(contentAlignment=Alignment.Center){Text(UiCopy.text(option),fontSize=10.sp,maxLines=1)}}}
+@Composable fun V6CaptureTypes(options:List<String>,selected:String,select:(String)->Unit,labels:(String)->String={when(it){"Receivables"->v6Text("Piutang","Receivables");else->UiCopy.text(it)}}) {
+    BoxWithConstraints(Modifier.fillMaxWidth()){
+        val scroll=rememberScrollState();val density=androidx.compose.ui.platform.LocalDensity.current
+        val width=(maxWidth-9.dp*(options.size.coerceAtMost(3)-1))/options.size.coerceIn(1,3)
+        LaunchedEffect(selected,options,maxWidth){if(options.size>3){val i=options.indexOf(selected).coerceAtLeast(0);val start=with(density){((width+9.dp)*i).roundToPx()};val end=start+with(density){width.roundToPx()};if(start<scroll.value)scroll.animateScrollTo(start)else if(end>scroll.value+with(density){maxWidth.roundToPx()})scroll.animateScrollTo(end-with(density){maxWidth.roundToPx()})}}
+        Row(Modifier.fillMaxWidth().horizontalScroll(scroll).testTag("capture-types"),horizontalArrangement=Arrangement.spacedBy(9.dp)){
+            options.forEach {option->Surface(onClick={select(option)},modifier=Modifier.width(width).height(34.dp).testTag("capture-type-$option").semantics {role=Role.Tab;this.selected=option==selected},shape=CircleShape,color=if(option==selected)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,contentColor=if(option==selected)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant){Box(Modifier.padding(horizontal=7.dp),contentAlignment=Alignment.Center){Text(labels(option),fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}}}
+        }
     }
 }

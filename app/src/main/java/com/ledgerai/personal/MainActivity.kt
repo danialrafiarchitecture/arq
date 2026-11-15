@@ -129,7 +129,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     // V6 positions its fading header/dock using the explicit system insets above.
     Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack)}) { scaffoldInsets->
         Box(Modifier.fillMaxSize().consumeWindowInsets(scaffoldInsets).testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
-        CompositionLocalProvider(LocalV6ContentInsets provides PaddingValues(top=headerHeight+18.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
+        CompositionLocalProvider(LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
             else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
             else Column(Modifier.widthIn(max=650.dp).fillMaxSize()){
@@ -138,7 +138,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
                         "Transactions"->LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true})
                         "Search"->TransactionSearch(vm,edit,back)
                         "Settings"->V6SettingsIndex(navigate)
-                        else->Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal=24.dp).padding(top=headerHeight+18.dp,bottom=footerHeight+32.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+                        else->Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal=24.dp).padding(top=headerHeight+34.dp,bottom=footerHeight+32.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
                             when(page){
                                 "Home"->V6Wallet(vm,navigate,openAccount,edit,add,{ask=true})
                                 "Insight"->V6Flow(vm,navigate){ask=true}
@@ -171,7 +171,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             }
         }
             if(ready&&(accounts.isNotEmpty()||page in listOf("Settings","Backup","Appearance","Privacy","Backup create","Backup restore","Export","Local AI"))&&!ask){
-                V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height((statusInset+24.dp).coerceAtLeast(45.dp)))
+                V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(headerHeight+34.dp))
                 Box(Modifier.align(Alignment.TopCenter).widthIn(max=650.dp).fillMaxWidth().statusBarsPadding().padding(horizontal=if(root)24.dp else 12.dp).padding(top=26.dp)){
                     if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->CoolIcons.Calendar;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->UiCopy.text("Calendar");else->UiCopy.text("Settings")}){navigate(when(page){"Insight"->"Search";"Plan"->"Calendar";else->"Settings"})}
                     else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
@@ -183,7 +183,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
                 }
             }
             if(showDock){
-                V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationInset+98.dp))
+                V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(footerHeight+24.dp))
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=10.dp),contentAlignment=Alignment.Center){V6Dock(page,navigate)}
             }else if(!ask&&ready&&page !in listOf("Transactions","Search","Settings"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationInset+38.dp))
         }

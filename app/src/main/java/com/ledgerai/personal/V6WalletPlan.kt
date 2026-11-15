@@ -23,6 +23,8 @@ import java.time.format.DateTimeFormatter
 @Composable fun V6Wallet(vm:LedgerViewModel,navigate:(String)->Unit,account:(Account)->Unit,edit:(Entry)->Unit,add:()->Unit,ask:()->Unit) {
     val accounts by vm.accounts.collectAsState();val entries by vm.entries.collectAsState()
     val metrics by vm.homeMetrics.collectAsState();val hidden by vm.hidden.collectAsState();val name by vm.profileName.collectAsState()
+    val bills by vm.bills.collectAsState();val plans by vm.installments.collectAsState()
+    var selectedBill by remember {mutableStateOf<Bill?>(null)}
     V6Heading("Wallet",v6Text("${if(LocalTime.now().hour<12)"Selamat pagi"else if(LocalTime.now().hour<18)"Selamat siang"else"Selamat malam"}${if(name.isBlank())"."else", $name."}","${if(LocalTime.now().hour<12)"Good morning"else if(LocalTime.now().hour<18)"Good afternoon"else"Good evening"}${if(name.isBlank())"."else", $name."}"))
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}
     val balances=metrics.balances
@@ -64,7 +66,7 @@ import java.time.format.DateTimeFormatter
     }
     if(entries.isEmpty())Empty(v6Text("Belum ada transaksi","No transactions yet"),v6Text("Catat transaksi pertamamu.","Record your first transaction."))
     else Column {
-        val recent=entries.take(5)
+        val recent=entries.take(2)
         recent.forEachIndexed {i,e->
             val source=accounts.firstOrNull {it.id==e.account}?.name.orEmpty()
             val destination=accounts.firstOrNull {it.id==e.destination}?.name.orEmpty()
@@ -72,8 +74,31 @@ import java.time.format.DateTimeFormatter
             V6CompactRecord(categoryIcon(if(e.type=="Transfer")"Transfer"else e.category),e.merchant.ifBlank {UiCopy.text(e.type)},if(e.destination.isNotBlank())"$source → $destination · ${UiCopy.text(e.type)}"else"${e.date} · $source · ${UiCopy.text(e.category)}",if(hidden)"••••"else sign+DisplayMoney.format(e.amount),i==recent.lastIndex){edit(e)}
         }
     }
-    V6Link(v6Text("Semua transaksi","All transactions"),ArqIcons.SwapHoriz){navigate("Transactions")}
-    V6Link(v6Text("Semua fitur","All features"),ArqIcons.Category){navigate("Features")}
+    TextButton({navigate("Transactions")},Modifier.fillMaxWidth().testTag("wallet-all-transactions")){Text(v6Text("Semua transaksi →","All transactions →"),fontSize=11.sp,color=MaterialTheme.colorScheme.onBackground)}
+    Row(Modifier.fillMaxWidth().testTag("wallet-attention-heading"),verticalAlignment=Alignment.CenterVertically){
+        Text(v6Text("Perlu perhatian","Needs attention"),Modifier.weight(1f),fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+        TextButton({navigate("Bills")}){Text(v6Text("Tagihan →","Bills →"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+    }
+    val today=LocalDate.now()
+    val attention=remember(bills,today){bills.filter {it.status=="Active"&&runCatching {LocalDate.parse(it.due)<=today.plusDays(7)}.getOrDefault(false)}.sortedBy {it.due}.take(3)}
+    if(attention.isEmpty())Caption(v6Text("Tidak ada tagihan jatuh tempo dalam 7 hari ke depan.","No unpaid bills due within the next 7 days."))
+    else Column(Modifier.testTag("wallet-attention-records")) {attention.forEachIndexed {i,b->
+        val due=LocalDate.parse(b.due);val days=java.time.temporal.ChronoUnit.DAYS.between(today,due)
+        val plan=plans.firstOrNull {it.id==b.installmentId}
+        val timing=when {days<0->v6Text("Terlambat ${-days} hari","${-days} days overdue");days==0L->v6Text("Jatuh tempo hari ini","Due today");else->v6Text("Jatuh tempo dalam $days hari","Due in $days days")}
+        val detail=if(plan!=null&&days>=0)v6Text("Pembayaran ${bills.count {it.installmentId==plan.id&&it.due<=b.due}} dari ${plan.months}","Payment ${bills.count {it.installmentId==plan.id&&it.due<=b.due}} of ${plan.months}")else timing
+        V6CompactRecord(if(b.installmentId.isNotBlank()||b.loanAccount.isNotBlank())CoolIcons.CreditCard else CoolIcons.Receipt,b.name,"${due.format(DateTimeFormatter.ofPattern("d MMM").withLocale(UiCopy.locale))} · $detail",visibleMoney(hidden,b.amount),i==attention.lastIndex){selectedBill=b}
+    }}
+    Surface(Modifier.fillMaxWidth().testTag("wallet-all-tools"),shape=RoundedCornerShape(24.dp),color=Color.Transparent,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
+        Row(Modifier.padding(15.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                Text(v6Text("Semua alat keuanganmu","All your financial tools"),fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                Text(v6Text("Akun, cashback, aturan, rekonsiliasi, dan lainnya.","Accounts, cashback, rules, reconciliation, and more."),fontSize=10.sp,lineHeight=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Button({navigate("Features")},shape=CircleShape,contentPadding=PaddingValues(horizontal=15.dp,vertical=9.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Buka semua","View all"),fontSize=10.sp,maxLines=1)}
+        }
+    }
+    selectedBill?.let {V6BillDetail(vm,it){selectedBill=null}}
 }
 
 private fun Modifier.alignForWallet()=fillMaxWidth()

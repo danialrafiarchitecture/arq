@@ -54,7 +54,7 @@ object ArqIcons {
     val PlayCircle=icon("Play","M12 1 A11 11 0 1 0 12 23 A11 11 0 1 0 12 1 Z M9 7 L18 12 L9 17 Z")
     val PhotoLibrary=icon("Photos","M6 3 L19 3 Q22 3 22 6 L22 19 Q22 22 19 22 L6 22 Q3 22 3 19 L3 6 Q3 3 6 3 Z M6 18 L10 11 L14 16 L17 12 L20 18 Z M17 6 A2 2 0 1 0 17 10 A2 2 0 1 0 17 6 Z")
     val Lock=icon("Lock","M6 9 L18 9 Q21 9 21 12 L21 20 Q21 23 18 23 L6 23 Q3 23 3 20 L3 12 Q3 9 6 9 Z M12 13 A2 2 0 1 0 12 17 A2 2 0 1 0 12 13 Z", "M7 9 L7 6 Q7 1 12 1 Q17 1 17 6 L17 9")
-    val Fingerprint=icon("Fingerprint",line="M3 10 Q3 2 12 2 Q21 2 21 10 M6 12 Q6 6 12 6 Q18 6 18 12 L18 16 M9 20 L9 12 Q9 9 12 9 Q15 9 15 12 L15 19 M12 12 L12 22 M3 13 L3 17 M6 15 L6 20 M21 13 L21 17")
+    val Fingerprint get()=CoolIcons.Fingerprint
     val Flag get()=CoolIcons.Target
     val Savings=icon("Savings","M5 6 L19 6 Q22 6 22 10 L22 18 Q22 22 18 22 L6 22 Q2 22 2 18 L2 10 Q2 6 5 6 Z M8 9 L16 9 L16 11 L8 11 Z M12 14 A3 3 0 1 0 12 20 A3 3 0 1 0 12 14 Z","M7 3 L17 3")
     val Handshake=icon("Loan",line="M2 8 L6 4 L10 5 M22 8 L18 4 L13 5 L8 10 Q7 13 10 13 L13 10 L19 16 L15 21 L5 13 M2 8 L5 13 M22 8 L19 16")

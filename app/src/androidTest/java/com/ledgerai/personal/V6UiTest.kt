@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -39,7 +40,7 @@ class V6UiTest {
         compose.activityRule.scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
         compose.waitUntil(15000){vm.ready.value}
         if(vm.accounts.value.isEmpty()){compose.runOnIdle {vm.demo()};compose.waitUntil(15000){vm.accounts.value.isNotEmpty()&&vm.entries.value.isNotEmpty()}}
-        compose.runOnIdle {UiCopy.set(compose.activity,"en");vm.hidden.value=false}
+        compose.runOnIdle {UiCopy.set(compose.activity,"en");vm.hidden.value=false;vm.message.value=null}
     }
     private fun show(page:String,dark:Boolean=true){
         compose.activityRule.scenario.onActivity {activity->activity.setContent {key(page,dark){LedgerTheme(dark){LedgerApp(vm,page)}}}}
@@ -112,6 +113,69 @@ class V6UiTest {
             compose.waitForIdle();compose.onNodeWithText("Record transaction").assertExists();compose.onAllNodesWithContentDescription("Show decimals",useUnmergedTree=true).assertCountEquals(0);screenshot("${if(dark)"oled"else"light"}-composer-${type.replace(' ','-')}")
         }
         assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
+    }
+
+    @Test fun captureGroupsScrollWithoutRemovingAnyFinancialOperation(){
+        prepare();val selected=mutableStateOf("Expense")
+        render {Column {QuickTransactionComposer("12900",{},selected.value,{selected.value=it});androidx.compose.material3.Text(selected.value,Modifier.testTag("capture-selected-value"))}}
+        val tags=listOf("Expense","Income","Transfer")
+        tags.forEach {compose.onNodeWithTag("capture-type-$it").assertIsDisplayed()}
+        val first=compose.onNodeWithTag("capture-type-Expense").fetchSemanticsNode().boundsInRoot
+        val track=compose.onNodeWithTag("capture-types").fetchSemanticsNode().boundsInRoot
+        assertTrue(first.width>track.width*.29f&&first.width<track.width*.35f)
+        val groups=listOf("Expense" to listOf("Expense"),"Income" to listOf("Income"),"Transfer" to listOf("Transfer"),"Refund" to listOf("Refund"),"Savings" to listOf("Savings","Savings withdrawal"),"Loans" to listOf("Borrow","Repay","Loan payment"),"Receivables" to listOf("Lend","Collect"))
+        groups.forEach {(group,types)->
+            compose.onNodeWithTag("capture-type-$group").performScrollTo().performClick()
+            types.forEach {type->
+                if(types.size>1)compose.onAllNodesWithTag("capture-type-$type").onLast().performClick()
+                compose.onNodeWithTag("capture-selected-value").assertTextEquals(type)
+            }
+        }
+        // The component harness includes an assertion-only value. Do not present it as app UI.
+    }
+
+    @Test fun walletAttentionAndCompactNavigationUseRealBillsAndReferenceActions(){
+        prepare();val before=runBlocking {vm.db.ledger().currentEntries()}
+        for(dark in listOf(true,false)){
+            show("Home",dark)
+            compose.onNodeWithTag("wallet-attention-heading").performScrollTo()
+            compose.onNodeWithText("Needs attention").assertExists()
+            compose.onNodeWithTag("wallet-attention-records").performScrollTo()
+            compose.onNodeWithText("Home internet").assertExists()
+            compose.onNodeWithTag("wallet-all-tools").performScrollTo()
+            // Scroll past the overlay dock, just as the final upward user swipe does.
+            compose.onNode(hasScrollAction() and hasAnyDescendant(hasTestTag("wallet-all-tools"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy){it(0f,10000f)}
+            compose.waitForIdle()
+            compose.onNodeWithText("All your financial tools").assertIsDisplayed()
+            assertTrue(compose.onNodeWithText("View all",substring=false).fetchSemanticsNode().boundsInRoot.bottom<compose.onNodeWithTag("v6-dock").fetchSemanticsNode().boundsInRoot.top)
+            screenshot("${if(dark)"oled"else"light"}-wallet-attention")
+            compose.onNodeWithText("View all",substring=false).performClick()
+            compose.waitUntil(5000){compose.onAllNodesWithTag("v6-page-Features").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("v6-page-Features").assertExists()
+            compose.activityRule.scenario.onActivity {it.onBackPressedDispatcher.onBackPressed()}
+            compose.waitUntil(5000){compose.onAllNodesWithTag("v6-page-Home").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("wallet-all-transactions").performScrollTo().performClick()
+            compose.waitUntil(5000){compose.onAllNodesWithTag("v6-page-Transactions").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("v6-page-Transactions").assertExists()
+        }
+        assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
+    }
+
+    @Test fun askStandaloneKeepsReferenceFooterAndUsesCancelableResponseDots(){
+        prepare()
+        compose.activityRule.scenario.onActivity {it.setContent {LedgerTheme(true){V6MotionPolicy {AskArq(vm,"Assistant") {}}}}}
+        compose.waitUntil(10000){compose.onAllNodesWithTag("ask-footer-dock").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("ask-message-input").assertExists();compose.onNodeWithTag("v6-dock").assertExists()
+        screenshot("ask-reference-footer")
+        compose.runOnIdle {vm.aiWorking.value=true}
+        compose.waitUntil(5000){compose.onAllNodesWithTag("ask-thinking-dots").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("ask-footer-dock").assertExists()
+        compose.onAllNodesWithContentDescription(UiCopy.key(R.string.ui_stop_4c65829a)).assertCountEquals(1)
+        screenshot("ask-response-dots")
+        compose.runOnIdle {vm.aiWorking.value=false}
+        var stopped=false;render {V6ThinkingIndicator {stopped=true}}
+        compose.onNodeWithContentDescription(UiCopy.key(R.string.ui_stop_4c65829a)).performClick();assertTrue(stopped)
+        render {LockScreen {}};screenshot("coolicons-unlock")
     }
 
     private fun render(dark:Boolean=true,content:@Composable ()->Unit){

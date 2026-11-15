@@ -1,3 +1,12 @@
+# arq. v.0.3.1
+
+- Replace Ask progress bar with lifecycle-aware response dots and compact cancellation.
+- Restore the reference full-access Ask footer; preserve private-widget navigation isolation.
+- Use the supplied Coolicons fingerprint,restore Wallet attention and reference navigation actions.
+- Keep header/footer chrome opaque with a short boundary fade and safe initial spacing.
+- Restore all eleven financial operations through seven scrollable groups,with three existing-style pills visible.
+- Use version0.3.1/code22 and the APK name arq. v.0.3.1.apk.
+- See V0.3.1-REPORT.md for passing checks,corrected test failures and remaining limits.
 # 0.3.0.9-v6-rc1 — release candidate
 
 - Integrate the V6 Wallet/Flow/Plan/Ask presentation, nested native screens, shared full-screen review/edit flows, Light/OLED themes, edge fades, chart interaction and wallet stack motion.

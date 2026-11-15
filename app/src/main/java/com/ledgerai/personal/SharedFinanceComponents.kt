@@ -10,11 +10,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable fun QuickTransactionComposer(amount:String,onAmount:(String)->Unit,type:String,onType:(String)->Unit) {
-    val core=listOf("Expense","Income","Transfer")
-    V6CaptureTypes(core,type,onType)
-    if(type !in core)Text(UiCopy.text(type),Modifier.fillMaxWidth(),fontSize=10.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    val group=when(type){"Savings","Savings withdrawal"->"Savings";"Borrow","Repay","Loan payment"->"Loans";"Lend","Collect"->"Receivables";else->type}
+    V6CaptureTypes(listOf("Expense","Income","Transfer","Refund","Savings","Loans","Receivables"),group){onType(when(it){"Loans"->"Borrow";"Receivables"->"Lend";else->it})}
+    val directions=when(group){"Savings"->listOf("Savings","Savings withdrawal");"Loans"->listOf("Borrow","Repay","Loan payment");"Receivables"->listOf("Lend","Collect");else->emptyList()}
     Spacer(Modifier.height(15.dp))
     TransactionAmountInput(amount,onAmount)
+    if(directions.isNotEmpty()){
+        Text(v6Text("Aktivitas","Activity"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        V6CaptureTypes(directions,type,onType){when(it){
+            "Savings"->v6Text("Setor","Deposit");"Savings withdrawal"->v6Text("Tarik","Withdraw")
+            "Borrow"->v6Text("Pinjam","Borrow");"Repay"->v6Text("Bayar utang","Repay");"Loan payment"->v6Text("Cicilan","Credit payment")
+            "Lend"->v6Text("Pinjamkan","Lend");"Collect"->v6Text("Terima bayar","Collect");else->UiCopy.text(it)
+        }}
+    }
 }
 
 @Composable fun TransactionAmountInput(amount:String,onAmount:(String)->Unit) {
