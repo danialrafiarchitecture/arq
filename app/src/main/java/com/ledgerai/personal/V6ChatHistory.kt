@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +23,7 @@ import java.time.*
 import java.time.format.DateTimeFormatter
 
 /** Drawer stays mounted for both directions; only explicitly checked sessions are deleted. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun V6ChatHistory(visible:Boolean,dismiss:()->Unit,newChat:()->Unit,sessions:List<ChatSession>,working:Boolean,open:(ChatSession)->Unit,delete:(Set<String>,(Boolean)->Unit)->Unit){
     val progress=remember {Animatable(0f)};val reduce=LocalV6ReduceMotion.current
     var editing by remember {mutableStateOf(false)};var selected by remember {mutableStateOf(setOf<String>())}
@@ -30,12 +32,15 @@ import java.time.format.DateTimeFormatter
     LaunchedEffect(sessions){selected=selected.intersect(sessions.map {it.id}.toSet())}
     if(visible||progress.value>0f)Dialog(dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         val view=LocalView.current
+        val density=LocalDensity.current
+        // Read raw insets: this dialog may inherit already-consumed Activity insets.
+        val bottomSafe=with(density){maxOf(WindowInsets.systemBarsIgnoringVisibility.getBottom(density),WindowInsets.mandatorySystemGestures.getBottom(density),WindowInsets.ime.getBottom(density)).toDp()}.coerceAtLeast(24.dp)+40.dp
         SideEffect{(view.parent as?DialogWindowProvider)?.window?.apply {setWindowAnimations(0);setDimAmount(0f)}}
         BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha=.32f*progress.value)).testTag("chat-history-overlay")){
             Box(Modifier.matchParentSize().clickable(interactionSource=remember {androidx.compose.foundation.interaction.MutableInteractionSource()},indication=null,onClick=dismiss))
             val width=(maxWidth*.84f).coerceAtMost(360.dp)
             Surface(Modifier.width(width).fillMaxHeight().graphicsLayer {translationX=-(1-progress.value)*size.width}.testTag("chat-history-panel"),shape=RoundedCornerShape(topEnd=24.dp,bottomEnd=24.dp),color=MaterialTheme.colorScheme.background){
-                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=24.dp).padding(top=28.dp,bottom=16.dp)){
+                Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal=24.dp).padding(top=28.dp,bottom=bottomSafe)){
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         Button(newChat,enabled=!working&&!deleting,contentPadding=PaddingValues(horizontal=15.dp,vertical=8.dp)){Text(v6Text("+ Chat baru","+ New chat"),fontSize=11.sp)}
                         Spacer(Modifier.weight(1f))

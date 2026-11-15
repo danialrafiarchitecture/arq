@@ -128,7 +128,15 @@ class V0311UiTest {
             compose.onNodeWithText("Edit",substring=false).performClick()
             compose.onNodeWithTag("chat-session-${ids[0]}").performClick();compose.onNodeWithTag("chat-session-${ids[1]}").performClick()
             compose.onNodeWithTag("chat-session-${ids[0]}").assertIsSelected();shot("history-selected")
-            compose.onNodeWithText("Delete chats (2)",substring=false).performClick()
+            val action=compose.onNodeWithText("Delete chats (2)",substring=false)
+            action.assertIsDisplayed()
+            val fullScreen=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()!!
+            val actionBounds=action.fetchSemanticsNode().boundsInWindow
+            val clearance=32f*compose.activity.resources.displayMetrics.density
+            assertTrue("Delete must clear the physical display bottom",actionBounds.bottom<fullScreen.height-clearance)
+            File(compose.activity.filesDir,"v0311-ui/history-safe-footer-fullscreen.png").outputStream().use {fullScreen.compress(Bitmap.CompressFormat.PNG,100,it)}
+            fullScreen.recycle()
+            action.performClick()
             compose.waitUntil(10000){vm.aiSessions.value.none {it.id in ids.take(2)}}
             val retained=runBlocking {repository.load()};assertTrue(retained.any {it.id==ids[2]});assertFalse(retained.any {it.id in ids.take(2)})
             compose.mainClock.autoAdvance=false

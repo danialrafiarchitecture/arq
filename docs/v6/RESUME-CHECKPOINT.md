@@ -1,3 +1,7 @@
+# Latest: arq. v.0.3.1.1b
+
+Footer hotfix completed:version0.3.1.1b/code24/schema10. See V0.3.1.1b-REPORT.md.284 JVM and3 native drawer/deletion runs(gesture,three-button,small/font115%)passed. Raw inset/minimum footer reserve prevents the physical-screen clipping reported by the user. No financial logic/schema/signing change. Owned emulator cleaned/stopped; no phone touched. Final APK lives in deliverables/ARQ-v0.3.1.1b with source/hash/signature manifest.
+
 # Latest checkpoint — arq. v.0.3.1.1
 
 Branch integration/ARQ-V6-UI. Version0.3.1.1/code23/schema10; keep existing signing identity. See V0.3.1.1-REPORT.md and V0.3.1.1-SETTINGS-AND-MOTION-AUDIT.md for the six new corrections and subsequent Recent chat request. All18 Settings destinations and their smallest controls have a source inventory and native Light/Dark route coverage. Chat selection deletion is transactional and does not mutate the financial ledger.

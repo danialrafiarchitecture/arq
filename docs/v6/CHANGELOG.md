@@ -1,3 +1,8 @@
+# arq. v.0.3.1.1b
+
+- Raise the Recent chat delete footer above raw system/gesture/keyboard insets with a minimum safe reserve; hide keyboard when opening history.
+- Add actual physical-display geometry assertions and retain selected-only deletion. See V0.3.1.1b-REPORT.md.
+
 # arq. v.0.3.1.1
 
 - Reposition camera actions, simplify Calendar, share the Wallet/Plan tools card and move Wallet amount controls beside Settings.

@@ -166,7 +166,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
         Column(Modifier.widthIn(max=720.dp).fillMaxHeight().fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().imePadding(),verticalArrangement=Arrangement.Top) {
 
             Row(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(top=26.dp).height(52.dp),verticalAlignment=Alignment.CenterVertically){
-                IconButton({historyOpen=true},enabled=!working){Icon(ArqIcons.Menu,UiCopy.key(R.string.ui_chat_history_4eb5e2b6))}
+                IconButton({keyboard?.hide();historyOpen=true},enabled=!working){Icon(ArqIcons.Menu,UiCopy.key(R.string.ui_chat_history_4eb5e2b6))}
                 Spacer(Modifier.weight(1f))
                 if(messages.isNotEmpty())Text("Ask arq.",fontSize=17.sp,fontWeight=FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
