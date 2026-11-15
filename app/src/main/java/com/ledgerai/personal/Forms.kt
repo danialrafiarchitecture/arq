@@ -21,19 +21,19 @@ import java.time.LocalDate
     val feedback=LocalFormFeedback.current
     LaunchedEffect(Unit){feedback?.clear?.invoke()}
     val body:@Composable ()->Unit={
-        Column(Modifier.fillMaxWidth().then(if(fullScreen)Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding()else Modifier).imePadding(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxWidth().then(if(fullScreen)Modifier.fillMaxHeight().statusBarsPadding()else Modifier).padding(bottom=v6BottomClearance()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(fullScreen)IconButton(dismiss){Icon(CoolIcons.Back,UiCopy.text("Back"))}
                 Text(UiCopy.text(title),Modifier.weight(1f),fontSize=23.sp,fontWeight=FontWeight.Bold)
                 if(!fullScreen)IconButton(dismiss){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_close_69a5ee39))}
             }
-            Column(Modifier.weight(1f,fill=fullScreen).verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(bottom=30.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f,fill=fullScreen).v6FooterFade().verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 content();footer?.invoke();feedback?.let {val error by it.error.collectAsState();InlineValidationMessage(error)}
             }
         }
     }
     if(fullScreen)Dialog(onDismissRequest=dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){V6FullForm(title,dismiss,actions,footer){content();feedback?.let {val error by it.error.collectAsState();InlineValidationMessage(error)}}}}
-    else ModalBottomSheet(onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)){body()}
+    else ModalBottomSheet(contentWindowInsets={WindowInsets(0)},onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)){body()}
 }
 @Composable fun Field(label:String,value:String,onChange:(String)->Unit,single:Boolean=true) {
     if(label.contains("date",true))DateField(label.substringBefore(" ·"),value,onChange)

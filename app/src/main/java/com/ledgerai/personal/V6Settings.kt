@@ -13,10 +13,10 @@ import androidx.compose.ui.unit.*
 @Composable fun V6SettingsIndex(navigate:(String)->Unit) {
     var query by remember {mutableStateOf("")}
     val groups=listOf(listOf("Profile","Appearance","Budget method"),listOf("Reminders","Local AI"),listOf("Privacy","Backup"),listOf("About"))
-    Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).navigationBarsPadding().imePadding().padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+    Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).padding(bottom=v6BottomClearance()).padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
         Text(v6Text("Pengaturan","Settings"),fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold)
         Box(Modifier.weight(1f).fillMaxWidth()){
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical=16.dp).testTag("v6-settings-list"),verticalArrangement=Arrangement.spacedBy(14.dp)){
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top=16.dp,bottom=48.dp).testTag("v6-settings-list"),verticalArrangement=Arrangement.spacedBy(14.dp)){
             if(query.isBlank())groups.forEach {routes->
                 V6MenuGroup {routes.forEachIndexed {index,route->val item=V6Preferences.page(route)
                     V6Link(item.title,item.icon){navigate(route)}
@@ -31,6 +31,6 @@ import androidx.compose.ui.unit.*
         V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(24.dp),transitionOnly=true)
         V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(32.dp),transitionOnly=true)
         }
-        Box(Modifier.fillMaxWidth().padding(bottom=6.dp),contentAlignment=Alignment.Center){V6SearchField(query,{query=it},v6Text("Cari pengaturan","Search settings"),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp))}
+        Box(Modifier.fillMaxWidth().padding(bottom=6.dp),contentAlignment=Alignment.Center){V6SearchField(query,{query=it},v6Text("Cari pengaturan","Search settings"),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp).testTag("settings-search-bar"))}
     }
 }

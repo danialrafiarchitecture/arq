@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.*
     var step by remember {mutableIntStateOf(0)}
     Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background,contentColor=MaterialTheme.colorScheme.onBackground) {
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding(),horizontalAlignment=Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(bottom=v6BottomClearance()),horizontalAlignment=Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(horizontal=24.dp,vertical=14.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             Text(UiCopy.key(R.string.ui_arq_d9b9171c),fontSize=28.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1).sp)
             Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){Text(UiCopy.key(R.string.ui_your_private_ledger_a1d75634),Modifier.padding(horizontal=12.dp,vertical=8.dp),fontSize=9.sp,letterSpacing=1.sp)}

@@ -163,7 +163,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
         V6AskAurora(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(480.dp))
         V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding()+98.dp))
 
-        Column(Modifier.widthIn(max=720.dp).fillMaxHeight().fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().imePadding(),verticalArrangement=Arrangement.Top) {
+        Column(Modifier.widthIn(max=720.dp).fillMaxHeight().fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().padding(bottom=v6BottomClearance()),verticalArrangement=Arrangement.Top) {
 
             Row(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(top=26.dp).height(52.dp),verticalAlignment=Alignment.CenterVertically){
                 IconButton({keyboard?.hide();historyOpen=true},enabled=!working){Icon(ArqIcons.Menu,UiCopy.key(R.string.ui_chat_history_4eb5e2b6))}
@@ -176,7 +176,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
             val scroll=androidx.compose.foundation.lazy.rememberLazyListState();LaunchedEffect(messages.size,working){if(messages.isNotEmpty())scroll.animateScrollToItem(messages.size.coerceAtMost(scroll.layoutInfo.totalItemsCount-1).coerceAtLeast(0))}
 
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).padding(horizontal=24.dp).testTag(if(sessionReady)"ask-chat-scroll"else"ask-chat-opening"),state=scroll,contentPadding=PaddingValues(top=24.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).v6FooterFade().padding(horizontal=24.dp).testTag(if(sessionReady)"ask-chat-scroll"else"ask-chat-opening"),state=scroll,contentPadding=PaddingValues(top=24.dp,bottom=48.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
 
                 item {
 
@@ -200,7 +200,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
                 }
             }
             Spacer(Modifier.height(16.dp))
-            if(!quickOnly&&WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)==0)if(sharedDock)Spacer(Modifier.height(74.dp))else Box(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(bottom=6.dp).testTag("ask-footer-dock"),contentAlignment=Alignment.Center){V6Dock("Assistant"){route->if(route!="Assistant"){closeChat();if(rootNavigation!=null)rootNavigation(route)else vm.requestedPage.value=route}}}
+            if(!quickOnly&&WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)==0)if(sharedDock)Spacer(Modifier.height(64.dp))else Box(Modifier.fillMaxWidth().padding(horizontal=16.dp).testTag("ask-footer-dock"),contentAlignment=Alignment.Center){V6Dock("Assistant"){route->if(route!="Assistant"){closeChat();if(rootNavigation!=null)rootNavigation(route)else vm.requestedPage.value=route}}}
 
         }
 

@@ -9,3 +9,7 @@ The user authorizes keeping this local project and the private GitHub repository
 - APKs remain local deliverables by default. If publishing release assets is requested, use GitHub Releases rather than committing binaries.
 - Report push failures honestly; a local commit alone is not a completed GitHub sync.
 - Device QA must preserve the primary ledger and remove temporary test apps/files after testing.
+
+## UI requirements retained from the user
+
+- Every app-owned footer must transition with a gradient, including forms with the keyboard open. Never introduce a solid footer band or a hard cut at the scroll viewport boundary. Fade the actual viewport edge and retain enough end padding for the last control to remain fully readable. Preserve the navigation/IME safe area independently of the gradient.

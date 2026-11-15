@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.*
     Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()){
             val height=maxHeight
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min=height).padding(horizontal=24.dp).padding(top=25.dp,bottom=16.dp),horizontalAlignment=Alignment.CenterHorizontally){
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min=height).padding(horizontal=24.dp).padding(top=25.dp,bottom=v6BottomClearance()),horizontalAlignment=Alignment.CenterHorizontally){
                 Text("arq.",fontSize=24.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1).sp)
                 Box(Modifier.fillMaxWidth().height(270.dp).padding(top=26.dp,bottom=10.dp),contentAlignment=Alignment.Center){
                     if(step==0){

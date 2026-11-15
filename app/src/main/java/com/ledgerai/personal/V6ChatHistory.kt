@@ -32,9 +32,7 @@ import java.time.format.DateTimeFormatter
     LaunchedEffect(sessions){selected=selected.intersect(sessions.map {it.id}.toSet())}
     if(visible||progress.value>0f)Dialog(dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         val view=LocalView.current
-        val density=LocalDensity.current
-        // Read raw insets: this dialog may inherit already-consumed Activity insets.
-        val bottomSafe=with(density){maxOf(WindowInsets.systemBarsIgnoringVisibility.getBottom(density),WindowInsets.mandatorySystemGestures.getBottom(density),WindowInsets.ime.getBottom(density)).toDp()}.coerceAtLeast(24.dp)+40.dp
+        val bottomSafe=v6BottomClearance(40.dp)
         SideEffect{(view.parent as?DialogWindowProvider)?.window?.apply {setWindowAnimations(0);setDimAmount(0f)}}
         BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha=.32f*progress.value)).testTag("chat-history-overlay")){
             Box(Modifier.matchParentSize().clickable(interactionSource=remember {androidx.compose.foundation.interaction.MutableInteractionSource()},indication=null,onClick=dismiss))
@@ -52,7 +50,7 @@ import java.time.format.DateTimeFormatter
                         TextButton({editing=!editing;selected=emptySet();failure=false},enabled=sessions.isNotEmpty()&&!working&&!deleting){Text(if(editing)v6Text("Selesai","Done")else v6Text("Edit","Edit"),fontSize=12.sp)}
                     }
                     Spacer(Modifier.height(12.dp))
-                    LazyColumn(Modifier.weight(1f).fillMaxWidth(),contentPadding=PaddingValues(bottom=16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth().v6FooterFade(),contentPadding=PaddingValues(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         if(sessions.isEmpty())item{Caption(v6Text("Belum ada percakapan tersimpan.","No saved conversations yet."))}
                         items(sessions,key={it.id}){session->
                             val checked=session.id in selected

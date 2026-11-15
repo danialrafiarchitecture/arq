@@ -121,10 +121,10 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     val screen=if(ask)"Assistant"else page
     val root=screen in V6Navigation.roots
     val statusInset=WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val navigationInset=WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomClearance=v6BottomClearance()
     val headerHeight=statusInset+64.dp
     val showDock=ready&&accounts.isNotEmpty()&&root&&!keyboard
-    val footerHeight=if(showDock)navigationInset+100.dp else navigationInset+24.dp
+    val footerHeight=if(showDock)bottomClearance+64.dp else bottomClearance
     // V6 positions its fading header/dock using the explicit system insets above.
     Box(Modifier.fillMaxSize()){
     V6PageTransition(screen,history.size){rendered->
@@ -133,7 +133,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             val page=rendered
             val root=page in V6Navigation.roots
             val scroll=rememberScrollState()
-    Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack)}) { scaffoldInsets->
+    Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack,Modifier.padding(bottom=bottomClearance+if(showDock||page in listOf("Transactions","Search","Settings"))80.dp else 16.dp).testTag("v6-snackbar"))}) { scaffoldInsets->
         Box(Modifier.fillMaxSize().consumeWindowInsets(scaffoldInsets).testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
         CompositionLocalProvider(LocalV6InsideMenu provides V6Preferences.contains(page),LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
@@ -144,7 +144,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
                         "Transactions"->LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true})
                         "Search"->TransactionSearch(vm,edit,back)
                         "Settings"->V6SettingsIndex(navigate)
-                        else->Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal=24.dp).padding(top=headerHeight+34.dp,bottom=footerHeight+32.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+                        else->Column(Modifier.fillMaxSize().padding(bottom=footerHeight).v6FooterFade().verticalScroll(scroll).padding(horizontal=24.dp).padding(top=headerHeight+34.dp,bottom=48.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
                             when(page){
                                 "Home"->V6Wallet(vm,navigate,openAccount,edit,add,{ask=true})
                                 "Insight"->V6Flow(vm,navigate){ask=true}
@@ -190,13 +190,13 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             }
             if(showDock){
                 V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(footerHeight+24.dp))
-            }else if(ready&&page !in listOf("Transactions","Search","Settings"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationInset+38.dp))
+            }else if(ready&&page !in listOf("Transactions","Search","Settings"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottomClearance+38.dp))
         }
     }
 
         }
     }
-    if(showDock)Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=10.dp),contentAlignment=Alignment.Center){V6Dock(screen){route->if(route=="Assistant"){ask=true;startCamera=false}else{if(ask)vm.closeChatSession();ask=false;startCamera=false;navigate(route)}}}
+    if(showDock)Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal=16.dp).padding(bottom=bottomClearance),contentAlignment=Alignment.Center){V6Dock(screen){route->if(route=="Assistant"){ask=true;startCamera=false}else{if(ask)vm.closeChatSession();ask=false;startCamera=false;navigate(route)}}}
     }
     when(modal){
         "Transaction"->TransactionDialog(vm,editing,{modal=""},{modal="";navigate("Scan")},{modal="";navigate("Assistant")},onSaved={recorded=it},initialType=transactionType,expectedOriginal=editing?.takeIf {e->entries.any {it.id==e.id}})

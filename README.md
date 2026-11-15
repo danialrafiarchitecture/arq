@@ -1,4 +1,4 @@
-> Current source baseline: **arq. v0.3.0.7**. See [patch QA and limitations](docs/PATCH_V0307_QA.md) and [GitHub workflow](docs/GITHUB_WORKFLOW.md). Earlier build instructions below are historical.
+> Current source baseline: **arq. v0.3.1.1c**. See [bottom safe area and gradient QA](docs/v6/V0.3.1.1c-REPORT.md) and [GitHub workflow](docs/GITHUB_WORKFLOW.md). Earlier build instructions below are historical.
 
 # arq. — Balanced Growth
 

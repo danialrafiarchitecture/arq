@@ -39,7 +39,7 @@ val LocalV6ContentInsets=staticCompositionLocalOf {PaddingValues()}
     val background=MaterialTheme.colorScheme.background
     val colors=if(transitionOnly)if(top)arrayOf(0f to background,1f to Color.Transparent)else arrayOf(0f to Color.Transparent,1f to background)
         else if(top)arrayOf(0f to background,.84f to background,1f to Color.Transparent)
-        else arrayOf(0f to Color.Transparent,.28f to background,1f to background)
+        else arrayOf(0f to Color.Transparent,1f to background)
     Box(modifier.background(Brush.verticalGradient(*colors)))
 }
 val V6Ease=CubicBezierEasing(.22f,1f,.36f,1f)

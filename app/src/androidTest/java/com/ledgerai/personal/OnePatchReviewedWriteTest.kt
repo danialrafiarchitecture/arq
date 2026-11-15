@@ -13,6 +13,8 @@ class OnePatchReviewedWriteTest {
     @Test fun twoConfirmationsAndRestartProduceOneTransferAndOneFee()=runBlocking {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("com.ledgerai.personal.benchmark",context.packageName)
+        // This case tests commit idempotency independently of preceding lock-screen cases.
+        context.getSharedPreferences("settings",0).edit().putBoolean("lock",false).commit()
         lateinit var vm:LedgerViewModel
         val bank=Account(id="onepatch-bank",name="Onepatch bank",opening=10000000)
         val wallet=Account(id="onepatch-wallet",name="Onepatch wallet",type="E-wallet")

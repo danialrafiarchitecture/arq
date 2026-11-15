@@ -1,3 +1,10 @@
+# arq. v.0.3.1.1c
+
+- Fix window-origin/navigation/IME overlap across Recorded, transaction details/review/editors, Search, Settings, Ask/Recent chat, shared forms, selection sheets, onboarding and notifications.
+- Measure fixed action height and reserve the visible scroll viewport, including inline-action forms with the keyboard open.
+- Fade the actual viewport boundary before footer clipping; use continuous footer gradients and end padding so final controls remain readable. Retain this user design requirement in AGENTS.md.
+- Keep schema10 and signing identity. See V0.3.1.1c-REPORT.md for actual checks and limits.
+
 # arq. v.0.3.1.1b
 
 - Raise the Recent chat delete footer above raw system/gesture/keyboard insets with a minimum safe reserve; hide keyboard when opening history.

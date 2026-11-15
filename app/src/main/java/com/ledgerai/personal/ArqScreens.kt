@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.*
@@ -30,8 +31,9 @@ import java.time.format.DateTimeFormatter
     var month by remember {mutableStateOf(YearMonth.now())};var filter by remember {mutableStateOf("All")};var query by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf("")}
     var visibleCount by remember(month,filter,query){mutableIntStateOf(60)}
     val rows=remember(index,month,filter,query){index.month(month).filter {entry->(filter=="All"||entry.type==filter||(filter=="Savings"&&entry.type=="Savings withdrawal")||(filter=="Loans"&&entry.type in listOf("Borrow","Repay","Lend","Collect","Loan payment")))&&(query.isBlank()||(entry.merchant+" "+entry.category+" "+entry.note).contains(query.trim(),true))}}
-    Box(Modifier.widthIn(max=650.dp).fillMaxSize().imePadding()){
-        LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=24.dp,end=24.dp,top=LocalV6ContentInsets.current.calculateTopPadding()+8.dp,bottom=130.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+    val bottom=v6BottomClearance()
+    Box(Modifier.widthIn(max=650.dp).fillMaxSize()){
+        LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=24.dp,end=24.dp,top=LocalV6ContentInsets.current.calculateTopPadding()+8.dp,bottom=bottom+80.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
             item{PageTitle(UiCopy.text("Transactions"),"")}
             item{Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){MonthPicker(month,index.months){month=it};Spacer(Modifier.weight(1f));Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton(add,Modifier.size(40.dp)){Icon(CoolIcons.Add,UiCopy.key(R.string.ui_add_transaction_86dd29fb),Modifier.size(22.dp))}};Spacer(Modifier.width(8.dp));V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}}
             item{PillTabs(listOf("All","Expense","Income","Refund","Transfer","Savings","Loans"),filter){filter=it}}
@@ -44,8 +46,8 @@ import java.time.format.DateTimeFormatter
             }
             if(rows.size>visibleCount)item{TextButton({visibleCount+=60}){Text(v6Text("Tampilkan lagi","Show more"))}}
         }
-        V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp))
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start=24.dp,end=24.dp,bottom=6.dp),contentAlignment=Alignment.Center){V6SearchLauncher(v6Text("Cari transaksi","Search transactions"),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp),search)}
+        V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottom+64.dp))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start=24.dp,end=24.dp,bottom=bottom),contentAlignment=Alignment.Center){V6SearchLauncher(v6Text("Cari transaksi","Search transactions"),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp).testTag("transaction-search-launcher"),search)}
 
     }
 }
@@ -58,9 +60,9 @@ import java.time.format.DateTimeFormatter
     fun record(){if(query.isNotBlank()){recent=(listOf(query.trim())+recent).distinct().take(6);vm.prefs.edit().putString("recentSearches",recent.joinToString("\n")).apply()}}
     LaunchedEffect(Unit){focus.requestFocus();keyboard?.show()}
     BackHandler {back()}
-    Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).imePadding().navigationBarsPadding().padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).padding(bottom=v6BottomClearance()).padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text(UiCopy.key(R.string.ui_search_transactions_5f98160e),fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(15.dp)) {
+        Column(Modifier.weight(1f).v6FooterFade().verticalScroll(rememberScrollState()).padding(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(15.dp)) {
             Text(UiCopy.key(R.string.ui_popular_searches_98746cb2),fontWeight=FontWeight.Medium)
             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {(listOf("Coffee","Groceries")+accounts.take(2).map {it.name}).forEach {term->OutlinedButton({if(accounts.any {it.name==term})account=term else query=term},shape=CircleShape){Text(term)}}}
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Column(Modifier.weight(1f)){Caption(R.string.ui_account_9a4a5c23);Choice("",account,listOf("All accounts")+accounts.map {it.name}){account=it}};Column(Modifier.weight(1f)){Caption(R.string.ui_date_48d609ff);Choice("",period,listOf("This month","Last month","All dates","Pick a date")){period=it}}}
@@ -74,7 +76,7 @@ import java.time.format.DateTimeFormatter
                 if(filtered.isEmpty())Caption(R.string.ui_try_another_word_account_or_date_84ec2d56)
             }
         }
-        Box(Modifier.fillMaxWidth().padding(bottom=8.dp),contentAlignment=Alignment.Center){V6SearchField(query,{query=it},UiCopy.key(R.string.ui_search_transactions_5f98160e),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp),fieldModifier=Modifier.focusRequester(focus),onSearch={record();keyboard?.hide()})}
+        Box(Modifier.fillMaxWidth().padding(bottom=8.dp),contentAlignment=Alignment.Center){V6SearchField(query,{query=it},UiCopy.key(R.string.ui_search_transactions_5f98160e),Modifier.fillMaxWidth(.86f).widthIn(max=360.dp).testTag("transaction-search-bar"),fieldModifier=Modifier.focusRequester(focus),onSearch={record();keyboard?.hide()})}
     }
 }
 
