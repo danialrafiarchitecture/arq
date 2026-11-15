@@ -22,10 +22,10 @@ Internal checkpoint on `integration/ARQ-V6-UI`; not a completed V6 release.
 ## Explicitly pending
 
 - User requires full Ask capability from the widget: chat, voice, photo, transaction capture, review/save, follow-ups and the supported assistant skills. Shared implementation is wired, but **end-to-end model inference and microphone/camera hardware from this entry point have not been verified**. The emulator has no installed model. Do not claim these tests passed.
-- Add focused widget regression cases for editable transcript, photo/attachment controls, proposal review/save/idempotency and persisted visibility from the main ledger. Use synthetic data only; request fresh permission before physical phone QA.
-- Widget currently hides the attachment link that navigates to the main Import menu. If document import is required from the restricted entry, host the existing reviewed import flow within Ask instead of bypassing authentication or linking to the full application. Do not silently disable the requested main Ask capabilities.
-- Main-menu navigation is intentionally blocked. AI skills that currently delegate to another screen (linked-plan actions/search detail) need an in-Ask review/detail or an honest instruction to open the authenticated application, rather than a false success message.
-- One UI launcher masking, actual launcher widget host sizing and physical notification tint remain unverified. Minimum-height clipping, font scaling and real-device screen-off recovery also need checking.
+- Added regression coverage now verifies editable transcript and controls, in-Ask import, review/save/idempotency, related transaction details and automatic transfer-to-Savings classification with admin fee integrity. The latest widget suite is 10/10 within the 22/22 combined run; original five-test results above remain historical.
+- Document import now stays inside Ask. Related entry/plan actions open native detail/review panels in the private task, while unrelated menus remain blocked. Existing confirmation/validation/deletion ownership is preserved; no fake navigation success added.
+- Actual model inference and hardware input remain pending. Use synthetic data for automated tests and request fresh permission before physical phone QA.
+- One UI launcher masking, actual launcher widget host sizing and physical notification tint remain unverified. RemoteViews rendering at 48/72dp height and 160/200/280dp width now passes; font scaling and real-device screen-off recovery remain open. A stopped-activity bounded-service test passed, which is not a physical Doze test.
 - No database schema, signing credentials or AI model file was changed.
 
 ## Platform references

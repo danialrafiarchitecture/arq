@@ -30,24 +30,21 @@ import java.time.format.DateTimeFormatter
     val cards=accounts.size+2
     var index by remember {mutableIntStateOf(0)}
     val current=index.coerceIn(0,cards-1)
-    val distance=with(LocalDensity.current){45.dp.toPx()}
-    var drag by remember {mutableFloatStateOf(0f)}
-    val rotation by animateFloatAsState(if(drag==0f)0f else (drag/distance).coerceIn(-1f,1f)*1.5f,tween(if(LocalV6ReduceMotion.current)0 else 350,easing=V6Ease),label="wallet tilt")
-    val shift by animateFloatAsState(current.toFloat(),tween(if(LocalV6ReduceMotion.current)0 else 680,easing=V6Ease),label="vertical wallet stack")
-    Box(Modifier.fillMaxWidth().height(252.dp).testTag("v6-wallet-stack").pointerInput(cards,distance,current){detectVerticalDragGestures(onVerticalDrag={change,amount->change.consume();drag+=amount},onDragCancel={drag=0f},onDragEnd={if(kotlin.math.abs(drag)>distance)index=(current+if(drag<0)1 else -1+cards).let {((it%cards)+cards)%cards};drag=0f})}) {
-        listOf(2,1).forEach {layer->Box(Modifier.fillMaxWidth().height(222.dp).padding(horizontal=(layer*9).dp).graphicsLayer {translationY=(14-layer*8).dp.toPx();rotationZ=if(layer==1)-3f else 2f;scaleX=1f-layer*.015f}.background(if(layer==1)Color(0xFFE9E0A5)else Color(0xFFAAA478),RoundedCornerShape(30.dp)))}
-        val selected=accounts.getOrNull(current-1)
-        val yellow=current==0
-        val savings=selected?.type=="Savings"
-        Surface(onClick={when {current==0->navigate("Accounts");selected!=null->account(selected);else->navigate("Insight")}},modifier=Modifier.fillMaxWidth().height(226.dp).align(Alignment.BottomCenter).graphicsLayer {rotationZ=rotation;translationY=kotlin.math.sin(shift*Math.PI).toFloat()*8.dp.toPx()},shape=RoundedCornerShape(30.dp),color=if(yellow)Lavender else if(savings)Color(0xFFE9DFA6)else MaterialTheme.colorScheme.surface) {
-            val ink=if(yellow||savings)Color(0xFF1A1C16)else MaterialTheme.colorScheme.onSurface
+    fun cardColor(card:Int)=when {card==0->Lavender;card==cards-1->Color(0xFFBDAA61);else->when(accounts.getOrNull(card-1)?.type){"Savings"->Color(0xFFCFC8AB);"Credit"->Color(0xFF2B2D24);else->Color(0xFFE8DCA9)}}
+    fun cardLabel(card:Int)=when(card){0->"TOTAL NET WORTH";cards-1->"ARQ. INSIGHT";else->accounts.getOrNull(card-1)?.name.orEmpty()}
+    V6WalletStack(cards,current,{index=it},::cardColor,::cardLabel){card,modifier,interactive->
+        val selected=accounts.getOrNull(card-1)
+        val yellow=card==0
+        Surface(onClick={when {yellow->navigate("Accounts");selected!=null->account(selected);else->ask()}},enabled=interactive,modifier=modifier.v6BrightSurface(selected?.type!="Credit"),shape=RoundedCornerShape(28.dp),color=cardColor(card)) {
+            val ink=if(selected?.type=="Credit")Color(0xFFF4EEDB)else BrightCardInk
             Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
                 Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)"TOTAL NET WORTH"else selected?.name?:v6Text("ARQ. INSIGHT","ARQ. INSIGHT"),Modifier.weight(1f),fontSize=11.sp,color=ink);Icon(if(selected?.type=="Credit")CoolIcons.CreditCard else CoolIcons.Wallet,null,tint=ink)}
                 Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
-                    Text(if(yellow)v6Text("Kekayaan bersih tercatat","Recorded net worth")else selected?.let {UiCopy.text(it.type)}?:v6Text("Selisih pemasukan & pengeluaran","Income minus spending"),fontSize=12.sp,color=ink)
-                    V6MoneyText(visibleMoney(hidden,when {yellow->netWorth;selected!=null->balances[selected.id]?:selected.opening;else->metrics.income-metrics.expense}),fontSize=32.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,color=ink)
+                    Text(if(yellow)v6Text("Kekayaan bersih tercatat","Recorded net worth")else selected?.let {UiCopy.text(it.type)}?:v6Text("Pola dari catatanmu","Patterns in your records"),fontSize=12.sp,color=ink)
+                    if(card==cards-1)WalletInsightHeadline(vm,ink)
+                    else V6MoneyText(visibleMoney(hidden,if(yellow)netWorth else selected?.let {balances[it.id]?:it.opening}?:0),fontSize=32.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis,color=ink)
                 }
-                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)v6Text("Berdasarkan catatan rekening & utang","Based on recorded accounts & debt")else selected?.let {v6Text("Aktivitas rekening","Account activity")}?:v6Text("Bulan berjalan","Current month"),Modifier.weight(1f),fontSize=10.sp,color=ink);Icon(CoolIcons.Outgoing,null,tint=ink,modifier=Modifier.size(18.dp))}
+                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)v6Text("Berdasarkan catatan rekening & utang","Based on recorded accounts & debt")else selected?.let {v6Text("Aktivitas rekening","Account activity")}?:v6Text("Bahas dengan arq.","Discuss with arq."),Modifier.weight(1f),fontSize=10.sp,color=ink);Icon(CoolIcons.Outgoing,null,tint=ink,modifier=Modifier.size(18.dp))}
             }
         }
     }
@@ -58,18 +55,37 @@ import java.time.format.DateTimeFormatter
     Caption(v6Text("Bulan ini","This month"))
     Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
         listOf(v6Text("Pemasukan","Income") to metrics.income,v6Text("Pengeluaran bersih","Net spending") to metrics.expense).forEach {(label,value)->
-            Panel(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).clickable {vm.insightTab.value=if(value==metrics.income&&label==v6Text("Pemasukan","Income"))"Income"else"Spending";navigate("Insight")}){Caption(label);V6MoneyText(visibleMoney(hidden,value),fontSize=18.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)}
+            Box(Modifier.weight(1f)){V6WalletMetric(label,visibleMoney(hidden,value)){vm.insightTab.value=if(label==v6Text("Pemasukan","Income"))"Income"else"Spending";navigate("Insight")}}
         }
     }
-    Section(v6Text("Aktivitas terbaru","Recent activity"),v6Text("+ Catat","+ Record"),add)
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+        Text(v6Text("Aktivitas terbaru","Recent activity"),Modifier.weight(1f),fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+        Button(add,shape=CircleShape,contentPadding=PaddingValues(horizontal=16.dp,vertical=11.dp),colors=ButtonDefaults.buttonColors(containerColor=Lavender,contentColor=Color(0xFF191A18))){Text(v6Text("+ Catat","+ Record"),fontSize=11.sp,fontWeight=FontWeight.SemiBold)}
+    }
     if(entries.isEmpty())Empty(v6Text("Belum ada transaksi","No transactions yet"),v6Text("Catat transaksi pertamamu.","Record your first transaction."))
-    else entries.take(5).forEach {EntryRow(it,accounts,hidden){edit(it)}}
+    else Column {
+        val recent=entries.take(5)
+        recent.forEachIndexed {i,e->
+            val source=accounts.firstOrNull {it.id==e.account}?.name.orEmpty()
+            val destination=accounts.firstOrNull {it.id==e.destination}?.name.orEmpty()
+            val sign=if(e.type in listOf("Income","Refund"))"+ "else if(e.destination.isNotEmpty())""else"− "
+            V6CompactRecord(categoryIcon(if(e.type=="Transfer")"Transfer"else e.category),e.merchant.ifBlank {UiCopy.text(e.type)},if(e.destination.isNotBlank())"$source → $destination · ${UiCopy.text(e.type)}"else"${e.date} · $source · ${UiCopy.text(e.category)}",if(hidden)"••••"else sign+DisplayMoney.format(e.amount),i==recent.lastIndex){edit(e)}
+        }
+    }
     V6Link(v6Text("Semua transaksi","All transactions"),ArqIcons.SwapHoriz){navigate("Transactions")}
-    ContextInsight(vm,"Home",ask=ask)
     V6Link(v6Text("Semua fitur","All features"),ArqIcons.Category){navigate("Features")}
 }
 
 private fun Modifier.alignForWallet()=fillMaxWidth()
+
+@Composable private fun WalletInsightHeadline(vm:LedgerViewModel,ink:Color) {
+    // Same grounded narrative, privacy mask and cache as other pages; only when this card is shown.
+    ContextInsightContent(vm,"Home",ask={},presentation={text,generated,loading->
+        Text(text,fontSize=18.sp,lineHeight=24.sp,fontWeight=FontWeight.Medium,color=ink,maxLines=4,overflow=TextOverflow.Ellipsis)
+        if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp),color=ink,trackColor=ink.copy(alpha=.15f))
+        if(!generated&&!loading)Text(v6Text("Analisis catatan lokal","Local record analysis"),fontSize=9.sp,color=ink.copy(alpha=.7f))
+    })
+}
 
 @Composable fun V6Plan(vm:LedgerViewModel,navigate:(String)->Unit,ask:()->Unit) {
     val metrics by vm.homeMetrics.collectAsState();val hidden by vm.hidden.collectAsState();val bills by vm.bills.collectAsState();val goals by vm.goals.collectAsState();val entries by vm.entries.collectAsState()
@@ -77,22 +93,24 @@ private fun Modifier.alignForWallet()=fillMaxWidth()
     V6Heading("Plan",v6Text("Ruang untuk rencanamu.","Room for your plans."))
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(v6Text("Anggaran ","Budget ")+YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM").withLocale(UiCopy.locale)),Modifier.weight(1f),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}
     val assigned=metrics.budgets.sumOf {it.available};val used=metrics.budgets.sumOf {it.spent}
-    Surface(onClick={navigate("Monthly Budgets")},modifier=Modifier.fillMaxWidth().height(165.dp),shape=RoundedCornerShape(28.dp),color=Lavender,contentColor=Color(0xFF1A1C16)) {
+    Surface(onClick={navigate("Monthly Budgets")},modifier=Modifier.fillMaxWidth().height(165.dp).v6BrightSurface(),shape=RoundedCornerShape(28.dp),color=Lavender,contentColor=BrightCardInk) {
+        V6BrightCardContent {
         Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
             Text(v6Text("Sisa anggaran · Pengeluaran bruto","Budget left · Gross expenses"),fontSize=12.sp)
             V6MoneyText(visibleMoney(hidden,assigned-used),fontSize=32.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
             Text(v6Text("${visibleMoney(hidden,used)} dari ${visibleMoney(hidden,assigned)} terpakai  ↗","${visibleMoney(hidden,used)} of ${visibleMoney(hidden,assigned)} used  ↗"),fontSize=11.sp)
         }
+        }
     }
     Row(Modifier.padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         listOf(Triple("Bills",CoolIcons.Receipt,v6Text("Tagihan","Bills")),Triple("Goals",CoolIcons.Target,v6Text("Tujuan","Goals")),Triple("Loans",CoolIcons.CreditCard,v6Text("Pinjaman","Loans")),Triple("Calendar",CoolIcons.Calendar,v6Text("Kalender","Calendar"))).forEach {(route,icon,title)->
-            Surface(onClick={navigate(route)},modifier=Modifier.weight(1f),shape=RoundedCornerShape(19.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.55f))){Column(Modifier.padding(vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)){Icon(icon,null,Modifier.size(22.dp));Text(title,fontSize=11.sp,maxLines=1)}}
+            Surface(onClick={navigate(route)},modifier=Modifier.weight(1f).heightIn(min=79.dp),shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){Column(Modifier.padding(vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)){Icon(icon,null,Modifier.size(22.dp));Text(title,fontSize=10.sp,maxLines=1)}}
         }
     }
     Section(v6Text("Tagihan mendatang","Upcoming bills"),v6Text("Semua","All"),{navigate("Bills")})
     val upcoming=remember(bills){bills.filter {it.status=="Active"}.sortedBy {it.due}.take(4)}
     if(upcoming.isEmpty())Caption(v6Text("Tidak ada tagihan aktif.","No active bills."))
-    upcoming.forEach {b->V6Link(b.name,CoolIcons.Receipt,"${LocalDate.parse(b.due).format(DateTimeFormatter.ofPattern("d MMM").withLocale(UiCopy.locale))} · ${UiCopy.text("Unpaid")}",visibleMoney(hidden,b.amount)){selectedBill=b}}
+    Column {upcoming.forEachIndexed {i,b->V6CompactRecord(if(b.installmentId.isNotBlank()||b.loanAccount.isNotBlank())CoolIcons.CreditCard else CoolIcons.Receipt,b.name,"${LocalDate.parse(b.due).format(DateTimeFormatter.ofPattern("d MMM").withLocale(UiCopy.locale))} · ${UiCopy.text("Unpaid")}",visibleMoney(hidden,b.amount),i==upcoming.lastIndex){selectedBill=b}}}
     Section(v6Text("Tujuan finansial","Financial goals"),v6Text("Kelola","Manage"),{navigate("Goals")})
     if(goals.isEmpty())Caption(v6Text("Beri tujuan untuk tabunganmu.","Give your savings a goal."))
     goals.take(3).forEach {g->val saved=Finance.goalSaved(g,entries,goals);Panel {

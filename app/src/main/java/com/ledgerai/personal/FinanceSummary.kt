@@ -21,7 +21,7 @@ fun visibleMoney(hidden:Boolean,amount:Long)=if(hidden)"••••" else Displ
 
 @Composable fun GradientSummaryCard(title:String,hidden:Boolean,toggle:()->Unit,tone:V6SummaryTone=V6SummaryTone.Neutral,content:@Composable ColumnScope.()->Unit) {
     CompositionLocalProvider(LocalV6SummaryTone provides tone,LocalV6InsideSummary provides true,LocalContentColor provides v6SummaryInk(tone)){
-    Column(Modifier.fillMaxWidth().background(v6SummaryBackground(tone),RoundedCornerShape(28.dp)).padding(start=24.dp,end=24.dp,top=19.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(17.dp)) {
+    Column(Modifier.fillMaxWidth().v6BrightSurface(tone==V6SummaryTone.Straw).background(v6SummaryBackground(tone),RoundedCornerShape(28.dp)).padding(start=24.dp,end=24.dp,top=19.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(17.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Text(UiCopy.text(title),Modifier.weight(1f),fontSize=11.sp,color=v6SummaryMuted(tone))
             CompositionLocalProvider(LocalContentColor provides HeroForeground) {V6MoneyControls(hidden,toggle)}

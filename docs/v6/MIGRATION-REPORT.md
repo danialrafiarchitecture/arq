@@ -7,3 +7,5 @@ Allocation history is backed by the existing `allocations` entity/flow, already 
 Financial review still uses native `saveReviewed`, idempotent commit and stale-record validation. Newly composed savings/refund drafts explicitly have no persisted original; edits retain their original record for concurrency checks. Display controls do not change stored hundredths of IDR.
 
 The emulator suite verified unchanged visible records across read/review flows and one explicitly confirmed synthetic write. This is not a new physical upgrade/restore test. The user's prior successful RC2 upgrade is separate evidence and does not certify V6.
+
+15 November continuation: the expanded 22-test UI suite also verified reviewed text/audio/photo proposal fixtures, transfer fee linkage and automatic Savings classification, with original visible ledger equality after synthetic fixture cleanup. Bright-card color changes, private Ask panels and stack motion add no database schema or signing changes. This remains emulator evidence, not a physical V6 upgrade test.

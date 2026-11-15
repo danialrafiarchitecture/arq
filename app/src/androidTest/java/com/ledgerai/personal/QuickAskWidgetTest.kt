@@ -24,6 +24,7 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import java.io.File
+import kotlinx.coroutines.runBlocking
 
 /** Owned emulator package only. Tests the actual private activity, not a flag in MainActivity. */
 class QuickAskWidgetTest {
@@ -41,7 +42,13 @@ class QuickAskWidgetTest {
     }
     @get:Rule(order=0) val rules:RuleChain=RuleChain.outerRule(settings).around(compose)
     private fun vm():LedgerViewModel=ledger
-    private fun ready(){compose.activityRule.scenario.onActivity {ledger=ViewModelProvider(it)[LedgerViewModel::class.java]};compose.waitUntil(15000){vm().ready.value};compose.onNodeWithTag("ask-arq-fullscreen").assertExists()}
+    private fun ready(){
+        compose.activityRule.scenario.onActivity {ledger=ViewModelProvider(it)[LedgerViewModel::class.java]}
+        compose.waitUntil(15000){vm().ready.value&&vm().activeChatSessionId.isNotBlank()}
+        if(vm().accounts.value.isEmpty()){compose.runOnIdle {vm().demo()};compose.waitUntil(10000){vm().accounts.value.any {it.type=="Bank"}}}
+        compose.onNodeWithTag("ask-arq-fullscreen").assertExists()
+        compose.waitUntil(10000){compose.onAllNodesWithTag("ask-chat-scroll").fetchSemanticsNodes().isNotEmpty()}
+    }
     private fun write(bitmap:Bitmap,name:String){
         val folder=File(compose.activity.filesDir,"widget-qa").apply {mkdirs()}
         File(folder,"$name.png").outputStream().use {bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
@@ -77,6 +84,94 @@ class QuickAskWidgetTest {
         Assert.assertEquals(Lifecycle.State.DESTROYED,compose.activityRule.scenario.state)
     }
 
+    @Test fun sharedComposerHasEditableTranscriptCameraAndInAskFileImport(){
+        ready();val before=runBlocking {vm().db.ledger().currentEntries()}
+        // ASR result boundary: no microphone capture or model-quality claim is made here.
+        compose.runOnIdle {vm().aiTranscriptDraft.value="Top up GoPay 110000 dari BCA admin 2500"}
+        compose.onNodeWithTag("ask-message-input").assertTextContains("Top up GoPay 110000 dari BCA admin 2500")
+        compose.onNodeWithTag("ask-message-input").performTextReplacement("Top up GoPay 110000 dari BCA admin 1500")
+        compose.onNodeWithTag("ask-message-input").assertTextContains("admin 1500",substring=true)
+        compose.onNodeWithTag("ask-message-input").performTextClearance()
+        val voiceDescriptions=listOf(R.string.aiux_speech_start,R.string.aiux_speech_record_limited).map {UiCopy.key(it)}
+        Assert.assertTrue(voiceDescriptions.any {compose.onAllNodesWithContentDescription(it).fetchSemanticsNodes().isNotEmpty()})
+        compose.onNodeWithContentDescription(UiCopy.key(R.string.ui_scan_receipt_d6eb9adc)).assertIsEnabled()
+        compose.onNodeWithContentDescription("Attach image or file").performClick()
+        compose.onNodeWithText("Image",substring=false).assertExists()
+        compose.onNodeWithText("Scan receipt",substring=false).assertExists()
+        compose.onNodeWithText("CSV, Excel or PDF").performClick()
+        compose.onNodeWithText("Import into Ask arq.").assertExists()
+        compose.onAllNodesWithTag("v6-dock").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("ask-message-input").assertExists()
+        Assert.assertEquals(before,runBlocking {vm().db.ledger().currentEntries()})
+    }
+
+    @Test fun textVoiceAndPhotoProposalsUseReviewedIdempotentWritesInTheSharedLedger(){
+        ready();val before=runBlocking {vm().db.ledger().currentEntries()}
+        val account=vm().accounts.value.first {it.type=="Bank"}
+        val ids=mutableListOf<String>()
+        try {
+            for((index,source) in listOf("text","audio","photo").withIndex()){
+                val id=uid();ids+=id
+                val proposal=AiProposal(action="transaction",amount=(32900+index*1700).toString(),merchant="Widget $source QA $id",account=account.id,category="Food & Dining",date=java.time.LocalDate.now().toString(),requestId=id)
+                // Real agent-output contract, not an inference mock or a claim about ASR/vision accuracy.
+                compose.runOnIdle {vm().aiChat.value=listOf(AiChatMessage("You","Synthetic $source fixture"),AiChatMessage("arq.","",proposal))}
+                val save=compose.onNodeWithText(UiCopy.text("Simpan transaksi"))
+                compose.onNodeWithTag("ask-chat-scroll").performScrollToNode(hasText(UiCopy.text("Simpan transaksi")))
+                save.assertIsEnabled()
+                Assert.assertFalse(runBlocking {vm().db.ledger().currentEntries()}.any {it.id==id})
+                save.performTouchInput {doubleClick()}
+                compose.waitUntil(10000){vm().entries.value.any {it.id==id}}
+                val rows=runBlocking {vm().db.ledger().currentEntries()}
+                Assert.assertEquals(1,rows.count {it.id==id})
+                Assert.assertEquals(Money.parse(proposal.amount),rows.single {it.id==id}.amount)
+                Assert.assertEquals(account.id,rows.single {it.id==id}.account)
+                // Re-displaying the same proposal cannot present another save action.
+                compose.runOnIdle {vm().aiChat.value=listOf(AiChatMessage("arq.","",proposal))}
+                compose.onAllNodesWithText(UiCopy.text("Simpan transaksi")).assertCountEquals(0)
+                Assert.assertTrue(compose.activity.getSharedPreferences("settings",0).getBoolean("lock",false))
+            }
+        }finally {runBlocking {ids.forEach {vm().db.ledger().deleteEntry(it,true)}}}
+        Assert.assertEquals(before,runBlocking {vm().db.ledger().currentEntries()})
+    }
+
+    @Test fun relatedTransactionOpensInsideAskAndReturnsWithoutUnlockingOtherMenus(){
+        ready();val before=runBlocking {vm().db.ledger().currentEntries()};val entry=before.first {it.type=="Expense"}
+        compose.runOnIdle {vm().openEntry(entry.id)}
+        compose.onNodeWithText("Transaction details").assertExists()
+        compose.onNodeWithText("Back to Ask arq.").performClick()
+        compose.onNodeWithTag("ask-message-input").assertExists()
+        compose.runOnIdle {vm().requestedPage.value="Accounts"}
+        compose.waitUntil(5000){vm().requestedPage.value==null&&vm().aiRequestError.value.isNotBlank()}
+        compose.onAllNodesWithText("All accounts").assertCountEquals(0)
+        Assert.assertEquals(before,runBlocking {vm().db.ledger().currentEntries()})
+    }
+
+    @Test fun reviewedTransfersKeepTheirFeeAndAutomaticallyCreditSavings(){
+        ready();val before=runBlocking {vm().db.ledger().currentEntries()}
+        val source=vm().accounts.value.first {it.type=="Bank"}
+        val targets=listOf(vm().accounts.value.first {it.type=="E-wallet"},vm().accounts.value.first {it.type=="Savings"})
+        val ids=mutableListOf<String>()
+        try {
+            for(target in targets){
+                val id=uid();ids+=id
+                val proposal=AiProposal(action="transaction",type="Transfer",amount="110000",fee="2500",merchant="Widget transfer QA $id",account=source.id,destination=target.id,date=java.time.LocalDate.now().toString(),requestId=id)
+                val prior=runBlocking {vm().db.ledger().currentEntries()}
+                compose.runOnIdle {vm().aiChat.value=listOf(AiChatMessage("arq.","",proposal))}
+                compose.onNodeWithTag("ask-chat-scroll").performScrollToNode(hasText(UiCopy.text("Simpan transaksi")))
+                Assert.assertEquals(prior,runBlocking {vm().db.ledger().currentEntries()})
+                compose.onNodeWithText(UiCopy.text("Simpan transaksi")).performClick()
+                compose.waitUntil(10000){vm().entries.value.any {it.id==id}}
+                val after=runBlocking {vm().db.ledger().currentEntries()}
+                Assert.assertEquals(if(target.type=="Savings")"Savings"else"Transfer",after.single {it.id==id}.type)
+                Assert.assertEquals(1,after.count {it.id=="transfer-fee-$id"})
+                Assert.assertEquals(Money.parse("112500"),Finance.balance(source,prior)-Finance.balance(source,after))
+                Assert.assertEquals(Money.parse("110000"),Finance.balance(target,after)-Finance.balance(target,prior))
+            }
+        }finally {runBlocking {ids.forEach {id->vm().db.ledger().deleteEntry(id,true);vm().db.ledger().deleteEntry("transfer-fee-$id",true)}}}
+        Assert.assertEquals(before,runBlocking {vm().db.ledger().currentEntries()})
+    }
+
     @Test fun widgetIsTwoByOnePassivePillWithSingleLineLabel(){
         ready();val context=compose.activity
         val component=ComponentName(context,AskArqWidget::class.java)
@@ -85,10 +180,10 @@ class QuickAskWidgetTest {
         Assert.assertEquals(QuickAskActivity::class.java.name,AskArqWidget.launchIntent(context).component?.className)
         Assert.assertTrue(AskArqWidget.launchIntent(context).flags and Intent.FLAG_ACTIVITY_CLEAR_TASK!=0)
         compose.runOnUiThread {
-            for(width in listOf(160,200,280)){
+            for(width in listOf(160,200,280))for(height in listOf(48,72)){
                 val root=AskArqWidget.views(context,7001).apply(context,FrameLayout(context))
                 val density=context.resources.displayMetrics.density
-                root.measure(View.MeasureSpec.makeMeasureSpec((width*density).toInt(),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec((72*density).toInt(),View.MeasureSpec.EXACTLY))
+                root.measure(View.MeasureSpec.makeMeasureSpec((width*density).toInt(),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec((height*density).toInt(),View.MeasureSpec.EXACTLY))
                 root.layout(0,0,root.measuredWidth,root.measuredHeight)
                 val label=root.findViewById<TextView>(R.id.widgetAskText)
                 val logo=root.findViewById<ImageView>(R.id.widgetAskLogo)
@@ -98,7 +193,7 @@ class QuickAskWidgetTest {
                 Assert.assertEquals(ring.height/2f,logo.y+logo.height/2f,1f)
                 Assert.assertEquals("Ask arq.",label.text.toString());Assert.assertEquals(1,label.maxLines)
                 Assert.assertTrue(label.width>0);Assert.assertTrue(root.isClickable)
-                val image=Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888);root.draw(Canvas(image));write(image,"pill-$width");image.recycle()
+                val image=Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888);root.draw(Canvas(image));write(image,"pill-$width-$height");image.recycle()
             }
         }
     }
@@ -136,5 +231,24 @@ class QuickAskWidgetTest {
         }finally {AiTaskService.finish(context,lease)}
         compose.waitUntil(5000){!AiTaskService.running()}
         Assert.assertFalse(cancelled)
+    }
+
+    @Test fun userStartedWorkSurvivesStoppedActivityAndServiceStopsWhenDone(){
+        ready();val release=kotlinx.coroutines.CompletableDeferred<Unit>();var completed=false
+        fun waitFor(condition:()->Boolean){
+            val end=android.os.SystemClock.elapsedRealtime()+5000
+            while(!condition()&&android.os.SystemClock.elapsedRealtime()<end)android.os.SystemClock.sleep(25)
+            Assert.assertTrue(condition())
+        }
+        try {
+            compose.runOnIdle {vm().launchAiRequest {release.await();completed=true}}
+            compose.waitUntil(5000){AiTaskService.running()&&vm().aiWorking.value}
+            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            Assert.assertTrue(vm().aiWorking.value);Assert.assertTrue(AiTaskService.active())
+            Assert.assertFalse(vm().aiForeground.value)
+            release.complete(Unit)
+            waitFor {completed&&!vm().aiWorking.value&&!AiTaskService.running()}
+        }finally {release.complete(Unit);vm().cancelAiRequest();compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)}
+        Assert.assertFalse(AiTaskService.active())
     }
 }

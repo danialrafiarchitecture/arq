@@ -65,6 +65,10 @@ import kotlinx.coroutines.launch
 
 
 @Composable fun ContextInsight(vm:LedgerViewModel,page:String,month:java.time.YearMonth=java.time.YearMonth.now(),ask:()->Unit) {
+    ContextInsightContent(vm,page,month,ask)
+}
+
+@Composable internal fun ContextInsightContent(vm:LedgerViewModel,page:String,month:java.time.YearMonth=java.time.YearMonth.now(),ask:()->Unit,presentation:(@Composable (String,Boolean,Boolean)->Unit)?=null) {
     val availability=insightAvailability(vm)
 
     val context=androidx.compose.ui.platform.LocalContext.current
@@ -115,6 +119,11 @@ import kotlinx.coroutines.launch
     }
 
     DisposableEffect(Unit){onDispose {if(ownsModel)vm.ai.cancel()}}
+
+    if(presentation!=null){
+        presentation(UiCopy.text(if(text.isBlank())"Sedang membaca pola keuanganmu…"else if(hidden)OverviewNarrative.hideAmounts(text)else DisplayMoney.prose(text)),generated,loading)
+        return
+    }
 
     Surface(onClick=ask,shape=androidx.compose.foundation.shape.RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.primary.copy(alpha=.45f))) {
 

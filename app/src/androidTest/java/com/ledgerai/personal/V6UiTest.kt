@@ -4,6 +4,12 @@ import android.graphics.Bitmap
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -35,15 +41,28 @@ class V6UiTest {
         if(vm.accounts.value.isEmpty()){compose.runOnIdle {vm.demo()};compose.waitUntil(15000){vm.accounts.value.isNotEmpty()&&vm.entries.value.isNotEmpty()}}
         compose.runOnIdle {UiCopy.set(compose.activity,"en");vm.hidden.value=false}
     }
-    private fun show(page:String,dark:Boolean=true){compose.activityRule.scenario.onActivity {activity->activity.setContent {key(page,dark){LedgerTheme(dark){LedgerApp(vm,page)}}}};compose.waitForIdle()}
+    private fun show(page:String,dark:Boolean=true){
+        compose.activityRule.scenario.onActivity {activity->activity.setContent {key(page,dark){LedgerTheme(dark){LedgerApp(vm,page)}}}}
+        compose.waitUntil(5000){compose.onAllNodesWithTag("v6-page-$page").fetchSemanticsNodes().isNotEmpty()}
+        compose.waitForIdle()
+    }
     private fun screenshot(name:String){
         compose.mainClock.advanceTimeBy(720);compose.waitForIdle()
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         val folder=File(context.filesDir,"v6-ui").apply {mkdirs()}
         val roots=compose.onAllNodes(isRoot(),useUnmergedTree=true).fetchSemanticsNodes().joinToString {it.boundsInWindow.toString()}
         File(folder,"$name-metrics.txt").writeText("density=${context.resources.displayMetrics.density};height=${context.resources.displayMetrics.heightPixels};roots=$roots")
-        InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(350,2000)
-        requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()).let {bitmap->File(folder,"$name.png").outputStream().use {bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}}
+        // Capture the current Compose window, not the compositor's previous surface buffer.
+        // Dialogs have a second root; choose the actual visible root rather than the zero-size host.
+        val root=compose.onAllNodes(isRoot(),useUnmergedTree=true).fetchSemanticsNodes().maxBy {it.boundsInWindow.width*it.boundsInWindow.height}
+        compose.onNode(SemanticsMatcher("visible window root"){it.id==root.id},useUnmergedTree=true).captureToImage().asAndroidBitmap().let {bitmap->
+            val themedRoots=setOf("Home","Insight","Plan","Accounts","Bills","Goals","Loans","Import","Features")
+            val prefix=name.substringBefore('-');val route=name.substringAfter('-',"")
+            if(route in themedRoots&&prefix in setOf("oled","light")){
+                assertEquals("Captured theme must match the current route, not the previous surface",if(prefix=="oled")0x000000 else 0xFAF8F4,bitmap.getPixel(2,bitmap.height/2) and 0xFFFFFF)
+            }
+            File(folder,"$name.png").outputStream().use {bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
+        }
     }
 
     @Test fun rootNavigationUsesFourNativeDestinationsAndKeepsLedgerUnchanged(){
@@ -53,6 +72,10 @@ class V6UiTest {
         compose.onNodeWithContentDescription("Plan",useUnmergedTree=true).performClick();compose.onNodeWithText("Room for your plans.").assertExists();screenshot("plan-oled")
         compose.onNodeWithContentDescription("Ask arq.",useUnmergedTree=true).performClick();compose.onNodeWithTag("ask-arq-fullscreen").assertExists();compose.waitUntil(10000){vm.activeChatSessionId.isNotBlank()};screenshot("ask-oled")
         compose.onNodeWithContentDescription("Wallet",useUnmergedTree=true).performClick();compose.onNodeWithTag("v6-wallet-stack").assertExists()
+        compose.onNodeWithTag("v6-wallet-stack").performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(centerX,height*.8f),androidx.compose.ui.geometry.Offset(centerX,height*.35f),220)
+        }
+        compose.onNodeWithTag("v6-wallet-stack").assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,"2/${vm.accounts.value.size+2}"))
         assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
     }
 
@@ -161,6 +184,84 @@ class V6UiTest {
         compose.onNode(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,java.time.LocalDate.now().toString())).performTouchInput {swipeRight()}
         screenshot("flow-after-scrub")
         show("Monthly Budgets");compose.onNodeWithText("Allocation history").performScrollTo().performClick();compose.onNodeWithText("No allocation moves").assertExists();screenshot("allocation-history-native")
+        assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
+    }
+
+    @Test fun walletStackAnimatesVerticallyKeepsTouchActiveAndHonorsReducedMotion(){
+        prepare();val before=runBlocking {vm.db.ledger().currentEntries()}
+        val index=mutableIntStateOf(0);val reduced=mutableStateOf(false);var clicked=-1
+        compose.mainClock.autoAdvance=false
+        try {
+            render {
+                CompositionLocalProvider(LocalV6ReduceMotion provides reduced.value){
+                    V6WalletStack(3,index.intValue,{index.intValue=it},{androidx.compose.ui.graphics.Color(0xFFE8DCA9)},{"Card $it"}){card,modifier,interactive->
+                        androidx.compose.material3.Surface(onClick={clicked=card},enabled=interactive,modifier=modifier){androidx.compose.material3.Text("Card $card")}
+                    }
+                }
+            }
+            compose.mainClock.advanceTimeBy(32);compose.waitForIdle()
+            val restingTop=compose.onNodeWithTag("v6-wallet-current").fetchSemanticsNode().boundsInRoot.top
+            compose.runOnIdle {index.intValue=1}
+            compose.mainClock.advanceTimeBy(160);compose.waitForIdle()
+            assertEquals(1,index.intValue)
+            val enteringTop=compose.onNodeWithTag("v6-wallet-current").fetchSemanticsNode().boundsInRoot.top
+            assertTrue("Incoming card must enter vertically",enteringTop>restingTop)
+            compose.onNodeWithTag("v6-wallet-current").performTouchInput {click(bottomCenter-androidx.compose.ui.geometry.Offset(0f,16f))}
+            assertEquals("The visible card remains actionable during its animation",1,clicked)
+            compose.mainClock.advanceTimeBy(720);compose.waitForIdle()
+            assertEquals(restingTop,compose.onNodeWithTag("v6-wallet-current").fetchSemanticsNode().boundsInRoot.top,1f)
+            compose.runOnIdle {reduced.value=true;index.intValue=0}
+            compose.mainClock.advanceTimeBy(32);compose.waitForIdle()
+            assertEquals(restingTop,compose.onNodeWithTag("v6-wallet-current").fetchSemanticsNode().boundsInRoot.top,1f)
+            compose.mainClock.autoAdvance=true
+            compose.onNodeWithTag("v6-wallet-stack").performTouchInput {
+                swipe(androidx.compose.ui.geometry.Offset(centerX,height*.8f),androidx.compose.ui.geometry.Offset(centerX,height*.35f),220)
+            }
+            assertEquals("A real upward swipe selects the next card",1,index.intValue)
+            assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
+        }finally {compose.mainClock.autoAdvance=true}
+    }
+
+    @Test fun summaryAmountsUseSurfaceInkInsteadOfWhiteOnStrawInOled(){
+        prepare()
+        for(dark in listOf(true,false))for(tone in listOf(V6SummaryTone.Straw,V6SummaryTone.Charcoal)){
+            render(dark){GradientSummaryCard("Summary",false,{},tone){V6MoneyText("Rp1.234");Caption("Small description");V6DetailLine("Label","Value")}}
+            compose.onNodeWithText("Rp1.234").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult){action->
+                val results=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                assertTrue(action(results));assertEquals(1,results.size)
+                assertEquals(if(tone==V6SummaryTone.Straw)BrightCardInk else androidx.compose.ui.graphics.Color(0xFFF5F1E5),results.single().layoutInput.style.color)
+            }
+        }
+    }
+
+    @Test fun brightCardsAcrossScreensKeepEveryRenderedTextDarkInBothThemes(){
+        prepare();val before=runBlocking {vm.db.ledger().currentEntries()}
+        val bright=SemanticsMatcher.expectValue(V6BrightSurfaceKey,true)
+        val text=SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(bright)
+        for(dark in listOf(true,false))for(screen in listOf("Wallet","Plan","Accounts","Budgets","Onboarding","Legacy hero","Summary")){
+            render(dark){key(screen,dark){
+                if(screen=="Onboarding")Onboarding({},{},{})
+                else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())){
+                    when(screen){
+                        "Wallet"->V6Wallet(vm,{},{},{},{},{})
+                        "Plan"->V6Plan(vm,{},{})
+                        "Accounts"->V6Accounts(vm,{},{},{})
+                        "Budgets"->BudgetScreen(vm,{})
+                        "Legacy hero"->Box(Modifier.height(240.dp)){CompactHero(0,vm.accounts.value,vm.entries.value,vm.homeMetrics.value.balances,emptyMap(),false,"Budget status",{},{},{},{})}
+                        else->GradientSummaryCard("Summary",false,{},V6SummaryTone.Straw){V6MoneyText("Rp1.234");Caption("Small description");V6DetailLine("Label","Value")}
+                    }
+                }
+            }}
+            compose.waitUntil(10000){compose.onAllNodes(text,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
+            val nodes=compose.onAllNodes(text,useUnmergedTree=true)
+            repeat(nodes.fetchSemanticsNodes().size){index->nodes[index].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult){action->
+                val results=mutableListOf<androidx.compose.ui.text.TextLayoutResult>();assertTrue(action(results))
+                results.forEach {result->val ink=result.layoutInput.style.color
+                    assertNotEquals("$screen text color must resolve",androidx.compose.ui.graphics.Color.Unspecified,ink)
+                    assertTrue("$screen has bright text on a bright card: ${result.layoutInput.text}",ink.luminance()<.12f)
+                }
+            }}
+        }
         assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
     }
 }

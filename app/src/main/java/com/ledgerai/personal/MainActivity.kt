@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.activity.compose.setContent
@@ -75,7 +76,7 @@ val Lavender=Color(0xFFFBD102)
 val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,Color(0xFFC495CF))
 @Composable fun LedgerTheme(dark:Boolean,content:@Composable ()->Unit) {
     val colors=if(dark) darkColorScheme(primary=Lavender,onPrimary=Color.Black,background=Color.Black,surface=Color(0xFF111111),surfaceVariant=Color(0xFF171717),onBackground=Color(0xFFF4F4EF),onSurface=Color(0xFFF4F4EF),onSurfaceVariant=Color(0xFFA2A49C),outline=Color(0xFF282A25),secondaryContainer=Color(0xFF363636),secondary=Color(0xFF91D6AC),error=Color(0xFFF2A18E),onError=Color(0xFF191A18))
-    else lightColorScheme(primary=Color(0xFF806400),onPrimary=Color.White,primaryContainer=Lavender,onPrimaryContainer=Color.Black,background=Color(0xFFFAF8F4),surface=Color(0xFFF0EDE7),surfaceVariant=Color(0xFFF0EDE7),onBackground=Color(0xFF191A18),onSurface=Color(0xFF191A18),onSurfaceVariant=Color(0xFF777970),outline=Color(0xFFE6E3DC),secondaryContainer=Color(0xFFE0E0DA),secondary=Color(0xFF347454),error=Color(0xFFB55642),onError=Color.White)
+    else lightColorScheme(primary=Color(0xFF806400),onPrimary=Color.White,primaryContainer=Lavender,onPrimaryContainer=Color.Black,background=Color(0xFFFAF8F4),surface=Color(0xFFF0EDE7),surfaceVariant=Color(0xFFF0EDE7),onBackground=Color(0xFF191A18),onSurface=Color(0xFF191A18),onSurfaceVariant=Color(0xFF51554B),outline=Color(0xFFE6E3DC),secondaryContainer=Color(0xFFE0E0DA),secondary=Color(0xFF347454),error=Color(0xFFB55642),onError=Color.White)
     val font=FontFamily(Font(R.font.inter_regular),Font(R.font.inter_medium,FontWeight.Medium),Font(R.font.inter_semibold,FontWeight.SemiBold),Font(R.font.inter_bold,FontWeight.Bold))
     val t=Typography()
     MaterialTheme(colorScheme=colors,typography=Typography(
@@ -125,7 +126,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     val showDock=ready&&accounts.isNotEmpty()&&root&&!ask&&!keyboard
     val footerHeight=if(showDock)navigationInset+100.dp else navigationInset+24.dp
     Scaffold(containerColor=MaterialTheme.colorScheme.background,snackbarHost={SnackbarHost(snack)}) {
-        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter){
+        Box(Modifier.fillMaxSize().testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
         CompositionLocalProvider(LocalV6ContentInsets provides PaddingValues(top=headerHeight+18.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
             else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})

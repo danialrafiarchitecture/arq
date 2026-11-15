@@ -1,6 +1,15 @@
-# V6 native implementation checkpoint — 14 November 2026
+# V6 native implementation checkpoint — updated 15 November 2026
 
 This is an internal checkpoint, not a completed release or a claim of exact parity for all 244 design frames. Continue on `integration/ARQ-V6-UI`.
+
+## Latest continuation — 15 November
+
+- Restricted Ask now hosts the existing document import, transaction detail/edit, linked plan review/edit/delete/payment and transaction form inside its private task. Chat/voice/photo use the same assistant components and financial engine; unrelated main-menu navigation stays blocked.
+- Document inference uses the existing bounded foreground request lifecycle; leaving its UI cancels the owned request. Text-only models use OCR rather than receiving an unsupported image. Existing model files/settings are retained.
+- Wallet stack now follows the HTML changeHero geometry: 680ms, outgoing ±250dp/rotation/scale .91, incoming ±35dp/scale .94, bottom-center origins, future card colors/labels and reduced motion. Visible cards remain actionable. The insight card uses the existing grounded narrative/cache instead of relabeling a cash-flow amount as insight.
+- Root Wallet metrics and root record rows follow the compact outlined/row treatment; the Record action uses the yellow pill. Plan tiles/rows retain their real native navigation.
+- Latest user correction applied app-wide for bright cards: dark primary/secondary ink, correct inherited monetary color, summary labels/captions, Savings cards, featured budgets, onboarding and retained legacy yellow hero. Light secondary text is darker. See CONTRAST-AUDIT.md.
+- QA screenshot timing corrected; old lagging captures are not treated as visual proof. Latest verification: **281 JVM tests and 22/22 UI tests passed**. See QA-REPORT.md for actual scope, durations and open gates.
 
 ## Implemented in this checkpoint
 
@@ -24,10 +33,10 @@ This is an internal checkpoint, not a completed release or a claim of exact pari
 ## Still open before release
 
 - Finish the per-state visual comparison, scroll/keyboard states, uncommon validation/permission failures and remaining presentation differences. Rendering a native route is not proof of exact visual parity.
-- Compare stacked-card motion and all transitions with the HTML timing/geometry; verify reduce motion and alternate dimensions/font scales. Physical refresh rates are unverified.
+- Wallet stack timing/geometry and reduced motion now have focused passing tests; other transitions, alternate dimensions/font scales and physical refresh rates still need verification.
 - HTML runtime interaction remains unverified: local preview was unreachable from the remote in-app browser and Chrome Computer Use access was denied. The actual HTML/CSS/JS was read directly; no alternate automation bypass was used.
 - Camera hardware, One UI rendering and real-device upgrade remain unverified for V6. Request confirmation before USB QA and preserve/clean up owned test artifacts.
-- The newly requested launcher/notification refinements and restricted 2×1 Ask widget are the next isolated checkpoint; they are not included in the tests above.
+- Launcher/notification refinements and the restricted 2×1 Ask widget are implemented in subsequent checkpoints. Their actual tests and remaining device/model limits are documented separately; the older nine-test result above predates them.
 
 ## Additional native screens
 

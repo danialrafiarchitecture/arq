@@ -8,10 +8,10 @@ import androidx.compose.ui.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 
-@Composable fun V6ImportChoices(scan:()->Unit,image:()->Unit,file:()->Unit,guide:()->Unit) {
+@Composable fun V6ImportChoices(scan:()->Unit,image:()->Unit,file:()->Unit,guide:()->Unit,enabled:Boolean=true) {
     val items=listOf(Triple(CoolIcons.Camera,v6Text("Scan struk","Scan receipt"),scan),Triple(ArqIcons.PhotoLibrary,v6Text("Gambar","Image"),image),Triple(CoolIcons.File,"CSV · Excel · PDF",file),Triple(CoolIcons.Shield,v6Text("Panduan import","Import guide"),guide))
     items.chunked(2).forEach {row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
-        row.forEach {(icon,label,action)->Surface(action,Modifier.weight(1f).height(112.dp),shape=RoundedCornerShape(25.dp),color=MaterialTheme.colorScheme.surface){Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.SpaceBetween){Icon(icon,null,Modifier.size(25.dp));Text(label,fontSize=12.sp,fontWeight=FontWeight.Medium)}}}
+        row.forEach {(icon,label,action)->Surface(action,Modifier.weight(1f).height(112.dp),enabled=enabled,shape=RoundedCornerShape(25.dp),color=MaterialTheme.colorScheme.surface){Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.SpaceBetween){Icon(icon,null,Modifier.size(25.dp));Text(label,fontSize=12.sp,fontWeight=FontWeight.Medium)}}}
     }}
 }
 

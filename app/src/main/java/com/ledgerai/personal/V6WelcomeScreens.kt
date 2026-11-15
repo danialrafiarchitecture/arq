@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.*
                 Box(Modifier.fillMaxWidth().height(270.dp).padding(top=26.dp,bottom=10.dp),contentAlignment=Alignment.Center){
                     if(step==0){
                         Surface(Modifier.size(250.dp,157.dp).graphicsLayer {rotationZ=6f;translationX=4.dp.toPx();translationY=(-19).dp.toPx()},shape=RoundedCornerShape(25.dp),color=Color(0xFFBFB1EF)){}
-                        Surface(Modifier.size(250.dp,157.dp).graphicsLayer {rotationZ=-4f},shape=RoundedCornerShape(25.dp),color=Lavender,contentColor=Color(0xFF191A18)){
+                        Surface(Modifier.size(250.dp,157.dp).graphicsLayer {rotationZ=-4f}.v6BrightSurface(),shape=RoundedCornerShape(25.dp),color=Lavender,contentColor=BrightCardInk){
                             Column(Modifier.padding(24.dp)){Text(v6Text("Contoh rekening","Example account"),fontSize=12.sp);Spacer(Modifier.height(24.dp));Text("Rp 8.300.000",fontSize=22.sp,fontWeight=FontWeight.SemiBold);Text(v6Text("Saldo tercatat","Recorded balance"),fontSize=10.sp)}
                         }
                     }else Icon(if(step==1)CoolIcons.Target else CoolIcons.Shield,null,Modifier.size(94.dp),tint=Lavender)

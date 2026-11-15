@@ -80,7 +80,7 @@ import java.time.temporal.ChronoUnit
 
     HorizontalPager(pager,Modifier.fillMaxWidth().testTag("home-hero"),pageSpacing=12.dp) {page->
 
-        Surface(Modifier.fillMaxWidth().height(240.dp),shape=RoundedCornerShape(30.dp),color=MaterialTheme.colorScheme.surface,contentColor=if(page==0)HeroForeground else MaterialTheme.colorScheme.onSurface) {
+        Surface(Modifier.fillMaxWidth().height(240.dp),shape=RoundedCornerShape(30.dp),color=MaterialTheme.colorScheme.surface,contentColor=if(page==0)BrightCardInk else MaterialTheme.colorScheme.onSurface) {
 
             CompactHero(page,accounts,tx,balances,previousBalances,hidden,budgetStatus,{vm.setting("hidden",!hidden)},{tab->vm.insightTab.value=tab;navigate("Insight")},edit,{navigate("Accounts")})
 

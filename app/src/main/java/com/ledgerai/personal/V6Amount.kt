@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 
 /** Fit normal amounts on one line; very large values remain fully readable by scrolling. */
-@Composable fun V6MoneyText(text:String,modifier:Modifier=Modifier,fontSize:TextUnit=32.sp,fontWeight:FontWeight=FontWeight.Bold,color:Color=MaterialTheme.colorScheme.onSurface,maxLines:Int=1,overflow:TextOverflow=TextOverflow.Clip) {
+@Composable fun V6MoneyText(text:String,modifier:Modifier=Modifier,fontSize:TextUnit=32.sp,fontWeight:FontWeight=FontWeight.Bold,color:Color=LocalContentColor.current,maxLines:Int=1,overflow:TextOverflow=TextOverflow.Clip) {
     val measurer=rememberTextMeasurer();val density=LocalDensity.current;val style=LocalTextStyle.current.copy(fontSize=fontSize,fontWeight=fontWeight)
     BoxWithConstraints(modifier) {
         val measured=measurer.measure(AnnotatedString(text),style=style,softWrap=false,maxLines=1)

@@ -8,17 +8,21 @@ Implement the entire V6 handover faithfully, all 122 states in Light/OLED. It is
 
 Newest requests: smaller centered widget mark (22dp now verified), full shared Ask AI capabilities through widget (chat/voice/photo/reviewed capture and assistant skills), without app biometric or access to unrelated application menus. Back exits. Main application lock stays intact.
 
-User requested a checkpoint when five-hour remaining usage reaches 3%. Save work now. Usage tool returned 97%, then 98% consumed; desktop screenshot briefly showed 12% remaining and user subsequently confirmed 3%. Tool reset timestamp was 1794688577 (15 November 2026 03:36:17 Asia/Jakarta). No automatic-resume scheduler was configured; do not claim that it was. Read current limits on resumption; do not consume reset credits or buy anything.
+User requested a checkpoint when five-hour remaining usage reaches 3%. The previous pause was saved at 4a32529. An attempt to create an auto-resume heartbeat subsequently failed automatic approval because usage had reached 100%; no automation was created. User manually resumed this continuation after reset. Read current limits when needed and do not consume reset credits or buy anything.
+
+Latest steering: audit **all monetary values and text on yellow/bright cards across every screen**, not only Plan. Dark primary/secondary ink now applies in both themes, including retained legacy hero code. See CONTRAST-AUDIT.md. Light secondary text is intentionally darker than the old handover token because the latest explicit readability correction takes precedence.
 
 ## Completed evidence
 
-Prior pushed V6 checkpoint: af9e6286a77bd2be88c1d47fb67536112566d9e9. Widget/icon work is the next selective commit. See WIDGET-AND-ICONS.md for exact implementation/tests and limitations. Last focused build succeeded; widget tests 5/5 passed; two full-mode regression tests passed. Existing implementation report retains earlier 281 JVM and 9/9 V6 UI results.
+Base for this continuation: 4a325290be3c1e827d12434492f7af0170b4bbd9. Latest code adds in-Ask document import and related record/plan review panels, bounded import inference, HTML-derived Wallet stack motion, real hero narrative and compact root rows. See IMPLEMENTATION-REPORT.md and WIDGET-AND-ICONS.md.
+
+Latest offline build succeeded in 15 seconds; **281 JVM tests and 22/22 UI tests passed (113.277 seconds)**. Includes real reviewed proposal commits, no premature write, double-tap idempotency, transfer fee and automatic Savings classification, widget lifecycle/isolation, themes/routes, motion/reduced motion and seven bright-card contexts in both themes. Synthetic fixtures were removed and prior visible ledger equality asserted. QA-REPORT.md describes limits; none of this establishes actual on-device model/voice/photo accuracy.
 
 ## Next work
 
-1. Finish widget capability parity and targeted integration checks as listed in WIDGET-AND-ICONS.md. Shared UI wiring is not proof of successful inference. Do not require users to bypass application lock to obtain the promised Ask capture functions.
+1. Widget shared capability wiring and focused integration checks now pass. Actual model inference, microphone/camera behavior and One UI widget host sizing still require fresh approved device QA. Keep the private task and main authentication boundary intact.
 2. Continue all-screen V6 visual/interactions matrix, scrolling, keyboard and validation states. SCREEN-MAPPING.csv deliberately remains PENDING_VISUAL_QA. Rendered routes are not verified pixel parity.
-3. Wallet stacked cards still change content instantly with tilt/sinusoidal shift rather than the HTML out/in transition; implement proper responsive animated transitions. Last hero insight presentation also needs comparison.
+3. Wallet outgoing/incoming transitions and hero insight are now implemented and tested. Continue broader motion/state comparison, alternate viewport/font scales and rare keyboard/validation/permission states; do not reimplement the old unfinished stack placeholder.
 4. Remaining forms/menus/import/error states, Coolicons coverage, reduce motion, alternate widths/font scales and both themes require verification. Canonical financial money semantics and formatting are retained; do not break core tests to copy a visual currency prefix.
 5. No V6 release APK or completed all-state parity claim yet. Produce a release only after actual gates pass.
 
@@ -37,3 +41,5 @@ Only owned emulator `emulator-5580`, AVD Ledger_QA, benchmark package `com.ledge
 Toolchain paths: `.tools/java21/jdk-21.0.12.1+1`, `.tools/android-sdk`, `.tools/gradle/gradle-8.10.2/bin/gradle.bat`, `.tools/gradle-home`. Build offline, preserve actual exit status. Images/logs/models/APKs/feedback/private files remain ignored and must not enter Git. Before push selectively stage reviewed source/docs, scan for secrets, verify remote SHA. No subagents authorized.
 
 Cleanup completed at checkpoint: both owned emulator test packages uninstalled successfully; package query confirmed none remained. Owned Ledger_QA emulator stopped with its emulator-console kill command after process ownership verification. No preview Python process on port 8766 was found. No phone or primary app touched. Widget checkpoint af891b1 was pushed and remote SHA matched.
+
+Continuation cleanup after the passing 22-test run: both benchmark packages again removed, package query confirmed empty, and owned emulator process 26204 verified/stopped. The final selected contrast captures are in `.tools/v6/ui` and `.tools/v6/bright-card-evidence.png`; widget 22dp mark previews are in `.tools/v6/widget-qa`. Old local screenshots not explicitly retrieved after the capture-harness correction may be stale; do not use them as current visual proof.

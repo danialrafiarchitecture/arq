@@ -94,16 +94,36 @@ object LocalDocuments {
     var selected by remember(proposals){mutableStateOf<Set<Int>>(emptySet())}
     var mapping by remember {mutableStateOf<List<List<String>>?>(null)};var schedule by remember {mutableStateOf<Pair<String,List<CreditEngine.Part>>?>(null)}
     var guide by remember {mutableStateOf(false)}
-    fun textProposal(text:String,image:ByteArray?=null){scope.launch {busy=true;try {require(vm.prefs.getBoolean("aiImports",true)){"Enable imports in Local AI settings"};val batch=if(image!=null&&vm.ai.installed())listOf(AgentOrchestrator.respond(vm,"Import",text,image).copy(requestId=java.util.UUID.nameUUIDFromBytes(image).toString()))else if(vm.ai.installed())AiSkills.decodeBatch(vm.ai.infer((if(image!=null)AiSkills.receiptInstruction else AiSkills.instruction)+" For document import, return a JSON object with records (at most 8 objects using the schema) and reply. Extract separate transactions/bills/plans, never paid history without its linked payment. Ask if a record is ambiguous.","APP FACTS: ${AiSkills.importContext(vm)}\nDOCUMENT DATA: ${text.take(4000)}",image))else{val e=ReceiptParser.parse(text,"",vm.rules.value);listOf(AiProposal("transaction",amount=if(e.amount>0)Money.edit(e.amount)else "",merchant=e.merchant,date=e.date,category=e.category))};proposals=batch;status="Review the extracted record"}catch(e:Exception){status=e.message.orEmpty()}finally{busy=false}}}
-    fun image(uri:Uri){scope.launch {busy=true;try {val bytes=if(vm.ai.installed())ReceiptInput.imageBytes(context,uri)else null;val text=if(bytes!=null)"Analyze this receipt image directly; unknown fields remain empty."else ReceiptInput.ocr(context,uri);textProposal(text,bytes)}catch(e:Exception){status=e.message.orEmpty()}finally{TemporaryMedia.deleteCapture(context,uri);busy=false}}}
+    val agentWorking by vm.aiWorking.collectAsState()
+    var ownsRequest by remember {mutableStateOf(false)}
+    DisposableEffect(vm){onDispose {if(ownsRequest)vm.cancelAiRequest()}}
+    fun textProposal(text:String,image:ByteArray?=null){
+        if(vm.aiWorking.value)return
+        ownsRequest=true
+        // Shares the bounded screen-off service with Ask; never an unbounded import worker.
+        vm.launchAiRequest {
+            busy=true
+            try {
+                require(vm.prefs.getBoolean("aiImports",true)){"Enable imports in Local AI settings"}
+                val batch=if(image!=null&&vm.ai.installed())listOf(AgentOrchestrator.respond(vm,"Import",text,image).copy(requestId=java.util.UUID.nameUUIDFromBytes(image).toString()))
+                else if(vm.ai.installed())AiSkills.decodeBatch(vm.ai.infer(AiSkills.instruction+" For document import, return a JSON object with records (at most 8 objects using the schema) and reply. Extract separate transactions/bills/plans, never paid history without its linked payment. Ask if a record is ambiguous.","APP FACTS: ${AiSkills.importContext(vm)}\nDOCUMENT DATA: ${text.take(4000)}"))
+                else {val e=ReceiptParser.parse(text,"",vm.rules.value);listOf(AiProposal("transaction",amount=if(e.amount>0)Money.edit(e.amount)else "",merchant=e.merchant,date=e.date,category=e.category))}
+                proposals=batch;status="Review the extracted record"
+            }catch(e:CancellationException){throw e}
+            catch(e:Exception){status=e.message.orEmpty()}
+            finally {busy=false;ownsRequest=false}
+        }
+    }
+    fun image(uri:Uri){scope.launch {busy=true;try {val bytes=if(vm.ai.installed()&&vm.ai.model.multimodal)ReceiptInput.imageBytes(context,uri)else null;val text=if(bytes!=null)"Analyze this receipt image directly; unknown fields remain empty."else ReceiptInput.ocr(context,uri);textProposal(text,bytes)}catch(e:CancellationException){throw e}catch(e:Exception){status=e.message.orEmpty()}finally{TemporaryMedia.deleteCapture(context,uri);busy=false}}}
     val photo=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){it?.let(::image)}
     var pages by remember {mutableStateOf<List<String>>(emptyList())}
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)scope.launch {busy=true;try {val doc=withContext(Dispatchers.IO){LocalDocuments.read(context,uri)};if(doc.tables.isNotEmpty()){tables=doc.tables;status="Choose a sheet to review"}else if(doc.text.trim().length>30){pages=doc.text.chunked(4000);status="Choose a document section"}else{pages=LocalDocuments.scannedPdf(context,uri);status="Choose a scanned page"}}catch(e:Exception){status=e.message.orEmpty()}finally{busy=false}}}
     PageTitle(R.string.ui_import_603776ed,"Files to reviewed records")
-    V6ImportChoices({camera=true},{photo.launch("image/*")},{picker.launch(arrayOf("text/*","application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/octet-stream"))},{guide=true})
+    V6ImportChoices({camera=true},{photo.launch("image/*")},{picker.launch(arrayOf("text/*","application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/octet-stream"))},{guide=true},enabled=!busy&&!agentWorking)
     if(guide)V6ImportGuide {guide=false}
     if(camera)ReceiptCamera({camera=false}){camera=false;image(it)}
-    if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+    if(busy||agentWorking)LinearProgressIndicator(Modifier.fillMaxWidth())
+    if(agentWorking&&ownsRequest)TextButton({vm.cancelAiRequest()}){Text(UiCopy.key(R.string.ui_stop_4c65829a))}
     if(status.isNotBlank())Caption(status)
     pages.forEachIndexed {index,text->Panel {Text(UiCopy.text("Page / section ${index+1}"));Caption(text.take(180));TextButton({textProposal(text)}){Text(UiCopy.key(R.string.ui_prepare_review_c47a0f34))}}}
     tables.forEachIndexed {i,table->Panel {Text(UiCopy.text("Sheet ${i+1} · ${table.size-1} rows"));Caption(table.firstOrNull()?.joinToString(" · ").orEmpty());TextButton({runCatching {val headers=table.first().map {it.lowercase()};when {"payment_number" in headers->schedule=ScheduleRows.parse(table);"date" !in headers&&"purchase_date" !in headers&&"due_date" !in headers || "amount" !in headers&&"principal" !in headers->mapping=table;else->{proposals=LocalDocuments.proposals(table,vm.accounts.value,vm.rules.value);status="Review each record before saving";tables=emptyList()}}}.onFailure {status=it.message.orEmpty()}}){Text(UiCopy.key(R.string.ui_prepare_reviews_207782c0))};TextButton({mapping=table}){Text(UiCopy.key(R.string.ui_map_columns_d621d44a))}}}

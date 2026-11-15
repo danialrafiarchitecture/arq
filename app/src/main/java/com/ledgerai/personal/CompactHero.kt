@@ -37,7 +37,8 @@ import java.time.*
     val today=LocalDate.now()
     val phase=if(page==0)heroWavePhase()else .5f
 
-    Column((if(page==0)Modifier.background(HeroGradient).drawBehind { val wave=Path().apply {moveTo(0f,size.height*(.2f+phase*.12f));cubicTo(size.width*.35f,size.height*(.35f+phase*.2f),size.width*.5f,-size.height*.1f,size.width,size.height*.2f)};drawPath(wave,Color(0xFFF5CE08).copy(alpha=.18f),style=androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx())) }else Modifier).fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    val content:@Composable ()->Unit={
+    Column((if(page==0)Modifier.v6BrightSurface().background(HeroGradient).drawBehind { val wave=Path().apply {moveTo(0f,size.height*(.2f+phase*.12f));cubicTo(size.width*.35f,size.height*(.35f+phase*.2f),size.width*.5f,-size.height*.1f,size.width,size.height*.2f)};drawPath(wave,Color(0xFFF5CE08).copy(alpha=.18f),style=androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx())) }else Modifier).fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
 
         when(page){
 
@@ -49,7 +50,7 @@ import java.time.*
 
                 val previous=accounts.filter {it.included && it.type!="Credit"}.sumOf {previousBalances[it.id]?:it.opening};val pct=Finance.balanceChangePercent(total,previous,tx.any {it.date<=today.minusMonths(1).toString()})
 
-                Text(UiCopy.text(if(hidden)"•••• vs last month" else if(pct==null)"— vs last month" else "${String.format(java.util.Locale.US,"%+.1f",pct)}% vs last month"),fontSize=12.sp,color=if(MaterialTheme.colorScheme.background.red<.5f)Mint else Color(0xFF276C51))
+                Text(UiCopy.text(if(hidden)"•••• vs last month" else if(pct==null)"— vs last month" else "${String.format(java.util.Locale.US,"%+.1f",pct)}% vs last month"),fontSize=12.sp,color=BrightCardInk)
 
                 Spacer(Modifier.weight(1f));Text(UiCopy.text(budgetStatus),fontSize=13.sp,maxLines=2)
 
@@ -87,5 +88,7 @@ import java.time.*
 
     }
 
+    }
+    if(page==0)V6BrightCardContent(content)else content()
 }
 

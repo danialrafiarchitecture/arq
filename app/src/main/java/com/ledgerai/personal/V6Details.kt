@@ -40,7 +40,7 @@ import java.time.format.DateTimeFormatter
     if(reconcile)ReconciliationSheet(vm,account){reconcile=false}
 }
 
-@Composable fun V6TransactionDetail(vm:LedgerViewModel,entry:Entry,edit:()->Unit,back:()->Unit) {
+@Composable fun V6TransactionDetail(vm:LedgerViewModel,entry:Entry,edit:()->Unit,back:()->Unit,withinAssistant:Boolean=false) {
     val accounts by vm.accounts.collectAsState();val hidden by vm.hidden.collectAsState();val plans by vm.installments.collectAsState();val bills by vm.bills.collectAsState()
     val linked=plans.firstOrNull {it.originEntry==entry.id||bills.any {bill->bill.id==entry.billId&&bill.installmentId==it.id}}
     var confirm by remember {mutableStateOf(false)}
@@ -54,7 +54,7 @@ import java.time.format.DateTimeFormatter
     }
     Form(v6Text("Detail transaksi","Transaction details"),back,fullScreen=true,actions={IconButton({options=true}){Icon(ArqIcons.MoreHoriz,v6Text("Opsi transaksi","Transaction options"))}},footer={
         OutlinedButton(edit,Modifier.fillMaxWidth().height(52.dp),shape=CircleShape){Text(v6Text("Sesuaikan transaksi","Adjust transaction"),fontSize=12.sp)}
-        Button(back,Modifier.fillMaxWidth().height(52.dp),shape=CircleShape,colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Kembali ke transaksi","Back to transactions"),fontSize=12.sp)}
+        Button(back,Modifier.fillMaxWidth().height(52.dp),shape=CircleShape,colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(if(withinAssistant)v6Text("Kembali ke Ask arq.","Back to Ask arq.")else v6Text("Kembali ke transaksi","Back to transactions"),fontSize=12.sp)}
     }){
     Caption(LocalDate.parse(entry.date).format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale)))
     Panel {
@@ -62,9 +62,15 @@ import java.time.format.DateTimeFormatter
         Spacer(Modifier.height(8.dp));Text(entry.merchant.ifBlank {UiCopy.text(entry.type)},fontSize=19.sp,fontWeight=FontWeight.SemiBold)
         Text((if(entry.type in listOf("Income","Refund"))"+ "else if(entry.destination.isNotBlank())""else"− ")+visibleMoney(hidden,entry.amount),fontSize=32.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
     }
-    V6Link(UiCopy.text("Account"),CoolIcons.Wallet,accounts.firstOrNull {it.id==entry.account}?.name.orEmpty()){vm.requestedPage.value="Accounts"}
-    if(entry.destination.isNotBlank())V6Link(v6Text("Tujuan transfer","Transfer destination"),CoolIcons.Wallet,accounts.firstOrNull {it.id==entry.destination}?.name.orEmpty()){vm.requestedPage.value="Accounts"}
-    if(entry.type in listOf("Expense","Income","Refund"))V6Link(UiCopy.text("Category"),CoolIcons.Shopping,UiCopy.text(entry.category)){vm.requestedPage.value="Rules"}
+    if(withinAssistant){
+        V6DetailLine(UiCopy.text("Account"),accounts.firstOrNull {it.id==entry.account}?.name.orEmpty())
+        if(entry.destination.isNotBlank())V6DetailLine(v6Text("Tujuan transfer","Transfer destination"),accounts.firstOrNull {it.id==entry.destination}?.name.orEmpty())
+        if(entry.type in listOf("Expense","Income","Refund"))V6DetailLine(UiCopy.text("Category"),UiCopy.text(entry.category))
+    }else {
+        V6Link(UiCopy.text("Account"),CoolIcons.Wallet,accounts.firstOrNull {it.id==entry.account}?.name.orEmpty()){vm.requestedPage.value="Accounts"}
+        if(entry.destination.isNotBlank())V6Link(v6Text("Tujuan transfer","Transfer destination"),CoolIcons.Wallet,accounts.firstOrNull {it.id==entry.destination}?.name.orEmpty()){vm.requestedPage.value="Accounts"}
+        if(entry.type in listOf("Expense","Income","Refund"))V6Link(UiCopy.text("Category"),CoolIcons.Shopping,UiCopy.text(entry.category)){vm.requestedPage.value="Rules"}
+    }
     if(entry.transferFee>0)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Caption(v6Text("Biaya admin","Admin fee"));Text(visibleMoney(hidden,entry.transferFee))}
     if(entry.splits.isNotBlank())Panel {Caption(v6Text("Split kategori","Category splits"));entry.splits.split(';').mapNotNull { part->val pair=part.split('|');if(pair.size==2)runCatching {pair[0] to Money.parse(pair[1])}.getOrNull()else null}.forEach {(category,amount)->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(UiCopy.text(category));Text(visibleMoney(hidden,amount))}}}
     if(entry.note.isNotBlank())Panel {Text(entry.note)}

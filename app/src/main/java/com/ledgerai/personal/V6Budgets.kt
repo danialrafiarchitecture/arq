@@ -83,9 +83,9 @@ import java.time.format.DateTimeFormatter
 }
 
 @Composable private fun V6Envelope(b:Finance.BudgetMonth,hidden:Boolean,featured:Boolean,open:()->Unit) {
-    val ink=if(featured)Color(0xFF2B2C21)else MaterialTheme.colorScheme.onSurface
-    val muted=if(featured)Color(0xFF6B6851)else MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(open,Modifier.fillMaxWidth(),shape=RoundedCornerShape(25.dp),color=if(featured)Color(0xFFE8DCA9)else MaterialTheme.colorScheme.surface,contentColor=ink){
+    val ink=if(featured)BrightCardInk else MaterialTheme.colorScheme.onSurface
+    val muted=if(featured)BrightCardMuted else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(open,Modifier.fillMaxWidth().v6BrightSurface(featured),shape=RoundedCornerShape(25.dp),color=if(featured)Color(0xFFE8DCA9)else MaterialTheme.colorScheme.surface,contentColor=ink){
         Column(Modifier.padding(19.dp)){
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){Icon(categoryIcon(b.category),null,Modifier.size(19.dp));Text(UiCopy.text(b.category),Modifier.weight(1f),fontSize=11.sp);Icon(CoolIcons.ChevronRight,null,Modifier.size(14.dp))}
             Spacer(Modifier.height(25.dp));V6MoneyText(visibleMoney(hidden,b.remaining),fontSize=if(featured)27.sp else 20.sp,fontWeight=FontWeight.SemiBold,color=ink)
@@ -113,4 +113,4 @@ import java.time.format.DateTimeFormatter
     Row(Modifier.fillMaxWidth().padding(top=13.dp,bottom=0.dp),verticalAlignment=Alignment.CenterVertically){Text(title,Modifier.weight(1f),fontSize=16.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-.4).sp);if(action!=null)TextButton(click){Text(action,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}}
 }
 @Composable fun V6MenuGroup(content:@Composable ColumnScope.()->Unit) {CompositionLocalProvider(LocalV6InsideMenu provides true){Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(25.dp)).padding(horizontal=17.dp,vertical=4.dp),content=content)}}
-@Composable fun V6DetailLine(label:String,value:String) {Row(Modifier.fillMaxWidth().heightIn(min=55.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,Modifier.weight(1f),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Text(value,fontSize=12.sp,fontWeight=FontWeight.Medium)}}
+@Composable fun V6DetailLine(label:String,value:String) {Row(Modifier.fillMaxWidth().heightIn(min=55.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,Modifier.weight(1f),fontSize=11.sp,color=if(LocalV6InsideSummary.current)v6SummaryMuted(LocalV6SummaryTone.current)else MaterialTheme.colorScheme.onSurfaceVariant);Text(value,fontSize=12.sp,fontWeight=FontWeight.Medium)}}
