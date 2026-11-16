@@ -1,6 +1,9 @@
 package com.ledgerai.personal
 
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,22 +67,33 @@ import java.time.LocalDate
     if(expanded)V6OptionPicker(UiCopy.text(label),options,value,display,change){expanded=false}
 }
 @Composable fun ErrorText(error:String?)=InlineValidationMessage(error)
+val LocalTransactionSaving=staticCompositionLocalOf {false}
+
 @Composable fun SaveButton(text:String="Save",save:()->Unit) { Button(save,Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(50),colors=ButtonDefaults.buttonColors(containerColor=Lavender,contentColor=androidx.compose.ui.graphics.Color(0xFF191C16))) {Text(UiCopy.text(text),fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} }
 
-@Composable fun TransactionDialog(vm:LedgerViewModel,original:Entry?,dismiss:()->Unit,scan:()->Unit={},typeIt:()->Unit={},onSaved:(Entry)->Unit={},initialType:String="Expense",reviewRequestId:String?=null,reviewProposal:AiProposal?=null,expectedOriginal:Entry?=original) {
-    val manualDraftId=remember {reviewRequestId?:uid()}; val baseEntry=remember(original?.id){original?:Entry()}
+@Composable fun TransactionDialog(vm:LedgerViewModel,original:Entry?,dismiss:()->Unit,scan:()->Unit={},typeIt:()->Unit={},onSaved:(Entry)->Unit={},initialType:String="Expense",reviewRequestId:String?=null,reviewProposal:AiProposal?=null,expectedOriginal:Entry?=original,captureId:String?=null,captureCurrency:String="IDR",captureComplete:Boolean=false,captureMetadata:(@Composable ()->Unit)?=null) {
+    val scope=rememberCoroutineScope();val context=LocalContext.current
+    val captureRepo=remember(vm){CaptureRepository(vm.db)}
+    var currency by rememberSaveable {mutableStateOf(captureCurrency)}
+    var completion by rememberSaveable {mutableStateOf(captureComplete)}
+    var rememberPattern by rememberSaveable {mutableStateOf(false)}
+    var captureSaving by remember {mutableStateOf(false)}
+    val captureError by vm.actionError.collectAsState()
+    LaunchedEffect(captureError){if(captureError!=null)captureSaving=false}
+    var capturedTime by rememberSaveable {mutableStateOf(java.time.Instant.ofEpochMilli(original?.created?:System.currentTimeMillis()).atZone(java.time.ZoneId.systemDefault()).toLocalTime().withSecond(0).withNano(0).toString())}
+    val manualDraftId=rememberSaveable {reviewRequestId?:uid()}; val baseEntry=remember(original?.id){original?:Entry()}
     val reviewedProposal=remember(manualDraftId){reviewProposal};val storedOriginal=remember(manualDraftId){expectedOriginal}
     val goals by vm.goals.collectAsState(); var goalId by remember {mutableStateOf(original?.goalId.orEmpty())}
     val accounts by vm.accounts.collectAsState(); val categories by vm.categories.collectAsState(); val entries by vm.entries.collectAsState()
     val plans by vm.installments.collectAsState();val bills by vm.bills.collectAsState()
     val linkedPlan=original?.let {entry->plans.firstOrNull {it.originEntry==entry.id || (entry.billId.isNotEmpty() && bills.any {b->b.id==entry.billId && b.installmentId==it.id})}}
-    var amount by remember {mutableStateOf(original?.amount?.let(Money::edit).orEmpty())};var type by remember {mutableStateOf(original?.type?:initialType)}
-    var account by remember {mutableStateOf(original?.account?:vm.prefs.getString("lastAccount",null)?.takeIf {id->accounts.any {it.id==id}}?:accounts.firstOrNull()?.id.orEmpty())}
-    var destination by remember {mutableStateOf(original?.destination?:accounts.firstOrNull {it.id!=account}?.id.orEmpty())}
-    var merchant by remember {mutableStateOf(original?.merchant.orEmpty())};var category by remember {mutableStateOf(original?.category?:vm.prefs.getString("lastCategory","Food & Dining").orEmpty())}
-    var date by remember {mutableStateOf(original?.date?:LocalDate.now().toString())};var note by remember {mutableStateOf(original?.note.orEmpty())};var splits by remember {mutableStateOf(original?.splits.orEmpty())}
+    var amount by rememberSaveable {mutableStateOf(original?.amount?.let(Money::edit).orEmpty())};var type by rememberSaveable {mutableStateOf(original?.type?:initialType)}
+    var account by rememberSaveable {mutableStateOf(original?.account?:vm.prefs.getString("lastAccount",null)?.takeIf {id->accounts.any {it.id==id}}?:accounts.firstOrNull()?.id.orEmpty())}
+    var destination by rememberSaveable {mutableStateOf(original?.destination?:accounts.firstOrNull {it.id!=account}?.id.orEmpty())}
+    var merchant by rememberSaveable {mutableStateOf(original?.merchant.orEmpty())};var category by rememberSaveable {mutableStateOf(original?.category?:vm.prefs.getString("lastCategory","Food & Dining").orEmpty())}
+    var date by rememberSaveable {mutableStateOf(original?.date?:LocalDate.now().toString())};var note by rememberSaveable {mutableStateOf(original?.note.orEmpty())};var splits by rememberSaveable {mutableStateOf(original?.splits.orEmpty())}
     var extra by remember {mutableStateOf(original!=null)};var allow by remember {mutableStateOf(false)};var error by remember {mutableStateOf<String?>(null)};var confirmDelete by remember {mutableStateOf(false)}
-    var transferFee by remember {mutableStateOf(Money.edit(original?.transferFee?:0))}
+    var transferFee by rememberSaveable {mutableStateOf(Money.edit(original?.transferFee?:0))}
     var interestMethod by remember {mutableStateOf(linkedPlan?.interestMethod?:"Monthly flat")};var monthlyRate by remember {mutableStateOf(linkedPlan?.monthlyRate?:"0")}
     var installmentOn by remember {mutableStateOf(linkedPlan!=null)};var term by remember {mutableStateOf(linkedPlan?.months?.toString()?:"3")};var installmentInterest by remember {mutableStateOf(Money.edit(linkedPlan?.interest?:0))}
     var firstDue by remember {mutableStateOf(linkedPlan?.firstDue?:LocalDate.now().plusMonths(1).toString())};var payFrom by remember {mutableStateOf(linkedPlan?.sourceAccount?:accounts.firstOrNull {it.type!="Credit"}?.id.orEmpty())}
@@ -99,9 +113,16 @@ import java.time.LocalDate
     var reviewInstallments by remember {mutableStateOf<InstallmentDraft?>(null)}
     var duplicateEntry by remember {mutableStateOf<Entry?>(null)}
     var preparedEntry by remember {mutableStateOf<Entry?>(null)}
+    LaunchedEffect(captureId,amount,type,account,destination,merchant,category,date,note,splits,transferFee,currency,completion,capturedTime){
+        if(captureId!=null)runCatching {
+            val time=java.time.LocalDate.parse(date).atTime(java.time.LocalTime.parse(capturedTime)).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            captureRepo.draft(captureId,baseEntry.copy(amount=runCatching {Money.parse(amount)}.getOrDefault(0),type=type,account=account,destination=destination,merchant=merchant,category=category,date=date,note=note,splits=splits,transferFee=runCatching {Money.parse(transferFee)}.getOrDefault(0),created=time),currency,completion)
+        }
+    }
     val saveAction:@Composable ()->Unit={SaveButton(v6Text("Review transaksi","Review transaction")) {
         runCatching {
             val e=SavingsTransfers.normalize(baseEntry.copy(type=type,amount=Money.parse(amount),account=account,destination=if(type in listOf("Transfer","Savings","Savings withdrawal","Loan payment"))destination else "",goalId=if(type in SavingsTransfers.movementTypes)goalId else "",merchant=merchant.trim(),category=Taxonomy.forEntry(category,type),transferFee=if(type in SavingsTransfers.movementTypes)Money.parse(transferFee)else 0,date=LocalDate.parse(date).toString(),note=note,splits=if(type=="Expense")splits else ""),accounts,goals)
+            if(captureId!=null){require(currency.uppercase()=="IDR"){"Convert the amount to IDR first"};require(completion){"Confirm that the payment completed"};java.time.LocalTime.parse(capturedTime)}
             Finance.validate(e,accounts)
             reviewInstallments=if(canInstallment&&installmentOn)InstallmentDraft(term.toInt(),Money.parse(installmentInterest),LocalDate.parse(firstDue),payFrom,interestMethod,monthlyRate)else null
             preparedEntry=e;duplicateEntry=if(allow)null else vm.entries.value.firstOrNull {Finance.duplicate(e,it)}
@@ -109,12 +130,14 @@ import java.time.LocalDate
             error=null
         }.onFailure {error=it.message?:"Check the amount and date"}
     }}
-    Form(if(original==null || entries.none {it.id==original.id})if(reviewRequestId==null)"Add transaction"else"Review before saving"else"Transaction details",dismiss,fullScreen=reviewRequestId==null&&reviewProposal==null,actions={
-        Box{IconButton({actionOpen=true}){Icon(ArqIcons.MoreVert,UiCopy.text("More options"))};V6DropdownMenu(actionOpen,{actionOpen=false}){
+    Form(if(original==null || entries.none {it.id==original.id})if(reviewRequestId==null)"Add transaction"else"Review before saving"else"Transaction details",dismiss,fullScreen=captureId!=null||reviewRequestId==null&&reviewProposal==null,actions={
+        if(captureId==null)Box{IconButton({actionOpen=true}){Icon(ArqIcons.MoreVert,UiCopy.text("More options"))};V6DropdownMenu(actionOpen,{actionOpen=false}){
             DropdownMenuItem(text={Text(UiCopy.text("Scan receipt"))},onClick={actionOpen=false;scan()})
             DropdownMenuItem(text={Text("Ask arq.")},onClick={actionOpen=false;typeIt()})
         }}
-    },footer=saveAction) {
+    },footer={saveAction();if(captureId!=null)TextButton({scope.launch {captureRepo.reject(captureId);CaptureNotifications.cancel(context,captureId);dismiss()}},Modifier.fillMaxWidth()){Text(v6Text("Tolak deteksi","Reject detection"))}}) {
+        captureMetadata?.invoke()
+        if(captureId!=null){Field(v6Text("Mata uang","Currency"),currency,{currency=it.uppercase()});Field(v6Text("Waktu transaksi · HH:mm","Transaction time · HH:mm"),capturedTime,{capturedTime=it});Toggle(v6Text("Pembayaran sudah selesai","Payment completed"),v6Text("Saya telah memeriksa bukti dan nilai review.","I checked the evidence and reviewed values."),completion){completion=it};Toggle(v6Text("Ingat pola ini untuk Smart Auto","Remember this pattern for Smart Auto"),v6Text("Hanya dipakai setelah kamu mengaktifkan Smart Auto.","Used only after you enable Smart Auto."),rememberPattern){rememberPattern=it}}
         val changeType:(String)->Unit={type=it;if(it=="Income") category="Salary" else if(it in listOf("Expense","Refund") && category in listOf("Salary","Allowance","Freelance","Bonus"))category="Other";if(it=="Savings")destination=accounts.firstOrNull {a->a.type=="Savings"&&a.id!=account}?.id.orEmpty();if(it=="Loan payment")destination=accounts.firstOrNull {a->a.type=="Credit"&&a.id!=account}?.id.orEmpty()}
         if(vm.aiUxV2)QuickTransactionComposer(amount,{amount=it},type,changeType)
         else {
@@ -158,11 +181,19 @@ import java.time.LocalDate
             TextButton({if(linkedPlan!=null){dismiss();vm.openLoanPlan(linkedPlan.id)}else confirmDelete=true}) {Text(UiCopy.text(if(linkedPlan!=null)"Delete through installment plan" else "Delete transaction"),color=MaterialTheme.colorScheme.error)}
         }
     }
-    reviewEntry?.let {entry->V6TransactionReview(entry,accounts,reviewInstallments,{reviewEntry=null}){
-        vm.saveReviewed(entry,manualDraftId,allow,reviewInstallments,proposal=reviewedProposal,expectedEntry=storedOriginal){
-            vm.prefs.edit().putString("lastAccount",entry.account).putString("lastCategory",entry.category).apply();reviewEntry=null;onSaved(entry);dismiss()
-        }
-    }}
+    reviewEntry?.let {entry->CompositionLocalProvider(LocalTransactionSaving provides captureSaving){V6TransactionReview(entry,accounts,reviewInstallments,{reviewEntry=null}){
+        if(captureSaving)return@V6TransactionReview
+        if(captureId!=null)captureSaving=true
+        scope.launch {try {
+            val saving=if(captureId!=null)entry.copy(created=java.time.LocalDate.parse(entry.date).atTime(java.time.LocalTime.parse(capturedTime)).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli())else entry
+            if(captureId!=null)captureRepo.draft(captureId,saving,currency,completion)
+            vm.saveReviewed(saving,manualDraftId,allow,reviewInstallments,proposal=reviewedProposal,expectedEntry=storedOriginal){
+                vm.prefs.edit().putString("lastAccount",saving.account).putString("lastCategory",saving.category).apply();reviewEntry=null
+                if(captureId!=null&&rememberPattern)vm.rememberCapturePattern(captureId)
+                onSaved(saving);dismiss()
+            }
+        }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){captureSaving=false;error=v6Text("Belum tersimpan. Periksa nilai atau coba lagi.","Not saved. Check the values or try again.")}}
+    }}}
     duplicateEntry?.let {existing->preparedEntry?.let {entry->V6DuplicateReview(entry,existing,accounts,{duplicateEntry=null},{duplicateEntry=null;dismiss();vm.openEntry(existing.id)},{allow=true;duplicateEntry=null;reviewEntry=entry})}}
     if(splitOpen)V6SplitEditor(splits,runCatching {Money.parse(amount)}.getOrDefault(0),categories.filter {it.group=="Expense"},{splitOpen=false}){splits=it;splitOpen=false}
     if(confirmDelete) AlertDialog(onDismissRequest={confirmDelete=false},title={Text(UiCopy.key(R.string.ui_delete_this_transaction_62758352))},text={Text(UiCopy.key(R.string.ui_the_balance_will_update_you_can_undo_from_transactions_15a29805))},confirmButton={TextButton({vm.delete(original!!,dismiss);confirmDelete=false}){Text(UiCopy.key(R.string.ui_delete_f7083080))}},dismissButton={TextButton({confirmDelete=false}){Text(UiCopy.key(R.string.ui_keep_a1c8b839))}})

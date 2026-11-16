@@ -311,7 +311,7 @@ class V6UiTest {
                         "Plan"->V6Plan(vm,{},{})
                         "Accounts"->V6Accounts(vm,{},{},{})
                         "Budgets"->BudgetScreen(vm,{})
-                        "Legacy hero"->Box(Modifier.height(240.dp)){CompactHero(0,vm.accounts.value,vm.entries.value,vm.homeMetrics.value.balances,emptyMap(),false,"Budget status",{},{},{},{})}
+                        "Legacy hero"->Box(Modifier.height(240.dp)){val accounts by vm.accounts.collectAsState();val entries by vm.entries.collectAsState();val metrics by vm.homeMetrics.collectAsState();CompactHero(0,accounts,entries,metrics.balances,emptyMap(),false,"Budget status",{},{},{},{})}
                         else->GradientSummaryCard("Summary",false,{},V6SummaryTone.Straw){V6MoneyText("Rp1.234");Caption("Small description");V6DetailLine("Label","Value")}
                     }
                 }

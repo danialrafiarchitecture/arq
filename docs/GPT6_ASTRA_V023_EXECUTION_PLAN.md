@@ -315,7 +315,7 @@ Gate: side-by-side screenshot audit shows no unapproved Home component, icon, or
 7. Launch the app in the desktop emulator at the S25 Edge representative viewport and leave it ready for user testing.
 8. Create:
    - `docs/ARQ_V0.2.3_UPDATE_NOTES.md`;
-   - `TRY ARQ V0.2.3.md`;
+   - `docs/archive/legacy-guides/TRY ARQ V0.2.3.md`;
    - updated `docs/DATABASE_SCHEMA.md`;
    - a validation report containing test totals, APK hash, signing fingerprint, known limitations, and any assumptions.
 

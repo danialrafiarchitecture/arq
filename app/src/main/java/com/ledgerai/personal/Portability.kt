@@ -81,7 +81,9 @@ object Backup {
     }
     suspend fun restore(vm:LedgerViewModel,s:Snapshot) {
         validate(s)
+        vm.prefs.edit().putBoolean("autoCapture",false).apply()
         vm.db.withTransaction {
+            CaptureRepository(vm.db).clear()
             val sql=vm.db.openHelper.writableDatabase
             listOf("balance_adjustments","ai_commit_log","merchant_aliases","entries","accounts","budgets","goals","bills","rules","categories","allocations","installments","bill_templates","schedule_history","pending_rewards").forEach {sql.execSQL("DELETE FROM $it")}
             val dao=vm.db.ledger();s.accounts.forEach {dao.put(it)};s.entries.forEach {dao.put(it)};s.budgets.forEach {dao.put(it)};s.goals.forEach {dao.put(it)};s.bills.forEach {dao.put(it)};s.rules.forEach {dao.put(it)};s.categories.forEach {dao.put(it)};s.allocations.forEach {dao.put(it)};s.installments.forEach {dao.put(it)};s.templates.forEach {dao.put(it)};s.histories.forEach {dao.put(it)};s.rewards.forEach {dao.put(it)};s.commits.forEach {vm.db.agentState().insertCommit(it)};s.adjustments.forEach {vm.db.agentState().insertAdjustment(it)};s.merchantAliases.forEach {vm.db.agentState().putMerchant(it)};Taxonomy.initialize(dao)

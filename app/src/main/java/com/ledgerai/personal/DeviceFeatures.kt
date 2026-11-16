@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -27,16 +28,21 @@ class BillReminderWorker(context:Context,params:WorkerParameters):CoroutineWorke
         if(!prefs.getBoolean("reminders",false))return Result.success()
         val db=(applicationContext as LedgerApplication).db
         DailyMaintenance.run(applicationContext,db)
-        if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(applicationContext,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return Result.success()
         val now=LocalDateTime.now();val today=now.toLocalDate();val dao=db.ledger()
         val manager=applicationContext.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("bills-v2",applicationContext.arqText(R.string.aiux_bills_channel),NotificationManager.IMPORTANCE_DEFAULT))
         manager.createNotificationChannel(NotificationChannel("tracking",applicationContext.arqText(R.string.aiux_tracking_channel),NotificationManager.IMPORTANCE_DEFAULT))
-        fun notify(id:Int,channel:String,title:String,body:String,page:String) {
-            val intent=Intent(applicationContext,MainActivity::class.java).putExtra("page",page)
+        suspend fun notify(id:Int,channel:String,title:String,body:String,page:String,target:String="") {
+            val category=if(target.isNotBlank())"BILL"else"SYSTEM"
+            val noticeId="$category:${target.ifBlank {today.toString()}}:$id"
+            val capture=db.capture();val existing=capture.notice(noticeId);val nowMillis=System.currentTimeMillis()
+            capture.put(existing?:AppNotice(noticeId,category,target.ifBlank {"Transactions"},title=if(category=="BILL")"Bill reminder"else title,message=if(category=="BILL")""else body,state="DETECTED",createdAt=nowMillis,updatedAt=nowMillis))
+            if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(applicationContext,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
+            if(!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()||manager.getNotificationChannel(channel)?.importance==NotificationManager.IMPORTANCE_NONE)return
+            val intent=CaptureRoutes.intent(applicationContext,noticeId)
             val pending=PendingIntent.getActivity(applicationContext,id,intent,PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val public=NotificationCompat.Builder(applicationContext,channel).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle(applicationContext.arqText(R.string.aiux_reminder_title)).setContentText(applicationContext.arqText(R.string.aiux_reminder_locked)).build()
-            manager.notify(id,NotificationCompat.Builder(applicationContext,channel).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public).setContentIntent(pending).setAutoCancel(true).build())
+            manager.notify(id,NotificationCompat.Builder(applicationContext,channel).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle(if(prefs.getBoolean("lock",true)||prefs.getString("capturePrivacy","Generic")=="Generic")"arq."else title).setContentText(if(prefs.getBoolean("lock",true)||prefs.getString("capturePrivacy","Generic")=="Generic")applicationContext.arqText(R.string.aiux_reminder_locked)else body).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public).setContentIntent(pending).setAutoCancel(true).build())
         }
         val validIds=mutableSetOf<Int>()
         dao.activeBills().forEach {bill->
@@ -44,7 +50,7 @@ class BillReminderWorker(context:Context,params:WorkerParameters):CoroutineWorke
                 val key="bill-notice-${bill.id}-$due-$today";val id="${bill.id}-$due".hashCode();validIds.add(id)
                 if(now.hour in 6..21 && !prefs.getBoolean(key,false)) {
                     val plan=Regex("^(?:Payment|Installment) ([0-9]+)/([0-9]+)$").matchEntire(bill.plan)?.let {applicationContext.arqText(R.string.aiux_payment_label,it.groupValues[1],it.groupValues[2])}?:bill.plan
-                    notify(id,"bills-v2",applicationContext.arqText(if(due==today)R.string.aiux_due_today else R.string.aiux_due_tomorrow,bill.name),"${plan.takeIf {it.isNotBlank()}?.plus(" · ").orEmpty()}${DisplayMoney.format(bill.amount,prefs.getBoolean("moneyDecimals",true))} · $due","Bills")
+                    notify(id,"bills-v2",applicationContext.arqText(if(due==today)R.string.aiux_due_today else R.string.aiux_due_tomorrow,bill.name),"${plan.takeIf {it.isNotBlank()}?.plus(" · ").orEmpty()}${DisplayMoney.format(bill.amount,prefs.getBoolean("moneyDecimals",true))} · $due","Bills",bill.id)
                     prefs.edit().putBoolean(key,true).apply()
                 }
             }

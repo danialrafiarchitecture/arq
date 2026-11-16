@@ -17,6 +17,7 @@ object V6Preferences {
         V6PreferencePage("Profile","Settings","Profil","Profile",CoolIcons.User,"name nama save simpan"),
         V6PreferencePage("Appearance","Settings","Tampilan & bahasa","Appearance & language",CoolIcons.Sun,"theme light dark system nominal decimals language bahasa tema desimal"),
         V6PreferencePage("Budget method","Settings","Metode anggaran","Budgeting method",CoolIcons.Wallet,"envelope amplop category limits kategori allocation alokasi"),
+        V6PreferencePage("Auto Capture","Settings","Deteksi otomatis & notifikasi","Auto Capture & notifications",CoolIcons.Bell,"notification deteksi capture inbox sources gopay jago permission izin smart auto review"),
         V6PreferencePage("Reminders","Settings","Pengingat","Reminders",CoolIcons.Calendar,"notifications notifikasi bills tagihan check-in ICS"),
         V6PreferencePage("Local AI","Settings","Asisten AI","AI assistant",CoolIcons.Sparkles,"model offline"),
         V6PreferencePage("Privacy","Settings","Privasi & keamanan","Privacy & security",CoolIcons.Shield,"biometric biometrik PIN lock kunci encryption erase reset hapus"),

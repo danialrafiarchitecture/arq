@@ -45,5 +45,5 @@ For three payments, due dates are 1 November, 1 December, and 1 January. The mon
 
 - APK: `deliverables/arq-v0.2.3.apk`
 - Desktop preview: `START PC PREVIEW.cmd`
-- Testing guide: `TRY ARQ V0.2.3.md`
+- Testing guide: `docs/archive/legacy-guides/TRY ARQ V0.2.3.md`
 - Verification results: `docs/verification/v023/RESULTS.md`

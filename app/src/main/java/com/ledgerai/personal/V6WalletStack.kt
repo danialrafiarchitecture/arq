@@ -40,7 +40,7 @@ import kotlin.math.abs
     var drag by remember {mutableFloatStateOf(0f)}
     val tilt by animateFloatAsState(if(reduced)0f else (drag/threshold).coerceIn(-1f,1f)*1.5f,tween(if(reduced)0 else 180,easing=V6Ease),label="wallet touch tilt")
     Box(Modifier.fillMaxWidth().height(263.dp).testTag("v6-wallet-stack")
-        .semantics {stateDescription="${current+1}/$count"}
+        .semantics {stateDescription="${current+1}/$count";customActions=listOf(CustomAccessibilityAction(v6Text("Kartu sebelumnya","Previous card")){select((current-1+count)%count);true},CustomAccessibilityAction(v6Text("Kartu berikutnya","Next card")){select((current+1)%count);true})}
         .pointerInput(count,current,threshold){detectVerticalDragGestures(
             onVerticalDrag={change,amount->change.consume();drag+=amount},onDragCancel={drag=0f},
             onDragEnd={if(abs(drag)>threshold)select((current+(if(drag<0)1 else -1)+count)%count);drag=0f})}) {

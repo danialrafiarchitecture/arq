@@ -14,7 +14,7 @@ Read these first, in order:
 2. `docs/design/UPDATE_V023_PRODUCT_RECAP.md`
 3. `docs/design/CREDIT_TRACKING_PRODUCT_DECISIONS.md`
 4. `docs/ARQ_V0.2.2_UPDATE_NOTES.md`
-5. `TRY ARQ V0.2.2.md`
+5. `docs/archive/legacy-guides/TRY ARQ V0.2.2.md`
 6. `docs/DATABASE_SCHEMA.md`
 7. `References/credit tracking.md`
 8. `..\Ledger_AI_Codex_Master_Prompt.md`
@@ -47,7 +47,7 @@ Deliver:
 - `deliverables/arq-v0.2.3.apk`;
 - `deliverables/verification/arq-v0.2.3/` screenshots and validation evidence;
 - `docs/ARQ_V0.2.3_UPDATE_NOTES.md`;
-- `TRY ARQ V0.2.3.md`;
+- `docs/archive/legacy-guides/TRY ARQ V0.2.3.md`;
 - updated database documentation and Room schema;
 - APK SHA-256, signing fingerprint, test totals, and material limitations;
 - the app running in a desktop emulator at a Galaxy S25 Edge representative 19.5:9 viewport.

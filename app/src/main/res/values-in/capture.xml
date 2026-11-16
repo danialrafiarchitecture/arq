@@ -1,0 +1,9 @@
+<resources>
+    <string name="capture_saved">arq. — Transaksi tersimpan</string>
+    <string name="capture_detected">arq. — Transaksi baru terdeteksi</string>
+    <string name="capture_open_review">Buka arq. untuk review transaksi ini.</string>
+    <string name="capture_private_notice">Ada pembaruan transaksi. Buka kunci arq. untuk melihat.</string>
+    <string name="capture_review">Review transaksi</string>
+    <string name="capture_view">Lihat transaksi</string>
+    <string name="capture_content_hidden">Android menyembunyikan isi notifikasi. Buka arq. untuk panduan.</string>
+</resources>

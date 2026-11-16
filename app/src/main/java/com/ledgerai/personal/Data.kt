@@ -98,8 +98,8 @@ data class Entry(@PrimaryKey val id:String=uid(),val type:String="Expense",val a
     @Delete suspend fun remove(value:Goal)
     @Query("UPDATE entries SET deleted=:deleted WHERE id=:id") suspend fun deleteEntry(id:String,deleted:Boolean)
 }
-@Database(entities=[Account::class,Entry::class,Budget::class,Goal::class,Bill::class,Rule::class,Category::class,Allocation::class,InstallmentPlan::class,BillTemplate::class,ScheduleHistory::class,PendingReward::class,StoredChatSession::class,StoredChatMessage::class,StoredActionDraft::class,StoredTaskContext::class,AgentStateMeta::class,FinancialCommit::class,MerchantAlias::class,BalanceAdjustment::class],version=10,exportSchema=true)
-abstract class LedgerDatabase:RoomDatabase() { abstract fun ledger():LedgerDao; abstract fun agentState():AgentStateDao }
+@Database(entities=[Account::class,Entry::class,Budget::class,Goal::class,Bill::class,Rule::class,Category::class,Allocation::class,InstallmentPlan::class,BillTemplate::class,ScheduleHistory::class,PendingReward::class,StoredChatSession::class,StoredChatMessage::class,StoredActionDraft::class,StoredTaskContext::class,AgentStateMeta::class,FinancialCommit::class,MerchantAlias::class,BalanceAdjustment::class,CaptureCandidate::class,CaptureEvidence::class,CaptureBinding::class,CaptureRule::class,AppNotice::class],version=11,exportSchema=true)
+abstract class LedgerDatabase:RoomDatabase() { abstract fun ledger():LedgerDao; abstract fun agentState():AgentStateDao; abstract fun capture():CaptureDao }
 
 object Vault {
     fun key(context:Context):ByteArray {
@@ -154,7 +154,7 @@ class LedgerApplication:Application() {
                     listOf("installmentId TEXT NOT NULL DEFAULT ''","principalAmount INTEGER NOT NULL DEFAULT 0","interestAmount INTEGER NOT NULL DEFAULT 0").forEach {db.execSQL("ALTER TABLE bills ADD COLUMN $it")}
                     db.execSQL("CREATE TABLE IF NOT EXISTS installments (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, loanAccount TEXT NOT NULL, counterparty TEXT NOT NULL, sourceAccount TEXT NOT NULL, principal INTEGER NOT NULL, interest INTEGER NOT NULL, months INTEGER NOT NULL, firstDue TEXT NOT NULL, createdDate TEXT NOT NULL, originEntry TEXT NOT NULL)")
                 }
-            },Migration6,Migration7,Migration8,Migration9,Migration10).build()
+            },Migration6,Migration7,Migration8,Migration9,Migration10,Migration11).build()
     }
     override fun onCreate() { super.onCreate()
         UiCopy.initialize(this)
@@ -162,6 +162,8 @@ class LedgerApplication:Application() {
         TemporaryMedia.clean(this)
         com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(this)
         ReminderScheduler.sync(this)
+        CaptureRecovery.enqueue(this)
+        CaptureRecovery.rebind(this)
     }
 }
 

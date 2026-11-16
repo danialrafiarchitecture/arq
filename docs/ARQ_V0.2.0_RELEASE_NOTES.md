@@ -31,6 +31,6 @@ Final result: **22 unit tests and 3 Android tests passed**. The Android flow exp
 
 ## Scope boundaries
 
-This is the first testable implementation of the approved priority sequence, not a claim that every future enhancement in the source notes is complete. See `TRY ARQ V0.2.0.md` for the test tour and practical limits. Automatic cropping/perspective correction, receipt line-item parsing, a generative assistant, complete statement/installment scheduling and the extended backlog remain open. Samsung-specific launcher behavior and physical-device testing remain unverified.
+This is the first testable implementation of the approved priority sequence, not a claim that every future enhancement in the source notes is complete. See `docs/archive/legacy-guides/TRY ARQ V0.2.0.md` for the test tour and practical limits. Automatic cropping/perspective correction, receipt line-item parsing, a generative assistant, complete statement/installment scheduling and the extended backlog remain open. Samsung-specific launcher behavior and physical-device testing remain unverified.
 
 The UI uses the supplied logo yellow `#FBD102` and concept accent `#F5CE08`. Light-theme text uses a darker related color for readability. The original application ID and internal Ledger-prefixed storage identifiers intentionally remain compatible with installed copies.

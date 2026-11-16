@@ -49,9 +49,6 @@ import java.time.format.DateTimeFormatter
             }
         }
     }
-    Row(Modifier.fillMaxWidth().height(5.dp).semantics {contentDescription=v6Text("Kartu ${current+1} dari $cards","Card ${current+1} of $cards");customActions=listOf(CustomAccessibilityAction(v6Text("Kartu sebelumnya","Previous card")){index=(current-1+cards)%cards;true},CustomAccessibilityAction(v6Text("Kartu berikutnya","Next card")){index=(current+1)%cards;true})},horizontalArrangement=Arrangement.Center){
-        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){repeat(cards.coerceAtMost(8)){i->Box(Modifier.size(width=if(i==current)18.dp else 5.dp,height=5.dp).background(if(i==current)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.outline,CircleShape))}}
-    }
     TextButton({navigate("Accounts")},Modifier.alignForWallet()){Text(v6Text("${accounts.size} rekening · Lihat semua →","${accounts.size} accounts · View all →"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
     Caption(v6Text("Bulan ini","This month"))
     Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){

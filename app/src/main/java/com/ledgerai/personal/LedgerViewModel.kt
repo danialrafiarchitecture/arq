@@ -119,6 +119,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     }
     val insightMonth=MutableStateFlow(YearMonth.now())
     val actionError=MutableStateFlow<String?>(null)
+    val requestedNotice=MutableStateFlow<String?>(null)
     val db=(app as LedgerApplication).db
     private val dao=db.ledger()
     val accounts=dao.accounts().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
@@ -234,6 +235,10 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
             val loan=accounts.value.first {it.id==entry.destination}
             require(entry.amount<=(-Finance.balance(loan,entries.value.filter {it.id!=entry.id})).coerceAtLeast(0)) { "Payment exceeds outstanding loan" }
         }
+        if(reviewed!=null&&installment==null&&pendingCashback==0L&&!rememberCategory&&CaptureTransactionWriter.supports(db,entry)) {
+            CaptureTransactionWriter.commit(db,entry,reviewed,allowDuplicate)
+            message.value="Transaction saved";if(reviewed.requestId.startsWith("capture:"))runCatching {CaptureNotifications.publish(getApplication(),reviewed.requestId.removePrefix("capture:"))};onDone();return@run
+        }
         db.withTransaction {
             val before=dao.currentEntries()
             if(reviewed!=null)db.agentState().commit(reviewed.requestId)?.let {commit->
@@ -257,6 +262,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 val owed=if(entry.type=="Loan payment")(-Finance.balance(accounts.value.first {it.id==entry.destination},before.filter {it.id!=entry.id})).coerceAtLeast(0) else before.filter {it.id!=entry.id && it.merchant.trim().equals(entry.merchant.trim(),true)}.sumOf {when(it.type){"Borrow"->it.amount;"Repay"->-it.amount;else->0L}}
                 require(entry.amount<=owed-reserved) {"Some principal is in an installment plan. Pay its bill or cancel the unpaid plan before making an extra repayment."}
             }
+            if(reviewed!=null)CaptureRepository(db).beforeCommit(reviewed.requestId,entry)
             dao.put(entry)
             if(rememberCategory){require(entry.merchant.isNotBlank()&&entry.type=="Expense"&&dao.allCategories().any {it.name==entry.category});val existing=dao.currentRules().firstOrNull {Taxonomy.normalized(it.contains)==Taxonomy.normalized(entry.merchant)};dao.put(Rule(id=existing?.id?:uid(),contains=entry.merchant,category=entry.category));db.agentState().putMerchant(MerchantAlias(Taxonomy.normalized(entry.merchant),entry.merchant,CategoryKey.resolve(entry.category)))}
             if(pendingCashback>0){require(entry.type=="Expense");dao.put(PendingReward(id="reward-${entry.id}",entryId=entry.id,merchant=entry.merchant,amount=pendingCashback))}
@@ -275,9 +281,10 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 createInstallmentInTransaction(InstallmentPlan(name=entry.merchant.ifBlank {"Installment"},loanAccount=if(entry.type=="Expense")entry.account else "",counterparty=if(entry.type=="Borrow")entry.merchant.trim() else "",sourceAccount=installment.source,principal=entry.amount,interest=installment.interest,months=installment.months,firstDue=installment.firstDue.toString(),originEntry=entry.id,interestMethod=installment.method,monthlyRate=installment.rate))
             }
             syncCreditBills(setOf(entry.account,entry.destination,old?.account.orEmpty(),old?.destination.orEmpty()))
-            if(reviewed!=null)db.agentState().insertCommit(FinancialCommit(reviewed.requestId,"transaction",reviewed.payloadHash,entry.id,System.currentTimeMillis()))
-        }; if(entry.method=="natural_language")naturalDraft.value=""; message.value="Transaction saved"; onDone()
+            if(reviewed!=null){db.agentState().insertCommit(FinancialCommit(reviewed.requestId,"transaction",reviewed.payloadHash,entry.id,System.currentTimeMillis()));CaptureRepository(db).afterCommit(reviewed.requestId,entry)}
+        }; if(entry.method=="natural_language")naturalDraft.value=""; message.value="Transaction saved"; if(reviewed?.requestId?.startsWith("capture:")==true)runCatching {CaptureNotifications.publish(getApplication(),reviewed.requestId.removePrefix("capture:"))};onDone()
     }
+    fun rememberCapturePattern(id:String){viewModelScope.launch {runCatching {CaptureRepository(db).remember(id)}}}
     fun saveReviewed(entry:Entry,requestId:String,allowDuplicate:Boolean=false,installment:InstallmentDraft?=null,pendingCashback:Long=0,rememberCategory:Boolean=false,proposal:AiProposal?=null,expectedEntry:Entry?=null,onDone:()->Unit={}) {
         val normalized=SavingsTransfers.normalize(entry,accounts.value,goals.value)
         val chatProposal=proposal?.takeIf {aiUxV2&&aiChat.value.any {row->row.proposal?.requestId==requestId}}
@@ -488,6 +495,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         prefs.edit().putBoolean("demo",true).apply()
     }
     fun erase()=run {
+        prefs.edit().putBoolean("autoCapture",false).remove("captureSources").apply()
         val request=aiRequestJob;cancelAiRequest();request?.join()
         aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";aiAppliedDrafts.value=emptySet()
         withContext(Dispatchers.IO) {aiSessionMutex.withLock {

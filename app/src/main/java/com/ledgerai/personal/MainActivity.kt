@@ -41,6 +41,7 @@ class MainActivity:FragmentActivity() {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
         if(android.os.Build.VERSION.SDK_INT>=29)window.isNavigationBarContrastEnforced=false
         vm=ViewModelProvider(this)[LedgerViewModel::class.java]
+        CaptureRoutes.target(intent)?.let {vm.requestedNotice.value=it}
         setContent {
             val appearance by vm.appearance.collectAsState(); val dark=when(appearance) {"Dark"->true;"Light"->false;else->isSystemInDarkTheme()}; val lock by vm.locked.collectAsState()
             SideEffect {
@@ -54,6 +55,7 @@ class MainActivity:FragmentActivity() {
             }
         }
     }
+    override fun onNewIntent(intent:android.content.Intent){super.onNewIntent(intent);CaptureRoutes.target(intent)?.let {this.intent.putExtra(CaptureRoutes.EXTRA,it);vm.requestedNotice.value=it}}
     private fun unlock() {
         val prompt=BiometricPrompt(this,ContextCompat.getMainExecutor(this),object:BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult) { unlocked=true }
@@ -102,6 +104,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     var accountId by rememberSaveable {mutableStateOf("")}
     var entryId by rememberSaveable {mutableStateOf("")}
     var transactionType by remember {mutableStateOf("Expense")}
+    var incomingNotice by rememberSaveable {mutableStateOf("")}
     var modal by remember {mutableStateOf("")};var editing by remember {mutableStateOf<Entry?>(null)}
     var accountEditRequested by remember {mutableStateOf(false)}
     var newPlanRequested by remember {mutableStateOf(false)}
@@ -111,6 +114,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     val edit:(Entry)->Unit={entry->if(entries.any {it.id==entry.id}){entryId=entry.id;navigate("Transaction")}else {editing=entry;modal="Transaction"}}
     val openAccount:(Account)->Unit={accountId=it.id;navigate("Account")}
     val add:()->Unit={transactionType="Expense";editing=null;modal=if(accounts.isEmpty())"Account"else"Transaction"}
+    val noticeRequest by vm.requestedNotice.collectAsState();LaunchedEffect(noticeRequest){noticeRequest?.let {if(ask)vm.closeChatSession();ask=false;incomingNotice=it;navigate("Notifications");vm.requestedNotice.value=null}}
     val requested by vm.requestedPage.collectAsState();LaunchedEffect(requested){requested?.let {navigate(it);vm.requestedPage.value=null}}
     val requestedEntry by vm.requestedEntry.collectAsState();LaunchedEffect(requestedEntry,entries){requestedEntry?.let {id->entries.firstOrNull {it.id==id}?.let {entryId=id;if(history.lastOrNull()!="Transaction")history=history+"Transaction";vm.requestedEntry.value=null}}}
     val requestedType by vm.requestedTransactionType.collectAsState();LaunchedEffect(requestedType){requestedType?.let {transactionType=it;editing=null;modal="Transaction";vm.requestedTransactionType.value=null}}
@@ -133,17 +137,18 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             val page=rendered
             val root=page in V6Navigation.roots
             val scroll=rememberScrollState()
-    Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack,Modifier.padding(bottom=bottomClearance+if(showDock||page in listOf("Transactions","Search","Settings"))80.dp else 16.dp).testTag("v6-snackbar"))}) { scaffoldInsets->
+    Scaffold(containerColor=MaterialTheme.colorScheme.background,contentWindowInsets=WindowInsets(0),snackbarHost={SnackbarHost(snack,Modifier.padding(bottom=bottomClearance+if(showDock||page in listOf("Transactions","Search","Settings","Notifications"))80.dp else 16.dp).testTag("v6-snackbar"))}) { scaffoldInsets->
         Box(Modifier.fillMaxSize().consumeWindowInsets(scaffoldInsets).testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
         CompositionLocalProvider(LocalV6InsideMenu provides V6Preferences.contains(page),LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
-            else if(accounts.isEmpty()&&page !in listOf("Settings","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI advanced","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
+            else if(accounts.isEmpty()&&page !in listOf("Settings","Notifications","Auto Capture","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI advanced","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
             else Column(Modifier.widthIn(max=650.dp).fillMaxSize()){
                 Box(Modifier.weight(1f)){
                     when(page){
                         "Transactions"->LedgerScreen(vm,edit,{navigate("Search")},{navigate("Settings")},add,{ask=true})
                         "Search"->TransactionSearch(vm,edit,back)
                         "Settings"->V6SettingsIndex(navigate)
+                        "Notifications"->NotificationCenterScreen(vm,incomingNotice,{incomingNotice=""},navigate)
                         else->Column(Modifier.fillMaxSize().padding(bottom=footerHeight).v6FooterFade().verticalScroll(scroll).padding(horizontal=24.dp).padding(top=headerHeight+34.dp,bottom=48.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
                             when(page){
                                 "Home"->V6Wallet(vm,navigate,openAccount,edit,add,{ask=true})
@@ -159,6 +164,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
                                 "Calendar"->CalendarScreen(vm,edit)
                                 "Loans"->DebtScreen(vm,edit,newPlanRequested,{newPlanRequested=false}){ask=true}
                                 "Settings","Privacy","Backup create","Backup restore","Export","Reminders","Budget method","Profile","About"->SettingsScreen(vm,page)
+                                "Auto Capture"->AutoCaptureSettings(vm)
                                 "Appearance"->V6Appearance(vm)
                                 "Backup"->V6BackupMenu(navigate)
                                 "Local AI"->V6AiSettingsHome(vm,navigate)
@@ -190,7 +196,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             }
             if(showDock){
                 V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(footerHeight+24.dp))
-            }else if(ready&&page !in listOf("Transactions","Search","Settings"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottomClearance+38.dp))
+            }else if(ready&&page !in listOf("Transactions","Search","Settings","Notifications"))V6EdgeFade(false,Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottomClearance+38.dp))
         }
     }
 

@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.*
 
 @Composable fun V6SettingsIndex(navigate:(String)->Unit) {
     var query by remember {mutableStateOf("")}
-    val groups=listOf(listOf("Profile","Appearance","Budget method"),listOf("Reminders","Local AI"),listOf("Privacy","Backup"),listOf("About"))
+    val groups=listOf(listOf("Profile","Appearance","Budget method"),listOf("Auto Capture","Reminders","Local AI"),listOf("Privacy","Backup"),listOf("About"))
     Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).padding(bottom=v6BottomClearance()).padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
         Text(v6Text("Pengaturan","Settings"),fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold)
         Box(Modifier.weight(1f).fillMaxWidth()){

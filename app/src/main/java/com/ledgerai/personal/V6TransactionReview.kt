@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.*
 /** Immutable review snapshot. Confirm invokes the native idempotent write, never the UI itself. */
 @Composable fun V6TransactionReview(entry:Entry,accounts:List<Account>,installments:InstallmentDraft?,dismiss:()->Unit,confirm:()->Unit) {
     Form(v6Text("Review transaksi","Review transaction"),dismiss,fullScreen=true,footer={
-        Button(confirm,Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Konfirmasi simpan","Confirm & save"),fontSize=12.sp)}
-        TextButton(dismiss,Modifier.fillMaxWidth()){Text(v6Text("Sesuaikan","Adjust"),fontSize=12.sp)}
+        Button(confirm,Modifier.fillMaxWidth().height(52.dp),enabled=!LocalTransactionSaving.current,colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Konfirmasi simpan","Confirm & save"),fontSize=12.sp)}
+        TextButton(dismiss,Modifier.fillMaxWidth(),enabled=!LocalTransactionSaving.current){Text(v6Text("Sesuaikan","Adjust"),fontSize=12.sp)}
     }){
         Panel {Text(UiCopy.text(entry.type),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);V6MoneyText(DisplayMoney.format(entry.amount),fontSize=32.sp,fontWeight=FontWeight.SemiBold)}
         V6MenuGroup {

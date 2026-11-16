@@ -74,7 +74,7 @@ class V0311cInsetTest {
     }
     @Test fun recordedActionsClearNavigation(){
         ready();val entry=vm.entries.value.first();var done=false
-        render {V6Recorded(entry,vm.accounts.value,false,{done=true}, {})}
+        render {val accounts by vm.accounts.collectAsState();V6Recorded(entry,accounts,false,{done=true}, {})}
         safeAction("Done");safeAction("View transaction")
         compose.onNodeWithText("Done",substring=false).performClick();assertTrue(done)
     }
@@ -99,7 +99,7 @@ class V0311cInsetTest {
         render {TransactionDialog(vm,null,{},initialType="Expense")}
         compose.onNodeWithTag("transaction-amount-input").performClick().performTextInput("12345");expectKeyboard()
         safeAction("Review transaction")
-        hideKeyboard();render {V6SplitEditor("",10000,vm.categories.value,{}, {})}
+        hideKeyboard();render {val categories by vm.categories.collectAsState();V6SplitEditor("",10000,categories,{}, {})}
         safeAction("Apply split")
         hideKeyboard()
         render {var value by remember {mutableStateOf("")};Form("Reconcile",{},fullScreen=true){repeat(10){Text("Account line $it")};Field("Note",value,{value=it});SaveButton("Confirm") {}}}

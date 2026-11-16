@@ -1,0 +1,9 @@
+<resources>
+    <string name="capture_saved">arq. — Transaction saved</string>
+    <string name="capture_detected">arq. — New transaction detected</string>
+    <string name="capture_open_review">Open arq. to review this transaction.</string>
+    <string name="capture_private_notice">A transaction update is available. Unlock arq. to view it.</string>
+    <string name="capture_review">Review transaction</string>
+    <string name="capture_view">View transaction</string>
+    <string name="capture_content_hidden">Android concealed notification content. Open arq. for guidance.</string>
+</resources>

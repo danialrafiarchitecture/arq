@@ -4,7 +4,12 @@ $env:ANDROID_HOME = "$PSScriptRoot\.tools\android-sdk"
 $env:ANDROID_USER_HOME = "$PSScriptRoot\.tools\android-user"
 $env:ANDROID_AVD_HOME = "$PSScriptRoot\.tools\avd"
 $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
-$apk = "$PSScriptRoot\deliverables\arq-v0.3.0.2.apk"
+$metadataPath = "$PSScriptRoot\app\build\outputs\apk\release\output-metadata.json"
+if (-not (Test-Path -LiteralPath $metadataPath)) { throw 'Build the current release using Build APK.ps1 first.' }
+$metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
+$version = $metadata.elements[0].versionName
+if ($version -notmatch '^[0-9A-Za-z.]+$') { throw 'Unexpected release version.' }
+$apk = "$PSScriptRoot\deliverables\ARQ-v$version\arq. v.$version.apk"
 if (-not (Test-Path -LiteralPath $apk)) { throw 'The APK is missing. Run Build APK.ps1 first.' }
 $devices = & $adb devices
 if (-not ($devices -match '^emulator-5554\s+device')) {

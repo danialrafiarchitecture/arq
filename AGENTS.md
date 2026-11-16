@@ -13,3 +13,11 @@ The user authorizes keeping this local project and the private GitHub repository
 ## UI requirements retained from the user
 
 - Every app-owned footer must transition with a gradient, including forms with the keyboard open. Never introduce a solid footer band or a hard cut at the scroll viewport boundary. Fade the actual viewport edge and retain enough end padding for the last control to remain fully readable. Preserve the navigation/IME safe area independently of the gradient.
+
+## Auto Capture invariants
+
+- Capture is explicit opt-in; Manual Review is the default. Listener access and outgoing notification permission are separate.
+- Never infer financial account identity from the source package. Never merge on amount/time alone or overwrite protected drafts with late evidence.
+- Persist encrypted candidates/inbox before outgoing notifications. Use the shared native reviewed-write path with atomic candidate/ledger/notice transitions and idempotent request IDs.
+- No background AI, polling loop, permanent foreground service or blanket battery-exemption request for capture. Lifecycle recovery must remain bounded and permission checked.
+- Test using synthetic notifications on an owned emulator. Never use a primary phone, personal transactions or live banking credentials as fixtures. Never certify Samsung battery life from emulator results.

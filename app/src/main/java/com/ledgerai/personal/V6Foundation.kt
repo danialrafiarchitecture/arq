@@ -116,6 +116,7 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
 
 @Composable fun V6WalletHeaderControls(vm:LedgerViewModel){
     val hidden by vm.hidden.collectAsState();val context=LocalContext.current
+    CaptureBell(vm)
     IconButton({vm.setting("hidden",!hidden)},Modifier.size(40.dp).semantics {stateDescription=if(hidden)"Hidden"else"Visible"}){Icon(if(hidden)CoolIcons.EyeOff else CoolIcons.Eye,v6Text(if(hidden)"Tampilkan nominal"else"Sembunyikan nominal",if(hidden)"Show amounts"else"Hide amounts"),Modifier.size(24.dp))}
     IconButton({DisplayMoney.decimals=!DisplayMoney.decimals;context.getSharedPreferences("settings",0).edit().putBoolean("moneyDecimals",DisplayMoney.decimals).apply()},Modifier.size(40.dp).semantics {stateDescription=if(DisplayMoney.decimals)"Decimals on"else"Decimals off"}){Icon(CoolIcons.Hash,v6Text("Tampilkan desimal","Show decimals"),Modifier.size(24.dp))}
 }
