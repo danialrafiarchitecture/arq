@@ -24,3 +24,5 @@ $apkHash = (Get-FileHash -LiteralPath $targetApk -Algorithm SHA256).Hash.ToLower
 "$apkHash  $apkName" | Set-Content -LiteralPath (Join-Path $outputDir 'SHA256SUMS.txt') -Encoding ASCII
 Write-Host "APK ready: $targetApk"
 Write-Host 'Source sync, native emulator QA and release upload are separate from this local build.'
+
+Write-Host 'APK build/signature verification does not establish Google Play Protect approval; see docs\security\PLAY_PROTECT_REVIEW.md.'

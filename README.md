@@ -2,6 +2,8 @@
 
 Private, local-first personal finance for Android. Current release: **v0.3.2 / build 26**.
 
+**Installation status (16 November 2026):** a user reported a Google Play Protect block for the direct-download app. Auto Capture is preserved; a [review packet is prepared](docs/security/PLAY_PROTECT_REVIEW.md), but has not been submitted or approved. Functional/ADB tests do not establish Play Protect installability.
+
 Wallet, Flow, Plan and Ask arq. share the current Compose design. This release adds a real Notification Center and opt-in Auto Capture with editable transaction review, conservative multi-source reconciliation and event-driven background detection. Wallet carousel dots are removed.
 
 ## Install and use

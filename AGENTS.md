@@ -21,3 +21,9 @@ The user authorizes keeping this local project and the private GitHub repository
 - Persist encrypted candidates/inbox before outgoing notifications. Use the shared native reviewed-write path with atomic candidate/ledger/notice transitions and idempotent request IDs.
 - No background AI, polling loop, permanent foreground service or blanket battery-exemption request for capture. Lifecycle recovery must remain bounded and permission checked.
 - Test using synthetic notifications on an owned emulator. Never use a primary phone, personal transactions or live banking credentials as fixtures. Never certify Samsung battery life from emulator results.
+
+## Distribution verification
+
+- APK signatures, unit/native tests and ADB installation are not proof of Play Protect approval. State the actual distribution/assessment status separately.
+- Keep notification-listener functionality opt-in and accurately disclosed. A reported direct-download Play Protect block requires a documented review/distribution follow-up; do not claim a version change alone fixes it.
+- Preserve package/signing identity and user data. Do not suppress safeguards, camouflage capabilities or fabricate Google approval. Prepare exact-hash evidence and obtain explicit authorization before submitting a support request or making private artifacts publicly downloadable.

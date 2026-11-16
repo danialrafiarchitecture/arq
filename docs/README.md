@@ -2,6 +2,7 @@
 
 Current: **arq. v0.3.2**, Android package `com.ledgerai.personal`, database schema 11.
 
+- [Play Protect review status](security/PLAY_PROTECT_REVIEW.md)
 - [Release notes and verification](releases/v0.3.2.md)
 - [Auto Capture architecture, privacy and supported sources](AUTO_CAPTURE.md)
 - [GitHub workflow](GITHUB_WORKFLOW.md)
