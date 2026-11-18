@@ -18,11 +18,11 @@ import androidx.compose.ui.unit.*
 @Composable fun V6OptionPicker(title:String,options:List<String>,selected:String,display:(String)->String,select:(String)->Unit,dismiss:()->Unit){
     var query by remember {mutableStateOf("")}
     val rows=remember(options,query){options.withIndex().filter {query.isBlank()||display(it.value).contains(query,true)}}
-    ModalBottomSheet(contentWindowInsets={WindowInsets(0)},onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=28.dp,topEnd=28.dp)){
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=v6BottomClearance()),verticalArrangement=Arrangement.spacedBy(14.dp)){
+    ModalBottomSheet(onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=28.dp,topEnd=28.dp)){
+        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
             Text(title.ifBlank {v6Text("Pilih opsi","Choose an option")},fontSize=20.sp,lineHeight=26.sp,fontWeight=FontWeight.SemiBold)
             if(options.size>6)V6SearchField(query,{query=it},v6Text("Cari pilihan","Search options"))
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max=420.dp).v6FooterFade().testTag("v6-option-list"),contentPadding=PaddingValues(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+            LazyColumn(Modifier.weight(1f,fill=false).fillMaxWidth().heightIn(max=420.dp).v6FooterFade().testTag("v6-option-list"),contentPadding=PaddingValues(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
                 itemsIndexed(rows,key={_,row->row.index}){_,row->
                     val active=row.value==selected
                     Surface(onClick={select(row.value);dismiss()},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).semantics {role=Role.RadioButton;this.selected=active},shape=RoundedCornerShape(17.dp),color=if(active)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,contentColor=if(active)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface){

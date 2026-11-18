@@ -16,7 +16,7 @@ def run(name,methods,count,extra=()):
  Path('.tools/v6/'+name+'.txt').write_text(s,encoding='utf-8');print(s[s.find('Time: '):],flush=True)
  if f'OK ({count} test' not in s or 'FAILURES!!!' in s:sys.exit(1)
 print(call('install','-r','app/build/outputs/apk/androidTest/deviceTest/app-deviceTest-androidTest.apk'),flush=True)
-methods=['aBellPrecedesVisibilityAndUnreadReadDoesNotApprove','bReviewEditsUseExistingEditorAndSaveOneRealEntry','cRejectAndArchiveKeepFinancialSnapshotEqual','eActualAndroidListenerAndPendingIntentShareOneCanonicalReview','fDraftEditsSurviveActivityRecreation','gAppLockGatesNotificationReview','hUnavailableNotificationHasAResolvedDestination']
-run('v032-ui',['CaptureUiTest#'+m for m in methods],7)
+methods=['aBellPrecedesVisibilityAndUnreadReadDoesNotApprove','bReviewEditsUseExistingEditorAndSaveOneRealEntry','cRejectMovesToReadAndKeepsFinancialSnapshotEqual','eActualAndroidListenerAndPendingIntentShareOneCanonicalReview','fDraftEditsSurviveActivityRecreation','gAppLockGatesNotificationReview','hUnavailableNotificationHasAResolvedDestination','iReusedAndroidNotificationSlotRespectsDeliveredAndConcealedContent']
+run('v033-ui',['CaptureUiTest#'+m for m in methods],8)
 
-print('Seven native UI checks passed.',flush=True)
+print('Eight native UI checks passed.',flush=True)

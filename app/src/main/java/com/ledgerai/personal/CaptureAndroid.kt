@@ -46,7 +46,7 @@ object CaptureNotifications {
         dao.put(n);publishConcealed(context,n)
     }
     suspend fun publishConcealed(context:Context,n:AppNotice){
-        if(n.isRead||n.archivedAt>0)return
+        if(n.completedAt>0||n.systemPostedState=="BLOCKED")return
         val prefs=context.getSharedPreferences("settings",0)
         if(!prefs.getBoolean("captureSystemNotifications",true))return
         if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(context,android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
@@ -55,13 +55,17 @@ object CaptureNotifications {
         if(!NotificationManagerCompat.from(context).areNotificationsEnabled()||manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return
         val pending=PendingIntent.getActivity(context,0,CaptureRoutes.intent(context,n.id),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         manager.notify(n.id,0,NotificationCompat.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle("arq.").setContentText(context.arqText(R.string.capture_content_hidden)).setContentIntent(pending).setAutoCancel(true).setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build())
+        (context.applicationContext as LedgerApplication).db.capture().delivered(n.id,"BLOCKED",n.state)
     }
     suspend fun publish(context:Context,id:String) {
         val db=(context.applicationContext as LedgerApplication).db;val repo=CaptureRepository(db)
         val c=repo.resolve(id)?:return;val notice=repo.dao.notice("capture:${c.id}")?:return
-        if(notice.archivedAt>0||c.state=="REJECTED"){cancel(context,c.id);return}
+        if((notice.completedAt>0 && (c.state!="SAVED" || System.currentTimeMillis()-notice.completedAt>=NOTICE_RETENTION_MS))||c.state=="REJECTED"){
+            cancel(context,c.id)
+            return
+        }
         val prefs=context.getSharedPreferences("settings",0)
-        if(!prefs.getBoolean("captureSystemNotifications",true)||(notice.isRead&&c.state!="SAVED"))return
+        if(!prefs.getBoolean("captureSystemNotifications",true))return
         if(c.state=="SAVED"&&!prefs.getBoolean("captureSavedNotifications",true)){cancel(context,c.id);return}
         val manager=context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL,"arq. Auto Capture",NotificationManager.IMPORTANCE_DEFAULT))
@@ -74,42 +78,80 @@ object CaptureNotifications {
         val body=when(privacy){"Full"->"${DisplayMoney.format(row.amount)} · ${row.merchant}\n${repo.dao.evidenceFor(c.id).map {CaptureSources.label(it.source)}.distinct().joinToString(" · ")}";"Amount & merchant"->"${DisplayMoney.format(row.amount)} · ${row.merchant}";else->context.arqText(R.string.capture_open_review)}
         val public=NotificationCompat.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle("arq.").setContentText(context.arqText(R.string.capture_private_notice)).build()
         val delivery="${c.state}:${c.version}"
-        if(notice.isRead&&notice.systemPostedState==delivery&&manager.activeNotifications.none {it.tag=="capture:${c.id}"})return
-        val n=NotificationCompat.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle(generic).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(pending).addAction(0,context.arqText(if(c.state=="SAVED")R.string.capture_view else R.string.capture_review),pending).setOnlyAlertOnce(true).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public).build()
+        val alreadyDelivered = notice.systemPostedState.substringBefore(':') == c.state
+        if(alreadyDelivered && manager.activeNotifications.none {it.tag=="capture:${c.id}"})return
+        val n=NotificationCompat.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_arq_notification).setContentTitle(generic).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(pending).addAction(0,context.arqText(if(c.state=="SAVED")R.string.capture_view else R.string.capture_review),pending).setOnlyAlertOnce(true).setAutoCancel(true).apply {if(notice.completedAt>0)setTimeoutAfter((NOTICE_RETENTION_MS-(System.currentTimeMillis()-notice.completedAt)).coerceAtLeast(1))}.setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public).build()
         manager.notify("capture:${c.id}",0,n)
         repo.dao.delivered(notice.id,delivery,notice.state)
     }
 }
 class AutoCaptureService:NotificationListenerService() {
-    private val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO.limitedParallelism(1))
+
     companion object {@Volatile var connected=false;private set}
-    override fun onListenerConnected(){connected=true;getSharedPreferences("settings",0).edit().putLong("captureConnectedAt",System.currentTimeMillis()).apply();if(CaptureSources.enabled(this)){CaptureRecovery.enqueue(this);runCatching {activeNotifications?.forEach {onNotificationPosted(it)}}}}
+    override fun onListenerConnected(){connected=true;getSharedPreferences("settings",0).edit().putLong("captureConnectedAt",System.currentTimeMillis()).apply();if(CaptureSources.enabled(this)&&CaptureSources.granted(this)){CaptureRecovery.enqueue(this);runCatching {activeNotifications?.sortedBy {it.postTime}?.forEach {onNotificationPosted(it)}}}}
     override fun onListenerDisconnected(){connected=false;getSharedPreferences("settings",0).edit().putLong("captureDisconnectedAt",System.currentTimeMillis()).apply();CaptureRecovery.rebind(this)}
-    override fun onDestroy(){connected=false;scope.cancel();super.onDestroy()}
+    override fun onDestroy(){connected=false;super.onDestroy()}
     override fun onNotificationPosted(sbn:StatusBarNotification?) {
         if(sbn==null||!CaptureSources.selected(this,sbn.packageName)||sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY!=0)return
-        getSharedPreferences("settings",0).edit().putLong("captureLastCallbackAt",System.currentTimeMillis()).apply()
-        scope.launch {
-            try {
-                val extras=sbn.notification.extras
-                val title=extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty().take(512)
-                val body=(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?:extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty().take(3584)
-                val repo=CaptureRepository((application as LedgerApplication).db)
-                if((body.contains("sensitive",true)&&body.contains("hidden",true)||body.contains("sensitif",true)&&body.contains("disembunyikan",true))){
-                    getSharedPreferences("settings",0).edit().putLong("captureContentHiddenAt",System.currentTimeMillis()).apply();CaptureNotifications.concealed(this@AutoCaptureService,sbn.packageName);return@launch
-                }
-                val event=CapturedEvent(sbn.packageName,CaptureHash.of(sbn.key),sbn.postTime,title,body)
-                val candidate=repo.ingest(event)?:run {getSharedPreferences("settings",0).edit().putString("captureIgnored",if(CaptureParser.parse(event)==null)"No supported payment content"else "Source mapping is missing or disabled").apply();return@launch}
-                getSharedPreferences("settings",0).edit().putLong("captureLastEventAt",System.currentTimeMillis()).remove("captureError").apply()
-                if(getSharedPreferences("settings",0).getString("captureMode","Manual Review")=="Smart Auto"){
-                    val work=OneTimeWorkRequestBuilder<CaptureSettleWorker>().setInputData(workDataOf("id" to candidate.id)).setInitialDelay(12,TimeUnit.SECONDS).build()
-                    WorkManager.getInstance(this@AutoCaptureService).enqueueUniqueWork("capture-${candidate.id}",ExistingWorkPolicy.REPLACE,work)
-                }
-                CaptureNotifications.publish(this@AutoCaptureService,candidate.id)
-            }catch(e:CancellationException){throw e}catch(e:Exception){getSharedPreferences("settings",0).edit().putString("captureError","Processing needs attention").apply()}
+        val extras=sbn.notification.extras
+        val title=extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty().take(512)
+        val body=(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?:extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty().take(3584)
+        CaptureDispatch.submit(applicationContext,CapturedEvent(sbn.packageName,CaptureHash.of(sbn.key),sbn.postTime,title,body))
+    }
+}
+
+/** A captured callback is independent of the listener instance. Process death can still
+ * interrupt a pre-commit event. Reconnect can replay only notifications Android still exposes. */
+private object CaptureDispatch {
+    private val lane=CoroutineScope(SupervisorJob()+Dispatchers.IO.limitedParallelism(1))
+    private val queue=kotlinx.coroutines.channels.Channel<CapturedEventContext>(capacity=64)
+    private data class CapturedEventContext(val context:Context,val event:CapturedEvent)
+
+    init {
+        lane.launch {
+            for((context,event) in queue)process(context,event)
+        }
+    }
+
+    fun submit(context:Context,event:CapturedEvent){
+        val prefs=context.getSharedPreferences("settings",0)
+        prefs.edit().putLong("captureLastCallbackAt",System.currentTimeMillis()).apply()
+        if(queue.trySend(CapturedEventContext(context,event)).isFailure){
+            prefs.edit().putString("captureOutcome","Queue full").putString("captureError","Processing needs attention").apply()
+        }
+    }
+
+    private suspend fun process(context:Context,event:CapturedEvent){
+        val prefs=context.getSharedPreferences("settings",0)
+        try {
+            if(!CaptureSources.selected(context,event.source)||!CaptureSources.granted(context))return
+            val body=event.text
+            if(body.contains("sensitive",true)&&body.contains("hidden",true)||
+                body.contains("sensitif",true)&&body.contains("disembunyikan",true)){
+                prefs.edit().putLong("captureContentHiddenAt",System.currentTimeMillis()).putString("captureOutcome","Android concealed content").apply()
+                CaptureNotifications.concealed(context,event.source)
+                return
+            }
+            val repo=CaptureRepository((context as LedgerApplication).db)
+            val result=repo.ingestWithOutcome(event)
+            prefs.edit().putString("captureOutcome",result.outcome).apply()
+            val candidate=result.candidate?:return
+            if(result.outcome.startsWith("Duplicate")) {
+                CaptureNotifications.publish(context,candidate.id)
+                return
+            }
+            prefs.edit().putLong("captureLastEventAt",System.currentTimeMillis()).remove("captureError").apply()
+            if(prefs.getString("captureMode","Manual Review")=="Smart Auto"){
+                val work=OneTimeWorkRequestBuilder<CaptureSettleWorker>().setInputData(workDataOf("id" to candidate.id)).setInitialDelay(12,TimeUnit.SECONDS).build()
+                WorkManager.getInstance(context).enqueueUniqueWork("capture-${candidate.id}",ExistingWorkPolicy.REPLACE,work)
+            }
+            CaptureNotifications.publish(context,candidate.id)
+        }catch(e:CancellationException){throw e}catch(e:Exception){
+            prefs.edit().putString("captureOutcome","Processing failed").putString("captureError","Processing needs attention").apply()
         }
     }
 }
+
 class CaptureSettleWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
     override suspend fun doWork():Result {
         if(!CaptureSources.enabled(applicationContext)||!CaptureSources.granted(applicationContext))return Result.success()
@@ -144,8 +186,10 @@ class CaptureLifecycleReceiver:BroadcastReceiver(){
 class CaptureRecoveryWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
     override suspend fun doWork():Result=try{
         val repo=CaptureRepository((applicationContext as LedgerApplication).db)
+        val now=System.currentTimeMillis()
+        repo.dao.completeResolvedBills(now)
         var offset=0
-        do {val rows=repo.dao.page(100,offset);rows.forEach {if(it.category=="AUTO_CAPTURE")CaptureNotifications.publish(applicationContext,it.target)else if(it.category=="CAPTURE_BLOCKED")CaptureNotifications.publishConcealed(applicationContext,it)};offset+=rows.size}while(rows.size==100&&offset<10000)
+        do {val rows=repo.dao.deliveryPage(100,offset,now-NOTICE_RETENTION_MS);rows.forEach {if(it.category=="AUTO_CAPTURE")CaptureNotifications.publish(applicationContext,it.target)else if(it.category=="CAPTURE_BLOCKED")CaptureNotifications.publishConcealed(applicationContext,it)};offset+=rows.size}while(rows.size==100&&offset<10000)
         Result.success()
     }catch(e:CancellationException){throw e}catch(e:Exception){Result.retry()}
 }

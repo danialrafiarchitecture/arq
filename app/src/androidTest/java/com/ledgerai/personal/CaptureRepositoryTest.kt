@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.junit.Assert.*
 import org.junit.Test
@@ -38,14 +39,71 @@ class CaptureRepositoryTest {
         val a=repo.ingest(event())!!;val b=repo.ingest(event(key="n1",ref="TX200"))!!;val c=repo.ingest(event(key="n3",ref="TX300",merchant="Other store"))!!
         assertNotEquals(a.id,b.id);assertNotEquals(b.id,c.id);assertEquals(3,repo.dao.allCandidates().size)
     }
+    @Test fun changedSuccessfulAmountWithReusedKeyAndNoReferenceCreatesSecondDraft()=fixture {db,repo,_,_->
+        val first=event(ref="",posted=System.currentTimeMillis()).let {it.copy(text=it.text.substringBefore(" Ref:"))}
+        val second=first.copy(posted=first.posted+1000,text=first.text.replace("45.000","49.000"))
+        val a=repo.ingest(first)!!
+        val b=repo.ingest(second)!!
+        assertNotEquals(a.id,b.id)
+        assertEquals(a.id,repo.ingest(first)!!.id)
+        assertEquals(b.id,repo.ingest(second)!!.id)
+        assertEquals(2,repo.dao.allCandidates().size)
+        assertTrue(db.ledger().currentEntries().isEmpty())
+    }
     @Test fun userDraftSurvivesRepositoryRecreationAndLateEvidence()=fixture {db,repo,_,_->
         val c=repo.ingest(event())!!;repo.beginReview(c.id);val draft=repo.entry(c).copy(amount=4600000,merchant="User corrected merchant",category="Food & Dining")
         repo.draft(c.id,draft,"IDR",true);repo.ingest(event("com.gojek.app","late"))
         val restored=CaptureRepository(db).resolve(c.id)!!;assertEquals(draft,repo.entry(restored));assertTrue(restored.edited)
     }
-    @Test fun rejectionAndReadArchiveNeverChangeLedger()=fixture {db,repo,bank,_->
-        val c=repo.ingest(event())!!;repo.dao.readAll();repo.dao.archive("capture:${c.id}",System.currentTimeMillis());repo.reject(c.id);repo.ingest(event())
-        assertEquals("REJECTED",repo.resolve(c.id)!!.state);assertEquals(bank.opening,Finance.balance(bank,db.ledger().currentEntries()));assertTrue(repo.dao.page(50,0).isEmpty())
+    @Test fun pendingCannotBeAcknowledgedAndReadExpiresAtCompletionBoundary()=fixture {db,repo,bank,_->
+        val input=event()
+        val c=repo.ingest(input)!!
+        val id="capture:${c.id}"
+        repo.beginReview(c.id)
+        assertEquals(0,repo.dao.acknowledge(id,System.currentTimeMillis()))
+        assertEquals(listOf(id),repo.dao.notices(50,false,0).first().map {it.id})
+        approve(db,repo,c)
+        val completed=repo.dao.notice(id)!!.completedAt
+        assertTrue(completed>1)
+        repo.ingest(input)
+        assertEquals(completed,repo.dao.notice(id)!!.completedAt)
+        assertTrue(repo.dao.notices(50,false,0).first().isEmpty())
+        val after23h59=completed+NOTICE_RETENTION_MS-60_000
+        assertEquals(listOf(id),repo.dao.notices(50,true,after23h59-NOTICE_RETENTION_MS).first().map {it.id})
+        assertTrue(repo.dao.notices(50,true,completed).first().isEmpty())
+        assertTrue(repo.dao.notices(50,true,completed+1).first().isEmpty())
+        assertNotNull(repo.dao.notice(id))
+        val saved=repo.resolve(c.id)!!
+        assertEquals(bank.opening-repo.entry(saved).amount,Finance.balance(bank,db.ledger().currentEntries()))
+        assertEquals(1,repo.dao.evidenceFor(c.id).size)
+    }
+    @Test fun informationalAcknowledgementAndBillResolutionAreSeparate()=fixture {db,repo,bank,_->
+        val now=System.currentTimeMillis()
+        val bill=Bill(name="QA bill",amount=5000,account=bank.id)
+        db.ledger().put(bill)
+        repo.dao.put(AppNotice("bill-qa","BILL",bill.id,createdAt=now,updatedAt=now))
+        repo.dao.put(AppNotice("info-qa","SYSTEM","tracking-qa",createdAt=now,updatedAt=now))
+        assertEquals(0,repo.dao.acknowledge("bill-qa",now+1))
+        assertEquals(1,repo.dao.acknowledge("info-qa",now+1))
+        repo.dao.completeResolvedBills(now+1)
+        assertEquals(0L,repo.dao.notice("bill-qa")!!.completedAt)
+        db.ledger().put(bill.copy(status="Paid"))
+        repo.dao.completeResolvedBills(now+2)
+        assertEquals(now+2,repo.dao.notice("bill-qa")!!.completedAt)
+        assertEquals("Paid",db.ledger().bill(bill.id)!!.status)
+    }
+    @Test fun reusedKeySameAmountDifferentMerchantsAndRealStatusUpdate()=fixture {_,repo,_,_->
+        val t=System.currentTimeMillis()
+        val pending=event(posted=t).copy(title="Payment pending",text="QRIS payment Rp45.000 at Coffee pending")
+        val confirmed=pending.copy(posted=t+1000,title="Payment successful",text="QRIS payment Rp45.000 at Coffee successful")
+        val distinct=confirmed.copy(posted=t+2000,text="QRIS payment Rp45.000 at Lunch successful")
+        val a=repo.ingest(pending)!!
+        val b=repo.ingest(confirmed)!!
+        assertEquals(a.id,b.id)
+        assertEquals("SUCCESS",repo.dao.evidenceFor(a.id).single().status)
+        assertEquals(b.id,repo.ingest(confirmed.copy(posted=t+1500))!!.id)
+        assertNotEquals(a.id,repo.ingest(distinct)!!.id)
+        assertEquals(2,repo.dao.allCandidates().size)
     }
     @Test fun conflictPreservesAlreadySavedFinancialValues()=fixture {db,repo,_,_->
         val c=repo.ingest(event())!!;val saved=approve(db,repo,c);repo.ingest(event(amount="49.000"))

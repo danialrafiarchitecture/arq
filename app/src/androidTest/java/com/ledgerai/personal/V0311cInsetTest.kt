@@ -60,10 +60,12 @@ class V0311cInsetTest {
         val folder=File(compose.activity.filesDir,"v0311c-ui").apply {mkdirs()}
         File(folder,"$label.png").outputStream().use {screen.compress(Bitmap.CompressFormat.PNG,100,it)}
         screen.recycle()
+        assertTrue("$label must have positive visible height",bounds.height>0)
+        assertTrue("$label top must stay inside the visible window",bounds.top+origin[1]>=visible.top-3)
         val gap=24*compose.activity.resources.displayMetrics.density
         assertTrue("$label physical bottom=${bounds.bottom+origin[1]} must clear visible bottom=${visible.bottom} by24dp",bounds.bottom+origin[1]<=visible.bottom-gap+3)
     }
-    private fun safeAction(label:String)=safeBounds(compose.onNode(hasText(label,substring=false) and hasClickAction()),label.replace(' ','-'))
+    private fun safeAction(label:String)=safeBounds(compose.onNode(hasText(label,substring=false) and hasClickAction() and !hasSetTextAction()),label.replace(' ','-'))
     private fun imeVisible()=android.view.inspector.WindowInspector.getGlobalWindowViews().any {
         androidx.core.view.ViewCompat.getRootWindowInsets(it)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==true
     }
@@ -71,6 +73,86 @@ class V0311cInsetTest {
     private fun hideKeyboard(){
         compose.activityRule.scenario.onActivity {android.view.inspector.WindowInspector.getGlobalWindowViews().forEach {view->view.windowInsetsController?.hide(android.view.WindowInsets.Type.ime())}}
         compose.waitUntil(7000){!imeVisible()};android.os.SystemClock.sleep(450);compose.waitForIdle()
+    }
+    @Test fun feedbackNotesKeepBothFieldsAndSavingReachableWithKeyboard(){
+        ready()
+        val now=System.currentTimeMillis()
+        val record=AiFeedbackRecord(id=uid(),createdAt=now,updatedAt=now,input="Synthetic question",
+            response="Synthetic answer",draft=null,context=emptyList(),trace=null)
+        val note=(1..14).joinToString("\n") { "Feedback line $it" }
+        for(dark in listOf(true,false)){
+            render(dark){AiFeedbackButtons(vm,record)}
+            if(vm.aiFeedback.value.ratings[record.id]==null){
+                compose.onNodeWithTag("ai-feedback-down-${record.id}").performClick()
+            }
+            compose.waitUntil(7000){compose.onAllNodesWithText("Notes",substring=false).fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Notes",substring=false).performClick()
+            compose.waitUntil(5000){compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size==2}
+            val first=compose.onAllNodes(hasSetTextAction())[0]
+            first.performScrollTo().performClick()
+            expectKeyboard()
+            first.performTextReplacement(note)
+            safeBounds(first,if(dark)"feedback-first-dark" else "feedback-first-light")
+            val second=compose.onAllNodes(hasSetTextAction())[1]
+            second.performScrollTo().performClick().performTextReplacement("Expected answer")
+            safeBounds(second,if(dark)"feedback-last-dark" else "feedback-last-light")
+            val save=compose.onNode(hasText("Save notes",substring=false) and hasClickAction())
+            save.performScrollTo()
+            safeBounds(save,if(dark)"feedback-save-dark" else "feedback-save-light")
+            save.performClick()
+            compose.waitUntil(10000){compose.onAllNodesWithText("Feedback notes",substring=false).fetchSemanticsNodes().isEmpty()}
+            val saved=runBlocking {AiFeedbackLog.record(compose.activity,record.id)}
+            assertEquals(note,saved?.note)
+            assertEquals("Expected answer",saved?.expectedAnswer)
+        }
+    }
+    @Test fun optionSearchAndChatKeepTheirInputsAboveKeyboard(){
+        ready()
+        render {V6OptionPicker("Account",(1..30).map {"Account $it"},"Account 1",{it},{},{})}
+        val options=compose.onNodeWithContentDescription("Search options")
+        options.performClick().performTextInput("Account 30")
+        expectKeyboard()
+        // The top input can move upward as the modal resizes, but remains inside its window.
+        safeBounds(options,"picker-search-keyboard")
+        compose.onNodeWithTag("v6-option-list").performScrollToNode(hasText("Account 30",substring=false))
+        safeAction("Account 30")
+        hideKeyboard()
+        render {LedgerApp(vm,"Assistant")}
+        val composer=compose.onNodeWithTag("ask-message-input")
+        composer.performClick().performTextInput("A long draft ".repeat(12))
+        expectKeyboard()
+        safeBounds(composer,"ask-composer-keyboard")
+        hideKeyboard()
+        composer.assertTextContains("A long draft ".repeat(12),substring=true)
+    }
+    @Test fun realLedgerFormsKeepFirstAndLastInputsReachable(){
+        ready()
+        val bank=vm.accounts.value.first {it.type=="Bank"}
+        val forms:List<Triple<String,String,@Composable ()->Unit>> = listOf(
+            Triple("account","Create account",{AccountDialog(vm,{})}),
+            Triple("budget","Save",{BudgetDialog(vm,null,{})}),
+            Triple("bill","Save bill",{BillDialog(vm,{})}),
+            Triple("goal","Save",{GoalDialog(vm,null,{})}),
+            Triple("installment","Review & adjust monthly amounts",{
+                InstallmentDialog(vm,InstallmentPlan(name="Synthetic plan",principal=30000,sourceAccount=bank.id),{})
+            })
+        )
+        for((name,action,screen) in forms){
+            render(body=screen)
+            val fields=compose.onAllNodes(hasSetTextAction())
+            val count=fields.fetchSemanticsNodes().size
+            assertTrue("$name has editable fields",count>0)
+            fields[0].performScrollTo().performClick()
+            expectKeyboard()
+            safeBounds(fields[0],"$name-first-keyboard")
+            if(count>1)fields[count-1].performScrollTo().performClick()
+            safeBounds(fields[count-1],"$name-last-keyboard")
+            val save=compose.onNode(hasText(action,substring=false) and hasClickAction())
+            // A pinned action is already visible; an in-flow action remains reachable by scroll.
+            if(!save.isDisplayed())save.performScrollTo()
+            safeBounds(save,"$name-action-keyboard")
+            hideKeyboard()
+        }
     }
     @Test fun recordedActionsClearNavigation(){
         ready();val entry=vm.entries.value.first();var done=false

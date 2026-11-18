@@ -7,14 +7,18 @@ import com.google.gson.Gson
 
 @Entity(tableName="capture_candidates",indices=[Index("updatedAt")])
 data class CaptureCandidate(@PrimaryKey val id:String,val state:String="NEEDS_REVIEW",val payload:String,val currency:String="IDR",val reason:String="",val edited:Boolean=false,val redirect:String="",val entryId:String="",val createdAt:Long,val updatedAt:Long,val version:Int=1,val reviewedComplete:Boolean=false)
-@Entity(tableName="capture_evidence",indices=[Index("candidateId"),Index("posted")])
-data class CaptureEvidence(@PrimaryKey val id:String,val candidateId:String,val source:String,val fingerprint:String,val posted:Long,val amount:Long,val currency:String,val kind:String,val merchant:String,val reference:String,val referenceScope:String,val account:String,val destination:String,val status:String,val pattern:String)
+@Entity(tableName="capture_evidence",indices=[Index("candidateId"),Index("posted"),Index(value=["notificationIdentity","posted"])])
+data class CaptureEvidence(@PrimaryKey val id:String,val candidateId:String,val source:String,val fingerprint:String,val posted:Long,val amount:Long,val currency:String,val kind:String,val merchant:String,val reference:String,val referenceScope:String,val account:String,val destination:String,val status:String,val pattern:String,@ColumnInfo(defaultValue="''") val notificationIdentity:String="")
 @Entity(tableName="capture_bindings")
 data class CaptureBinding(@PrimaryKey val source:String,val account:String,val destination:String="",val referenceScope:String=source,val enabled:Boolean=true,val accountHint:String="")
 @Entity(tableName="capture_rules")
 data class CaptureRule(@PrimaryKey val id:String,val source:String,val pattern:String,val merchant:String,val account:String,val kind:String,val category:String,val approvedAt:Long,val maxAmount:Long=0)
 @Entity(tableName="app_notifications",indices=[Index(value=["category","target"],unique=true),Index("createdAt")])
-data class AppNotice(@PrimaryKey val id:String,val category:String,val target:String,val title:String="",val message:String="",val state:String="NEEDS_REVIEW",val isRead:Boolean=false,val archivedAt:Long=0,val createdAt:Long,val updatedAt:Long,val systemPostedState:String="")
+data class AppNotice(@PrimaryKey val id:String,val category:String,val target:String,val title:String="",val message:String="",val state:String="NEEDS_REVIEW",val isRead:Boolean=false,val archivedAt:Long=0,val createdAt:Long,val updatedAt:Long,val systemPostedState:String="",@ColumnInfo(defaultValue="0") val completedAt:Long=0)
+internal const val NOTICE_RETENTION_MS = 24 * 60 * 60 * 1000L
+
+internal data class CaptureIngestResult(val candidate: CaptureCandidate? = null, val outcome: String)
+
 @Dao interface CaptureDao {
     @Query("SELECT * FROM capture_candidates WHERE id=:id") suspend fun candidate(id:String):CaptureCandidate?
     @Query("SELECT * FROM capture_candidates WHERE updatedAt>=:since ORDER BY updatedAt DESC LIMIT 300") suspend fun recent(since:Long):List<CaptureCandidate>
@@ -22,6 +26,9 @@ data class AppNotice(@PrimaryKey val id:String,val category:String,val target:St
     @Query("SELECT * FROM capture_candidates WHERE id=:id") fun observeCandidate(id:String):Flow<CaptureCandidate?>
     @Upsert suspend fun put(value:CaptureCandidate)
     @Query("SELECT * FROM capture_evidence WHERE id=:id") suspend fun evidence(id:String):CaptureEvidence?
+    @Query("SELECT * FROM capture_evidence WHERE notificationIdentity=:identity ORDER BY posted DESC,id DESC LIMIT 1") suspend fun latestForNotification(identity:String):CaptureEvidence?
+    @Query("SELECT * FROM capture_evidence WHERE notificationIdentity=:identity AND fingerprint=:fingerprint ORDER BY posted DESC LIMIT 1") suspend fun matchingCallback(identity:String,fingerprint:String):CaptureEvidence?
+    @Query("SELECT * FROM capture_evidence WHERE notificationIdentity=:identity AND reference=:reference COLLATE NOCASE AND posted BETWEEN :from AND :through ORDER BY posted DESC LIMIT 1") suspend fun sameReference(identity:String,reference:String,from:Long,through:Long):CaptureEvidence?
     @Query("SELECT * FROM capture_evidence WHERE candidateId=:id ORDER BY posted") suspend fun evidenceFor(id:String):List<CaptureEvidence>
     @Query("SELECT * FROM capture_evidence WHERE candidateId=:id ORDER BY posted") fun observeEvidence(id:String):Flow<List<CaptureEvidence>>
     @Upsert suspend fun put(value:CaptureEvidence)
@@ -31,13 +38,24 @@ data class AppNotice(@PrimaryKey val id:String,val category:String,val target:St
     @Query("SELECT * FROM capture_rules") suspend fun rules():List<CaptureRule>
     @Upsert suspend fun put(value:CaptureRule)
     @Query("SELECT * FROM app_notifications WHERE id=:id") suspend fun notice(id:String):AppNotice?
-    @Query("SELECT * FROM app_notifications WHERE archivedAt=0 ORDER BY createdAt DESC,id DESC LIMIT :limit OFFSET :offset") suspend fun page(limit:Int,offset:Int):List<AppNotice>
-    @Query("SELECT * FROM app_notifications WHERE ((:filter='Archived' AND archivedAt>0) OR (:filter!='Archived' AND archivedAt=0)) AND (:filter NOT IN ('Unread','Auto Capture','Alerts') OR (:filter='Unread' AND isRead=0) OR (:filter='Auto Capture' AND category='AUTO_CAPTURE') OR (:filter='Alerts' AND category!='AUTO_CAPTURE')) ORDER BY createdAt DESC,id DESC LIMIT :limit") fun notices(limit:Int,filter:String="All"):Flow<List<AppNotice>>
-    @Query("SELECT count(*) FROM app_notifications WHERE archivedAt=0 AND isRead=0") fun unread():Flow<Int>
+    @Query("SELECT * FROM app_notifications WHERE category=:category AND target=:target LIMIT 1")
+    suspend fun noticeForTarget(category:String,target:String):AppNotice?
+    @Query("UPDATE app_notifications SET state='RESOLVED',isRead=1,completedAt=:now,updatedAt=:now WHERE category='BILL' AND target=:billId AND completedAt=0")
+    suspend fun completeBillNotice(billId:String,now:Long)
+    @Query("SELECT * FROM app_notifications WHERE completedAt=0 ORDER BY createdAt DESC,id DESC LIMIT :limit OFFSET :offset") suspend fun page(limit:Int,offset:Int):List<AppNotice>
+    @Query("SELECT * FROM app_notifications WHERE (:read=0 AND completedAt=0) OR (:read=1 AND completedAt>:cutoff) ORDER BY CASE WHEN :read=1 THEN completedAt ELSE createdAt END DESC,id DESC LIMIT :limit")
+    fun notices(limit:Int,read:Boolean,cutoff:Long):Flow<List<AppNotice>>
+    @Query("SELECT count(*) FROM app_notifications WHERE completedAt=0") fun unread():Flow<Int>
+    @Query("SELECT MIN(completedAt) FROM app_notifications WHERE completedAt>:cutoff") fun nextReadExpiry(cutoff:Long):Flow<Long?>
     @Query("UPDATE app_notifications SET systemPostedState=:value WHERE id=:id AND state=:expected") suspend fun delivered(id:String,value:String,expected:String)
-    @Query("UPDATE app_notifications SET isRead=1 WHERE id=:id") suspend fun read(id:String)
-    @Query("UPDATE app_notifications SET isRead=1") suspend fun readAll()
-    @Query("UPDATE app_notifications SET archivedAt=:now WHERE id=:id") suspend fun archive(id:String,now:Long)
+    @Query("UPDATE app_notifications SET isRead=1,completedAt=:now WHERE id=:id AND completedAt=0 AND category NOT IN ('AUTO_CAPTURE','BILL')")
+    suspend fun acknowledge(id:String,now:Long):Int
+    @Query("UPDATE app_notifications SET state=:state,isRead=1,completedAt=:now,updatedAt=:now WHERE id=:id AND completedAt=0")
+    suspend fun complete(id:String,state:String,now:Long)
+    @Query("UPDATE app_notifications SET state='RESOLVED',isRead=1,completedAt=:now,updatedAt=:now WHERE category='BILL' AND completedAt=0 AND NOT EXISTS (SELECT 1 FROM bills WHERE bills.id=app_notifications.target AND bills.status='Active')")
+    suspend fun completeResolvedBills(now:Long)
+    @Query("SELECT * FROM app_notifications WHERE completedAt=0 OR completedAt>:cutoff ORDER BY createdAt DESC,id DESC LIMIT :limit OFFSET :offset")
+    suspend fun deliveryPage(limit:Int,offset:Int,cutoff:Long):List<AppNotice>
     @Upsert suspend fun put(value:AppNotice)
     @Query("DELETE FROM app_notifications") suspend fun clearNotices()
     @Query("DELETE FROM capture_evidence") suspend fun clearEvidence()
@@ -53,22 +71,37 @@ class CaptureRepository(val db:LedgerDatabase) {
         repeat(20){if(!visited.add(current))return null;val c=dao.candidate(current)?:return null;if(c.redirect.isBlank())return c;current=c.redirect}
         return null
     }
-    suspend fun ingest(event:CapturedEvent):CaptureCandidate? {
-        val parsed=CaptureParser.parse(event)?:return null
+    suspend fun ingest(event:CapturedEvent):CaptureCandidate? = ingestWithOutcome(event).candidate
+
+    internal suspend fun ingestWithOutcome(event:CapturedEvent):CaptureIngestResult {
+        val parsed=CaptureParser.parse(event)?:return CaptureIngestResult(outcome="Parse rejected")
         return db.withTransaction {
-            val binding=dao.binding(event.source)?.takeIf {it.enabled}?:return@withTransaction null
-            var evidenceId=CaptureHash.of(event.source+"|"+event.key)
-            var previous=dao.evidence(evidenceId)
-            // Some providers reuse an Android notification key for successive transactions.
-            if(previous!=null&&previous.reference.isNotBlank()&&parsed.reference.isNotBlank()&&previous.reference!=parsed.reference){
-                evidenceId=CaptureHash.of(event.source+"|"+event.key+"|"+parsed.reference);previous=dao.evidence(evidenceId)
-            }
+            val binding=dao.binding(event.source)?.takeIf {it.enabled}
+                ?:return@withTransaction CaptureIngestResult(outcome="Source mapping unavailable")
+            val identity=CaptureHash.of(event.source+"|"+event.key)
             val fingerprint=CaptureHash.of(json.toJson(parsed)+"|"+event.posted)
-            if(previous?.fingerprint==fingerprint)return@withTransaction resolve(previous.candidateId)
-            val accountProven=binding.account.isNotBlank()&&binding.accountHint.isNotBlank()&&Taxonomy.normalized(event.title+" "+event.text).contains(Taxonomy.normalized(binding.accountHint))
+            val legacy=dao.evidence(identity)
+            val legacyReference=parsed.reference.takeIf {it.isNotBlank()}?.let {dao.evidence(CaptureHash.of(event.source+"|"+event.key+"|"+it))}
+            val exact=dao.matchingCallback(identity,fingerprint)
+                ?:listOfNotNull(legacy,legacyReference).firstOrNull {it.fingerprint==fingerprint}
+            if(exact!=null)return@withTransaction CaptureIngestResult(resolve(exact.candidateId),"Duplicate callback")
+            val newest=listOfNotNull(dao.latestForNotification(identity),legacy,legacyReference).maxByOrNull {it.posted}
+            val referenced=parsed.reference.takeIf {it.isNotBlank()}?.let {
+                dao.sameReference(identity,it,event.posted-NOTICE_RETENTION_MS,event.posted+NOTICE_RETENTION_MS)
+            }?:legacyReference?.takeIf {kotlin.math.abs(event.posted-it.posted)<=NOTICE_RETENTION_MS}
+            val previous=referenced?:newest?.takeIf {sameNotificationTransaction(it,parsed,event.posted)}
+            if(referenced==null&&newest!=null&&event.posted<newest.posted){
+                return@withTransaction CaptureIngestResult(previous?.let {resolve(it.candidateId)},"Stale callback")
+            }
+            if(previous!=null&&(event.posted<previous.posted||sameEvidence(previous,parsed))){
+                return@withTransaction CaptureIngestResult(resolve(previous.candidateId),"Duplicate or stale update")
+            }
+            val evidenceId=previous?.id?:CaptureHash.of("$identity|$fingerprint")
+            val hint=Taxonomy.normalized(binding.accountHint)
+            val accountProven=binding.account.isNotBlank()&&hint.isNotBlank()&&Taxonomy.normalized(event.title+" "+event.text).contains(hint)
             val reason=parsed.reason.ifBlank {if(accountProven)""else "Funding account is unconfirmed; check the mapping"}
             val scope=binding.referenceScope.ifBlank {event.source}
-            val probe=CaptureEvidence(evidenceId,"",event.source,fingerprint,event.posted,parsed.amount,parsed.currency,parsed.kind,parsed.merchant,parsed.reference,scope,binding.account,binding.destination,parsed.status,parsed.pattern)
+            val probe=CaptureEvidence(evidenceId,"",event.source,fingerprint,event.posted,parsed.amount,parsed.currency,parsed.kind,parsed.merchant,parsed.reference.ifBlank {previous?.reference.orEmpty()},scope,binding.account,binding.destination,parsed.status,parsed.pattern,identity)
             val recent=dao.recent(event.posted-24*60*60*1000L)
             val matches=mutableListOf<CaptureCandidate>();var conflict=false
             for(c in recent.filter {it.redirect.isBlank()}) {
@@ -92,9 +125,24 @@ class CaptureRepository(val db:LedgerDatabase) {
             dao.put(updated);dao.put(probe.copy(candidateId=old.id))
             val n=dao.notice("capture:${old.id}")
             dao.put((n?:AppNotice("capture:${old.id}","AUTO_CAPTURE",old.id,createdAt=now,updatedAt=now)).copy(state=updated.state,updatedAt=now))
-            updated
+            CaptureIngestResult(updated,if(previous!=null) "Updated evidence" else if(matches.any {it.id==updated.id}) "Reconciled evidence" else "New candidate")
         }
     }
+    private fun sameNotificationTransaction(old:CaptureEvidence,parsed:ParsedCapture,posted:Long):Boolean {
+        if(kotlin.math.abs(posted-old.posted)>NOTICE_RETENTION_MS)return false
+        if(old.reference.isNotBlank()&&parsed.reference.isNotBlank())return old.reference.equals(parsed.reference,true)
+        if(old.reference.isBlank()&&parsed.reference.isNotBlank()&&old.status=="SUCCESS")return false
+        if(old.kind!=parsed.kind||old.currency!=parsed.currency||old.amount!=parsed.amount)return false
+        if(old.merchant.isNotBlank()&&parsed.merchant.isNotBlank())return Taxonomy.normalized(old.merchant)==Taxonomy.normalized(parsed.merchant)
+        // Status changes can complete the same slot even when one version omits the merchant.
+        return old.status!="SUCCESS"&&parsed.status=="SUCCESS"||old.merchant==parsed.merchant
+    }
+
+    private fun sameEvidence(old:CaptureEvidence,parsed:ParsedCapture):Boolean =
+        old.amount==parsed.amount&&old.currency==parsed.currency&&old.kind==parsed.kind&&
+            old.merchant==parsed.merchant&&(parsed.reference.isBlank()||old.reference.equals(parsed.reference,true))&&
+            (old.status==parsed.status||old.status=="SUCCESS"&&parsed.status!="SUCCESS")
+
     suspend fun beginReview(id:String)=db.withTransaction {resolve(id)?.also {dao.put(it.copy(edited=true))}}
     suspend fun draft(id:String,row:Entry,currency:String,complete:Boolean)=db.withTransaction {
         val c=resolve(id)?:error("Detection unavailable")
@@ -106,7 +154,7 @@ class CaptureRepository(val db:LedgerDatabase) {
         val c=resolve(id)?:return@withTransaction
         require(c.entryId.isBlank()){"This transaction is already saved"}
         dao.put(c.copy(state="REJECTED",updatedAt=System.currentTimeMillis()))
-        dao.notice("capture:${c.id}")?.let {dao.put(it.copy(state="REJECTED",isRead=true,updatedAt=System.currentTimeMillis()))}
+        dao.complete("capture:${c.id}","REJECTED",System.currentTimeMillis())
     }
     suspend fun merge(from:String,to:String)=db.withTransaction {
         val a=resolve(from)?:error("Detection unavailable");val b=resolve(to)?:error("Detection unavailable")
@@ -114,14 +162,14 @@ class CaptureRepository(val db:LedgerDatabase) {
         require(entry(a).amount==entry(b).amount&&a.currency==b.currency){"Amounts or currencies differ"}
         dao.evidenceFor(a.id).forEach {dao.put(it.copy(candidateId=b.id))}
         dao.put(a.copy(state="SUPERSEDED",redirect=b.id,updatedAt=System.currentTimeMillis()))
-        dao.notice("capture:${a.id}")?.let {dao.put(it.copy(archivedAt=System.currentTimeMillis()))}
+        dao.complete("capture:${a.id}","SUPERSEDED",System.currentTimeMillis())
     }
     suspend fun linkExisting(id:String,entryId:String)=db.withTransaction {
-        val c=resolve(id)?:error("Detection unavailable");require(c.state !in listOf("SAVED","REJECTED"))
+        val c=resolve(id)?:error("Detection unavailable");require(c.entryId.isBlank()&&c.state !in listOf("SAVED","REJECTED"))
         val current=db.ledger().entry(entryId)?.takeUnless {it.deleted}?:error("Transaction unavailable")
         val draft=entry(c);require(c.currency=="IDR"&&current.amount==draft.amount&&current.account==draft.account&&current.type==draft.type&&current.date==draft.date)
         dao.put(c.copy(state="SAVED",entryId=current.id,payload=json.toJson(current),updatedAt=System.currentTimeMillis()))
-        dao.notice("capture:${c.id}")?.let {dao.put(it.copy(state="SAVED",updatedAt=System.currentTimeMillis()))}
+        dao.complete("capture:${c.id}","SAVED",System.currentTimeMillis())
     }
     suspend fun remember(id:String) {
         val c=resolve(id)?:return;require(c.state=="SAVED");val row=entry(c)
@@ -155,7 +203,7 @@ class CaptureRepository(val db:LedgerDatabase) {
         if(!request.startsWith("capture:"))return
         val c=resolve(request.removePrefix("capture:"))?:error("Detection unavailable")
         dao.put(c.copy(state="SAVED",payload=json.toJson(entry),entryId=entry.id,updatedAt=System.currentTimeMillis()))
-        dao.notice("capture:${c.id}")?.let {dao.put(it.copy(state="SAVED",updatedAt=System.currentTimeMillis()))}
+        dao.complete("capture:${c.id}","SAVED",System.currentTimeMillis())
     }
     suspend fun clear(){dao.clearNotices();dao.clearEvidence();dao.clearCandidates();dao.clearBindings();dao.clearRules()}
 }

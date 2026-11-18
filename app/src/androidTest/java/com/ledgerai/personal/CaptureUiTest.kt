@@ -65,7 +65,12 @@ class CaptureUiTest {
         val eye=compose.onNodeWithContentDescription("Hide amounts").fetchSemanticsNode().boundsInRoot
         Assert.assertTrue(bell.right<=eye.left+2);Assert.assertTrue(kotlin.math.abs(bell.center.y-eye.center.y)<2)
         shot("wallet-bell");compose.onNodeWithTag("notification-bell").performClick();compose.waitUntil(5000){compose.onAllNodesWithTag("notification-list").fetchSemanticsNodes().isNotEmpty()};shot("inbox")
-        compose.onNodeWithTag("notice-capture:${c.id}").performClick();compose.waitUntil(10000){runBlocking {repo.dao.notice("capture:${c.id}")!!.isRead}}
+        compose.onNodeWithTag("notice-capture:${c.id}").performClick()
+        compose.waitUntil(10000){compose.onAllNodesWithTag("transaction-amount-input").fetchSemanticsNodes().isNotEmpty()}
+        Assert.assertEquals(0L,runBlocking {repo.dao.notice("capture:${c.id}")!!.completedAt})
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitUntil(5000){compose.onAllNodesWithTag("transaction-amount-input").fetchSemanticsNodes().isEmpty()}
+        compose.onNodeWithTag("notice-capture:${c.id}").assertIsDisplayed()
         Assert.assertEquals("NEEDS_REVIEW",runBlocking {repo.resolve(c.id)!!.state});Assert.assertNull(runBlocking {vm.db.ledger().entry(repo.entry(c).id)})
     }
     @Test fun bReviewEditsUseExistingEditorAndSaveOneRealEntry(){
@@ -80,13 +85,17 @@ class CaptureUiTest {
         compose.waitUntil(15000){runBlocking {repo.resolve(c.id)?.entryId?.isNotBlank()==true}}
         val stored=runBlocking {vm.db.ledger().entry(repo.entry(c).id)}!!
         Assert.assertEquals(4600000L,stored.amount);Assert.assertEquals("Food & Dining",stored.category);Assert.assertEquals(before.size+1,runBlocking {vm.db.ledger().currentEntries().size})
-        show("Notifications");compose.onNodeWithTag("notice-capture:${c.id}").performClick();compose.waitUntil(5000){compose.onAllNodesWithText("Adjust transaction",substring=false).fetchSemanticsNodes().isNotEmpty()};shot("saved-detection")
+        show("Notifications");compose.onNodeWithText("Read",substring=false).performClick();compose.onNodeWithTag("notice-capture:${c.id}").performClick();compose.waitUntil(5000){compose.onAllNodesWithText("Adjust transaction",substring=false).fetchSemanticsNodes().isNotEmpty()};shot("saved-detection")
         Assert.assertEquals(before.size+1,runBlocking {vm.db.ledger().currentEntries().size})
     }
-    @Test fun cRejectAndArchiveKeepFinancialSnapshotEqual(){
+    @Test fun cRejectMovesToReadAndKeepsFinancialSnapshotEqual(){
         ready();val c=seed();val before=runBlocking {Backup.snapshot(vm)};open(c)
         compose.onNodeWithText("Reject detection",substring=false).performClick();compose.waitUntil(5000){runBlocking {repo.resolve(c.id)?.state=="REJECTED"}}
-        show("Notifications");compose.onNodeWithContentDescription("Archive notification").performClick();compose.waitUntil(5000){runBlocking {repo.dao.page(50,0).isEmpty()}}
+        show("Notifications")
+        compose.onAllNodesWithTag("notice-capture:${c.id}").assertCountEquals(0)
+        compose.onNodeWithText("Read",substring=false).performClick()
+        compose.onNodeWithTag("notice-capture:${c.id}").assertIsDisplayed()
+        Assert.assertTrue(runBlocking {repo.dao.notice("capture:${c.id}")!!.completedAt>0})
         Assert.assertEquals(before,runBlocking {Backup.snapshot(vm)})
     }
     @Test fun dNotificationDenialStillPersistsTheInbox(){
@@ -113,7 +122,7 @@ class CaptureUiTest {
         Assert.assertNotNull(n.publicVersion);Assert.assertEquals(1,n.actions.size)
         n.contentIntent.send()
         compose.waitUntil(10000){compose.onAllNodesWithTag("transaction-amount-input").fetchSemanticsNodes().isNotEmpty()}
-        Assert.assertEquals(c.id,runBlocking {repo.dao.page(50,0).single().target});Assert.assertTrue(runBlocking {repo.dao.notice(notice.id)!!.isRead});Assert.assertNull(runBlocking {vm.db.ledger().entry(repo.entry(c).id)})
+        Assert.assertEquals(c.id,runBlocking {repo.dao.page(50,0).single().target});Assert.assertEquals(0L,runBlocking {repo.dao.notice(notice.id)!!.completedAt});Assert.assertNull(runBlocking {vm.db.ledger().entry(repo.entry(c).id)})
         shot("actual-listener-review")
     }
     @Test fun fDraftEditsSurviveActivityRecreation(){
@@ -135,6 +144,40 @@ class CaptureUiTest {
         ready();compose.activity.startActivity(CaptureRoutes.intent(compose.activity,"capture:missing-record"))
         compose.waitUntil(5000){compose.onAllNodesWithText("Notification unavailable",substring=false).fetchSemanticsNodes().isNotEmpty()}
         compose.onAllNodesWithTag("transaction-amount-input").assertCountEquals(0);shot("unavailable-notification")
+    }
+    @Test fun iReusedAndroidNotificationSlotRespectsDeliveredAndConcealedContent(){
+        ready()
+        val source="com.ledgerai.personal.capturefixture"
+        val bank=vm.accounts.value.first {it.type=="Bank"}
+        runBlocking {repo.dao.put(CaptureBinding(source,bank.id))}
+        vm.prefs.edit().putBoolean("autoCapture",true).putStringSet("captureSources",setOf(source)).commit()
+        val before=runBlocking {vm.db.ledger().currentEntries()}
+        fun post(amount:String){
+            compose.activity.sendBroadcast(Intent().setClassName(source,"$source.FixtureReceiver")
+                .putExtra("title","Payment successful").putExtra("text","QRIS payment Rp${amount}.000 at QA Market")
+                .putExtra("id",405))
+        }
+        post("45")
+        compose.waitUntil(15000){runBlocking {repo.dao.page(50,0).isNotEmpty()}}
+        val callbacksBeforeSecond=vm.prefs.getLong("captureLastCallbackAt",0)
+        post("49")
+        compose.waitUntil(15000){vm.prefs.getLong("captureLastCallbackAt",0)>callbacksBeforeSecond}
+        compose.waitUntil(15000){runBlocking {repo.dao.allCandidates().size==2||repo.dao.page(50,0).any {it.category=="CAPTURE_BLOCKED"}}}
+        val drafts=runBlocking {repo.dao.allCandidates().map(repo::entry)}
+        val concealed=runBlocking {repo.dao.page(50,0).filter {it.category=="CAPTURE_BLOCKED"}}
+        val status=android.os.Bundle()
+        if(concealed.isEmpty()){
+            Assert.assertEquals(setOf(4500000L,4900000L),drafts.map {it.amount}.toSet())
+            Assert.assertEquals(2,runBlocking {repo.dao.page(50,0).size})
+            status.putString("stockListenerOutcome","two unresolved candidates")
+        }else{
+            // The OS owns its redaction policy. This test never grants a bypass app-op.
+            Assert.assertEquals(1,concealed.size)
+            Assert.assertTrue(drafts.size<2&&drafts.all {it.amount in setOf(4500000L,4900000L)})
+            status.putString("stockListenerOutcome","Android concealed content; one informational notice")
+        }
+        InstrumentationRegistry.getInstrumentation().sendStatus(2,status)
+        Assert.assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
     }
     @Test fun zDisabledChannelCannotBreakTheDurableInbox(){
         ready();val c=seed();val manager=compose.activity.getSystemService(NotificationManager::class.java)

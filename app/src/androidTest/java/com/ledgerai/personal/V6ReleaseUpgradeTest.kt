@@ -34,7 +34,7 @@ class V6ReleaseUpgradeTest {
     @Test fun prepareSyntheticBaselineOnPreviousRelease(){
         val context=context()
         val info=context.packageManager.getPackageInfo(context.packageName,0)
-        assertTrue("Use a previously delivered release",info.longVersionCode in setOf(20L,21L,22L,23L,24L,25L))
+        assertTrue("Use a previously delivered release",info.longVersionCode in setOf(20L,21L,22L,23L,24L,25L,26L))
         context.getSharedPreferences("settings",0).edit().putBoolean("lock",false).putBoolean("aiAutomaticInsights",false).commit()
         ActivityScenario.launch(MainActivity::class.java).use {scenario->
             lateinit var vm:LedgerViewModel;scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
@@ -50,6 +50,17 @@ class V6ReleaseUpgradeTest {
                 assertEquals(original.entries.sortedBy {it.id},settled.entries.sortedBy {it.id})
                 assertEquals(original.budgets.sumOf {it.amount},settled.budgets.sumOf {it.amount})
                 original.budgets.forEach {row->assertTrue(settled.budgets.any {it.id==row.id}||settled.histories.any {it.planId=="taxonomy"&&it.payload.contains(row.id)})}
+                if(info.longVersionCode==26L){
+                    // Both rows were marked seen by v0.3.2. Only the second is actually terminal.
+                    val sql=vm.db.openHelper.writableDatabase
+                    val now=System.currentTimeMillis()
+                    sql.execSQL("INSERT INTO capture_candidates VALUES ('upgrade-pending','NEEDS_REVIEW','{}','IDR','',0,'','',?,?,1,0)",arrayOf(now,now))
+                    sql.execSQL("INSERT INTO capture_candidates VALUES ('upgrade-rejected','REJECTED','{}','IDR','',1,'','',?,?,1,0)",arrayOf(now,now))
+                    for((id,state) in listOf("upgrade-pending" to "NEEDS_REVIEW","upgrade-rejected" to "REJECTED")){
+                        sql.execSQL("INSERT INTO app_notifications VALUES (?,'AUTO_CAPTURE',?,'','',?,1,?,?,?,'')",arrayOf("capture:$id",id,state,now,now,now))
+                    }
+                    File(context.filesDir,"v033-notice-migration-fixture").writeText("schema11")
+                }
                 settled
             }
             File(context.filesDir,"v6-upgrade-baseline.json").writeText(canonical(snapshot))
@@ -60,7 +71,7 @@ class V6ReleaseUpgradeTest {
     }
     @Test fun verifyCandidateRetainsEntireSnapshotPreferencesAndModelDirectory(){
         val context=context();val info=context.packageManager.getPackageInfo(context.packageName,0)
-        assertEquals(26L,info.longVersionCode);assertEquals("0.3.2",info.versionName)
+        assertEquals(27L,info.longVersionCode);assertEquals("0.3.3",info.versionName)
         assertFalse(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val certificate=context.packageManager.getPackageInfo(context.packageName,android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo!!.apkContentsSigners.single().toByteArray()
         val digest=MessageDigest.getInstance("SHA-256").digest(certificate).joinToString(""){"%02x".format(it)}
@@ -70,7 +81,15 @@ class V6ReleaseUpgradeTest {
             lateinit var vm:LedgerViewModel;scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
             waitFor {vm.ready.value&&vm.accounts.value.isNotEmpty()}
             assertEquals(baseline,runBlocking {canonical(Backup.snapshot(vm))})
-            assertEquals(11,vm.db.openHelper.readableDatabase.version)
+            assertEquals(12,vm.db.openHelper.readableDatabase.version)
+            if(File(context.filesDir,"v033-notice-migration-fixture").exists())runBlocking {
+                val pending=vm.db.capture().notice("capture:upgrade-pending")!!
+                assertEquals(0L,pending.completedAt)
+                assertFalse(pending.isRead)
+                assertEquals(0L,pending.archivedAt)
+                assertEquals(1L,vm.db.capture().notice("capture:upgrade-rejected")!!.completedAt)
+                assertNotNull(vm.db.capture().candidate("upgrade-rejected"))
+            }
             assertTrue(vm.aiUxV2)
             val prefs=context.getSharedPreferences("settings",0)
             assertEquals("id",prefs.getString("language",null));assertFalse(prefs.getBoolean("moneyDecimals",true))

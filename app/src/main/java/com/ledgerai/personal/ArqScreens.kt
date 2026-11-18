@@ -54,12 +54,13 @@ import java.time.format.DateTimeFormatter
 
 @Composable fun TransactionSearch(vm:LedgerViewModel,edit:(Entry)->Unit,back:()->Unit) {
     val tx by vm.entries.collectAsState();val accounts by vm.accounts.collectAsState();val hidden by vm.hidden.collectAsState()
-    var query by remember {mutableStateOf("")};var account by remember {mutableStateOf("All accounts")};var period by remember {mutableStateOf("This month")};var date by remember {mutableStateOf(LocalDate.now().toString())}
+    var query by androidx.compose.runtime.saveable.rememberSaveable {mutableStateOf("")};var account by remember {mutableStateOf("All accounts")};var period by remember {mutableStateOf("This month")};var date by remember {mutableStateOf(LocalDate.now().toString())}
     var recent by remember {mutableStateOf(vm.prefs.getString("recentSearches","").orEmpty().split('\n').filter {it.isNotBlank()})}
     val focus=remember {FocusRequester()};val keyboard=LocalSoftwareKeyboardController.current
     fun record(){if(query.isNotBlank()){recent=(listOf(query.trim())+recent).distinct().take(6);vm.prefs.edit().putString("recentSearches",recent.joinToString("\n")).apply()}}
     LaunchedEffect(Unit){focus.requestFocus();keyboard?.show()}
-    BackHandler {back()}
+    val imeOpen=WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)>0
+    BackHandler(enabled=!imeOpen) {back()}
     Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding()).padding(bottom=v6BottomClearance()).padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text(UiCopy.key(R.string.ui_search_transactions_5f98160e),fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold)
         Column(Modifier.weight(1f).v6FooterFade().verticalScroll(rememberScrollState()).padding(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(15.dp)) {

@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -13,7 +14,7 @@ import java.time.LocalDate
 
 @Composable fun AiFeedbackButtons(vm:LedgerViewModel,record:AiFeedbackRecord) {
     val summary by vm.aiFeedback.collectAsState();val rating=summary.ratings[record.id]?:0
-    var editor by remember(record.id){mutableStateOf(false)}
+    var editor by rememberSaveable(record.id){mutableStateOf(false)}
     Row {
         IconToggleButton(rating==1,{vm.rateAiResponse(record,1)},modifier=Modifier.testTag("ai-feedback-up-${record.id}")) {
             Icon(ArqIcons.ThumbUp,UiCopy.key(R.string.ui_helpful_answer_4a54b597),tint=if(rating==1)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -25,9 +26,9 @@ import java.time.LocalDate
     }
     if(editor) {
         val context=LocalContext.current
-        var note by remember {mutableStateOf("")};var expected by remember {mutableStateOf("")};var loading by remember {mutableStateOf(true)};var saving by remember {mutableStateOf(false)}
+        var note by rememberSaveable(record.id) {mutableStateOf("")};var expected by rememberSaveable(record.id) {mutableStateOf("")};var loadedDraft by rememberSaveable(record.id) {mutableStateOf(false)};var loading by remember {mutableStateOf(!loadedDraft)};var saving by remember {mutableStateOf(false)}
         var error by remember {mutableStateOf("")}
-        LaunchedEffect(record.id){try {withContext(Dispatchers.IO){AiFeedbackLog.record(context,record.id)}?.let {note=it.note;expected=it.expectedAnswer}}catch(e:Exception){error="Catatan lama belum bisa dibaca."}finally{loading=false}}
+        LaunchedEffect(record.id){if(loadedDraft)return@LaunchedEffect;try {withContext(Dispatchers.IO){AiFeedbackLog.record(context,record.id)}?.let {note=it.note;expected=it.expectedAnswer};loadedDraft=true}catch(e:CancellationException){throw e}catch(e:Exception){error="Catatan lama belum bisa dibaca."}finally{loading=false}}
         Form(R.string.ui_feedback_notes_1c2e8551,{editor=false}) {
             Field(UiCopy.key(R.string.ui_what_needs_improvement_optional_ab6f78bc),note,{if(!loading&&!saving)note=it.take(2000)},single=false)
             Field(UiCopy.key(R.string.ui_correct_answer_or_draft_optional_f4f22da0),expected,{if(!loading&&!saving)expected=it.take(4000)},single=false)

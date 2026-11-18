@@ -33,31 +33,63 @@ import java.time.format.DateTimeFormatter
 }
 @Composable fun NotificationCenterScreen(vm:LedgerViewModel,requested:String,consume:()->Unit,navigate:(String)->Unit){
     val repo=remember(vm){CaptureRepository(vm.db)};val scope=rememberCoroutineScope();val context=LocalContext.current
-    var filter by rememberSaveable {mutableStateOf("All")};var limit by rememberSaveable {mutableIntStateOf(50)}
+    var readTab by rememberSaveable {mutableStateOf(false)}
+    var limit by rememberSaveable {mutableIntStateOf(50)}
+    var cutoff by remember {mutableLongStateOf(System.currentTimeMillis()-NOTICE_RETENTION_MS)}
+    val lifecycle=androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycle) {
+        val observer=androidx.lifecycle.LifecycleEventObserver {_,e->
+            if(e==androidx.lifecycle.Lifecycle.Event.ON_RESUME)cutoff=System.currentTimeMillis()-NOTICE_RETENTION_MS
+        }
+        lifecycle.lifecycle.addObserver(observer)
+        onDispose {lifecycle.lifecycle.removeObserver(observer)}
+    }
+    val expiry by remember(cutoff){repo.dao.nextReadExpiry(cutoff)}.collectAsState(null)
+    LaunchedEffect(expiry,cutoff){
+        expiry?.let {
+            kotlinx.coroutines.delay((it+NOTICE_RETENTION_MS-System.currentTimeMillis()).coerceAtLeast(1))
+            cutoff=System.currentTimeMillis()-NOTICE_RETENTION_MS
+        }
+    }
+    val bills by vm.bills.collectAsState()
+    LaunchedEffect(bills){repo.dao.completeResolvedBills(System.currentTimeMillis())}
     val hidden by vm.hidden.collectAsState()
-    val rows by remember(filter,limit){repo.dao.notices(limit,filter)}.collectAsState(emptyList())
+    val rows by remember(readTab,limit,cutoff){repo.dao.notices(limit,readTab,cutoff)}.collectAsState(emptyList())
+    val unreadLabel=v6Text("Belum dibaca","Unread")
+    val readLabel=v6Text("Dibaca","Read")
     var active by rememberSaveable {mutableStateOf("")};var error by remember {mutableStateOf("")}
     LaunchedEffect(requested){if(requested.isNotBlank()){active=requested;consume()}}
     Column(Modifier.fillMaxSize().padding(top=LocalV6ContentInsets.current.calculateTopPadding(),bottom=v6BottomClearance()).padding(horizontal=24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
         Text(v6Text("Notifikasi","Notifications"),fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold)
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){TextButton({scope.launch {repo.dao.readAll()}}){Text(v6Text("Tandai semua dibaca","Mark all read"),fontSize=11.sp)};Spacer(Modifier.weight(1f));IconButton({navigate("Auto Capture")}){Icon(CoolIcons.Settings,v6Text("Pengaturan notifikasi","Notification settings"))}}
-        PillTabs(listOf("All","Unread","Auto Capture","Alerts","Archived"),filter){filter=it;limit=50}
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+            Box(Modifier.weight(1f)){
+                PillTabs(listOf(unreadLabel,readLabel),if(readTab)readLabel else unreadLabel){readTab=it==readLabel;limit=50}
+            }
+            IconButton({navigate("Auto Capture")}){Icon(CoolIcons.Settings,v6Text("Pengaturan notifikasi","Notification settings"))}
+        }
         if(error.isNotBlank())ErrorText(error)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().v6FooterFade().testTag("notification-list"),contentPadding=PaddingValues(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-            if(rows.isEmpty())item{Caption(v6Text("Belum ada notifikasi. Deteksi dan pengingat akan muncul di sini.","No notifications yet. Detections and reminders will appear here."))}
+            if(rows.isEmpty())item{
+                Caption(if(readTab)v6Text("Belum ada pemberitahuan yang selesai dalam 24 jam terakhir.","No completed notices in the last 24 hours.")
+                    else v6Text("Tidak ada pemberitahuan yang perlu ditindaklanjuti.","No notices need your attention."))
+            }
             items(rows,key={it.id}){n->
                 val c by remember(n.target){repo.dao.observeCandidate(n.target)}.collectAsState(null)
                 val draft=c?.let {runCatching {repo.entry(it)}.getOrNull()}
-                Surface(onClick={active=n.id},modifier=Modifier.fillMaxWidth().testTag("notice-${n.id}"),shape=androidx.compose.foundation.shape.RoundedCornerShape(22.dp),color=if(n.isRead)MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant){
+                Surface(onClick={active=n.id},modifier=Modifier.fillMaxWidth().testTag("notice-${n.id}"),shape=androidx.compose.foundation.shape.RoundedCornerShape(22.dp),color=if(n.completedAt>0)MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant){
                     Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                        Icon(if(n.category=="AUTO_CAPTURE")CoolIcons.Receipt else CoolIcons.Bell,null,Modifier.size(22.dp),tint=if(n.isRead)MaterialTheme.colorScheme.onSurfaceVariant else Lavender)
+                        Icon(if(n.category=="AUTO_CAPTURE")CoolIcons.Receipt else CoolIcons.Bell,null,Modifier.size(22.dp),tint=if(n.completedAt>0)MaterialTheme.colorScheme.onSurfaceVariant else Lavender)
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                            Text(if(n.category=="AUTO_CAPTURE")captureState(n.state)else if(n.category=="CAPTURE_BLOCKED")v6Text("Isi notifikasi disembunyikan","Notification content hidden")else UiCopy.text(n.title),fontSize=13.sp,fontWeight=if(n.isRead)FontWeight.Medium else FontWeight.SemiBold)
+                            Text(if(n.category=="AUTO_CAPTURE")captureState(n.state)else if(n.category=="CAPTURE_BLOCKED")v6Text("Isi notifikasi disembunyikan","Notification content hidden")else UiCopy.text(n.title),fontSize=13.sp,fontWeight=if(n.completedAt>0)FontWeight.Medium else FontWeight.SemiBold)
                             draft?.let {Text(it.merchant.ifBlank {v6Text("Merchant belum dikonfirmasi","Merchant unconfirmed")},fontSize=12.sp);Caption(visibleMoney(hidden,it.amount))}
-                            Caption(Instant.ofEpochMilli(n.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm").withLocale(UiCopy.locale)))
-                            if(!n.isRead)Text(v6Text("Belum dibaca","Unread"),fontSize=10.sp,color=MaterialTheme.colorScheme.primary)
+                            Caption(Instant.ofEpochMilli(n.completedAt.takeIf {it>1}?:n.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm").withLocale(UiCopy.locale)))
+                            if(n.completedAt==0L)Text(v6Text("Belum dibaca","Unread"),fontSize=10.sp,color=MaterialTheme.colorScheme.primary)
                         }
-                        IconButton({scope.launch {repo.dao.archive(n.id,if(n.archivedAt==0L)System.currentTimeMillis()else 0);if(n.archivedAt==0L){if(n.category=="AUTO_CAPTURE")CaptureNotifications.cancel(context,n.target)else if(n.category=="CAPTURE_BLOCKED")context.getSystemService(android.app.NotificationManager::class.java).cancel(n.id,0)}}}){Icon(if(n.archivedAt==0L)CoolIcons.Close else CoolIcons.Back,if(n.archivedAt==0L)v6Text("Arsipkan notifikasi","Archive notification")else v6Text("Pulihkan notifikasi","Restore notification"),Modifier.size(18.dp))}
+                        if(n.completedAt==0L&&n.category !in setOf("AUTO_CAPTURE","BILL")){
+                            IconButton({scope.launch {acknowledgeNotice(repo,context,n)}}){
+                                Icon(CoolIcons.Close,v6Text("Tandai dibaca","Mark as read"),Modifier.size(18.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -66,19 +98,26 @@ import java.time.format.DateTimeFormatter
     }
     if(active.isNotBlank()) {
         var notice by remember(active){mutableStateOf<AppNotice?>(null)};var loaded by remember(active){mutableStateOf(false)}
-        LaunchedEffect(active){try {notice=repo.dao.notice(active);notice?.let {repo.dao.read(it.id)};loaded=true}catch(e:Exception){error=v6Text("Notifikasi belum dapat dibuka. Coba lagi.","Could not open notification. Try again.");active=""}}
+        LaunchedEffect(active){try {notice=repo.dao.notice(active);loaded=true}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){error=v6Text("Notifikasi belum dapat dibuka. Coba lagi.","Could not open notification. Try again.");active=""}}
         if(loaded)when(val n=notice){
             null->Form(v6Text("Notifikasi tidak tersedia","Notification unavailable"),{active=""}){Caption(v6Text("Catatan telah dihapus atau tidak lagi tersedia.","This record was removed or is no longer available."))}
             else->when(n.category){
-                "CAPTURE_BLOCKED"->Form(v6Text("Isi notifikasi disembunyikan","Notification content hidden"),{active=""}){Caption(v6Text("Android menyembunyikan isi notifikasi aplikasi sumber. Tidak ada nominal yang ditebak atau transaksi yang dibuat. Periksa transaksi di aplikasi sumber dan catat manual.","Android concealed the source notification. No amount was guessed and no transaction was created. Check the source app and record manually."));SaveButton(v6Text("Pengaturan deteksi","Capture settings")){active="";navigate("Auto Capture")}}
+                "CAPTURE_BLOCKED"->Form(v6Text("Isi notifikasi disembunyikan","Notification content hidden"),{active=""}){Caption(v6Text("Android menyembunyikan isi notifikasi aplikasi sumber. Tidak ada nominal yang ditebak atau transaksi yang dibuat. Periksa transaksi di aplikasi sumber dan catat manual.","Android concealed the source notification. No amount was guessed and no transaction was created. Check the source app and record manually."));SaveButton(v6Text("Pengaturan deteksi","Capture settings")){scope.launch {acknowledgeNotice(repo,context,n);active="";navigate("Auto Capture")}};TextButton({scope.launch {acknowledgeNotice(repo,context,n);active=""}}){Text(v6Text("Tandai dibaca","Mark as read"))}}
                 "AUTO_CAPTURE"->CaptureReviewDestination(vm,n.target){active=""}
                 "BILL"->{var bill by remember(n.target){mutableStateOf<Bill?>(null)};var billLoaded by remember(n.target){mutableStateOf(false)};LaunchedEffect(n.target){bill=vm.db.ledger().bill(n.target);billLoaded=true};if(billLoaded){if(bill!=null)V6BillDetail(vm,bill!!){active=""}else Form(v6Text("Pengingat selesai","Reminder resolved"),{active=""}){Caption(v6Text("Tagihan tidak lagi tersedia.","This bill is no longer available."))}}}
-                else->Form(UiCopy.text(n.title),{active=""}){Text(UiCopy.text(n.message));SaveButton(v6Text("Buka transaksi","Open transactions")){active="";navigate("Transactions")}}
+                else->Form(UiCopy.text(n.title),{active=""}){Text(UiCopy.text(n.message));SaveButton(v6Text("Buka transaksi","Open transactions")){scope.launch {acknowledgeNotice(repo,context,n);active="";navigate("Transactions")}};TextButton({scope.launch {acknowledgeNotice(repo,context,n);active=""}}){Text(v6Text("Tandai dibaca","Mark as read"))}}
             }
         }
     }
 }
-fun captureState(state:String)=when(state){"SAVED"->v6Text("Transaksi tersimpan","Transaction saved");"REJECTED"->v6Text("Deteksi ditolak","Detection rejected");"CONFLICT"->v6Text("Perlu penyelesaian konflik","Conflict needs review");else->v6Text("Transaksi perlu direview","Transaction needs review")}
+private suspend fun acknowledgeNotice(repo:CaptureRepository,context:android.content.Context,notice:AppNotice){
+    if(repo.dao.acknowledge(notice.id,System.currentTimeMillis())==0)return
+    val manager=context.getSystemService(android.app.NotificationManager::class.java)
+    if(notice.category=="CAPTURE_BLOCKED")manager.cancel(notice.id,0)
+    else if(notice.category=="SYSTEM")manager.cancel(102)
+}
+
+fun captureState(state:String)=when(state){"SAVED"->v6Text("Transaksi tersimpan","Transaction saved");"REJECTED"->v6Text("Deteksi ditolak","Detection rejected");"CONFLICT"->v6Text("Bukti tidak cocok","Conflicting evidence");"SUPERSEDED"->v6Text("Deteksi digabung","Detection merged");else->v6Text("Transaksi perlu direview","Transaction needs review")}
 @Composable fun CaptureReviewDestination(vm:LedgerViewModel,id:String,dismiss:()->Unit){
     val repo=remember(vm){CaptureRepository(vm.db)};val scope=rememberCoroutineScope();val context=LocalContext.current
     var canonical by remember(id){mutableStateOf<CaptureCandidate?>(null)};var loaded by remember(id){mutableStateOf(false)}
@@ -144,6 +183,10 @@ fun captureState(state:String)=when(state){"SAVED"->v6Text("Transaksi tersimpan"
         Caption(if(exempt)v6Text("Optimasi baterai dikecualikan oleh pengguna.","Battery optimization was excluded by the user.")else v6Text("Optimasi baterai aktif. Tidak ada polling, AI background, atau service permanen untuk deteksi.","Battery optimization is active. Detection uses no polling, background AI or permanent foreground service."))
         Caption(v6Text("Jika notifikasi tertunda di Samsung, periksa izin notifikasi dan daftar Sleeping/Deep sleeping apps. Force stop memerlukan membuka aplikasi lagi. Deteksi dimulai ketika notifikasi aplikasi sumber diterima Android.","If Samsung delays notifications, check notification permission and Sleeping/Deep sleeping apps. Force stop requires reopening the app. Detection starts when Android receives the source app’s notification."))
         V6PreferenceAction(v6Text("Pengaturan aplikasi Android","Android app settings")){context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:${context.packageName}")))}
+        val callback=remember(revision){vm.prefs.getLong("captureLastCallbackAt",0)}
+        if(callback>0)Caption(v6Text("Notifikasi sumber terakhir: ","Last source callback: ")+Instant.ofEpochMilli(callback).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm:ss")))
+        val outcome=remember(revision){vm.prefs.getString("captureOutcome","").orEmpty()}
+        if(outcome.isNotBlank())Caption(v6Text("Hasil: ","Result: ")+UiCopy.text(outcome))
         val last=remember(revision){vm.prefs.getLong("captureLastEventAt",0)}
         if(last>0)Caption(v6Text("Deteksi terakhir: ","Last detection: ")+Instant.ofEpochMilli(last).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm")))
     }

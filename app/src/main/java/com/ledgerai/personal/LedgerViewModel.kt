@@ -367,7 +367,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun deleteBill(bill:Bill,done:()->Unit)=run {
         if(bill.installmentId.isNotEmpty()) {
             done();openLoanPlan(bill.installmentId);message.value="Delete this bill from its installment plan."
-        } else {BillOccurrences.delete(db,bill);done()}
+        } else {db.withTransaction {BillOccurrences.delete(db,bill);db.capture().completeResolvedBills(System.currentTimeMillis())};done()}
     }
     val requestedTransactionType=MutableStateFlow<String?>(null)
     val requestedPage=MutableStateFlow<String?>(null)
@@ -430,6 +430,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 dao.put(entry);dao.put(current.copy(status="Paid"))
                 syncCreditBills(setOf(source,current.loanAccount))
             }
+            db.capture().completeResolvedBills(System.currentTimeMillis())
             val request="bill-payment-${bill.id}"
             if(db.agentState().commit(request)==null) {
                 val hash=java.security.MessageDigest.getInstance("SHA-256").digest(com.google.gson.Gson().toJson(listOf(current,paidOn)).toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it)}
@@ -447,6 +448,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 dao.put(current.copy(id=uid(),status="Skipped",recurrence="Once"))
                 dao.put(current.copy(due=Finance.nextDate(LocalDate.parse(current.due),current.recurrence,current.anchor).toString()))
             }
+            db.capture().completeBillNotice(current.id,System.currentTimeMillis())
         }
     }
     internal suspend fun syncCreditBills(affected:Set<String>) {

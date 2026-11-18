@@ -46,7 +46,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 35.dp){
             Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 IconButton(add,Modifier.size(35.dp),enabled=!working){Icon(CoolIcons.Add,v6Text("Tambahkan gambar atau berkas","Attach image or file"),Modifier.size(21.dp))}
-                BasicTextField(input,change,Modifier.weight(1f).testTag("ask-message-input"),singleLine=true,textStyle=LocalTextStyle.current.copy(fontSize=11.sp,color=MaterialTheme.colorScheme.onBackground),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),decorationBox={field->if(input.isBlank())Text(v6Text("Tanya arq.…","Ask arq.…"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
+                BasicTextField(input,change,Modifier.weight(1f).v6RevealOnFocus().testTag("ask-message-input"),singleLine=true,textStyle=LocalTextStyle.current.copy(fontSize=11.sp,color=MaterialTheme.colorScheme.onBackground),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),decorationBox={field->if(input.isBlank())Text(v6Text("Tanya arq.…","Ask arq.…"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
                 IconButton(camera,Modifier.size(35.dp),enabled=!working){Icon(CoolIcons.Camera,UiCopy.key(R.string.ui_scan_receipt_d6eb9adc),Modifier.size(21.dp))}
                 when {
                     working->Box(Modifier.size(35.dp),contentAlignment=Alignment.Center){Icon(CoolIcons.Mic,null,Modifier.size(21.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}

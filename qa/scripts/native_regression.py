@@ -10,6 +10,6 @@ assert _ownedcall('shell','getprop','ro.hardware') in ('ranchu','goldfish'),'Phy
 
 classes=['V0311UiTest','V6ConsistencyTest','V6UiTest','QuickAskWidgetTest','OnePatchMigrationTest','V023MigrationTest','OnePatchReviewedWriteTest','V0311cInsetTest','CaptureRepositoryTest']
 args=[adb,'-s',serial,'shell','am','instrument','-w','-r','-e','class',','.join('com.ledgerai.personal.'+c for c in classes),'com.ledgerai.personal.benchmark.test/androidx.test.runner.AndroidJUnitRunner']
-s=subprocess.check_output(args,encoding='utf-8',errors='replace');Path('.tools/v6/v032-regression.txt').write_text(s,encoding='utf-8');print(s[s.find('Time: '):],flush=True)
-if 'OK (61 tests)' not in s or 'FAILURES!!!' in s:sys.exit(1)
-print('61 native regression/repository checks passed.',flush=True)
+s=subprocess.check_output(args,encoding='utf-8',errors='replace');Path('.tools/v6/v033-regression.txt').write_text(s,encoding='utf-8');print(s[s.find('Time: '):],flush=True)
+if 'OK (67 tests)' not in s or 'FAILURES!!!' in s:sys.exit(1)
+print('67 native regression/repository checks passed.',flush=True)

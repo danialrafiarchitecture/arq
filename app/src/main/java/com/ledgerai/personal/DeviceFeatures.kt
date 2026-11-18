@@ -28,15 +28,20 @@ class BillReminderWorker(context:Context,params:WorkerParameters):CoroutineWorke
         if(!prefs.getBoolean("reminders",false))return Result.success()
         val db=(applicationContext as LedgerApplication).db
         DailyMaintenance.run(applicationContext,db)
+        db.capture().completeResolvedBills(System.currentTimeMillis())
         val now=LocalDateTime.now();val today=now.toLocalDate();val dao=db.ledger()
         val manager=applicationContext.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("bills-v2",applicationContext.arqText(R.string.aiux_bills_channel),NotificationManager.IMPORTANCE_DEFAULT))
         manager.createNotificationChannel(NotificationChannel("tracking",applicationContext.arqText(R.string.aiux_tracking_channel),NotificationManager.IMPORTANCE_DEFAULT))
         suspend fun notify(id:Int,channel:String,title:String,body:String,page:String,target:String="") {
             val category=if(target.isNotBlank())"BILL"else"SYSTEM"
-            val noticeId="$category:${target.ifBlank {today.toString()}}:$id"
-            val capture=db.capture();val existing=capture.notice(noticeId);val nowMillis=System.currentTimeMillis()
-            capture.put(existing?:AppNotice(noticeId,category,target.ifBlank {"Transactions"},title=if(category=="BILL")"Bill reminder"else title,message=if(category=="BILL")""else body,state="DETECTED",createdAt=nowMillis,updatedAt=nowMillis))
+            val requestedId="$category:${target.ifBlank {today.toString()}}:$id"
+            val capture=db.capture()
+            val existing=if(category=="BILL")capture.noticeForTarget(category,target) else capture.notice(requestedId)
+            val noticeId=existing?.id?:requestedId
+            val nowMillis=System.currentTimeMillis()
+            if(existing?.completedAt?.let {it>0}==true)return
+            capture.put(existing?:AppNotice(noticeId,category,target.ifBlank {noticeId},title=if(category=="BILL")"Bill reminder"else title,message=if(category=="BILL")""else body,state="DETECTED",createdAt=nowMillis,updatedAt=nowMillis))
             if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(applicationContext,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
             if(!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()||manager.getNotificationChannel(channel)?.importance==NotificationManager.IMPORTANCE_NONE)return
             val intent=CaptureRoutes.intent(applicationContext,noticeId)

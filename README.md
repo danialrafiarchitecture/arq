@@ -1,14 +1,14 @@
 # arq. — Balanced Growth
 
-Private, local-first personal finance for Android. Current release: **v0.3.2 / build 26**.
+Private, local-first personal finance for Android. Feature branch candidate: **v0.3.3 / build 27**. The last published GitHub Release is v0.3.2.
 
 **Installation status (16 November 2026):** a user reported a Google Play Protect block for the direct-download app. Auto Capture is preserved; a [review packet is prepared](docs/security/PLAY_PROTECT_REVIEW.md), but has not been submitted or approved. Functional/ADB tests do not establish Play Protect installability.
 
-Wallet, Flow, Plan and Ask arq. share the current Compose design. This release adds a real Notification Center and opt-in Auto Capture with editable transaction review, conservative multi-source reconciliation and event-driven background detection. Wallet carousel dots are removed.
+Wallet, Flow, Plan and Ask arq. share the current Compose design. v0.3.3 improves Auto Capture on reused notifications, narrows Notification Center to Unread and Read, and fixes keyboard handling in shared forms and Feedback Notes.
 
 ## Install and use
 
-Use the signed APK from the private [GitHub Releases](https://github.com/danialrafiarchitecture/arq/releases). Install it over the existing app to preserve data; do not uninstall first. Keep an encrypted financial backup before upgrading. Local delivery files are under `deliverables/ARQ-v0.3.2/` and are excluded from Git.
+Use the signed APK from the private [GitHub Releases](https://github.com/danialrafiarchitecture/arq/releases). Install it over the existing app to preserve data; do not uninstall first. Keep an encrypted financial backup before upgrading. The v0.3.3 candidate is under `deliverables/ARQ-v0.3.3/` and are excluded from Git.
 
 For detection, open Settings → Reminders & calendar → Auto Capture & notifications. Enable Auto Capture, grant Android notification access, select source apps and confirm their funding accounts. Outgoing notification permission is separate. **Manual Review is the default:** a notification never approves a transaction. Smart Auto requires explicit opt-in and a previously confirmed, bounded pattern. Ambiguous, pending, unsupported or conflicting evidence stays in review.
 
@@ -25,6 +25,7 @@ Fresh checkout: install Java 21 and Android SDK 35, configure `local.properties`
 Financial data and minimal capture evidence use the app-private SQLCipher database with an Android Keystore-wrapped key. Capture uses no FCM, bank credentials or external telemetry. Existing optional model downloads use network access; capture and local notification delivery do not. Financial backups exclude capture history and notification permissions; restore pauses Auto Capture.
 
 - [Current documentation](docs/README.md)
+- [v0.3.3 candidate notes](docs/releases/v0.3.3.md)
 - [v0.3.2 release notes](docs/releases/v0.3.2.md)
 - [Capture architecture and source support](docs/AUTO_CAPTURE.md)
 - [GitHub workflow and private materials](docs/GITHUB_WORKFLOW.md)

@@ -43,7 +43,7 @@ object CaptureParser {
             else->"UNCONFIRMED"
         }
         val reference=Regex("(?i)\\b(?:ref(?:erence)?|referensi|transaction id|id transaksi)\\s*[:#]\\s*([a-z0-9][a-z0-9-]{3,63})").find(raw)?.groupValues?.get(1).orEmpty()
-        val merchant=Regex("(?i)\\b(?:di|ke|at|to|dari|from)\\s+([^;\\n]+?)(?=\\s+(?:berhasil|sukses|successful|completed|ref|referensi|pada|on|tanggal|sebesar|senilai)|[;]|$)").find(raw)?.groupValues?.get(1)?.trim()?.take(100).orEmpty().takeUnless {Regex("\\b[0-9]{6,}\\b").containsMatchIn(it)}.orEmpty()
+        val merchant=Regex("(?i)\\b(?:di|ke|at|to|dari|from)\\s+([^;\\n]+?)(?=\\s+(?:berhasil|sukses|successful|completed|pending|processing|diproses|menunggu|ref|referensi|pada|on|tanggal|sebesar|senilai)|[;]|$)").find(raw)?.groupValues?.get(1)?.trim()?.take(100).orEmpty().takeUnless {Regex("\\b[0-9]{6,}\\b").containsMatchIn(it)}.orEmpty()
         val reason=when {kind=="Unknown"->"Transaction type is unconfirmed";amount==0L->"Amount is ambiguous";currency!="IDR"->"Convert to IDR before saving";status!="SUCCESS"->"Payment completion is unconfirmed";merchant.isBlank()->"Merchant is unconfirmed";else->""}
         return ParsedCapture(kind,amount,currency,merchant,reference,status,if(lower.contains("qris"))"QRIS"else"Notification",reason=reason)
     }

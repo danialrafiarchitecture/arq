@@ -23,20 +23,38 @@ import java.time.LocalDate
 @Composable fun Form(title:String,dismiss:()->Unit,fullScreen:Boolean=false,actions:(@Composable ()->Unit)?=null,footer:(@Composable ()->Unit)?=null,content:@Composable ColumnScope.()->Unit) {
     val feedback=LocalFormFeedback.current
     LaunchedEffect(Unit){feedback?.clear?.invoke()}
-    val body:@Composable ()->Unit={
-        Column(Modifier.fillMaxWidth().then(if(fullScreen)Modifier.fillMaxHeight().statusBarsPadding()else Modifier).padding(bottom=v6BottomClearance()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-            Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
-                if(fullScreen)IconButton(dismiss){Icon(CoolIcons.Back,UiCopy.text("Back"))}
-                Text(UiCopy.text(title),Modifier.weight(1f),fontSize=23.sp,fontWeight=FontWeight.Bold)
-                if(!fullScreen)IconButton(dismiss){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_close_69a5ee39))}
+    if(fullScreen){
+        Dialog(onDismissRequest=dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
+            Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
+                V6FullForm(title,dismiss,actions,footer){
+                    content()
+                    feedback?.let {val error by it.error.collectAsState();InlineValidationMessage(error)}
+                }
             }
-            Column(Modifier.weight(1f,fill=fullScreen).v6FooterFade().verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                content();footer?.invoke();feedback?.let {val error by it.error.collectAsState();InlineValidationMessage(error)}
+        }
+    } else {
+        // Material's modal window owns the keyboard and navigation insets. Its content
+        // receives an already bounded viewport, so reserve only the visual gap here.
+        ModalBottomSheet(
+            onDismissRequest=dismiss,
+            sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),
+            containerColor=MaterialTheme.colorScheme.background,
+            shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)
+        ){
+            Column(Modifier.fillMaxWidth().padding(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+                Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically){
+                    Text(UiCopy.text(title),Modifier.weight(1f),fontSize=23.sp,fontWeight=FontWeight.Bold)
+                    IconButton(dismiss){Icon(CoolIcons.Close,UiCopy.key(R.string.ui_close_69a5ee39))}
+                }
+                Column(Modifier.weight(1f,fill=false).v6FooterFade().verticalScroll(rememberScrollState())
+                    .padding(horizontal=24.dp).padding(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+                    content()
+                    feedback?.let {val error by it.error.collectAsState();InlineValidationMessage(error)}
+                    footer?.invoke()
+                }
             }
         }
     }
-    if(fullScreen)Dialog(onDismissRequest=dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){V6FullForm(title,dismiss,actions,footer){content();feedback?.let {val error by it.error.collectAsState();InlineValidationMessage(error)}}}}
-    else ModalBottomSheet(contentWindowInsets={WindowInsets(0)},onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)){body()}
 }
 @Composable fun Field(label:String,value:String,onChange:(String)->Unit,single:Boolean=true) {
     if(label.contains("date",true))DateField(label.substringBefore(" ·"),value,onChange)
@@ -46,7 +64,7 @@ import java.time.LocalDate
 @Composable fun V6PasswordField(label:String,value:String,onChange:(String)->Unit)=V6EditableField(label,value,onChange,password=true)
 @Composable private fun V6EditableField(label:String,value:String,onChange:(String)->Unit,single:Boolean=true,password:Boolean=false,decimalKeyboard:Boolean=false){
     val numeric=label.contains("IDR")||label=="Amount"
-    androidx.compose.foundation.text.BasicTextField(value,onChange,modifier=Modifier.fillMaxWidth(),singleLine=single,textStyle=LocalTextStyle.current.copy(fontSize=13.sp,lineHeight=19.sp,color=MaterialTheme.colorScheme.onSurface,platformStyle=androidx.compose.ui.text.PlatformTextStyle(includeFontPadding=false)),cursorBrush=androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),visualTransformation=when {password->androidx.compose.ui.text.input.PasswordVisualTransformation();numeric->RupiahVisualTransformation;else->androidx.compose.ui.text.input.VisualTransformation.None},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=when {password->androidx.compose.ui.text.input.KeyboardType.Password;numeric||decimalKeyboard->androidx.compose.ui.text.input.KeyboardType.Decimal;else->androidx.compose.ui.text.input.KeyboardType.Text}),decorationBox={field->
+    androidx.compose.foundation.text.BasicTextField(value,onChange,modifier=Modifier.fillMaxWidth().v6RevealOnFocus(),singleLine=single,maxLines=if(single)1 else 5,textStyle=LocalTextStyle.current.copy(fontSize=13.sp,lineHeight=19.sp,color=MaterialTheme.colorScheme.onSurface,platformStyle=androidx.compose.ui.text.PlatformTextStyle(includeFontPadding=false)),cursorBrush=androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),visualTransformation=when {password->androidx.compose.ui.text.input.PasswordVisualTransformation();numeric->RupiahVisualTransformation;else->androidx.compose.ui.text.input.VisualTransformation.None},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=when {password->androidx.compose.ui.text.input.KeyboardType.Password;numeric||decimalKeyboard->androidx.compose.ui.text.input.KeyboardType.Decimal;else->androidx.compose.ui.text.input.KeyboardType.Text}),decorationBox={field->
         Surface(shape=RoundedCornerShape(22.dp),color=if(LocalV6InsideMenu.current)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.5f))){Column(Modifier.fillMaxWidth().heightIn(min=if(single)61.dp else 92.dp).padding(horizontal=17.dp,vertical=12.dp)){
             Text(UiCopy.text(label),fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(5.dp));field()

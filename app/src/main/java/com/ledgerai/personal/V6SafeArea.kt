@@ -7,6 +7,10 @@ import android.graphics.Rect
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -55,4 +59,21 @@ private fun visibleBottomOverlap(view:View,ime:Int):Int? {
     }
     val covered=visibleBottomOverlap(view,ime)?:observed?:fallback
     return with(density){covered.toDp()}.coerceAtLeast(24.dp)+gap
+}
+
+
+/** BasicTextField keeps its caret visible as the layout changes. Ask enclosing scroll
+ * containers to reveal the field on focus as well, without refocusing after IME changes. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun Modifier.v6RevealOnFocus():Modifier {
+    val requester=remember {BringIntoViewRequester()}
+    var focused by remember {mutableStateOf(false)}
+    LaunchedEffect(focused){
+        if(focused){
+            withFrameNanos {}
+            requester.bringIntoView()
+        }
+    }
+    return bringIntoViewRequester(requester).onFocusChanged {focused=it.isFocused}
 }
