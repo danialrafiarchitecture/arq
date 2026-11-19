@@ -20,13 +20,16 @@ import java.time.format.DateTimeFormatter
     val moves by vm.allocations.collectAsState();val hidden by vm.hidden.collectAsState()
     val metrics by vm.homeMetrics.collectAsState()
     var month by remember {mutableStateOf(YearMonth.now())}
+    LaunchedEffect(month) { vm.aiPeriod("Monthly Budgets",month) }
     var detail by remember {mutableStateOf<String?>(null)};var edit by remember {mutableStateOf<Budget?>(null)}
     var create by remember {mutableStateOf(false)};var moving by remember {mutableStateOf(false)};var history by remember {mutableStateOf(false)}
     val computed by produceState<List<Finance.BudgetMonth>?>(null,budgets,entries,month,metrics.ready){value=null;if(month!=YearMonth.now()||!metrics.ready)value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){Finance.budgetMonths(budgets,entries,month)}}
     val active=if(month==YearMonth.now()&&metrics.ready)metrics.budgets else computed.orEmpty()
     val available=active.sumOf {it.available};val spent=active.sumOf {it.spent}
     PageTitle(v6Text("Anggaran bulanan","Monthly budget"),"")
-    MonthPicker(month,(-6L..0L).map {YearMonth.now().plusMonths(it)}){month=it}
+    val next = YearMonth.now().plusMonths(1)
+    val months = (-6L..0L).map { YearMonth.now().plusMonths(it) } + listOf(next).filter { budgets.any { row -> row.month == it.toString() } }
+    MonthPicker(month,months){month=it}
     GradientSummaryCard(v6Text("Sisa anggaran","Budget remaining"),hidden,{vm.setting("hidden",!hidden)}){
         V6MoneyText(visibleMoney(hidden,available-spent),fontSize=32.sp,fontWeight=FontWeight.SemiBold)
         V6BudgetTrack(spent,available)
@@ -35,7 +38,8 @@ import java.time.format.DateTimeFormatter
             Text(v6Text("dari ${visibleMoney(hidden,available)}","of ${visibleMoney(hidden,available)}"),fontSize=9.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    V6Section(v6Text("Alokasi kategori","Category allocations"),v6Text("+ Alokasi","+ Allocate")){create=true}
+    if (month <= YearMonth.now()) V6Section(v6Text("Alokasi kategori","Category allocations"),v6Text("+ Alokasi","+ Allocate")){create=true}
+    else V6Section(v6Text("Alokasi yang direncanakan","Planned allocations"))
     if(active.isEmpty())Empty(v6Text("Belum ada alokasi","No allocations yet"),v6Text("Alokasikan dana untuk kategori pilihanmu.","Allocate funds to a category."))
     active.firstOrNull()?.let {V6Envelope(it,hidden,true){detail=it.category}}
     active.drop(1).chunked(2).forEach {row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
@@ -47,6 +51,12 @@ import java.time.format.DateTimeFormatter
         V6Link(v6Text("Riwayat alokasi","Allocation history"),CoolIcons.File){history=true}
     }
 
+    NativeOpportunities.find(emptyList(),active,month,LocalDate.now()).firstOrNull()?.let { opportunity ->
+        V6Link(v6Text("Melebihi anggaran","Over budget"),CoolIcons.Wallet,UiCopy.text(opportunity.label),visibleMoney(hidden,opportunity.amount)) {
+            detail = opportunity.label
+        }
+    }
+    BudgetPlanLinks(vm)
     if(create)BudgetDialog(vm,null,{create=false},month)
     edit?.let {BudgetDialog(vm,it,{edit=null},month)}
     detail?.let {category->active.firstOrNull {it.category==category}?.let {b->

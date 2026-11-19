@@ -143,7 +143,7 @@ object ModelFirstTurn {
             }
             if(tools.navigation.isNotBlank()) {
                 turn+=Message.model("Opening the requested screen.");memory.append(turn)
-                return AiProposal(action="navigate",targetId=tools.navigation,type=tools.navigationForm)
+                return AiProposal(action="navigate",targetId=tools.navigation,type=tools.navigationForm,navigationTarget=tools.navigationTarget)
             }
             if(call.name=="load_skill")continue
             observations+=mapOf("tool" to call.name,"arguments" to recordedCall.arguments,"result" to result)

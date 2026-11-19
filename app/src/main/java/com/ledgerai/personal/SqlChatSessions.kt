@@ -24,8 +24,8 @@ class SqlChatSessions(private val context:Context,private val db:LedgerDatabase)
         db.agentState().sessions().map {row->ChatSession(row.id,row.title,row.createdAt,row.updatedAt,db.agentState().messages(row.id).map {gson.fromJson(it.payload,AiChatMessage::class.java)})}
     }
     suspend fun context(id:String):ActiveTaskContext? = db.agentState().task(id)?.let {row->
-        require(row.version==1){"Unsupported conversation context"}
-        val state=gson.fromJson(row.payload,ActiveTaskContext::class.java).also {require(it.schemaVersion==1)}
+        if(row.version !in 1..2)return@let null
+        val state=runCatching {gson.fromJson(row.payload,ActiveTaskContext::class.java)}.getOrNull()?.takeIf {it.schemaVersion in 1..2} ?: return@let null
         val committed=state.pendingRequestId?.let {db.agentState().commit(it)}
         if(committed==null)state else state.copy(pendingRequestId=null,lastSavedEntryId=if(committed.actionType=="transaction")committed.entityId else state.lastSavedEntryId)
     }
@@ -34,7 +34,7 @@ class SqlChatSessions(private val context:Context,private val db:LedgerDatabase)
         val retained=ChatSessions.update(current,id,messages,maxOf(System.currentTimeMillis(),(current.maxOfOrNull {it.updatedAt}?:0)+1))
         retained.firstOrNull {it.id==id}?.let {write(it)}
         if(retained.any {it.id==id}) {
-            context?.let {db.agentState().putTask(StoredTaskContext(id,gson.toJson(it),1))}
+            context?.let {db.agentState().putTask(StoredTaskContext(id,gson.toJson(it),it.schemaVersion))}
             val proposals=messages.mapNotNull {it.proposal}.filter {it.requestId.isNotBlank()}
             proposals.forEach {proposal->
                 val payload=gson.toJson(proposal)

@@ -98,6 +98,7 @@ class V6UiTest {
 
     @Test fun amountPrivacyAndDecimalsChangePresentationOnly(){
         prepare();val before=runBlocking {vm.db.ledger().currentEntries()};show("Insight")
+        compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("Hide amounts").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Hide amounts").performClick();compose.waitForIdle()
         compose.onAllNodes(hasText("Rp",substring=true)).assertCountEquals(0)
         compose.onNodeWithContentDescription("Comparison chart; amounts hidden.").assertExists()

@@ -47,7 +47,7 @@ import java.time.YearMonth
 
 
 
-data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal?=null,val viewPage:String="",val entryId:String="",val id:String=uid(),val createdAt:Long=System.currentTimeMillis(),val trace:AiFeedbackTrace?=null)
+data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal?=null,val viewPage:String="",val entryId:String="",val id:String=uid(),val createdAt:Long=System.currentTimeMillis(),val trace:AiFeedbackTrace?=null,val navigationTarget:AgentNavigationTarget?=null)
 
 
 
@@ -87,7 +87,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
         keyboard?.hide();vm.aiChat.value=(vm.aiChat.value+AiChatMessage("You",displayText,trace=AiFeedbackTrace.capture(vm,page,kind,"input"))).takeLast(24);input="";error=""
 
-        vm.launchAiRequest(captureFailure=true) {
+        vm.launchAiRequest(captureFailure=true,startImmediately=audio!=null) {
 
             try {
 
@@ -107,6 +107,12 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
                 }
 
                 if(result.action=="navigate"){
+                    val target=result.navigationTarget
+                    if(target!=null){
+                        if(vm.openAgentTarget(target)){if(!quickOnly) closeChat()}
+                        else vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.",v6Text("Catatan ini tidak tersedia di sini.","This record is unavailable here."))).takeLast(24)
+                        return@launchAiRequest
+                    }
                     if(quickOnly){
                         if(result.targetId=="Transactions"&&result.type in listOf("Expense","Income","Transfer","Savings","Refund"))vm.requestedTransactionType.value=result.type
                         else vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.",v6Text("Kamu bisa bertanya, scan, dan menyimpan transaksi setelah review di sini. Buka aplikasi utama untuk menu lainnya.","You can ask, scan, and save reviewed transactions here. Open the main app for other menus."))).takeLast(24)
@@ -117,15 +123,15 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
                 val proposal=result.let {if(it.action=="transaction")it.copy(requestId=it.requestId.ifBlank {if(image!=null)java.util.UUID.nameUUIDFromBytes(image).toString()else uid()})else it}
 
-                val permission=when(proposal.action){"transaction","reward_received"->"aiCapture";"transaction_edit","transaction_delete","bill_new","bill_edit","bill_settle","loan_edit","budget","goal","rule"->"aiEdits";else->"aiInsights"}
+                val permission=when(proposal.action){"transaction","reward_received"->"aiCapture";"transaction_edit","transaction_delete","bill_new","bill_edit","bill_settle","loan_edit","budget","budget_plan","goal","rule"->"aiEdits";else->"aiInsights"}
 
                 require(vm.prefs.getBoolean(permission,true)){"Enable this skill in AI Settings"}
 
-                val response=if(proposal.action=="answer")proposal.reply.ifBlank {"Try asking about this month's spending."}else if(proposal.reply.trim().endsWith('?'))proposal.reply else if(proposal.action=="transaction")""else "Perubahan siap dicek."
+                val response=if(proposal.action=="answer")proposal.reply.ifBlank {"Try asking about this month's spending."}else if(proposal.reply.trim().endsWith('?'))proposal.reply else if(proposal.action=="transaction")""else proposal.reply.ifBlank {v6Text("Perubahan siap dicek.","Ready for review.")}
 
                 if(proposal.action=="transaction"&&proposal.requestId.isNotBlank())vm.aiChat.value=vm.aiChat.value.map {old->if(old.proposal?.requestId==proposal.requestId)old.copy(proposal=null,text="Draft diperbarui di bawah")else old}
 
-                vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.",response,proposal.takeIf {it.action!="answer"},viewPage=if(proposal.action=="answer")proposal.viewPageForTools else "",trace=AiFeedbackTrace.capture(vm,page,kind))).takeLast(24)
+                vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.",response,proposal.takeIf {it.action!="answer"},viewPage=if(proposal.action=="answer")proposal.viewPageForTools else "",trace=AiFeedbackTrace.capture(vm,page,kind),navigationTarget=proposal.navigationTarget)).takeLast(24)
 
             } finally {previewText=""}
 
@@ -184,7 +190,11 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
                 }
 
-                items(if(sessionReady)messages.size else 0) {index->val message=messages[index];Surface(shape=RoundedCornerShape(22.dp),color=if(message.role=="You")MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().padding(start=if(message.role=="You")24.dp else 0.dp,end=if(message.role=="You")0.dp else 12.dp)) {Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(message.role),fontSize=11.sp,color=MaterialTheme.colorScheme.primary);if(message.text.isNotBlank())ArqChatText(if(message.role=="arq.")DisplayMoney.prose(UiCopy.text(message.text))else message.text);if(message.viewPage.isNotBlank()&&(!quickOnly||message.entryId.isNotBlank()))TextButton({if(message.entryId.isNotBlank())vm.openEntry(message.entryId)else vm.requestedPage.value=message.viewPage;if(!quickOnly)closeChat()}){Text(UiCopy.key(R.string.ui_view_eb22309a))};message.proposal?.let {p->if(p.requestId.isNotBlank()&&p.requestId in appliedRequests)Text(UiCopy.key(R.string.ui_saved_b9cffa9b),color=MaterialTheme.colorScheme.primary)else if(p.action=="transaction")InlineTransactionDraft(vm,p)else if(p.action=="bill_settle")BillPaymentReview(vm,p,{},inline=true)else TextButton({draft=p}){Text(UiCopy.text(if(p.action=="search")"Lihat transaksi"else"Lihat perubahan"))}};if(message.role=="arq.")AiFeedbackButtons(vm,AiFeedbackRecord.capture(messages,index))}}
+                items(if(sessionReady)messages.size else 0) {index->val message=messages[index];Surface(shape=RoundedCornerShape(22.dp),color=if(message.role=="You")MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().padding(start=if(message.role=="You")24.dp else 0.dp,end=if(message.role=="You")0.dp else 12.dp)) {Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(message.role),fontSize=11.sp,color=MaterialTheme.colorScheme.primary);if(message.text.isNotBlank())ArqChatText(if(message.role=="arq.")DisplayMoney.prose(UiCopy.text(message.text))else message.text);if(message.viewPage.isNotBlank()&&(!quickOnly||message.entryId.isNotBlank()))TextButton({
+                    val target=message.navigationTarget
+                    if(target!=null) scope.launch { if(vm.openAgentTarget(target))closeChat() else error=v6Text("Catatan sudah tidak tersedia.","This record is no longer available.") }
+                    else {if(message.entryId.isNotBlank())vm.openEntry(message.entryId)else vm.requestedPage.value=message.viewPage;if(!quickOnly)closeChat()}
+                }){Text(UiCopy.key(R.string.ui_view_eb22309a))};message.proposal?.let {p->if(p.requestId.isNotBlank()&&p.requestId in appliedRequests)Text(UiCopy.key(R.string.ui_saved_b9cffa9b),color=MaterialTheme.colorScheme.primary)else if(p.action=="transaction")InlineTransactionDraft(vm,p)else if(p.action=="bill_settle")BillPaymentReview(vm,p,{},inline=true)else TextButton({draft=p}){Text(UiCopy.text(if(p.action=="search")"Lihat transaksi"else"Lihat perubahan"))}};if(message.role=="arq.")AiFeedbackButtons(vm,AiFeedbackRecord.capture(messages,index))}}
 
                 }
 
@@ -269,6 +279,8 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
         "bill_settle"->BillPaymentReview(vm,p,dismiss)
 
         "reward_received"->{val reward=rewards.firstOrNull {it.id==p.targetId && it.status=="Pending"};if(reward!=null)RewardReview(vm,reward,dismiss,p)else Form(R.string.ui_pending_cashback_3d2e6326,dismiss){rewards.filter {it.status=="Pending"}.forEach {row->Text("${row.merchant} · ${DisplayMoney.format(row.amount)}")};Caption(R.string.ui_specify_which_reward_has_arrived_e5a6ecff)}}
+
+        "budget_plan"->p.budgetPlan?.let {BudgetPlanReview(vm,p.requestId,it,dismiss)}
 
         "budget"->{val month=runCatching {YearMonth.parse(p.date.take(7)).toString()}.getOrDefault(vm.aiPeriod("Monthly Budgets").toString());BudgetDialog(vm,vm.budgets.value.firstOrNull {it.category==p.category&&it.month==month}?.copy(amount=runCatching {Money.parse(p.amount)}.getOrDefault(0))?:Budget(id=reviewRequest,category=p.category,month=month,amount=runCatching {Money.parse(p.amount)}.getOrDefault(0)),dismiss,reviewRequestId=reviewRequest)}
 

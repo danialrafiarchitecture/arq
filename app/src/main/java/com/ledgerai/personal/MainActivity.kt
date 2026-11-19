@@ -109,11 +109,25 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     var accountEditRequested by remember {mutableStateOf(false)}
     var newPlanRequested by remember {mutableStateOf(false)}
     var recorded by remember {mutableStateOf<Entry?>(null)}
+    var linkedTarget by remember {mutableStateOf<AgentNavigationTarget?>(null)}
+    val linkedBills by vm.bills.collectAsState()
+    val linkedGoals by vm.goals.collectAsState()
     val navigate:(String)->Unit={raw->val route=V6Navigation.canonical(raw);if(route=="Add"){transactionType="Expense";editing=null;modal=if(accounts.isEmpty())"Account"else"Transaction"}else if(route in listOf("Assistant","Scan")){startCamera=route=="Scan";ask=true}else if(route!=page){history=if(route in V6Navigation.roots)listOf(route)else history+route}}
     val back:()->Unit={history=if(history.size>1)history.dropLast(1)else listOf("Home")}
     val edit:(Entry)->Unit={entry->if(entries.any {it.id==entry.id}){entryId=entry.id;navigate("Transaction")}else {editing=entry;modal="Transaction"}}
     val openAccount:(Account)->Unit={accountId=it.id;navigate("Account")}
     val add:()->Unit={transactionType="Expense";editing=null;modal=if(accounts.isEmpty())"Account"else"Transaction"}
+    val agentTarget by vm.requestedAgentTarget.collectAsState()
+    LaunchedEffect(agentTarget) {
+        agentTarget?.let { target ->
+            when(target.kind) {
+                AgentTargetKind.ACCOUNT -> accounts.firstOrNull { it.id == target.id }?.let(openAccount)
+                AgentTargetKind.BILL, AgentTargetKind.GOAL -> { navigate(target.kind.route); linkedTarget = target }
+                else -> Unit
+            }
+            vm.requestedAgentTarget.value = null
+        }
+    }
     val noticeRequest by vm.requestedNotice.collectAsState();LaunchedEffect(noticeRequest){noticeRequest?.let {if(ask)vm.closeChatSession();ask=false;incomingNotice=it;navigate("Notifications");vm.requestedNotice.value=null}}
     val requested by vm.requestedPage.collectAsState();LaunchedEffect(requested){requested?.let {navigate(it);vm.requestedPage.value=null}}
     val requestedEntry by vm.requestedEntry.collectAsState();LaunchedEffect(requestedEntry,entries){requestedEntry?.let {id->entries.firstOrNull {it.id==id}?.let {entryId=id;if(history.lastOrNull()!="Transaction")history=history+"Transaction";vm.requestedEntry.value=null}}}
@@ -185,7 +199,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             if(ready&&(accounts.isNotEmpty()||page in listOf("Settings","Backup","Appearance","Privacy","Backup create","Backup restore","Export","Local AI"))){
                 V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(headerHeight+34.dp))
                 Box(Modifier.align(Alignment.TopCenter).widthIn(max=650.dp).fillMaxWidth().statusBarsPadding().padding(horizontal=if(root)24.dp else 12.dp).padding(top=26.dp)){
-                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->CoolIcons.Calendar;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->UiCopy.text("Calendar");else->UiCopy.text("Settings")},beforeAction=if(page=="Home"){{V6WalletHeaderControls(vm)}}else null){navigate(when(page){"Insight"->"Search";"Plan"->"Calendar";else->"Settings"})}
+                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->CoolIcons.Calendar;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->UiCopy.text("Calendar");else->UiCopy.text("Settings")},beforeAction=when(page){"Home"->{{V6WalletHeaderControls(vm)}};"Insight"->{{FlowReportExport(vm)}};else->null}){navigate(when(page){"Insight"->"Search";"Plan"->"Calendar";else->"Settings"})}
                     else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         IconButton(back,Modifier.clip(CircleShape)){Icon(CoolIcons.Back,UiCopy.key(R.string.ui_back_06301ea1),tint=MaterialTheme.colorScheme.onBackground)}
                         Spacer(Modifier.weight(1f))
@@ -210,6 +224,13 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
         "Budget"->BudgetDialog(vm,null,{modal=""})
         "Bill"->BillDialog(vm,{modal=""})
         "Goal"->GoalDialog(vm,null,{modal=""})
+    }
+    linkedTarget?.let { target ->
+        when (target.kind) {
+            AgentTargetKind.BILL -> linkedBills.firstOrNull { it.id == target.id }?.let { V6BillDetail(vm,it) { linkedTarget = null } }
+            AgentTargetKind.GOAL -> linkedGoals.firstOrNull { it.id == target.id }?.let { GoalDialog(vm,it,{ linkedTarget = null }) }
+            else -> Unit
+        }
     }
     recorded?.let {entry->V6Recorded(entry,accounts,vm.hidden.value,{recorded=null}){recorded=null;vm.openEntry(entry.id)}}
     if(!vm.aiUxV2&&message!=null&&modal.isNotEmpty())AlertDialog(onDismissRequest={vm.message.value=null},title={Text(UiCopy.key(R.string.ui_please_check_this_entry_2542acae))},text={Text(UiCopy.text(message.orEmpty()))},confirmButton={TextButton({vm.message.value=null}){Text(UiCopy.key(R.string.ui_ok_2b2821ec))}})

@@ -21,7 +21,11 @@ object V6FlowData {
             entries.forEach {entry->
                 val date=runCatching {LocalDate.parse(entry.date)}.getOrNull()
                 if(!entry.deleted&&date!=null&&date<=today&&YearMonth.from(date)==period){
-                    val value=when(mode){"Income"->if(entry.type=="Income")entry.amount else 0L;"Spending"->when(entry.type){"Expense"->entry.amount;"Refund"->-entry.amount;else->0L};else->when(entry.type){"Income","Refund"->entry.amount;"Expense"->-entry.amount;else->0L}}
+                    val value = when (mode) {
+                        "Income" -> FinancialActivity.income(entry)
+                        "Spending" -> FinancialActivity.spending(entry)
+                        else -> Math.subtractExact(FinancialActivity.income(entry), FinancialActivity.spending(entry))
+                    }
                     daily[date.dayOfMonth-1]=Math.addExact(daily[date.dayOfMonth-1],value)
                 }
             }

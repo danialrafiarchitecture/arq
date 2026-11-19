@@ -97,18 +97,15 @@ object Finance {
         }
         return result
     }
-    fun total(tx: List<Entry>, type: String, month: YearMonth = YearMonth.now()):Long {
-        val period=month.toString();val today=LocalDate.now().toString();var sum=0L
-        for(t in tx)if(!t.deleted && t.date.startsWith(period) && t.date<=today) {
-            if(t.type==type)sum+=t.amount else if(type=="Expense" && t.type=="Refund")sum-=t.amount
-        }
-        return sum
+    fun total(tx: List<Entry>, type: String, month: YearMonth = YearMonth.now(), today: LocalDate = LocalDate.now()):Long {
+        val rows = FinancialActivity.rows(tx, FinancePeriod.month(month, today))
+        return rows.map { if(type=="Expense") FinancialActivity.spending(it) else if(it.type==type) it.amount else 0L }.sumMoney()
     }
     /** One pass for all category totals, preserving explicit Refund netting in reports. */
-    fun categoryTotals(entries:List<Entry>,month:YearMonth,income:Boolean,includeRefund:Boolean=true):Map<String,Long> {
-        val result=mutableMapOf<String,Long>();val period=month.toString();val today=LocalDate.now().toString()
+    fun categoryTotals(entries:List<Entry>,month:YearMonth,income:Boolean,includeRefund:Boolean=true,today:LocalDate=LocalDate.now()):Map<String,Long> {
+        val result=mutableMapOf<String,Long>();val period=month.toString();val cutoff=today.toString()
         for(t in entries) {
-            if(t.deleted || !t.date.startsWith(period) || t.date>today)continue
+            if(t.deleted || !t.date.startsWith(period) || t.date>cutoff)continue
             if(income) {
                 if(t.type=="Income") {val key=Taxonomy.canonical(t.category);result[key]=(result[key]?:0L)+t.amount}
             } else if(t.type=="Expense" || (includeRefund && t.type=="Refund")) {
@@ -128,12 +125,12 @@ object Finance {
         val remaining:Long get()=available-spent
     }
     /** Each month owns its allocation. Only its closing balance can pass to the next month. */
-    fun budgetMonths(budgets:List<Budget>,entries:List<Entry>,month:YearMonth):List<BudgetMonth> {
+    fun budgetMonths(budgets:List<Budget>,entries:List<Entry>,month:YearMonth,asOf:LocalDate=LocalDate.now()):List<BudgetMonth> {
         val relevant=budgets.filter {it.month<=month.toString()}
         if(relevant.isEmpty())return emptyList()
         val categories=relevant.map {Taxonomy.canonical(it.category)}.toSet()
         val spending=mutableMapOf<Pair<String,String>,Long>()
-        val today=LocalDate.now().toString()
+        val today=asOf.toString()
         for(t in entries) {
             if(t.deleted || t.type!="Expense" || t.date>today || t.date.take(7)>month.toString())continue
             val period=t.date.take(7)
@@ -158,9 +155,10 @@ object Finance {
             result
         }.sortedBy {it.category}
     }
-    fun availableToAssign(accounts:List<Account>,entries:List<Entry>,budgets:List<Budget>):Long {
-        val cash=accounts.filter {it.included && it.type !in listOf("Credit","Savings","Investment")}.sumOf {balance(it,entries)}
-        return cash-budgetMonths(budgets,entries,YearMonth.now()).sumOf {it.remaining.coerceAtLeast(0)}
+    fun availableToAssign(accounts:List<Account>,entries:List<Entry>,budgets:List<Budget>,today:LocalDate=LocalDate.now()):Long {
+        val cash = balances(accounts.filter { it.included && it.type !in listOf("Credit","Savings","Investment") }, entries, today).values.sumMoney()
+        val reserved = budgetMonths(budgets,entries,YearMonth.from(today),today).map { it.remaining.coerceAtLeast(0) }.sumMoney()
+        return Math.subtractExact(cash, reserved)
     }
     fun duplicate(a: Entry, b: Entry) = !b.deleted && a.id != b.id && a.account==b.account && a.date==b.date && a.type==b.type && a.amount==b.amount && a.merchant.trim().equals(b.merchant.trim(),true)
     fun nextDate(date: LocalDate, recurrence: String, anchor: Int = date.dayOfMonth): LocalDate = when(recurrence) {

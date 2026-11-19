@@ -20,6 +20,7 @@ object AgentOrchestrator {
         require(input.sessionId==vm.activeChatSessionId){"Chat changed. Send the message again."}
         if(input.source==InputSource.PHOTO&&image==null) {
             require(vm.ai.installed()) {"Install an AI model to read this receipt"}
+            vm.ensureInferenceLease()
             val facts=Gson().toJson(mapOf("today" to java.time.LocalDate.now().toString(),"categories" to vm.categories.value.map {it.name}))
             val result=vm.ai.infer(AiSkills.receiptInstruction+"\nUse the supplied OCR as receipt evidence; no image is available. Unknown fields stay empty.","APP FACTS: $facts\nOCR RECEIPT DATA: "+input.processingText,thinking=false,outputTokens=512)
             return AiSkills.visualAccount(AiSkills.receipt(AiSkills.decode(result),input.processingText),vm.accounts.value,input.processingText)
@@ -81,6 +82,7 @@ object AgentOrchestrator {
 
             require(vm.ai.installed()){ "Pasang model AI dulu untuk membaca foto." }
 
+            vm.ensureInferenceLease()
             val facts=Gson().toJson(mapOf("today" to s.today.toString(),"categories" to vm.categories.value.map {it.name}))
 
             val ocr=try {ReceiptInput.ocrBytes(image)}catch(e:CancellationException){throw e}catch(e:Exception){""}
@@ -90,12 +92,25 @@ object AgentOrchestrator {
         }
 
         val pending=DraftChanges.pending(vm.aiChat.value,vm.aiAppliedDrafts.value,s.entries)
+        if (vm.aiUxV2 && pending == null) {
+            val memory = vm.aiConversation
+            memory.detectLanguage(text, UiCopy.language)
+            val notices = if (!vm.quickAskOnly) ContextualNoticeRead.answer(vm,text,memory.replyLanguage) else null
+            val native = notices ?: withContext(Dispatchers.Default) {
+                ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,vm.reportPreferences.value)
+            }
+            if (native != null) {
+                memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model(native.reply)))
+                return native
+            }
+        }
         // Ask arq. always uses model understanding, including short requests, so follow-ups
         // share the same conversational path. Legacy parsers remain compatibility helpers;
         // native arithmetic, entity resolution and reviewed-write validation remain in force.
 
         require(vm.ai.installed()){ "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia." }
 
+        vm.ensureInferenceLease()
         return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),onChunk)
 
     }
@@ -292,7 +307,7 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
 
         ai.recordToolExecution(tools.called,tools.attempts)
 
-        if(tools.navigation.isNotBlank()){memory.append(turn);return AiProposal(action="navigate",targetId=tools.navigation,type=tools.navigationForm)}
+        if(tools.navigation.isNotBlank()){memory.append(turn);return AiProposal(action="navigate",targetId=tools.navigation,type=tools.navigationForm,navigationTarget=tools.navigationTarget)}
 
         tools.proposal?.takeUnless {tools.lastExecutionFailed}?.let {p->memory.append(turn);return AiSkills.explicitTerms(p,text)}
 

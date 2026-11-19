@@ -28,11 +28,11 @@ fun java.io.InputStream.readLimited(limit:Int):ByteArray {
     return output.toByteArray()
 }
 
-data class Snapshot(val version:Int=4,val currency:String="IDR",val accounts:List<Account>,val entries:List<Entry>,val budgets:List<Budget>,val goals:List<Goal>,val bills:List<Bill>,val rules:List<Rule>,val categories:List<Category>,val allocations:List<Allocation>,val installments:List<InstallmentPlan> = emptyList(),val templates:List<BillTemplate> = emptyList(),val histories:List<ScheduleHistory> = emptyList(),val rewards:List<PendingReward> = emptyList(),val commits:List<FinancialCommit> = emptyList(),val adjustments:List<BalanceAdjustment> = emptyList(),val merchantAliases:List<MerchantAlias> = emptyList())
+data class Snapshot(val version:Int=4,val currency:String="IDR",val accounts:List<Account>,val entries:List<Entry>,val budgets:List<Budget>,val goals:List<Goal>,val bills:List<Bill>,val rules:List<Rule>,val categories:List<Category>,val allocations:List<Allocation>,val installments:List<InstallmentPlan> = emptyList(),val templates:List<BillTemplate> = emptyList(),val histories:List<ScheduleHistory> = emptyList(),val rewards:List<PendingReward> = emptyList(),val commits:List<FinancialCommit> = emptyList(),val adjustments:List<BalanceAdjustment> = emptyList(),val merchantAliases:List<MerchantAlias> = emptyList(),val upcomingBudgetPlans:List<StoredBudgetPlan> = emptyList())
 object Backup {
     suspend fun snapshot(vm:LedgerViewModel):Snapshot=vm.db.withTransaction {
         val dao=vm.db.ledger()
-        Snapshot(accounts=dao.allAccounts(),entries=dao.allEntries(),budgets=dao.allBudgets(),goals=dao.allGoals(),bills=dao.allBills(),rules=dao.allRules(),categories=dao.allCategories(),allocations=dao.allAllocations(),installments=dao.allInstallments(),templates=dao.currentTemplates(),histories=dao.currentHistories(),rewards=dao.currentRewards(),commits=vm.db.agentState().commits(),adjustments=vm.db.agentState().adjustments(),merchantAliases=vm.db.agentState().merchants())
+        Snapshot(accounts=dao.allAccounts(),entries=dao.allEntries(),budgets=dao.allBudgets(),goals=dao.allGoals(),bills=dao.allBills(),rules=dao.allRules(),categories=dao.allCategories(),allocations=dao.allAllocations(),installments=dao.allInstallments(),templates=dao.currentTemplates(),histories=dao.currentHistories(),rewards=dao.currentRewards(),commits=vm.db.agentState().commits(),adjustments=vm.db.agentState().adjustments(),merchantAliases=vm.db.agentState().merchants(),upcomingBudgetPlans=vm.db.budgetPlans().approved())
     }
     fun encrypt(snapshot:Snapshot,password:String):ByteArray {
         require(password.length>=10) {"Use a backup password with at least 10 characters"}
@@ -46,7 +46,7 @@ object Backup {
         val key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(PBEKeySpec(password.toCharArray(),bytes.copyOfRange(6,22),210_000,256)).encoded
         val cipher=Cipher.getInstance("AES/GCM/NoPadding").apply {init(Cipher.DECRYPT_MODE,SecretKeySpec(key,"AES"),GCMParameterSpec(128,bytes.copyOfRange(22,34)))}
         val result=try {Gson().fromJson(MoneyMigration.backupJson(String(cipher.doFinal(bytes.copyOfRange(34,bytes.size)),Charsets.UTF_8)),Snapshot::class.java)} catch(e:Exception) {error("Couldn't unlock backup. Check the password and file.")}
-        val normalized=result.copy(categories=result.categories.map {it.copy(key=it.key?.takeIf {key->key.isNotBlank()}?:CategoryKey.legacy(it.name),icon=it.icon?:"",replacement=it.replacement?:"",group=it.group?:if(it.name in Taxonomy.income)"Income" else "Expense")},goals=result.goals.map {it.copy(account=it.account?:"")},accounts=result.accounts.map {a->a.copy(icon=a.icon?:"",provider=a.provider?:"",loanKind=a.loanKind?:"Credit card",nextPosting=a.nextPosting?:"",postingDay=a.postingDay.coerceIn(1,31),annualRate=a.annualRate?:"0",interestMode=a.interestMode?:"Legacy fixed",interestStart=a.interestStart?:"")},entries=result.entries.map {it.copy(goalId=it.goalId?:"")},bills=result.bills.map {it.copy(loanAccount=it.loanAccount?:"",plan=it.plan?:"",installmentId=it.installmentId?:"",templateId=it.templateId?:"")},installments=(result.installments?:emptyList()).map {it.copy(interestMethod=it.interestMethod?:"Fixed interest",monthlyRate=it.monthlyRate?:"0",statementDate=it.statementDate?:"",calculatedSchedule=it.calculatedSchedule?:"",scheduleVersion=it.scheduleVersion.coerceAtLeast(1),status=it.status?:"Active")},templates=result.templates?:emptyList(),histories=result.histories?:emptyList(),rewards=result.rewards?:emptyList(),commits=result.commits?:emptyList(),adjustments=result.adjustments?:emptyList(),merchantAliases=result.merchantAliases?:emptyList())
+        val normalized=result.copy(categories=result.categories.map {it.copy(key=it.key?.takeIf {key->key.isNotBlank()}?:CategoryKey.legacy(it.name),icon=it.icon?:"",replacement=it.replacement?:"",group=it.group?:if(it.name in Taxonomy.income)"Income" else "Expense")},goals=result.goals.map {it.copy(account=it.account?:"")},accounts=result.accounts.map {a->a.copy(icon=a.icon?:"",provider=a.provider?:"",loanKind=a.loanKind?:"Credit card",nextPosting=a.nextPosting?:"",postingDay=a.postingDay.coerceIn(1,31),annualRate=a.annualRate?:"0",interestMode=a.interestMode?:"Legacy fixed",interestStart=a.interestStart?:"")},entries=result.entries.map {it.copy(goalId=it.goalId?:"")},bills=result.bills.map {it.copy(loanAccount=it.loanAccount?:"",plan=it.plan?:"",installmentId=it.installmentId?:"",templateId=it.templateId?:"")},installments=(result.installments?:emptyList()).map {it.copy(interestMethod=it.interestMethod?:"Fixed interest",monthlyRate=it.monthlyRate?:"0",statementDate=it.statementDate?:"",calculatedSchedule=it.calculatedSchedule?:"",scheduleVersion=it.scheduleVersion.coerceAtLeast(1),status=it.status?:"Active")},templates=result.templates?:emptyList(),histories=result.histories?:emptyList(),rewards=result.rewards?:emptyList(),commits=result.commits?:emptyList(),adjustments=result.adjustments?:emptyList(),merchantAliases=result.merchantAliases?:emptyList(),upcomingBudgetPlans=result.upcomingBudgetPlans?:emptyList())
         validate(normalized);return normalized
     }
     fun validate(s:Snapshot) {
@@ -54,6 +54,15 @@ object Backup {
         fun unique(ids:List<String>){require(ids.none {it.isBlank()}&&ids.distinct().size==ids.size){"Backup contains duplicate or missing record IDs"}}
         listOf(s.accounts.map {it.id},s.entries.map {it.id},s.bills.map {it.id},s.goals.map {it.id},s.budgets.map {it.id},s.rules.map {it.id},s.allocations.map {it.id},s.templates.map {it.id},s.histories.map {it.id},s.categories.map {it.name}).forEach(::unique)
         unique(s.categories.filterNot {it.archived}.map {it.key})
+        unique(s.upcomingBudgetPlans.map {it.id})
+        require(s.upcomingBudgetPlans.size <= 500)
+        s.upcomingBudgetPlans.forEach { plan ->
+            require(plan.state in setOf(BudgetPlanState.APPROVED_UPCOMING.name, BudgetPlanState.CONFLICT.name) && plan.payload.length <= 65536)
+            val proposal = plan.proposal()
+            require(proposal.month == plan.month && proposal.lines.size in 1..BudgetPlanRules.MAX_LINES)
+            java.time.YearMonth.parse(proposal.month)
+            require(proposal.lines.map {it.key}.distinct().size == proposal.lines.size && proposal.lines.all {it.key.isNotBlank() && it.name.isNotBlank() && it.amount in 0..Money.MAX})
+        }
         require(s.rewards.map {it.id}.distinct().size==s.rewards.size);s.rewards.forEach {r->require(r.amount in 1..Money.MAX && r.status in listOf("Pending","Received"));require(s.entries.any {it.id==r.entryId});if(r.status=="Received")require(s.entries.any {it.id==r.receivedEntry && it.type=="Income"})}
         require(s.merchantAliases.map {it.alias}.distinct().size==s.merchantAliases.size)
         s.merchantAliases.forEach {alias->require(alias.alias.isNotBlank()&&alias.canonicalName.isNotBlank()&&s.categories.any {it.key==alias.categoryKey})}
@@ -85,8 +94,11 @@ object Backup {
         vm.db.withTransaction {
             CaptureRepository(vm.db).clear()
             val sql=vm.db.openHelper.writableDatabase
-            listOf("balance_adjustments","ai_commit_log","merchant_aliases","entries","accounts","budgets","goals","bills","rules","categories","allocations","installments","bill_templates","schedule_history","pending_rewards").forEach {sql.execSQL("DELETE FROM $it")}
+            listOf("budget_plans","balance_adjustments","ai_commit_log","merchant_aliases","entries","accounts","budgets","goals","bills","rules","categories","allocations","installments","bill_templates","schedule_history","pending_rewards").forEach {sql.execSQL("DELETE FROM $it")}
             val dao=vm.db.ledger();s.accounts.forEach {dao.put(it)};s.entries.forEach {dao.put(it)};s.budgets.forEach {dao.put(it)};s.goals.forEach {dao.put(it)};s.bills.forEach {dao.put(it)};s.rules.forEach {dao.put(it)};s.categories.forEach {dao.put(it)};s.allocations.forEach {dao.put(it)};s.installments.forEach {dao.put(it)};s.templates.forEach {dao.put(it)};s.histories.forEach {dao.put(it)};s.rewards.forEach {dao.put(it)};s.commits.forEach {vm.db.agentState().insertCommit(it)};s.adjustments.forEach {vm.db.agentState().insertAdjustment(it)};s.merchantAliases.forEach {vm.db.agentState().putMerchant(it)};Taxonomy.initialize(dao)
+            s.upcomingBudgetPlans.forEach { plan ->
+                vm.db.budgetPlans().put(plan.copy(state=BudgetPlanState.CONFLICT.name,version=1,conflict="Review this restored plan before funding."))
+            }
         }
         val app=vm.getApplication<android.app.Application>()
         app.getSharedPreferences("settings",0).edit().remove("lastMaintenanceDate").apply()

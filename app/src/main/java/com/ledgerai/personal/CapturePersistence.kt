@@ -46,6 +46,9 @@ internal data class CaptureIngestResult(val candidate: CaptureCandidate? = null,
     @Query("SELECT * FROM app_notifications WHERE (:read=0 AND completedAt=0) OR (:read=1 AND completedAt>:cutoff) ORDER BY CASE WHEN :read=1 THEN completedAt ELSE createdAt END DESC,id DESC LIMIT :limit")
     fun notices(limit:Int,read:Boolean,cutoff:Long):Flow<List<AppNotice>>
     @Query("SELECT count(*) FROM app_notifications WHERE completedAt=0") fun unread():Flow<Int>
+    @Query("SELECT count(*) FROM app_notifications WHERE completedAt=0") suspend fun unreadCount():Int
+    @Query("SELECT count(*) FROM app_notifications WHERE completedAt=0 AND category='AUTO_CAPTURE'") suspend fun unreadCaptures():Int
+    @Query("SELECT * FROM app_notifications WHERE completedAt=0 AND category='AUTO_CAPTURE' ORDER BY createdAt DESC,id DESC LIMIT 1") suspend fun mostRecentUnreadCapture():AppNotice?
     @Query("SELECT MIN(completedAt) FROM app_notifications WHERE completedAt>:cutoff") fun nextReadExpiry(cutoff:Long):Flow<Long?>
     @Query("UPDATE app_notifications SET systemPostedState=:value WHERE id=:id AND state=:expected") suspend fun delivered(id:String,value:String,expected:String)
     @Query("UPDATE app_notifications SET isRead=1,completedAt=:now WHERE id=:id AND completedAt=0 AND category NOT IN ('AUTO_CAPTURE','BILL')")

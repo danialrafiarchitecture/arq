@@ -30,7 +30,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     private suspend fun persistChat() {
         val id=aiSessionId;val rows=aiChat.value;val epoch=aiSessionEpoch
         val latestReview=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()}
-        val context=ActiveTaskContext(lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=latestReview?.takeIf {it.requestId !in aiAppliedDrafts.value}?.requestId)
+        val context=ActiveTaskContext(schemaVersion=2,financialReferent=aiConversation.financialReferent,lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=latestReview?.takeIf {it.requestId !in aiAppliedDrafts.value}?.requestId)
         withContext(Dispatchers.IO) {
             aiSessionMutex.withLock {
                 if(aiUxV2&&(id!=aiSessionId||epoch!=aiSessionEpoch))return@withLock
@@ -83,14 +83,20 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     private var aiRequestJob:Job?=null
     fun cancelAiRequest(){ai.cancel();aiRequestJob?.cancel()}
     fun clearAiChat(){if(aiUxV2)deleteChatSession(aiSessionId)else {cancelAiRequest();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";AiChatJournal.save(getApplication(),emptyList())}}
-    fun launchAiRequest(captureFailure:Boolean=false,action:suspend ()->Unit) {
+    private var startInferenceLease: (() -> Unit)? = null
+    internal fun ensureInferenceLease() { startInferenceLease?.invoke() }
+    fun launchAiRequest(captureFailure:Boolean=false,startImmediately:Boolean=true,action:suspend ()->Unit) {
         if(aiWorking.value)return
         aiWorking.value=true;aiRequestError.value=""
         ai.beginRequestTiming();ai.recordToolExecution(emptyList())
         val requestUserId=aiChat.value.lastOrNull {it.role=="You"}?.id
         aiRequestJob=viewModelScope.launch {
             var lease=0L
-            try {lease=AiTaskService.begin(getApplication(),quickAskOnly){cancelAiRequest()};withTimeout(AiTaskService.LIMIT_MS){action()}}
+            startInferenceLease={ if(lease==0L) lease=AiTaskService.begin(getApplication(),quickAskOnly){cancelAiRequest()} }
+            try {
+                if(startImmediately) ensureInferenceLease()
+                withTimeout(AiTaskService.LIMIT_MS){action()}
+            }
             catch(e:CancellationException){aiRequestError.value=if(e is TimeoutCancellationException)"Proses terlalu lama dan dihentikan. Coba pecah permintaannya."else if(e.message?.contains("panas")==true)e.message.orEmpty()else "Proses dihentikan. Catatanmu belum diubah.";if(captureFailure)recordAiFailure(requestUserId)}
             catch(e:Exception){aiRequestError.value=e.message?.takeIf {it.contains("panas")||it.contains("Pasang")||it.contains("konteks")||it.contains("Tunggu")}.orEmpty().ifBlank {"AI belum menyelesaikan pesan ini. Catatanmu belum diubah."};android.util.Log.w("ArqAgent","Request failed",e);if(captureFailure)recordAiFailure(requestUserId)}
             finally {
@@ -99,7 +105,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                         runCatching {persistChat()}.onFailure {message.value=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}
                         if(lease!=0L)AiTaskService.finish(getApplication(),lease)
                         if(!aiForeground.value)ai.release()
-                    } finally {aiWorking.value=false}
+                    } finally {startInferenceLease=null;aiWorking.value=false}
                 }
             }
         }
@@ -115,9 +121,14 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun aiPeriod(page:String,month:java.time.YearMonth){aiPeriods.value=aiPeriods.value+mapOf(page to month)}
     suspend fun financialSnapshot():FinancialSnapshot=db.withTransaction {
         val accounts=dao.currentAccounts();val goals=dao.currentGoals()
-        FinancialSnapshot(accounts,dao.currentEntries().map {SavingsTransfers.normalize(it,accounts,goals)},dao.currentBills(),dao.currentBudgets(),goals,dao.currentInstallments())
+        FinancialSnapshot(accounts,dao.currentEntries().map {SavingsTransfers.normalize(it,accounts,goals)},dao.currentBills(),dao.currentBudgets(),goals,dao.currentInstallments(),templates=dao.currentTemplates())
     }
     val insightMonth=MutableStateFlow(YearMonth.now())
+    val reportPreferences by lazy { MutableStateFlow(ReportPreferences.decode(prefs.getString("financialReportPreferences",null))) }
+    fun saveReportPreferences(settings:ReportPreferences) {
+        prefs.edit().putString("financialReportPreferences",com.google.gson.Gson().toJson(settings)).apply()
+        reportPreferences.value = settings
+    }
     val actionError=MutableStateFlow<String?>(null)
     val requestedNotice=MutableStateFlow<String?>(null)
     val db=(app as LedgerApplication).db
@@ -131,6 +142,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val entryIndex=entries.map {EntryIndex(it.groupBy {entry->entry.date.take(7)})}
         .flowOn(Dispatchers.Default).stateIn(viewModelScope,SharingStarted.Eagerly,EntryIndex())
     val budgets=dao.budgets().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
+    val budgetPlans = db.budgetPlans().observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val goals=dao.goals().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val bills=dao.bills().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val rules=dao.rules().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
@@ -371,6 +383,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     }
     val requestedTransactionType=MutableStateFlow<String?>(null)
     val requestedPage=MutableStateFlow<String?>(null)
+    val requestedAgentTarget=MutableStateFlow<AgentNavigationTarget?>(null)
     val requestedEntry=MutableStateFlow<String?>(null)
     fun openEntry(id:String){requestedEntry.value=id;requestedPage.value="Transactions"}
     fun openLoans(){requestedPage.value="Loans"}

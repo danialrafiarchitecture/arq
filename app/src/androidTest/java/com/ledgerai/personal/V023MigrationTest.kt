@@ -37,7 +37,7 @@ class V023MigrationTest {
         helper.writableDatabase.execSQL("INSERT INTO accounts (id,name,type,opening,included,monthlyInterest) VALUES ('old-bank','Existing bank','Bank',1000000,1,1000)")
         helper.writableDatabase.execSQL("INSERT INTO budgets (id,category,amount,month,rollover,adjustment) VALUES ('old-food','Food & Dining',10000,'2026-09',1,0),('old-grocery','Groceries',20000,'2026-09',1,0)")
         helper.close()
-        val db=Room.databaseBuilder(context,LedgerDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(Vault.key(context))).addMigrations(Migration6,Migration7,Migration8,Migration9,Migration10,Migration11,Migration12).build()
+        val db=Room.databaseBuilder(context,LedgerDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(Vault.key(context))).addMigrations(Migration6,Migration7,Migration8,Migration9,Migration10,Migration11,Migration12,Migration13).build()
         try {
             val dao=db.ledger();val old=dao.currentAccounts().single()
             assertEquals(100000000L,old.opening);assertEquals(100000L,old.monthlyInterest);assertEquals("Legacy fixed",old.interestMode)

@@ -25,6 +25,7 @@ class V6ReleaseUpgradeTest {
     }
     private fun canonical(snapshot:Snapshot):String {
         val json=Gson().toJsonTree(snapshot).asJsonObject
+        if (json.getAsJsonArray("upcomingBudgetPlans")?.size() == 0) json.remove("upcomingBudgetPlans")
         json.entrySet().toList().forEach {(key,value)->if(value.isJsonArray){
             val sorted=com.google.gson.JsonArray()
             value.asJsonArray.sortedBy {it.toString()}.forEach {sorted.add(it)};json.add(key,sorted)
@@ -34,7 +35,7 @@ class V6ReleaseUpgradeTest {
     @Test fun prepareSyntheticBaselineOnPreviousRelease(){
         val context=context()
         val info=context.packageManager.getPackageInfo(context.packageName,0)
-        assertTrue("Use a previously delivered release",info.longVersionCode in setOf(20L,21L,22L,23L,24L,25L,26L))
+        assertTrue("Use a previously delivered release",info.longVersionCode in setOf(20L,21L,22L,23L,24L,25L,26L,27L))
         context.getSharedPreferences("settings",0).edit().putBoolean("lock",false).putBoolean("aiAutomaticInsights",false).commit()
         ActivityScenario.launch(MainActivity::class.java).use {scenario->
             lateinit var vm:LedgerViewModel;scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
@@ -71,7 +72,7 @@ class V6ReleaseUpgradeTest {
     }
     @Test fun verifyCandidateRetainsEntireSnapshotPreferencesAndModelDirectory(){
         val context=context();val info=context.packageManager.getPackageInfo(context.packageName,0)
-        assertEquals(27L,info.longVersionCode);assertEquals("0.3.3",info.versionName)
+        assertEquals(28L,info.longVersionCode);assertEquals("0.4.0-rc1",info.versionName)
         assertFalse(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val certificate=context.packageManager.getPackageInfo(context.packageName,android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo!!.apkContentsSigners.single().toByteArray()
         val digest=MessageDigest.getInstance("SHA-256").digest(certificate).joinToString(""){"%02x".format(it)}
@@ -81,7 +82,8 @@ class V6ReleaseUpgradeTest {
             lateinit var vm:LedgerViewModel;scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
             waitFor {vm.ready.value&&vm.accounts.value.isNotEmpty()}
             assertEquals(baseline,runBlocking {canonical(Backup.snapshot(vm))})
-            assertEquals(12,vm.db.openHelper.readableDatabase.version)
+            assertEquals(13,vm.db.openHelper.readableDatabase.version)
+            assertTrue(runBlocking { vm.db.budgetPlans().approved().isEmpty() })
             if(File(context.filesDir,"v033-notice-migration-fixture").exists())runBlocking {
                 val pending=vm.db.capture().notice("capture:upgrade-pending")!!
                 assertEquals(0L,pending.completedAt)

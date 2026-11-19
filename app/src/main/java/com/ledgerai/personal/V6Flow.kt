@@ -29,9 +29,19 @@ import kotlin.math.roundToInt
     V6SegmentedTabs(listOf("Overview","Income","Spending"),mode,{vm.insightTab.value=it}){if(it=="Spending")UiCopy.text("Expense")else UiCopy.text(it)}
     MonthPicker(month,index.months){vm.insightMonth.value=it}
     val entries by vm.entries.collectAsState()
-    val computed by produceState<V6FlowData.Presentation?>(null,entries,month,mode){value=null;value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){V6FlowData.presentation(entries,month,mode)}}
-    val model=computed
-    if(model==null){LinearProgressIndicator(Modifier.fillMaxWidth());return}
+    val budgets by vm.budgets.collectAsState()
+    val bills by vm.bills.collectAsState()
+    val goals by vm.goals.collectAsState()
+    val plans by vm.installments.collectAsState()
+    val preferences by vm.reportPreferences.collectAsState()
+    val computed by produceState<FinancialReportSnapshot?>(null,entries,accounts,budgets,bills,goals,plans,month,mode,preferences){
+        value=null
+        val snapshot = vm.financialSnapshot()
+        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){FinancialReport.create(snapshot,month,mode,preferences)}
+    }
+    val report = computed?.takeIf { it.month == month }
+    if(report==null){LinearProgressIndicator(Modifier.fillMaxWidth());return}
+    val model=report.chart
     val data=model.chart
     val total=if(data.cutoff>0)data.current[data.cutoff-1]else 0L
     Column(Modifier.testTag("flow-highlight-card")){GradientSummaryCard(when(mode){"Income"->v6Text("Total pemasukan","Total income");"Spending"->v6Text("Pengeluaran bersih","Net spending");else->v6Text("Selisih pemasukan & pengeluaran","Income minus spending")},hidden,{vm.setting("hidden",!hidden)}){
@@ -47,8 +57,16 @@ import kotlin.math.roundToInt
     if(mode=="Overview")Text(v6Text(if(total>=0)"Surplus tercatat"else"Defisit tercatat",if(total>=0)"Recorded surplus"else"Recorded deficit"),color=if(total>=0)Mint else Coral,fontSize=11.sp)
     V6ComparisonGraph(data,hidden)
     V6PeriodTable(model,mode,hidden)
+    FlowFinancialDetails(vm,report,mode,hidden,navigate)
+    val opportunities = remember(report,budgets,entries) {
+        NativeOpportunities.find(report.debtDue.rows,Finance.budgetMonths(budgets,entries,month,report.period.asOf),month,report.period.asOf)
+    }
+    if (mode == "Overview") opportunities.firstOrNull()?.let { OpportunityLink(it,hidden,navigate) }
     if(mode!="Overview"){
-        val categoryTotals=remember(entries,month,mode){Finance.categoryTotals(entries,month,mode=="Income").toList().sortedByDescending {it.second}}
+        val categoryTotals = remember(report,mode) {
+            val totals = if (mode == "Income") report.incomeByCategory else report.categories.associate { it.name to it.net }
+            totals.toList().sortedByDescending { it.second }
+        }
         val groups=categoryTotals.filter {it.second>0}
         var category by remember(month,mode){mutableStateOf<String?>(null)}
         Panel {CategorySummary(total,groups,mode=="Income",hidden){category=groups.getOrNull(it)?.first};categoryTotals.filter {it.second<0}.forEach {Caption("${UiCopy.text(it.first)} · ${visibleMoney(hidden,it.second)}")}}

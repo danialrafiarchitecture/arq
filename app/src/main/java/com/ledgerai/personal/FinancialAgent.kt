@@ -20,7 +20,9 @@ import com.google.gson.JsonParser
 
 /** Immutable tool result. Exact values never come from generated prose. */
 
-data class FinancialSnapshot(val accounts:List<Account>,val entries:List<Entry>,val bills:List<Bill>,val budgets:List<Budget>,val goals:List<Goal>,val plans:List<InstallmentPlan>,val today:LocalDate=LocalDate.now())
+data class FinancialSnapshot(val accounts:List<Account>,val entries:List<Entry>,val bills:List<Bill>,val budgets:List<Budget>,val goals:List<Goal>,val plans:List<InstallmentPlan>,val today:LocalDate=LocalDate.now(),val templates:List<BillTemplate> = emptyList()) {
+    val revision: String by lazy { FinancialSnapshotRevision.calculate(this) }
+}
 
 data class GroundedInsight(val id:String,val title:String,val detail:String,val projection:Boolean=false,val page:String="")
 

@@ -14,6 +14,10 @@ object VerifiedToolAnswer {
                 val next=facts["next_unpaid"] as? Map<*,*>
                 val records=rows("records")
                 val record=if(records.size==1)records.single()else next
+                if (text("status") == FinancialCoverage.INCOMPLETE.name) {
+                    val known = text("unpaid").takeIf { it.isNotBlank() }?.let { say(" Tercatat sementara: $it."," Recorded so far: $it.") }.orEmpty()
+                    return say("Jadwal atau sumber tagihan belum lengkap untuk ${text("period")}; total belum terverifikasi.","Bill sources or schedules are incomplete for ${text("period")}; the total is unverified.") + known
+                }
                 if(record!=null)say("${record["name"]}: ${record["amount"]}, jatuh tempo ${record["due"]}.","${record["name"]}: ${record["amount"]}, due ${record["due"]}.")
                 else if(facts.containsKey("unpaid"))say("Tagihan belum dibayar pada rentang ini: ${text("unpaid")}. Sudah dibayar: ${text("paid")}.","Unpaid bills in this range: ${text("unpaid")}. Already paid: ${text("paid")}.")else null
             }

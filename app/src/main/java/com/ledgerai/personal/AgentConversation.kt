@@ -14,12 +14,14 @@ class AgentConversation {
 
     private val turns=mutableListOf<List<Message>>()
     private var restoredReadArguments:Map<String,Any?>?=null
+    var financialReferent:FinancialReferent?=null
+    fun rememberRead(arguments:Map<String,Any?>){restoredReadArguments=arguments}
     var replyLanguage:String?=null
         private set
     fun detectLanguage(text:String,fallback:String){replyLanguage=ConversationLanguage.detect(text,replyLanguage,fallback)}
 
-    fun clear(){turns.clear();replyLanguage=null;restoredReadArguments=null}
-    fun restore(context:ActiveTaskContext){replyLanguage=context.replyLanguage;restoredReadArguments=context.lastReadArguments}
+    fun clear(){turns.clear();replyLanguage=null;restoredReadArguments=null;financialReferent=null}
+    fun restore(context:ActiveTaskContext){replyLanguage=context.replyLanguage;restoredReadArguments=context.lastReadArguments;financialReferent=context.financialReferent}
 
     fun append(messages:List<Message>){
 

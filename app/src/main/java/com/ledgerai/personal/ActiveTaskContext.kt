@@ -6,5 +6,6 @@ data class ActiveTaskContext(
     val lastSavedEntryId:String="",
     val replyLanguage:String?=null,
     val lastReadArguments:Map<String,Any?>?=null,
-    val pendingRequestId:String?=null
+    val pendingRequestId:String?=null,
+    val financialReferent:FinancialReferent?=null
 )

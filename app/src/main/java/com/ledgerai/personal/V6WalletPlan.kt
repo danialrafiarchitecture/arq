@@ -76,6 +76,8 @@ import java.time.format.DateTimeFormatter
         TextButton({navigate("Bills")}){Text(v6Text("Tagihan →","Bills →"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
     }
     val today=LocalDate.now()
+    val opportunity = remember(bills,metrics.budgets,today) { NativeOpportunities.find(bills,metrics.budgets,YearMonth.from(today),today).firstOrNull { it.kind == OpportunityKind.VARIANCE } }
+    opportunity?.let { OpportunityLink(it,hidden,navigate) }
     val attention=remember(bills,today){bills.filter {it.status=="Active"&&runCatching {LocalDate.parse(it.due)<=today.plusDays(7)}.getOrDefault(false)}.sortedBy {it.due}.take(3)}
     if(attention.isEmpty())Caption(v6Text("Tidak ada tagihan jatuh tempo dalam 7 hari ke depan.","No unpaid bills due within the next 7 days."))
     else Column(Modifier.testTag("wallet-attention-records")) {attention.forEachIndexed {i,b->

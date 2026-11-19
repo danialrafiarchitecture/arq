@@ -123,7 +123,9 @@ class V6ConsistencyTest {
             compose.mainClock.advanceTimeBy(720);compose.waitForIdle()
         }
         val layouts=mutableListOf<TextLayoutResult>()
-        compose.onNode(hasText("accounts for",substring=true)).performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+        val preview = hasText("accounts for",substring=true) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
+        compose.waitUntil(10000) { compose.onAllNodes(preview,useUnmergedTree=true).fetchSemanticsNodes().size == 1 }
+        compose.onNode(preview,useUnmergedTree=true).performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
         assertFalse(layouts.single().hasVisualOverflow);shot("wallet-insight-preview")
         compose.onNodeWithTag("v6-wallet-stack").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithTag("v6-page-Insight").fetchSemanticsNodes().isNotEmpty()}
