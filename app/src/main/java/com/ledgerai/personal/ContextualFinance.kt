@@ -30,7 +30,7 @@ internal object ContextualFinance {
     fun fast(
         text: String, snapshot: FinancialSnapshot, scope: AgentScreenScope,
         categories: List<Category>, rules: List<Rule>, memory: AgentConversation,
-        quick: Boolean = false, preferences: ReportPreferences = ReportPreferences()
+        quick: Boolean = false, preferences: ReportPreferences = ReportPreferences(), activeBudget: AiProposal? = null
     ): AiProposal? {
         val english = memory.replyLanguage == "en"
         fun say(id: String, en: String) = if (english) en else id
@@ -45,7 +45,12 @@ internal object ContextualFinance {
             Regex("(?i)\\b(pemasukan|income|earnings)\\b").containsMatchIn(text) -> "income"
             else -> null
         }
+        val budgetEdit = activeBudget?.budgetPlan?.let { BudgetPlanLanguage.revision(text,categories,it) }
+        val assumptions = activeBudget?.budgetPlan?.evidence?.let { BudgetPlanLanguage.assumptionChanges(text) }
         val proposal = when {
+            !quick && activeBudget != null && assumptions != null && !cap.containsMatchIn(text) ->
+                BudgetAgentSkill.updateAssumptions(snapshot,categories,preferences,activeBudget,assumptions,if(english) "en" else "id")
+            !quick && activeBudget != null && budgetEdit != null -> BudgetAgentSkill.edit(snapshot,categories,preferences,activeBudget,budgetEdit,if(english) "en" else "id")
             missingIncome.matches(text.trim()) && !termAmount.containsMatchIn(text) && !Regex("\\d").containsMatchIn(text) -> {
                 val source = missingIncome.matchEntire(text.trim())!!.groupValues[1].trimEnd('.', '!')
                 memory.financialReferent = FinancialReferent("income_source",source)
@@ -57,27 +62,12 @@ internal object ContextualFinance {
                 memory.financialReferent = null
                 AiProposal(action="transaction",type="Income",amount=Money.edit(amount),merchant=previous.label,requestId=uid())
             }
-            !quick && cap.containsMatchIn(text) && budget.containsMatchIn(text) -> {
-                val month = if (Regex("(?i)next month|bulan depan|this month|bulan ini|[0-9]{4}-[0-9]{2}").containsMatchIn(text)) period else YearMonth.from(snapshot.today).plusMonths(1)
-                if (month !in YearMonth.from(snapshot.today)..YearMonth.from(snapshot.today).plusMonths(1)) {
-                    AiProposal(reply = say("Pilih bulan ini atau bulan depan untuk proposal anggaran.", "Choose this month or next month for the budget proposal."))
-                } else {
-                    val requested = categories.filter { category ->
-                        !category.archived && category.group == "Expense" &&
-                            sequenceOf(category.name, UiCopy.categoryLabel(category.name,"id"), UiCopy.categoryLabel(category.name,"en"))
-                                .any { name -> name.isNotBlank() && Regex("(?i)(?<![\\p{L}])${Regex.escape(name)}(?![\\p{L}])").containsMatchIn(text) }
-                    }.mapTo(mutableSetOf()) { it.key }
-                    val stated = termAmount.findAll(text).map { it.value }.toList()
-                    if (stated.isNotEmpty() && (stated.size != 1 || requested.size != 1)) {
-                        return AiProposal(reply=say("Tentukan satu nominal per kategori, atau minta saran alokasi dari pengeluaran tercatat.","Specify one amount for each category, or ask for allocation suggestions based on recorded spending."))
-                    }
-                    val suggested = BudgetPlanRules.recommend(snapshot, month, categories, requested)
-                    val amount = stated.singleOrNull()?.let { runCatching { Money.parse(it) }.getOrNull() }
-                    val plan = if (amount == null) suggested else suggested.copy(lines = suggested.lines.map { it.copy(amount=amount) })
-                    if (plan.lines.isEmpty()) AiProposal(reply = say("Belum ada pengeluaran tercatat untuk menyusun alokasi. Tentukan kategori dan nominal yang ingin direncanakan.", "There are no recorded expenses to base allocations on. Choose categories and amounts to plan."))
-                    else AiProposal(action = "budget_plan", requestId = uid(), date = month.toString(), budgetPlan = plan,
-                        reply = say("Rencana $month berisi ${plan.lines.size} kategori. Periksa tiap alokasi sebelum menyetujui.", "The $month plan has ${plan.lines.size} categories. Review every allocation before approving."))
-                }
+            !quick && cap.containsMatchIn(text) && budget.containsMatchIn(text) &&
+                !Regex("(?i)\\b(?:jangan|don't|do not|tanpa membuat)\\b").containsMatchIn(text) -> {
+                val selectedMonth = BudgetPlanLanguage.request(text,YearMonth.from(snapshot.today)).month
+                if (selectedMonth !in YearMonth.from(snapshot.today)..YearMonth.from(snapshot.today).plusMonths(1)) {
+                    AiProposal(reply=say("Pilih bulan ini atau bulan depan untuk rencana anggaran.","Choose this month or next month for the budget plan."))
+                } else BudgetAgentSkill.prepare(snapshot,categories,preferences,text,language=if(english) "en" else "id")
             }
             due.containsMatchIn(text) && question.containsMatchIn(text) && (provider != null || Regex("(?i)next month|bulan depan|bulan ini|this month").containsMatchIn(text)) || obligationFollowup -> {
                 val label = provider ?: previous?.takeIf { obligationFollowup }?.label.orEmpty()

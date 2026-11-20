@@ -74,7 +74,7 @@ object AgentOrchestrator {
 
         vm.ai.beginRequestTiming();vm.ai.recordToolExecution(emptyList())
 
-        val s=vm.financialSnapshot()
+        val s=vm.financialSnapshot(includeAgentFacts=true)
 
         val month=FinancialAgent.period(text,vm.aiPeriod(page),s.today)
 
@@ -92,42 +92,50 @@ object AgentOrchestrator {
         }
 
         val pending=DraftChanges.pending(vm.aiChat.value,vm.aiAppliedDrafts.value,s.entries)
+        val activeBudget = latestBudgetDraft(vm)
         if (vm.aiUxV2 && pending == null) {
             val memory = vm.aiConversation
             memory.detectLanguage(text, UiCopy.language)
             val notices = if (!vm.quickAskOnly) ContextualNoticeRead.answer(vm,text,memory.replyLanguage) else null
             val native = notices ?: withContext(Dispatchers.Default) {
-                ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,vm.reportPreferences.value)
+                ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,vm.reportPreferences.value,activeBudget)
             }
             if (native != null) {
                 memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model(native.reply)))
                 return native
             }
         }
-        // Ask arq. always uses model understanding, including short requests, so follow-ups
-        // share the same conversational path. Legacy parsers remain compatibility helpers;
-        // native arithmetic, entity resolution and reviewed-write validation remain in force.
+        // The remaining requests use the local planner and its native skill registry.
 
         require(vm.ai.installed()){ "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia." }
 
         vm.ensureInferenceLease()
-        return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),onChunk)
+        return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),vm.reportPreferences.value,!vm.quickAskOnly,activeBudget,onChunk)
 
     }
 
     /** Single production path used by UI and real-model conversation regression tests. */
 
-    suspend fun chat(ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),onChunk:(String)->Unit={}):AiProposal {
-        return chatWithMode(true,ai,s,month,page,text,categories,rules,memory,lastEntry,pending,options,onChunk)
+    suspend fun chat(ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),activeBudget:AiProposal?=null,onChunk:(String)->Unit={}):AiProposal {
+        return chatWithMode(true,ai,s,month,page,text,categories,rules,memory,lastEntry,pending,options,activeBudget=activeBudget,onChunk=onChunk)
+    }
+
+    private suspend fun latestBudgetDraft(vm:LedgerViewModel):AiProposal? {
+        if(vm.quickAskOnly)return null
+        val proposal=vm.aiChat.value.asReversed().firstNotNullOfOrNull { it.proposal }?.takeIf { it.action=="budget_plan" } ?: return null
+        val current = vm.db.budgetPlans().get(proposal.requestId) ?: return proposal
+        if(current.state!=BudgetPlanState.DRAFT.name)return null
+        val stored=current.proposal()
+        return if(stored.revision>=(proposal.budgetPlan?.revision ?: 0)) proposal.copy(budgetPlan=stored) else proposal
     }
 
     /** Roll back orchestration without deleting schema, financial records or legacy tools. */
-    internal suspend fun chatWithMode(agentV2:Boolean,ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),onChunk:(String)->Unit={}):AiProposal {
+    internal suspend fun chatWithMode(agentV2:Boolean,ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),preferences:ReportPreferences=ReportPreferences(),mainScope:Boolean=true,activeBudget:AiProposal?=null,onChunk:(String)->Unit={}):AiProposal {
 
         ai.beginRequestTiming()
         memory.detectLanguage(text,UiCopy.language)
 
-        val tools=AgentTools(s,month,categories,rules,lastEntry,pending,request=text)
+        val tools=AgentTools(s,month,categories,rules,lastEntry,pending,request=text,preferences=preferences,mainScope=mainScope,language=memory.replyLanguage?:UiCopy.language,activeBudget=activeBudget)
 
         val draftGoal=if(agentV2)AgentGoal.choose(ai,text,memory,pending,s.bills.map {it.name})else""
         if(pending!=null&&draftGoal=="revise") {
@@ -214,6 +222,7 @@ object AgentOrchestrator {
             "accounts" to indexedAccounts.map {mapOf("id" to tools.accountReference(it.id),"name" to it.name,"type" to it.type)},
             "categories" to categories.groupBy {it.group}.mapValues {it.value.map {category->category.name}},"lastReadArguments" to memory.lastReadArguments(),
             "lastSavedTransaction" to s.entries.firstOrNull {it.id==lastEntry}?.let {it.copy(id=AgentReferences.token("t",it.id),account=tools.accountReference(it.account),destination=tools.accountReference(it.destination))},"unsavedDraft" to pending?.let(tools::modelDraft),
+            "activeBudget" to activeBudget?.budgetPlan?.let { plan -> mapOf("month" to plan.month,"categories" to plan.lines.map { it.name }) },
             "recordIndex" to if(draftGoal=="review")mapOf(
                 "loans" to s.plans.filter {it.status=="Active"}.sortedBy {if(text.contains(it.name,true))0 else 1}.take(8).map {mapOf("name" to it.name,"id" to AgentReferences.token("l",it.id))},
                 "bills" to s.bills.filter {it.status=="Active"&&it.installmentId.isBlank()&&it.loanAccount.isBlank()}.sortedBy {if(text.contains(it.name,true))0 else 1}.take(8).map {mapOf("name" to it.name,"id" to AgentReferences.token("b",it.id))})else null,
@@ -354,4 +363,3 @@ Reading app data, preparing changes/drafts, cancelling UNSAVED drafts and openin
     }
 
 }
-

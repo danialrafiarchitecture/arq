@@ -66,7 +66,7 @@ class AgentConversation {
         return selected.flatten()
     }
 
-    fun lastReadArguments():Map<String,Any?>?=turns.asReversed().flatMap {it.asReversed()}.flatMap {it.toolCalls.asReversed()}.firstOrNull {it.name=="read_ledger"}?.arguments?:restoredReadArguments
+    fun lastReadArguments():Map<String,Any?>?=turns.asReversed().flatMap {it.asReversed()}.flatMap {it.toolCalls.asReversed()}.firstOrNull {it.name in setOf("read_ledger","read_context")}?.arguments?:restoredReadArguments
 
     fun saved(entry:Entry,accounts:List<Account>){
 
@@ -115,4 +115,3 @@ data class AiModelOptions(val tokens:Int=8192,val topK:Int=64,val topP:Double=.9
     }
 
 }
-

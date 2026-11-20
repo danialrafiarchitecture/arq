@@ -16,5 +16,5 @@ object AgentReferences {
         if(!reference.startsWith("${kind}_"))return null
         return ids.filter {token(kind,it)==reference}.singleOrNull()
     }
-    fun isHandle(value:String)=Regex("^[abtgl]_[0-9a-f]{12}$").matches(value)
+    fun isHandle(value:String)=Regex("^[abtgnl]_[0-9a-f]{12}$").matches(value)
 }

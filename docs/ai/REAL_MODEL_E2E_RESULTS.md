@@ -1,0 +1,9 @@
+# Real local model acceptance
+
+**OPEN RELEASE GATE.** No supported, checksum-verified LiteRT-LM pack was available in the isolated test installation. Real-model interactions completed: 0. Correctness, authorization and naturalness rates from actual inference are unmeasured. Native and emulator tests verify separate properties.
+
+`Release2RealModelTest` is an Android acceptance scenario for the benchmark application ID. It verifies the chosen supported pack against its pinned size and SHA-256, checks thermal state, and requires actual inference timings and a selected tool for each turn. The sequence asks for a recorded account fact, creates a next-month bulk draft in Indonesian, revises a category in a mixed-language follow-up, opens the actual V6 review and confirms persistence there. It checks that no allocation exists before confirmation and that every saved amount matches the final reviewed draft. Missing packs cause a JUnit assumption skip.
+
+Run on a clean isolated benchmark package with an existing verified pack. Build with `:app:assembleDeviceTest :app:assembleDeviceTestAndroidTest -ParqTestBuildType=deviceTest`. The model belongs in the benchmark package's external files model directory. Instrumentation class is `com.ledgerai.personal.Release2RealModelTest`. Optional instrumentation arguments are `arqModel` (`quality`, `medium`, `light`) and `arqBackend` (defaults to CPU). Use a separate synthetic dataset, never the primary arq. package.
+
+For release acceptance, expand execution across representative supported intents and paraphrases. For each scenario capture pack/backend, timings, intended and actual skill, reviewed effect and correctness. Aim for at least 90% correct completion, zero unauthorized writes, zero materially wrong verified totals and zero silent duplicates. Score naturalness separately using the [conversation rubric](CONVERSATIONAL_QUALITY_EVALUATION.md). One passing smoke scenario alone cannot establish these rates.

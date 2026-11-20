@@ -1,24 +1,48 @@
-from pathlib import Path
-import subprocess,hashlib,json
-adb=str(Path('.tools/android-sdk/platform-tools/adb.exe').resolve());serial='emulator-5580';pkg='com.ledgerai.personal'
-_owned=json.loads(Path('.tools/v6/emulator-ownership.json').read_text(encoding='utf-8-sig'))
-assert _owned['serial']==serial and _owned['avd']=='Ledger_QA','Owned QA emulator required'
-def _ownedcall(*args):return subprocess.check_output([adb,'-s',serial,*args],encoding='utf-8').strip()
-assert _ownedcall('emu','avd','name').splitlines()[0]=='Ledger_QA'
-assert _ownedcall('shell','getprop','ro.hardware') in ('ranchu','goldfish'),'Physical devices are forbidden'
+"""Verify a signed upgrade on a fresh, owned Ledger_QA emulator."""
 
-def call(*a):return subprocess.check_output([adb,'-s',serial,*a],encoding='utf-8',errors='replace')
-owned=json.loads(Path('.tools/v6/emulator-ownership.json').read_text(encoding='utf-8-sig'));assert owned['serial']==serial and owned['avd']=='Ledger_QA'
-assert call('emu','avd','name').splitlines()[0]=='Ledger_QA'
-assert 'package:'+pkg not in call('shell','pm','list','packages').splitlines(),'Production package must be fresh owned QA install'
-old=Path('deliverables/ARQ-v0.3.3/arq. v.0.3.3.apk');assert hashlib.sha256(old.read_bytes()).hexdigest()=='2cc5f7d9dad22ad82d91bef382b6816241e4df80232c4b7d4952e5833c10a66f'
-print(call('install',str(old)),flush=True)
-print(call('install','-r','-t','app/build/outputs/apk/androidTest/release/app-release-androidTest.apk'),flush=True)
-def run(name,method):
- s=call('shell','am','instrument','-w','-r','-e','class','com.ledgerai.personal.V6ReleaseUpgradeTest#'+method,pkg+'.test/androidx.test.runner.AndroidJUnitRunner')
- Path('.tools/v6/'+name+'.txt').write_text(s,encoding='utf-8');print(s[s.find('Time: '):],flush=True)
- assert 'OK (1 test)' in s and 'FAILURES!!!' not in s
-run('release2-upgrade-prepare','prepareSyntheticBaselineOnPreviousRelease')
-print(call('install','-r','app/build/outputs/apk/release/app-release.apk'),flush=True)
-run('release2-upgrade-verify','verifyCandidateRetainsEntireSnapshotPreferencesAndModelDirectory')
-print('Signed 27 to 28 upgrade preserved snapshot, settings, model marker and certificate.',flush=True)
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+adb = Path(".tools/android-sdk/platform-tools/adb.exe").resolve()
+serial = "emulator-5580"
+package = "com.ledgerai.personal"
+artifacts = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".tools/release2-hardening")
+ownership = json.loads((artifacts / "emulator.json").read_text(encoding="utf-8-sig"))
+assert ownership["serial"] == serial and ownership["avd"] == "Ledger_QA"
+
+
+def call(*args):
+    return subprocess.check_output(
+        [str(adb), "-s", serial, *map(str, args)], encoding="utf-8", errors="replace"
+    )
+
+
+def run(label, method):
+    result = call(
+        "shell", "am", "instrument", "-w", "-r", "-e", "class",
+        f"com.ledgerai.personal.V6ReleaseUpgradeTest#{method}",
+        package + ".test/androidx.test.runner.AndroidJUnitRunner",
+    )
+    (artifacts / f"{label}.txt").write_text(result, encoding="utf-8")
+    print(result[result.find("Time: "):], flush=True)
+    assert "OK (1 test)" in result and "FAILURES!!!" not in result
+
+
+assert call("emu", "avd", "name").splitlines()[0] == "Ledger_QA"
+assert call("shell", "getprop", "ro.hardware").strip() in {"ranchu", "goldfish"}
+assert "package:" + package not in call("shell", "pm", "list", "packages").splitlines()
+
+baseline = Path("deliverables/ARQ-v0.4.0-rc1/arq. v0.4.0-rc1.apk")
+with baseline.open("rb") as source:
+    assert hashlib.file_digest(source, "sha256").hexdigest() == (
+        "7e9750ecade87e447f26449f7645226a36de5f993ffb2043a7e1bfc789a75634"
+    )
+print(call("install", baseline.resolve()), flush=True)
+print(call("install", "-r", "-t", Path("app/build/outputs/apk/androidTest/release/app-release-androidTest.apk").resolve()), flush=True)
+run("upgrade-prepare", "prepareSyntheticBaselineOnPreviousRelease")
+print(call("install", "-r", Path("app/build/outputs/apk/release/app-release.apk").resolve()), flush=True)
+run("upgrade-verify", "verifyCandidateRetainsEntireSnapshotPreferencesAndModelDirectory")
+print("Signed 28 to 29 upgrade preserved the synthetic ledger, settings, model marker and certificate.", flush=True)

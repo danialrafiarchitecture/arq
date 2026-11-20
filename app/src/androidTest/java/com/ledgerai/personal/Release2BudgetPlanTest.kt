@@ -60,6 +60,48 @@ class Release2BudgetPlanTest {
         }
     }
 
+    @Test fun revisedDraftInvalidatesAnOldReviewAndNeverReopensAnApprovedPlan() = runBlocking {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        check(context.packageName=="com.ledgerai.personal.benchmark")
+        val name="release2-revision-${uid()}.db"
+        System.loadLibrary("sqlcipher")
+        val db=Room.databaseBuilder(context,LedgerDatabase::class.java,name)
+            .openHelperFactory(SupportOpenHelperFactory(Vault.key(context))).build()
+        try {
+            val day=LocalDate.of(2026,3,19)
+            val a=Category(name="Fixture rent",key="fixture-rent")
+            val b=Category(name="Fixture food",key="fixture-food")
+            db.ledger().put(a)
+            db.ledger().put(b)
+            val reserve=Account(id="reserved",name="Protected",opening=1_000_000)
+            db.ledger().put(reserve)
+            val plan=BudgetPlanProposal("2026-04",listOf(BudgetPlanLine(a.key,a.name,80_000,null),BudgetPlanLine(b.key,b.name,40_000,null)))
+            // rc1 older persisted JSON has no revision or evidence fields.
+            val oldJson=com.google.gson.Gson().toJsonTree(plan).asJsonObject.apply { remove("revision");remove("evidence") }
+            val old=com.google.gson.Gson().fromJson(oldJson,BudgetPlanProposal::class.java)
+            assertEquals(0,old.revision)
+            assertNull(old.evidence)
+            val repository=BudgetPlanRepository(db)
+            val staged=repository.stage("same",old,true,day)
+            val revised=BudgetPlanningEngine.revise(old,mapOf(a.key to 90_000L))
+            val current=repository.stage("same",revised,true,day)
+            assertEquals(staged.version+1,current.version)
+            assertEquals(40_000L,current.proposal().lines.single { it.key==b.key }.amount)
+            val amounts=current.proposal().lines.associate { it.key to it.amount }
+            assertTrue(runCatching { repository.approve("same",staged.version,amounts,true,day) }.isFailure)
+            assertTrue(db.ledger().currentBudgets().isEmpty())
+            val approved=repository.approve("same",current.version,amounts,true,day)
+            assertEquals(BudgetPlanState.APPROVED_UPCOMING.name,approved.state)
+            assertEquals(approved,repository.stage("same",revised.copy(revision=2),true,day))
+            val conflict=repository.approve("same",approved.version,amounts,true,LocalDate.of(2026,4,1),reserveIds=setOf(reserve.id))
+            assertEquals(BudgetPlanState.CONFLICT.name,conflict.state)
+            assertTrue(db.ledger().currentBudgets().isEmpty())
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+        }
+    }
+
     @Test fun exportedPdfHasPagesAndAnExplicitRedactedEdition() {
         val date=LocalDate.of(2026,11,19)
         val account=Account(id="pdf-fixture",name="Fixture")

@@ -25,7 +25,7 @@ internal fun BudgetPlanReview(
     val plan = listOfNotNull(stored, staged).maxByOrNull { it.version }
     var loading by remember(id) { mutableStateOf(false) }
     val problem by vm.actionError.collectAsState()
-    LaunchedEffect(id) {
+    LaunchedEffect(id,proposed?.revision) {
         if (proposed != null) vm.run { staged = repository.stage(id,proposed,vm.envelope.value) }
     }
     LaunchedEffect(problem) { if (problem != null) loading = false }
@@ -54,7 +54,7 @@ internal fun BudgetPlanReview(
                     loading = true
                     try {
                         val edited = requireNotNull(current).lines.mapIndexed { index, line -> line.key to Money.parse(amounts[index]) }.toMap()
-                        val result = repository.approve(id,row.version,edited,vm.envelope.value)
+                        val result = repository.approve(id,row.version,edited,vm.envelope.value,reserveIds=vm.reportPreferences.value.reserves)
                         staged = result
                         if (result.state == BudgetPlanState.FUNDED.name) {
                             vm.message.value = v6Text("Semua alokasi tersimpan.","All allocations were saved.")
@@ -71,7 +71,25 @@ internal fun BudgetPlanReview(
         } else Column(Modifier.testTag("budget-plan-review")) {
             V6DetailLine(v6Text("Periode","Period"),proposal.month)
             V6DetailLine(v6Text("Status","Status"),state.label())
-            if (state == BudgetPlanState.DRAFT) Caption(v6Text(
+            proposal.evidence?.let { facts ->
+                val reviewLines = proposal.lines.mapIndexed { i, line ->
+                    if (!canApprove) line else line.copy(amount = amounts.getOrNull(i)?.let { runCatching { Money.parse(it) }.getOrNull() } ?: line.amount)
+                }
+                V6DetailLine(v6Text("Total alokasi","Total allocations"),visibleMoney(hidden,reviewLines.map { it.amount }.sumMoney()))
+                V6DetailLine(v6Text("Kewajiban di luar alokasi","Obligations outside allocations"),visibleMoney(hidden,facts.outsideAllocationObligations))
+                V6DetailLine(v6Text("Target tabungan","Savings target"),visibleMoney(hidden,facts.savings))
+                V6DetailLine(v6Text("Kebutuhan rencana","Plan requirement"),visibleMoney(hidden,facts.requirement(reviewLines)))
+                if (facts.uncoveredBills(reviewLines) > 0) V6DetailLine(v6Text("Tagihan belum tercakup","Uncovered bills"),
+                    visibleMoney(hidden,facts.uncoveredBills(reviewLines)))
+                facts.cashShortfall(reviewLines)?.takeIf { it > 0 }?.let {
+                    V6DetailLine(v6Text("Kekurangan kas saat analisis","Cash shortfall at analysis"),visibleMoney(hidden,it))
+                }
+                facts.incomeShortfall(reviewLines)?.takeIf { it > 0 }?.let {
+                    V6DetailLine(v6Text("Kekurangan terhadap estimasi pemasukan","Shortfall against income estimate"),visibleMoney(hidden,it))
+                }
+                Caption(v6Text("Cakupan ${facts.observedMonths}/${facts.historyMonths} bulan. Estimasi pemasukan bukan saldo pendanaan.","Coverage ${facts.observedMonths}/${facts.historyMonths} months. Estimated income is not available funding."))
+            }
+            if (state == BudgetPlanState.DRAFT && proposal.evidence == null) Caption(v6Text(
                 "Nominal awal menggunakan pengeluaran bruto pada bulan-bulan dengan catatan. Periksa kebutuhan sebelum menyetujui.",
                 "Suggested amounts use gross spending for months with records. Review each amount before approving."
             ))
@@ -84,6 +102,16 @@ internal fun BudgetPlanReview(
                     if (canApprove) V6NumberField(UiCopy.text(line.name),amounts[index]) { value ->
                         amounts = ArrayList(amounts).apply { set(index,value) }
                     } else V6DetailLine(UiCopy.text(line.name),visibleMoney(hidden,line.amount))
+                    line.evidence?.let { basis ->
+                        val parts = buildList {
+                            if (basis.essential) add(v6Text("Esensial","Essential"))
+                            if (basis.discretionary) add(v6Text("Diskresioner","Discretionary"))
+                            if (basis.obligations > 0) add(v6Text("Tagihan ${visibleMoney(hidden,basis.obligations)}","Bills ${visibleMoney(hidden,basis.obligations)}"))
+                            if (basis.carried != 0L) add(v6Text("Rollover ${visibleMoney(hidden,basis.carried)}","Rollover ${visibleMoney(hidden,basis.carried)}"))
+                            if (basis.seasonal != null) add(v6Text("Ada pola musiman","Seasonal pattern observed"))
+                        }
+                        if (parts.isNotEmpty()) Caption(parts.joinToString(" · "))
+                    }
                 }
             }
             if (state == BudgetPlanState.CONFLICT) {

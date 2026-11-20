@@ -5,7 +5,9 @@ import com.google.ai.edge.litertlm.ToolCall
 enum class SkillKind(val wireName:String,val mutatesLedger:Boolean=false) {
     READ_LEDGER("read_ledger"),PREPARE_TRANSACTION("prepare_transaction"),PREPARE_BILL("prepare_bill"),
     PREPARE_BILL_PAYMENT("prepare_bill_payment"),CHANGE_RECORD("change_record"),CANCEL_DRAFT("cancel_draft"),
-    CALCULATE_MONEY("calculate_money"),OPEN_PAGE("open_page"),LOAD_SKILL("load_skill")
+    CALCULATE_MONEY("calculate_money"),OPEN_PAGE("open_page"),LOAD_SKILL("load_skill"),
+    READ_CONTEXT("read_context"),PREPARE_BUDGET_PLAN("prepare_budget_plan"),REVISE_BUDGET_PLAN("revise_budget_plan"),
+    PREPARE_CASHBACK("prepare_cashback")
 }
 
 /** The legacy wire protocol is an adapter into a closed executor set, never executable code. */
@@ -40,6 +42,14 @@ object SkillRegistry {
             require(value==null||value is String||value is Number||value is Boolean){"Invalid skill parameter"}
             value?.toString()?.also {require(it.length<=2000){"Parameter is too long"}}
         }
+        val custom = when(kind) {
+            SkillKind.READ_CONTEXT -> setOf("domain","month","query")
+            SkillKind.PREPARE_BUDGET_PLAN -> setOf("month","history_months","scenario","categories","expected_income","savings_target")
+            SkillKind.REVISE_BUDGET_PLAN -> setOf("edits")
+            SkillKind.PREPARE_CASHBACK -> setOf("target")
+            else -> null
+        }
+        if(custom != null) require(slots.keys.all { it in custom }) { "Unsupported skill parameter." }
         return SkillRequest(kind,slots)
     }
 }

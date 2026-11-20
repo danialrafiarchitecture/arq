@@ -129,7 +129,10 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
                 val response=if(proposal.action=="answer")proposal.reply.ifBlank {"Try asking about this month's spending."}else if(proposal.reply.trim().endsWith('?'))proposal.reply else if(proposal.action=="transaction")""else proposal.reply.ifBlank {v6Text("Perubahan siap dicek.","Ready for review.")}
 
-                if(proposal.action=="transaction"&&proposal.requestId.isNotBlank())vm.aiChat.value=vm.aiChat.value.map {old->if(old.proposal?.requestId==proposal.requestId)old.copy(proposal=null,text="Draft diperbarui di bawah")else old}
+                if(proposal.action in setOf("transaction","budget_plan")&&proposal.requestId.isNotBlank()) {
+                    if(proposal.action=="budget_plan" && proposal.budgetPlan!=null) BudgetPlanRepository(vm.db).stage(proposal.requestId,proposal.budgetPlan,vm.envelope.value)
+                    vm.aiChat.value=vm.aiChat.value.map {old->if(old.proposal?.requestId==proposal.requestId)old.copy(proposal=null,text=v6Text("Draft diperbarui di bawah","Draft updated below"))else old}
+                }
 
                 vm.aiChat.value=(vm.aiChat.value+AiChatMessage("arq.",response,proposal.takeIf {it.action!="answer"},viewPage=if(proposal.action=="answer")proposal.viewPageForTools else "",trace=AiFeedbackTrace.capture(vm,page,kind),navigationTarget=proposal.navigationTarget)).takeLast(24)
 
@@ -580,4 +583,3 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
     Text(styled)
 
 }
-

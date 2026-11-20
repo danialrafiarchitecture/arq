@@ -1,6 +1,6 @@
 # arq. — Balanced Growth
 
-Private, local-first personal finance for Android. Feature branch candidate: **v0.4.0-rc1 / build 28**. The last published GitHub Release is v0.3.2.
+Private, local-first personal finance for Android. Feature branch candidate: **v0.4.0-rc2 / build 29**. The last published GitHub Release is v0.3.2.
 
 **Installation status (16 November 2026):** a user reported a Google Play Protect block for the direct-download app. Auto Capture is preserved; a [review packet is prepared](docs/security/PLAY_PROTECT_REVIEW.md), but has not been submitted or approved. Functional/ADB tests do not establish Play Protect installability.
 
@@ -25,7 +25,8 @@ Fresh checkout: install Java 21 and Android SDK 35, configure `local.properties`
 Financial data and minimal capture evidence use the app-private SQLCipher database with an Android Keystore-wrapped key. Capture uses no FCM, bank credentials or external telemetry. Existing optional model downloads use network access; capture and local notification delivery do not. Financial backups exclude capture history and notification permissions; restore pauses Auto Capture.
 
 - [Current documentation](docs/README.md)
-- [Release 2 candidate notes](docs/releases/v0.4.0-rc1.md)
+- [Release 2 rc2 hardening and QA](docs/ai/RELEASE2_HARDENING_STATUS.md)
+- [Release 2 rc1 candidate notes](docs/releases/v0.4.0-rc1.md)
 - [v0.3.3 candidate notes](docs/releases/v0.3.3.md)
 - [v0.3.2 release notes](docs/releases/v0.3.2.md)
 - [Capture architecture and source support](docs/AUTO_CAPTURE.md)

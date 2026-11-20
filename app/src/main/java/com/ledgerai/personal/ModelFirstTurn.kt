@@ -65,12 +65,14 @@ object ModelFirstTurn {
             recovery="";record();return true
         }
 
-        if(goal=="ledger") {if(recoverEvidence(true))goal="answer"else goal=""}
+        if(goal=="ledger") goal="answer" // Contextual skills can be chosen before the legacy evidence look-up.
         val maxSteps=if(goal=="capture")2 else 4
         for(step in 0 until maxSteps) {
             val instruction=AgentTools.compactInstruction+
                 "\nInterpret the latest request by MEANING and full context. Never require a fixed phrase. A completed purchase is a new Expense; received earnings are Income. Do not confuse paying with receiving. Ask only for genuinely missing details."+
                 (if(tools.pending!=null)"\nAn UNSAVED draft exists. Corrections use change_record, kind ${DraftChanges.kind(tools.pending)?:"transaction"}, target active_draft and ONLY changed slots. Never copy/regenerate its UUID or reset unchanged merchant/principal/accounts. Separate new events may create a new draft; questions still use the appropriate read."else "")+
+                (if(tools.activeBudget!=null)"\nA draft budget is active. Use revise_budget_plan with exact named categories and absolute amounts. Keep other rows. Never confirm funding."else "")+
+                "\nFor multi-category budgets choose prepare_budget_plan. For goals, obligations, loans, cashback, rules, calendar, savings, notices or capture questions choose the appropriate read_context domain. Missing coverage is not zero. Use open_page with an existing target reference for specific records."+
                 "\nExisting named installment/loan plans in recordIndex use change_record kind loan for changed payment accounts/dates. prepare_bill creates only NEW obligations, never modifies existing loans. Do not supply amount=0 for an omitted amount. Omit all unrequested categories, dates and financing terms."+
                 "\nReturn one JSON object {\"name\":\"function_name\",\"arguments\":{}} or {\"name\":\"answer\",\"reply\":\"natural reply\"}. Do not echo routing metadata into the JSON. Bills are obligations still to pay: questions about the next required payment read bills, not historical purchases. Keep an answer to at most three short sentences. Reading data does not complete a requested edit/create action: continue with the required preparation tool. Answer when the ORIGINAL request has actually been answered, or one precise missing detail is needed. Do not ask permission to prepare a review. For a single-fact question be brief; do not list unasked records."+
                 "\nORIGINAL REQUEST OUTCOME: "+goal+" (review means prepare a user review, never save).\nFUNCTIONS: "+tools.plannerDescription(true,tools.loadedSkillName,goal)+
@@ -99,12 +101,20 @@ object ModelFirstTurn {
                     // Rehydrate previous native evidence for a contextual answer. This does not
                     // route the request or invent facts; the current model reply still validates.
                     memory.lastReadArguments()?.let {prior->
-                        val scope=prior["scope"]?.toString().orEmpty()
-                        if(scope.isNotBlank()) {
-                            val read=ToolCall("read_ledger",mapOf("scope" to scope,"period" to (AgentLanguage.requestedPeriod(text)?:prior["period"]?.toString()?:"selected"),"query" to prior["query"].toString().let {if(it=="null")""else it}))
-                            val result=tools.execute(read)
-                            if(!tools.lastExecutionFailed) {
-                                turn+=Message.model(Contents.of(""),listOf(ToolCall(read.name,tools.resolvedReadArguments)))
+                        val requestedPeriod = AgentLanguage.requestedPeriod(text)
+                        val read = when {
+                            prior["domain"] != null && (requestedPeriod == null || runCatching { java.time.YearMonth.parse(requestedPeriod) }.isSuccess) ->
+                                ToolCall("read_context",prior.filterKeys { it in setOf("domain","month","query") } +
+                                    (requestedPeriod?.let { mapOf("month" to it) } ?: emptyMap()))
+                            prior["scope"] != null -> ToolCall("read_ledger",mapOf("scope" to prior["scope"],
+                                "period" to (requestedPeriod ?: prior["period"] ?: "selected"),"query" to (prior["query"] ?: "")))
+                            else -> null
+                        }
+                        if (read != null) {
+                            val result = tools.execute(read)
+                            if (!tools.lastExecutionFailed) {
+                                val resolved = if (read.name=="read_ledger") ToolCall(read.name,tools.resolvedReadArguments) else read
+                                turn+=Message.model(Contents.of(""),listOf(resolved))
                                 turn+=Message.tool(Contents.of(Content.ToolResponse(read.name,result)))
                             }
                         }

@@ -13,7 +13,7 @@ object AgentPlanCodec {
     }
     fun plainReply(text:String):Boolean {
         val t=text.trim()
-        return t.isNotEmpty()&&!t.startsWith("{")&&!t.startsWith("[")&&!t.contains("```")&&!Regex("(?i)<\\|tool|call:|\"(?:goal|arguments|tool_name)\"\\s*:|\\b(?:read_ledger|prepare_transaction|change_record|prepare_bill|prepare_bill_payment|calculate_money)\\s*[({:]").containsMatchIn(t)
+        return t.isNotEmpty()&&!t.startsWith("{")&&!t.startsWith("[")&&!t.contains("```")&&!Regex("(?i)<\\|tool|call:|\"(?:goal|arguments|tool_name)\"\\s*:|\\b(?:read_ledger|prepare_transaction|change_record|prepare_bill|prepare_bill_payment|calculate_money|read_context|prepare_budget_plan|revise_budget_plan|prepare_cashback)\\s*[({:]").containsMatchIn(t)
     }
     fun reply(text:String):String? {
         val root=objectFrom(text)?:return null

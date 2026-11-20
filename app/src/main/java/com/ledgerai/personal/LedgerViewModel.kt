@@ -119,9 +119,16 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val aiInsightCache=linkedMapOf<String,List<String>>()
     fun aiPeriod(page:String)=aiPeriods.value[page]?:if(page=="Insight")insightMonth.value else java.time.YearMonth.now()
     fun aiPeriod(page:String,month:java.time.YearMonth){aiPeriods.value=aiPeriods.value+mapOf(page to month)}
-    suspend fun financialSnapshot():FinancialSnapshot=db.withTransaction {
+    suspend fun financialSnapshot(includeAgentFacts:Boolean=false):FinancialSnapshot=db.withTransaction {
         val accounts=dao.currentAccounts();val goals=dao.currentGoals()
-        FinancialSnapshot(accounts,dao.currentEntries().map {SavingsTransfers.normalize(it,accounts,goals)},dao.currentBills(),dao.currentBudgets(),goals,dao.currentInstallments(),templates=dao.currentTemplates())
+        val facts = if (includeAgentFacts) {
+            val inbox = db.capture()
+            AgentSupplement(dao.currentRewards(),
+                if (quickAskOnly) emptyList() else inbox.page(12,0).map { AgentNoticeFact(it.id,it.category,it.state) },
+                if (quickAskOnly) 0 else inbox.unreadCount(),if (quickAskOnly) 0 else inbox.unreadCaptures(),
+                !quickAskOnly && prefs.getBoolean("autoCapture",false))
+        } else null
+        FinancialSnapshot(accounts,dao.currentEntries().map {SavingsTransfers.normalize(it,accounts,goals)},dao.currentBills(),dao.currentBudgets(),goals,dao.currentInstallments(),templates=dao.currentTemplates(),supplement=facts)
     }
     val insightMonth=MutableStateFlow(YearMonth.now())
     val reportPreferences by lazy { MutableStateFlow(ReportPreferences.decode(prefs.getString("financialReportPreferences",null))) }
@@ -521,4 +528,3 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         prefs.edit().putBoolean("demo",false).apply();defaultCategories.forEach {dao.put(Category(it,if(it in Taxonomy.income)"Income"else"Expense"))};Taxonomy.configure(dao.currentCategories())
     }
 }
-

@@ -1,0 +1,16 @@
+# Comprehensive budget engine
+
+`BudgetPlanningEngine` consumes a financial snapshot, active expense taxonomy and existing Report Preferences. The default recommendation is Balanced with four calendar months of history. The engine supports three to six prior calendar months and a target of this or next month.
+
+- Closed-period spending evidence is the median of recorded category usage. Deleted and forward-dated ledger entries are excluded. A month with sparse initial ledger history can be missing. Even an observed month can have incomplete records.
+- Current actual income and net spending are stored separately. For a category with observed spend, an eligible partial month can be normalized by multiplying recorded usage by total days divided by elapsed days. This is an estimate.
+- Conservative planning can use higher normalized, same-month prior-year or essential outlier evidence. Balanced uses typical spending and prior essential assignments. Savings-focused can use a historically observed lower discretionary amount. Essential and discretionary designations come from report preferences.
+- Unpaid due rows come from the existing obligations engine. An ordinary mapped bill sets a floor on a category rather than adding its value to history again. Financed debt and bills outside selected categories are added outside allocations. Incomplete schedules and unmapped expenses remain visible in evidence. Remaining goal value is spread over due months when there is no explicitly stated savings target.
+- Inherited rollover and adjustments reduce the amount of fresh assignments. Estimated income is either a user-confirmed amount or a separate historical estimate. Cash comparison uses recorded unassigned operating cash after excluding protected assets. For the current period it adds back the replaceable reservations and evaluates the new remaining amounts, including actual usage. Below-floor edits surface uncovered bills separately. Missing income and missing spendable account coverage stay unknown.
+- Planning is advisory. A category without a basis may require user input during review. Normalization and seasonal or extraordinary patterns can overestimate costs. The app does not verify provider balances or automatically infer a missing bill.
+
+Ask and the typed model skill share the engine. Exact category edits keep the same draft ID and untouched rows. A confirmed income or savings target can refresh totals on an active draft. Draft changes advance both the payload revision and the stored review version.
+
+Tracking writes reviewed allocation settings. Future Envelope approval persists `APPROVED_UPCOMING` with no allocation writes. Funding after month start needs a new confirmation and rechecks category snapshots, actual account balances, reserves and existing budget availability. A changed or insufficient plan becomes `CONFLICT`. `FUNDED`, `REJECTED` and `CANCELED` are terminal. Successful funding writes all allocations, the commit receipt and the new state in one transaction. A repeated confirmation with the same saved values returns the existing receipt state.
+
+The data remains in existing Room schema 13. The additional evidence and revision fields are in the existing JSON payload and default correctly for rc1 drafts.

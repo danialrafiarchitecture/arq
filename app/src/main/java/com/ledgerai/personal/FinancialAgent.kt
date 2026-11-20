@@ -20,7 +20,7 @@ import com.google.gson.JsonParser
 
 /** Immutable tool result. Exact values never come from generated prose. */
 
-data class FinancialSnapshot(val accounts:List<Account>,val entries:List<Entry>,val bills:List<Bill>,val budgets:List<Budget>,val goals:List<Goal>,val plans:List<InstallmentPlan>,val today:LocalDate=LocalDate.now(),val templates:List<BillTemplate> = emptyList()) {
+data class FinancialSnapshot(val accounts:List<Account>,val entries:List<Entry>,val bills:List<Bill>,val budgets:List<Budget>,val goals:List<Goal>,val plans:List<InstallmentPlan>,val today:LocalDate=LocalDate.now(),val templates:List<BillTemplate> = emptyList(),val supplement:AgentSupplement? = null) {
     val revision: String by lazy { FinancialSnapshotRevision.calculate(this) }
 }
 
@@ -395,4 +395,3 @@ object FinancialAgent {
     }
 
 }
-

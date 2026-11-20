@@ -21,6 +21,9 @@ internal object FinancialSnapshotRevision {
         snapshot.goals.sortedBy { it.id }.forEach(::add)
         snapshot.plans.sortedBy { it.id }.forEach(::add)
         snapshot.templates.sortedBy { it.id }.forEach(::add)
+        snapshot.supplement?.let { supplement ->
+            add(supplement.copy(rewards=supplement.rewards.sortedBy { it.id },inbox=supplement.inbox.sortedBy { it.id }))
+        }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 }

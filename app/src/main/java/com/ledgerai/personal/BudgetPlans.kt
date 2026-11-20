@@ -14,8 +14,8 @@ import java.time.YearMonth
 
 enum class BudgetPlanState { DRAFT, APPROVED_UPCOMING, FUNDED, CONFLICT, REJECTED, CANCELED }
 
-data class BudgetPlanLine(val key: String, val name: String, val amount: Long, val expected: Budget?)
-data class BudgetPlanProposal(val month: String, val lines: List<BudgetPlanLine>)
+data class BudgetPlanLine(val key: String, val name: String, val amount: Long, val expected: Budget?, val evidence: BudgetLineEvidence? = null)
+data class BudgetPlanProposal(val month: String, val lines: List<BudgetPlanLine>, val evidence: BudgetPlanningEvidence? = null, val revision: Int = 0)
 
 @Entity(tableName = "budget_plans", indices = [Index("month")])
 data class StoredBudgetPlan(
@@ -100,8 +100,16 @@ class BudgetPlanRepository(private val db: LedgerDatabase) {
         require(id.isNotBlank() && proposal.lines.size in 1..BudgetPlanRules.MAX_LINES)
         val month = YearMonth.parse(proposal.month)
         val current = YearMonth.from(today)
+        db.budgetPlans().get(id)?.let { old ->
+            val prior = old.proposal()
+            if (old.state != BudgetPlanState.DRAFT.name || proposal.revision <= prior.revision) return@withTransaction old
+            require(month in current..current.plusMonths(1)) { "Choose this month or next month." }
+            require(prior.month == proposal.month && prior.lines.map { it.key to it.expected } == proposal.lines.map { it.key to it.expected }) {
+                "This draft changed. Reopen it before continuing."
+            }
+            return@withTransaction old.next(BudgetPlanState.DRAFT,proposal).also { db.budgetPlans().put(it) }
+        }
         require(month in current..current.plusMonths(1)) { "Choose this month or next month." }
-        db.budgetPlans().get(id)?.let { return@withTransaction it }
         StoredBudgetPlan(id, proposal.month, BudgetPlanState.DRAFT.name, gson.toJson(proposal), 1, System.currentTimeMillis(), envelope, "").also {
             db.budgetPlans().put(it)
         }
@@ -109,7 +117,7 @@ class BudgetPlanRepository(private val db: LedgerDatabase) {
 
     suspend fun approve(
         id: String, version: Int, amounts: Map<String, Long>, envelope: Boolean,
-        today: LocalDate = LocalDate.now()
+        today: LocalDate = LocalDate.now(), reserveIds: Set<String> = emptySet()
     ): StoredBudgetPlan = update(id, version, setOf(BudgetPlanState.DRAFT, BudgetPlanState.APPROVED_UPCOMING, BudgetPlanState.FUNDED)) { old ->
         if (old.state == BudgetPlanState.FUNDED.name) {
             require(old.proposal().lines.associate { it.key to it.amount } == amounts) { "This plan was funded with a different amount." }
@@ -131,7 +139,8 @@ class BudgetPlanRepository(private val db: LedgerDatabase) {
                 return@update old.next(BudgetPlanState.APPROVED_UPCOMING, edited, envelope = true)
             }
             if (needsCash) {
-                val accounts = ledger.currentAccounts()
+                val protected = reserveIds + proposal.evidence?.reserveIds.orEmpty()
+                val accounts = ledger.currentAccounts().filterNot { it.id in protected }
                 val entries = ledger.currentEntries()
                 val targetIds = rows.mapTo(mutableSetOf()) { it.id }
                 val before = Finance.availableToAssign(accounts, entries, all, today)

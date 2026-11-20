@@ -8,7 +8,7 @@ enum class AgentTargetKind(val route: String, val token: String) {
 data class AgentNavigationTarget(val kind: AgentTargetKind, val id: String)
 
 internal fun FinancialSnapshot.resolveTarget(page: String, reference: String): AgentNavigationTarget {
-    val kind = AgentTargetKind.entries.singleOrNull { it.route == page && it != AgentTargetKind.NOTICE }
+    val kind = AgentTargetKind.entries.singleOrNull { it.route == page }
         ?: error("This page does not support a record target.")
     val ids = when (kind) {
         AgentTargetKind.TRANSACTION -> entries.filterNot { it.deleted }.map { it.id }
@@ -16,7 +16,7 @@ internal fun FinancialSnapshot.resolveTarget(page: String, reference: String): A
         AgentTargetKind.LOAN -> plans.map { it.id }
         AgentTargetKind.BILL -> bills.map { it.id }
         AgentTargetKind.GOAL -> goals.map { it.id }
-        AgentTargetKind.NOTICE -> emptyList()
+        AgentTargetKind.NOTICE -> supplement?.inbox.orEmpty().map { it.id }
     }
     val id = AgentReferences.resolve(kind.token, reference, ids) ?: ids.singleOrNull { it == reference }
         ?: error("The requested record is unavailable or ambiguous.")

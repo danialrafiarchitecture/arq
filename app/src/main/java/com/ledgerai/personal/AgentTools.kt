@@ -207,7 +207,7 @@ object AgentLanguage {
 
 /** Whitelisted, bounded tools: read or prepare a review only. No generated code/SQL executes. */
 
-class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categories:List<Category>,val rules:List<Rule>,val lastEntry:String="",val pending:AiProposal?=null,val request:String="") {
+class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categories:List<Category>,val rules:List<Rule>,val lastEntry:String="",val pending:AiProposal?=null,val request:String="",val preferences:ReportPreferences=ReportPreferences(),val mainScope:Boolean=true,val language:String="id",val activeBudget:AiProposal?=null) {
     data class Attempt(val name:String,val arguments:Map<String,String>,val error:String?)
     val attempts=mutableListOf<Attempt>()
 
@@ -572,6 +572,30 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
             !Regex("(?i)\\b(?:bukan|jangan|not|instead|kecuali)\\b").containsMatchIn(clause)}}
     }
 
+    private fun contextualRead(slots:Map<String,String?>):Map<String,Any> {
+        val domain = CapabilityDomain.valueOf(requireNotNull(slots["domain"]).uppercase(java.util.Locale.ROOT))
+        val month = slots["month"]?.takeIf { it.isNotBlank() && it != "selected" }?.let(YearMonth::parse) ?: selected
+        val facts = CapabilityReader.read(domain,snapshot,month,categories,rules,slots["query"].orEmpty(),preferences,mainScope)
+        allowNativeDates(facts.records.map { it.date }+snapshot.today.toString())
+        return buildMap<String,Any> {
+            put("domain",domain.name.lowercase(java.util.Locale.ROOT));put("period",month.toString());put("as_of",snapshot.today.toString())
+            put("revision",snapshot.revision);put("currency","IDR");put("status",facts.coverage.name);put("route",domain.route)
+            put("counts",facts.counts);put("facts",facts.amounts.mapValues { money(it.value) });put("limitations",facts.notes)
+            put("records",facts.records.map { item -> buildMap<String,Any> {
+                put("label",item.label.take(150));put("detail",item.detail.take(150))
+                item.target?.takeIf { item.id.isNotBlank() }?.let { put("target",AgentReferences.token(it.token,item.id));put("route",it.route) }
+                item.amount?.let { put("amount",money(it)) };if(item.date.isNotBlank())put("date",item.date)
+            } })
+        }.also { lastRead=it }
+    }
+
+    private fun budgetResult(draft:AiProposal):Map<String,Any> {
+        proposal=draft
+        val plan=requireNotNull(draft.budgetPlan)
+        return mapOf("status" to "review_required","saved" to false,"month" to plan.month,"category_count" to plan.lines.size,
+            "proposed_total" to money(plan.lines.map { it.amount }.sumMoney()),"explanation" to draft.reply)
+    }
+
     fun execute(call:ToolCall):Any {
 
         require(called.size<8){"Coba satu permintaan dulu, ya."};called+=call.name
@@ -579,6 +603,27 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         lastExecutionFailed=false
 
         return runCatching {val skill=SkillRegistry.decode(call);when(skill.kind){
+            SkillKind.READ_CONTEXT->contextualRead(skill.slots)
+            SkillKind.PREPARE_BUDGET_PLAN->{
+                require(mainScope){"Open the main app to review a budget plan."}
+                budgetResult(BudgetAgentSkill.prepare(snapshot,categories,preferences,request,skill.slots,language))
+            }
+            SkillKind.REVISE_BUDGET_PLAN->{
+                require(mainScope){"Open the main app to review a budget plan."}
+                val active=requireNotNull(activeBudget){"There is no active budget draft."}
+                val edits=BudgetAgentSkill.decodeEdits(skill.slots["edits"].orEmpty(),request,categories,requireNotNull(active.budgetPlan))
+                budgetResult(BudgetAgentSkill.edit(snapshot,categories,preferences,active,edits,language))
+            }
+            SkillKind.PREPARE_CASHBACK->{
+                require(mainScope){"Open the main app to review cashback."}
+                require(Regex("(?i)\\b(received|credited|masuk|diterima|cair)\\b").containsMatchIn(request)){"Only prepare an explicitly received cashback event."}
+                val target=skill.slots["target"].orEmpty()
+                val pendingRewards=snapshot.supplement?.rewards.orEmpty().filter { it.status=="Pending" }
+                val reward=pendingRewards.singleOrNull { it.id==target || AgentReferences.token("r",it.id)==target || it.merchant.equals(target,true) }
+                    ?: error("Choose one existing pending cashback record.")
+                proposal=AiProposal(action="reward_received",targetId=reward.id,requestId="reward:${reward.id}")
+                mapOf("status" to "review_required","saved" to false,"amount" to money(reward.amount))
+            }
             SkillKind.LOAD_SKILL->{
                 val name=skill.slots["name"].orEmpty()
                 val guide=SkillRegistry.guide(name)
@@ -600,7 +645,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
             SkillKind.CALCULATE_MONEY->{val expression=ScenarioCalculation.expression(call.arguments,request);require(expression.length<=300);val value=Money.calculate(expression);Regex("(?i)\\d[\\d.,]*(?:ribu|juta|rb|jt|k|m)?").findAll(expression).forEach {runCatching {money(Money.parse(it.value))}};val suppliedRates=Regex("(?i)([0-9]+(?:[.,][0-9]+)?)\\s*(?:%|persen\\b|percent\\b)").findAll(request).mapNotNull {m->runCatching {CreditEngine.rate(m.groupValues[1]).stripTrailingZeros().toPlainString()+"%"}.getOrNull()}.distinct().toList();suppliedRates.forEach {evidence["p_user_rate_"+evidence.size]=it};lastRead=mapOf("expression" to expression,"result" to money(value),"user_supplied_rates" to suppliedRates,"meaning" to "Hypothetical scenario; supplied rates come from the user's question, not recorded finances or verified provider terms");lastRead}
 
-            SkillKind.OPEN_PAGE->{val requested=call.arguments["page"]?.toString().orEmpty();val forms=listOf("Expense","Income","Transfer","Savings","Refund");val form=call.arguments["form"]?.toString().orEmpty().ifBlank {requested.takeIf {it in forms}.orEmpty()};require(form.isBlank()||form in forms){"Choose a supported transaction form"};val name=if(form.isNotBlank())"Transactions"else requested;require(name in pages){"Unsupported page. Choose one of: ${pages.joinToString()}. Transaction forms use page Transactions plus form."};navigation=name;navigationForm=form;navigationTarget=call.arguments["target"]?.toString()?.takeIf { it.isNotBlank() }?.let { target ->
+            SkillKind.OPEN_PAGE->{val requested=call.arguments["page"]?.toString().orEmpty();val forms=listOf("Expense","Income","Transfer","Savings","Refund");val form=call.arguments["form"]?.toString().orEmpty().ifBlank {requested.takeIf {it in forms}.orEmpty()};require(form.isBlank()||form in forms){"Choose a supported transaction form"};val name=if(form.isNotBlank())"Transactions"else requested;require(mainScope || name in setOf("Transactions","Loans")){"Open the main app for this screen."};require(name in pages){"Unsupported page. Choose one of: ${pages.joinToString()}. Transaction forms use page Transactions plus form."};navigation=name;navigationForm=form;navigationTarget=call.arguments["target"]?.toString()?.takeIf { it.isNotBlank() }?.let { target ->
                 require(form.isBlank()) { "Choose a record or a new form." };snapshot.resolveTarget(name,target)
             };mapOf("opened" to name,"form" to form)}
 
@@ -643,20 +688,21 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
     fun providers():List<ToolProvider> = specs.map {(name,description,fields)->tool(object:OpenApiTool {
 
-        override fun getToolDescriptionJsonString()=Gson().toJson(mapOf("name" to name,"description" to description.take(180),"parameters" to mapOf("type" to "object","properties" to fields.mapValues {(field,desc)->buildMap<String,Any>{put("type","string");put("description",desc.take(85));when(field){"type"->put("enum",listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Borrow","Repay","Lend","Collect"));"page"->put("enum",pages);"form"->put("enum",listOf("Expense","Income","Transfer","Savings","Refund"));"scope"->put("enum",listOf("transactions","spending","income","bills","accounts","budgets","goals","loans"));"kind"->put("enum",listOf("transaction","delete_transaction","bill","loan","budget","goal","rule"))}}},"required" to when(name){"read_ledger"->listOf("scope");"prepare_transaction"->listOf("type");"change_record"->listOf("kind","target");"prepare_bill"->listOf("name");"prepare_bill_payment"->listOf("target");"calculate_money"->listOf("expression");"cancel_draft"->emptyList<String>();"load_skill"->listOf("name");else->listOf("page")})))
+        override fun getToolDescriptionJsonString()=Gson().toJson(mapOf("name" to name,"description" to description.take(180),"parameters" to mapOf("type" to "object","properties" to fields.mapValues {(field,desc)->buildMap<String,Any>{put("type","string");put("description",desc.take(85));when(field){"type"->put("enum",listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Borrow","Repay","Lend","Collect"));"page"->put("enum",pages);"form"->put("enum",listOf("Expense","Income","Transfer","Savings","Refund"));"domain"->put("enum",CapabilityDomain.entries.map { it.name.lowercase(java.util.Locale.ROOT) });"scope"->put("enum",listOf("transactions","spending","income","bills","accounts","budgets","goals","loans"));"kind"->put("enum",listOf("transaction","delete_transaction","bill","loan","budget","goal","rule"))}}},"required" to when(name){"read_ledger"->listOf("scope");"prepare_transaction"->listOf("type");"change_record"->listOf("kind","target");"prepare_bill"->listOf("name");"prepare_bill_payment"->listOf("target");"calculate_money"->listOf("expression");"cancel_draft"->emptyList<String>();"load_skill"->listOf("name");"read_context"->listOf("domain");"prepare_budget_plan"->emptyList<String>();"revise_budget_plan"->listOf("edits");"prepare_cashback"->listOf("target");else->listOf("page")})))
 
         override fun execute(paramsJsonString:String):String=error("Manual dispatch only")
 
     })}
 
     internal fun plannerSpecs(focused:String="",goal:String=""):List<Triple<String,String,Map<String,String>>> {
-        val permitted=when(goal){"answer","ledger"->setOf("read_ledger","calculate_money","load_skill");"capture"->setOf("prepare_transaction","read_ledger","load_skill");"navigate","compose"->setOf("open_page","load_skill");"review"->setOf("prepare_transaction","prepare_bill","prepare_bill_payment","change_record","cancel_draft","read_ledger","calculate_money","load_skill");else->specs.map {it.first}.toSet()}
-        return if(focused.isBlank())specs.filter {it.first in permitted}else specs.filter {it.first in setOf(focused,"read_ledger","load_skill")}
+        val contextTools=setOf("read_context","prepare_budget_plan","revise_budget_plan","prepare_cashback")
+        val permitted=when(goal){"answer","ledger"->setOf("read_ledger","calculate_money","load_skill")+contextTools;"capture"->setOf("prepare_transaction","read_ledger","load_skill");"navigate","compose"->setOf("open_page","load_skill");"review"->setOf("prepare_transaction","prepare_bill","prepare_bill_payment","change_record","cancel_draft","read_ledger","calculate_money","load_skill")+contextTools;else->specs.map {it.first}.toSet()}
+        return if(focused.isBlank())specs.filter {it.first in permitted}else specs.filter {it.first in setOf(focused,"read_ledger","read_context","load_skill")}
     }
 
     fun plannerDescription(compact:Boolean=false,focused:String="",goal:String=""):String {
         val available=plannerSpecs(focused,goal)
-        return if(compact)Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description.take(if(name=="change_record")220 else 160),"arguments" to fields.mapValues {(field,desc)->when(field){"scope"->"transactions|spending|income|bills|accounts|budgets|goals|loans";"type"->"Expense|Income|Refund|Transfer|Savings|Savings withdrawal|Borrow|Repay|Lend|Collect";"kind"->"transaction|delete_transaction|bill|loan|budget|goal|rule";else->desc.take(90)}})})else Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description,"arguments" to fields)})
+        return if(compact)Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description.take(if(name=="change_record")220 else 160),"arguments" to fields.mapValues {(field,desc)->when(field){"scope"->"transactions|spending|income|bills|accounts|budgets|goals|loans";"type"->"Expense|Income|Refund|Transfer|Savings|Savings withdrawal|Borrow|Repay|Lend|Collect";"kind"->"transaction|delete_transaction|bill|loan|budget|goal|rule";"domain"->desc;else->desc.take(90)}})})else Gson().toJson(available.map {(name,description,fields)->mapOf("name" to name,"description" to description,"arguments" to fields)})
     }
 
     companion object {
@@ -672,6 +718,10 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
         val pages=listOf("Home","Transactions","Insight","Monthly Budgets","Accounts","Bills","Goals","Calendar","Loans","Settings","Local AI","Cashback","Rules","Import","Scan","Assistant","Notifications")
 
         private val specs=listOf(
+            Triple("read_context","Read verified domain facts for a calendar month or selected period.",mapOf("domain" to CapabilityDomain.entries.joinToString("|"){it.name.lowercase(java.util.Locale.ROOT)},"month" to "selected or YYYY-MM","query" to "Optional exact name or provider filter")),
+            Triple("prepare_budget_plan","Build one native editable plan for this month or next month, using actual history, obligations and goals.",mapOf("month" to "Target YYYY-MM, omit for next month","history_months" to "3 to 6 completed calendar months","scenario" to "BALANCED, CONSERVATIVE or SAVINGS_FOCUSED","categories" to "Exact user-selected category names separated by |, omit for all active expenses","expected_income" to "Explicit user-confirmed rupiah amount only, otherwise omit","savings_target" to "Explicit user-stated rupiah savings target only, otherwise omit")),
+            Triple("revise_budget_plan","Change named rows in the active unapproved budget draft. Preserve all other rows and do not save.",mapOf("edits" to "Exact category=absolute rupiah amount pairs separated by |")),
+            Triple("prepare_cashback","Review actual receipt of a previously pending cashback reward, only if the user confirms it landed.",mapOf("target" to "Existing exact reward name or opaque reference")),
             Triple("load_skill","Load a detailed bundled native skill contract when its slots, domain rules or recovery are unclear. Does not execute it.",mapOf("name" to "Registered tool name, e.g. prepare_transaction, read_ledger, prepare_bill_payment")),
             Triple("prepare_bill_payment","Only record an ALREADY PAID existing bill. Not a new reminder or subscription. Requires a matching saved occurrence; never invent one.",mapOf("target" to "Existing bill ID or exact name","due" to "Optional occurrence due date YYYY-MM-DD","source" to "Payment account name or ID; omit to retain saved account","date" to "Actual payment date YYYY-MM-DD; omit for today")),
 
@@ -712,4 +762,3 @@ Ngobrol secara alami, ramah dan langsung; jangan memaksa semua pertanyaan menjad
     }
 
 }
-
