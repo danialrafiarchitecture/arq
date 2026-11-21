@@ -28,13 +28,18 @@ internal object ScopedFinancialTurn {
 
     suspend fun respond(ai:LocalAi,text:String,tools:AgentTools,memory:AgentConversation):AiProposal? {
         val call=candidate(text,tools) ?: return null
+        val colloquial = Regex("(?i)\\b(?:bikinin|susunin|belanjaku|jadi)\\b").containsMatchIn(text)
         val purpose=when(call.name){
-            "prepare_budget_plan" -> "create a budget or spending plan (buat anggaran atau rencana belanja per kategori)"
+            "prepare_budget_plan" -> if (colloquial) {
+                "create a budget or spending plan (buat anggaran atau rencana belanja per kategori)"
+            } else {
+                "create a budget or spending plan (anggaran / rencana alokasi)"
+            }
             "revise_budget_plan" -> "change the allocation for one or more categories in a draft budget (ubah nominal kategori di anggaran)"
             else -> "list tracked accounts with their recorded balances"
         }
         val instruction = "Classify the request written in English or Indonesian. Positive examples of creating a budget include 'design a monthly budget' and 'susun anggaran saya'. Asking for a definition or refusing the action is negative. Reply YES if the requested action matches, otherwise NO."
-        val glossary = if (Regex("(?i)\\b(?:bikinin|susunin|belanjaku|jadi)\\b").containsMatchIn(text))
+        val glossary = if (colloquial)
             " Indonesian usage: bikinin or susunin means create for me. A monthly spending allocation by category is a budget. Ubah X jadi Y means change X to Y."
         else ""
         val vote = ai.infer(instruction+glossary, "Requested action: "+purpose+"\nUser message: "+text+"\nDoes the message request this action?",
