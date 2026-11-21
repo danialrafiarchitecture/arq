@@ -127,8 +127,7 @@ object AgentOrchestrator {
                 ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,report,activeBudget,personalized)
             }
             if (native != null) {
-                if(native.asksScenarioChoice)memory.scenarioQuestion=text.take(400) else if(native.action=="budget_plan")memory.scenarioQuestion=null
-                if(native.asksSavingsChoice)memory.savingsQuestion=text.take(400) else if(native.action=="budget_plan")memory.savingsQuestion=null
+                memory.rememberBudgetQuestion(text,native)
                 memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model(native.reply)))
                 return native
             }
@@ -138,7 +137,7 @@ object AgentOrchestrator {
         require(vm.ai.installed()){ "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia." }
 
         vm.ensureInferenceLease()
-        return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),report,!vm.quickAskOnly,activeBudget,personalized,onChunk)
+        return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),report,!vm.quickAskOnly,activeBudget,personalized,onChunk).also { vm.aiConversation.rememberBudgetQuestion(text,it) }
 
     }
 

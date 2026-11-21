@@ -25,6 +25,15 @@ class AgentConversation {
         private set
     fun detectLanguage(text:String,fallback:String){replyLanguage=ConversationLanguage.detect(text,replyLanguage,fallback)}
 
+    fun rememberBudgetQuestion(request: String, answer: AiProposal) {
+        if (answer.asksScenarioChoice) scenarioQuestion = request.take(400)
+        if (answer.asksSavingsChoice) savingsQuestion = request.take(400)
+        if (answer.action == "budget_plan") {
+            scenarioQuestion = null
+            savingsQuestion = null
+        }
+    }
+
     fun discardDialogue(){turns.clear();scenarioQuestion=null;savingsQuestion=null}
     fun clear(){scenarioQuestion=null;savingsQuestion=null;budgetReviewId=null;screen=null;period=null;turns.clear();replyLanguage=null;restoredReadArguments=null;financialReferent=null}
     fun restore(context:ActiveTaskContext){scenarioQuestion=context.scenarioQuestion;savingsQuestion=context.savingsQuestion;budgetReviewId=context.budgetReviewId;screen=context.screen;period=context.period;replyLanguage=context.replyLanguage;restoredReadArguments=context.lastReadArguments;financialReferent=context.financialReferent}

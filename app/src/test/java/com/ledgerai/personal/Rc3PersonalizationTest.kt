@@ -82,6 +82,16 @@ class Rc3PersonalizationTest {
         assertTrue(memory.history(220).size<12)
         memory.clear();assertNull(memory.budgetReviewId);assertNull(memory.period)
     }
+    @Test fun modelAndNativeBudgetClarificationUseTheSameSessionState() {
+        val session = AgentConversation()
+        session.rememberBudgetQuestion("next month's plan",AiProposal(asksSavingsChoice=true))
+        assertEquals("next month's plan",session.savingsQuestion)
+        session.rememberBudgetQuestion("a different topic",AiProposal(reply="answer"))
+        assertEquals("next month's plan",session.savingsQuestion)
+        session.rememberBudgetQuestion("use my target",AiProposal(action="budget_plan"))
+        assertNull(session.savingsQuestion)
+    }
+
     @Test fun modelShortlistOnlyOffersBoundedFinancialActions() {
         val tools=AgentTools(snapshot(),YearMonth.from(today),listOf(rent),emptyList())
         assertEquals("prepare_budget_plan",ScopedFinancialTurn.candidate("Put together a spending plan for next month",tools)?.name)

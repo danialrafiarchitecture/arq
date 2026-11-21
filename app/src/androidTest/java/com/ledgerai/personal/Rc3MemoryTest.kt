@@ -99,6 +99,42 @@ class Rc3MemoryTest {
             assertEquals(BudgetScenario.CONSERVATIVE,store.profile().scenario)
         } finally {db.close();ctx.deleteDatabase(name)}
     }
+    @Test fun multilingualEpisodeRetrieval() = runBlocking {
+        val name = "recall-panel-${uid()}.db"
+        val db = open(name)
+        try {
+            val store = PersonalMemory(db)
+            val notes = listOf(
+                "Bicycle repairs before replacing wheels",
+                "Cadangan sekolah untuk seragam",
+                "Weekend groceries at the market",
+                "Konser setelah dana tiket cukup",
+                "Deposit sewa apartemen akhir tahun",
+                "Swim lessons during holidays",
+            )
+            for ((index, note) in notes.withIndex()) {
+                store.suggest("review-$index","source-$index",SuggestedMemory(MemorySlot.EPISODE,note))
+                val pending = store.dao.page(0,10,0).single { it.status=="SUGGESTED" }
+                store.confirm(pending.id,pending.revision,pending.content)
+            }
+            // Queries are separate from the six stored sentences. -1 requires abstention.
+            val panel = listOf(
+                "What did we decide about wheels?" to 0, "ingat keputusan soal bicycle?" to 0,
+                "Ingat keputusan seragam?" to 1, "What was the sekolah decision?" to 1,
+                "recall my groceries choice" to 2, "apa yang kamu ingat tentang market?" to 2,
+                "Recall our konser notes" to 3, "ingat keputusan tiket?" to 3,
+                "What do you recall about the deposit?" to 4, "ingat keputusan sewa?" to 4,
+                "What did we decide about swim lessons?" to 5, "recall my holidays" to 5,
+                "apa yang kamu ingat tentang biola?" to -1, "Recall our telescope decision" to -1,
+            )
+            val misses = panel.mapIndexedNotNull { index,(query,expected) ->
+                val actual = store.recall(query).firstOrNull()?.content
+                index.takeUnless { actual==notes.getOrNull(expected) }
+            }
+            assertTrue("Top result or abstention missed QA case indices: $misses",misses.isEmpty())
+        } finally { db.close(); ctx.deleteDatabase(name) }
+    }
+
     @Test fun encryptedRetrievalBenchmark()=runBlocking {
         val name="memory-perf-${uid()}.db"
         var db=open(name)
