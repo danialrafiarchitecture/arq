@@ -9,8 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
@@ -22,6 +24,7 @@ import kotlin.math.abs
     card:@Composable (index:Int,modifier:Modifier,interactive:Boolean)->Unit
 ) {
     val reduced=LocalV6ReduceMotion.current
+    val haptic=LocalHapticFeedback.current
     val progress=remember {Animatable(1f)}
     var previous by remember {mutableIntStateOf(current)}
     var outgoing by remember {mutableStateOf<Int?>(null)}
@@ -43,7 +46,7 @@ import kotlin.math.abs
         .semantics {stateDescription="${current+1}/$count";customActions=listOf(CustomAccessibilityAction(v6Text("Kartu sebelumnya","Previous card")){select((current-1+count)%count);true},CustomAccessibilityAction(v6Text("Kartu berikutnya","Next card")){select((current+1)%count);true})}
         .pointerInput(count,current,threshold){detectVerticalDragGestures(
             onVerticalDrag={change,amount->change.consume();drag+=amount},onDragCancel={drag=0f},
-            onDragEnd={if(abs(drag)>threshold)select((current+(if(drag<0)1 else -1)+count)%count);drag=0f})}) {
+            onDragEnd={if(abs(drag)>threshold){haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove);select((current+(if(drag<0)1 else -1)+count)%count)};drag=0f})}) {
         for(distance in listOf(2,1)){
             val index=(current+distance)%count
             Box(Modifier.align(Alignment.BottomCenter).padding(bottom=3.dp).fillMaxWidth().height(226.dp)

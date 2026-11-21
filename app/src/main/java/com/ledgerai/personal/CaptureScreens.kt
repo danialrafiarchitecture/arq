@@ -73,7 +73,7 @@ import java.time.format.DateTimeFormatter
                 Caption(if(readTab)v6Text("Belum ada pemberitahuan yang selesai dalam 24 jam terakhir.","No completed notices in the last 24 hours.")
                     else v6Text("Tidak ada pemberitahuan yang perlu ditindaklanjuti.","No notices need your attention."))
             }
-            items(rows,key={it.id}){n->
+            items(rows,key={it.id},contentType={it.category}){n->
                 val c by remember(n.target){repo.dao.observeCandidate(n.target)}.collectAsState(null)
                 val draft=c?.let {runCatching {repo.entry(it)}.getOrNull()}
                 Surface(onClick={active=n.id},modifier=Modifier.fillMaxWidth().testTag("notice-${n.id}"),shape=androidx.compose.foundation.shape.RoundedCornerShape(22.dp),color=if(n.completedAt>0)MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant){
@@ -83,7 +83,7 @@ import java.time.format.DateTimeFormatter
                             Text(if(n.category=="AUTO_CAPTURE")captureState(n.state)else if(n.category=="CAPTURE_BLOCKED")v6Text("Isi notifikasi disembunyikan","Notification content hidden")else UiCopy.text(n.title),fontSize=13.sp,fontWeight=if(n.completedAt>0)FontWeight.Medium else FontWeight.SemiBold)
                             draft?.let {Text(it.merchant.ifBlank {v6Text("Merchant belum dikonfirmasi","Merchant unconfirmed")},fontSize=12.sp);Caption(visibleMoney(hidden,it.amount))}
                             Caption(Instant.ofEpochMilli(n.completedAt.takeIf {it>1}?:n.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm").withLocale(UiCopy.locale)))
-                            if(n.completedAt==0L)Text(v6Text("Belum dibaca","Unread"),fontSize=10.sp,color=MaterialTheme.colorScheme.primary)
+                            if(n.completedAt==0L)Surface(shape=CircleShape,color=Lavender.copy(alpha=.14f)){Text(v6Text("Belum dibaca","Unread"),Modifier.padding(horizontal=8.dp,vertical=2.dp),fontSize=9.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.primary)}
                         }
                         if(n.completedAt==0L&&n.category !in setOf("AUTO_CAPTURE","BILL")){
                             IconButton({scope.launch {acknowledgeNotice(repo,context,n)}}){
@@ -169,7 +169,11 @@ fun captureState(state:String)=when(state){"SAVED"->v6Text("Transaksi tersimpan"
     PageTitle(v6Text("Deteksi otomatis & notifikasi","Auto Capture & notifications"),"")
     V6PreferenceGroup(v6Text("Deteksi transaksi","Transaction detection")){
         Toggle("Auto Capture",v6Text("Hanya aplikasi yang kamu pilih. Data diproses lokal.","Only your selected apps. Data is processed locally."),enabled){value->if(value)consent=true else {vm.prefs.edit().putBoolean("autoCapture",false).apply()}}
-        Caption(if(!enabled)v6Text("Dijeda","Paused")else if(!granted)v6Text("Izin akses notifikasi diperlukan","Notification access required")else if(AutoCaptureService.connected)v6Text("Aktif · menunggu transaksi","Active · waiting for transactions")else v6Text("Menunggu koneksi listener · periksa pembatasan Android","Waiting for listener · check Android restrictions"))
+        val statusColor=if(!enabled)MaterialTheme.colorScheme.onSurfaceVariant else if(!granted)Coral else if(AutoCaptureService.connected)Mint else Lavender
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
+            Box(Modifier.size(7.dp).background(statusColor,CircleShape))
+            Caption(if(!enabled)v6Text("Dijeda","Paused")else if(!granted)v6Text("Izin akses notifikasi diperlukan","Notification access required")else if(AutoCaptureService.connected)v6Text("Aktif · menunggu transaksi","Active · waiting for transactions")else v6Text("Menunggu koneksi listener · periksa pembatasan Android","Waiting for listener · check Android restrictions"))
+        }
         V6PreferenceAction(v6Text("Buka akses notifikasi Android","Open Android notification access")){CaptureSources.requestAccess(context)}
         TextButton({revision++;if(enabled&&granted){CaptureRecovery.rebind(context,explicit=true);CaptureRecovery.enqueue(context)}}){Text(v6Text("Periksa koneksi","Check connection"))}
         val mode=remember(revision){vm.prefs.getString("captureMode","Manual Review").orEmpty()}
@@ -184,11 +188,13 @@ fun captureState(state:String)=when(state){"SAVED"->v6Text("Transaksi tersimpan"
         Caption(v6Text("Jika notifikasi tertunda di Samsung, periksa izin notifikasi dan daftar Sleeping/Deep sleeping apps. Force stop memerlukan membuka aplikasi lagi. Deteksi dimulai ketika notifikasi aplikasi sumber diterima Android.","If Samsung delays notifications, check notification permission and Sleeping/Deep sleeping apps. Force stop requires reopening the app. Detection starts when Android receives the source app’s notification."))
         V6PreferenceAction(v6Text("Pengaturan aplikasi Android","Android app settings")){context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:${context.packageName}")))}
         val callback=remember(revision){vm.prefs.getLong("captureLastCallbackAt",0)}
-        if(callback>0)Caption(v6Text("Notifikasi sumber terakhir: ","Last source callback: ")+Instant.ofEpochMilli(callback).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm:ss")))
+        val lastSource=remember(revision){vm.prefs.getString("captureLastSource","").orEmpty()}
+        if(callback>0)Caption((if(lastSource.isNotBlank())"$lastSource · " else "")+v6Text("Notifikasi sumber terakhir: ","Last source callback: ")+Instant.ofEpochMilli(callback).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm:ss")))
         val outcome=remember(revision){vm.prefs.getString("captureOutcome","").orEmpty()}
         if(outcome.isNotBlank())Caption(v6Text("Hasil: ","Result: ")+UiCopy.text(outcome))
         val last=remember(revision){vm.prefs.getLong("captureLastEventAt",0)}
         if(last>0)Caption(v6Text("Deteksi terakhir: ","Last detection: ")+Instant.ofEpochMilli(last).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH:mm")))
+        Caption(v6Text("Untuk myBCA / bank: pastikan notifikasi transaksi & mutasi diaktifkan di dalam pengaturan aplikasi bank tersebut dan Notification Access aktif. Transaksi yang tidak pernah dikirim bank sebagai notifikasi Android tidak bisa ditangkap oleh sistem.","For myBCA / banking apps: enable transaction push notifications inside that banking app’s settings as well as Android Notification Access. Transactions for which the bank never posts an Android notification cannot be observed by Android."))
     }
     V6PreferenceGroup(v6Text("Aplikasi & identitas rekening","Apps & account identity"),v6Text("Format notifikasi masih eksperimental. Rekening hanya ditentukan oleh pemetaanmu; tidak ditebak dari nama aplikasi.","Notification formats are experimental. Accounts come only from your mapping, never an app-name guess.")){
         if(installed.isEmpty())Caption(v6Text("Tidak ada aplikasi sumber terpasang yang terdeteksi. GoPay, Gojek, Jago, BCA, Mandiri, BNI, DANA, ShopeePay, BRImo dan OVO menjadi target deteksi.","No installed source apps found. Detection targets include GoPay, Gojek, Jago, BCA, Mandiri, BNI, DANA, ShopeePay, BRImo and OVO."))

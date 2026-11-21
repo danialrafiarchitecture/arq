@@ -1,5 +1,8 @@
 package com.ledgerai.personal
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
@@ -7,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
@@ -46,9 +50,11 @@ import java.time.format.DateTimeFormatter
     fun movement(goal:Goal,withdraw:Boolean){val saving=accounts.firstOrNull {it.id==goal.account};if(saving==null){editing=goal;return};val other=accounts.firstOrNull {it.id!=saving.id&&it.type!="Credit"};draft=Entry(type=if(withdraw)"Savings withdrawal"else"Savings",account=if(withdraw)saving.id else other?.id.orEmpty(),destination=if(withdraw)other?.id.orEmpty()else saving.id,goalId=goal.id,merchant=goal.name,category="Transfer")}
     goals.forEach {goal->
         val saved=Finance.goalSaved(goal,entries,goals);val ratio=if(goal.target>0)(saved.toDouble()/goal.target).coerceIn(0.0,1.0).toFloat()else 0f
+        val reduce=LocalV6ReduceMotion.current
+        val animatedRatio by animateFloatAsState(ratio,if(reduce)snap() else tween(650,easing=V6Ease),label="goal progress")
         Surface(onClick={selected=goal},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(29.dp),color=MaterialTheme.colorScheme.surface){Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(20.dp)){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(goal.name,fontSize=21.sp,fontWeight=FontWeight.SemiBold);Caption(LocalDate.parse(goal.due).format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale)))};Icon(CoolIcons.Target,null)}
-            Box(Modifier.padding(vertical=14.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(progress={ratio},Modifier.size(180.dp),color=Lavender,trackColor=MaterialTheme.colorScheme.outline.copy(alpha=.5f),strokeWidth=8.dp);Text("${(ratio*100).toInt()}%",fontSize=45.sp,fontWeight=FontWeight.SemiBold)}
+            Box(Modifier.padding(vertical=14.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(progress={animatedRatio},Modifier.size(180.dp),color=Lavender,trackColor=MaterialTheme.colorScheme.outline.copy(alpha=.5f),strokeWidth=8.dp,strokeCap=StrokeCap.Round);Text("${(ratio*100).toInt()}%",fontSize=45.sp,fontWeight=FontWeight.SemiBold,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"))}
             Column(horizontalAlignment=Alignment.CenterHorizontally){Caption(v6Text("Target","Target"));V6MoneyText(visibleMoney(hidden,goal.target),fontSize=20.sp,fontWeight=FontWeight.Medium)}
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button({movement(goal,false)},Modifier.weight(1f),shape=CircleShape,colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("+ Setor","+ Save"),maxLines=1)};OutlinedButton({selected=goal},Modifier.weight(1f),shape=CircleShape){Text(v6Text("Lihat detail ↗","View details ↗"),maxLines=1)}}
         }}

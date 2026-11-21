@@ -41,8 +41,8 @@ import java.time.format.DateTimeFormatter
             if(vm.lastDeleted!=null)item{TextButton({vm.undo()}){Text(UiCopy.key(R.string.ui_undo_last_deletion_9fe4c486))}}
             if(rows.isEmpty())item{Empty(v6Text("Tidak ada transaksi","No transactions"),v6Text("Ubah pencarian, filter, atau bulan.","Change your search, filter or month."))}
             rows.take(visibleCount).groupBy {it.date}.forEach {(date,entries)->
-                item(key="date-$date"){Caption(LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale)))}
-                items(entries,key={it.id}){entry->EntryRow(entry,accounts,hidden){edit(entry)}}
+                item(key="date-$date",contentType="date"){Caption(LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale)))}
+                items(entries,key={it.id},contentType={"entry"}){entry->EntryRow(entry,accounts,hidden){edit(entry)}}
             }
             if(rows.size>visibleCount)item{TextButton({visibleCount+=60}){Text(v6Text("Tampilkan lagi","Show more"))}}
         }

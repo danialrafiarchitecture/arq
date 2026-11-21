@@ -1,5 +1,9 @@
 package com.ledgerai.personal
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
@@ -7,12 +11,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Edits a draft only. The parent transaction still passes the same reviewed-write validator. */
 @Composable fun V6SplitEditor(initial:String,total:Long,categories:List<Category>,dismiss:()->Unit,apply:(String)->Unit) {
@@ -48,16 +55,38 @@ import androidx.compose.ui.window.*
 /** Displayed only from the database success callback, never a timed simulation. */
 @Composable fun V6Recorded(entry:Entry,accounts:List<Account>,hidden:Boolean,dismiss:()->Unit,view:()->Unit) {
     val keyboard=LocalSoftwareKeyboardController.current
-    LaunchedEffect(Unit){keyboard?.hide()}
+    val reduce=LocalV6ReduceMotion.current
+    val badgeProgress=remember {Animatable(if(reduce)1f else 0f)}
+    val titleProgress=remember {Animatable(if(reduce)1f else 0f)}
+    val cardProgress=remember {Animatable(if(reduce)1f else 0f)}
+    LaunchedEffect(Unit){
+        keyboard?.hide()
+        if(reduce){
+            badgeProgress.snapTo(1f);titleProgress.snapTo(1f);cardProgress.snapTo(1f)
+        }else {
+            launch { badgeProgress.animateTo(1f,spring(dampingRatio=Spring.DampingRatioNoBouncy,stiffness=420f)) }
+            launch { delay(70); titleProgress.animateTo(1f,tween(260,easing=V6Ease)) }
+            launch { delay(140); cardProgress.animateTo(1f,tween(280,easing=V6Ease)) }
+        }
+    }
     Dialog(dismiss,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         val bottom=v6BottomClearance();val density=LocalDensity.current;var footerPixels by remember {mutableIntStateOf(0)}
         val footerHeight=with(density){footerPixels.toDp()}
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
             Box(Modifier.fillMaxSize()){
                 Column(Modifier.fillMaxSize().padding(bottom=footerHeight).statusBarsPadding().v6FooterFade().verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(top=125.dp,bottom=48.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                    Box(Modifier.size(76.dp).background(Color(0xFFE8DCA9),CircleShape),contentAlignment=Alignment.Center){Icon(CoolIcons.Check,null,Modifier.size(34.dp),tint=Color(0xFF2B2C21))}
-                    Spacer(Modifier.height(27.dp));Text(v6Text("Tercatat.","Recorded."),fontSize=29.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-1).sp)
-                    Spacer(Modifier.height(30.dp));Panel {
+                    Box(Modifier.size(76.dp).graphicsLayer {
+                        val s=0.7f+0.3f*badgeProgress.value
+                        scaleX=s;scaleY=s;alpha=badgeProgress.value
+                    }.background(Color(0xFFE8DCA9),CircleShape),contentAlignment=Alignment.Center){Icon(CoolIcons.Check,null,Modifier.size(34.dp),tint=Color(0xFF2B2C21))}
+                    Spacer(Modifier.height(27.dp))
+                    Text(v6Text("Tercatat.","Recorded."),Modifier.graphicsLayer {
+                        alpha=titleProgress.value;translationY=10.dp.toPx()*(1f-titleProgress.value)
+                    },fontSize=29.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-1).sp)
+                    Spacer(Modifier.height(30.dp))
+                    Panel(Modifier.graphicsLayer {
+                        alpha=cardProgress.value;translationY=12.dp.toPx()*(1f-cardProgress.value)
+                    }) {
                         Text(entry.merchant.ifBlank {UiCopy.text(entry.type)},fontSize=16.sp,fontWeight=FontWeight.SemiBold)
                         V6MoneyText(visibleMoney(hidden,entry.amount),fontSize=28.sp,fontWeight=FontWeight.SemiBold)
                         Text(accounts.firstOrNull {it.id==entry.account}?.name.orEmpty(),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)

@@ -2,11 +2,19 @@
     <string name="aiux_more_transaction_types">More transaction types</string>
     <string name="aiux_account_actions">Account actions</string>
     <string name="aiux_speech_unavailable">Offline speech is unavailable for this language. Tap the microphone to use the local model.</string>
-    <string name="aiux_speech_retry">Couldn\'t hear clearly. Try again in a quieter place.</string>
+    <string name="aiux_speech_retry">Speech recognition failed. Edit the text or tap the mic to try again.</string>
+    <string name="aiux_speech_err_noise">Background noise is drowning out your voice. Move slightly closer to the mic or edit text.</string>
+    <string name="aiux_speech_err_no_speech">No speech detected. Speak clearly after tapping the mic.</string>
+    <string name="aiux_speech_err_mic">Microphone is busy or unavailable right now.</string>
+    <string name="aiux_speech_err_low_confidence">Transcript may need a quick check before sending.</string>
+    <string name="aiux_speech_err_model_missing">Install an offline voice model in AI Settings or enable on-device speech.</string>
+    <string name="aiux_speech_err_timeout">Stopped listening after silence. Tap the mic to speak again.</string>
+    <string name="aiux_speech_err_cancelled">Voice recording cancelled.</string>
+    <string name="aiux_speech_err_failed">Could not transcribe the recording clearly. Try again or type instead.</string>
     <string name="aiux_speech_permission">Allow microphone access for voice input</string>
     <string name="aiux_speech_stop">Finish speaking</string>
     <string name="aiux_speech_start">Offline voice input</string>
-    <string name="aiux_speech_language_missing">Offline speech is unavailable for this language. Use text or install the device\'s offline language pack.</string>
+    <string name="aiux_speech_language_missing">Offline speech is unavailable for this language. Install the offline voice pack in AI Settings or use text.</string>
     <string name="aiux_task_channel">Ask arq. processing</string>
     <string name="aiux_task_title">Ask arq. is working</string>
     <string name="aiux_task_body">Stops automatically when finished</string>
@@ -25,5 +33,5 @@
     <string name="aiux_flashlight_off">Turn off flashlight</string>
     <string name="aiux_unlock_title">Unlock arq.</string>
     <string name="aiux_unlock_body">Use your device biometric or screen lock</string>
-    <string name="aiux_speech_record_limited">Speak · up to 30 seconds</string>
+    <string name="aiux_speech_record_limited">Speak · up to 45 seconds</string>
 </resources>

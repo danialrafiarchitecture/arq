@@ -18,6 +18,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     internal var quickAskOnly=false
     @Volatile internal var memoryAuthenticated=false
     val ai=LocalAi(app)
+    internal val asr=AsrCoordinator(app,ai)
     val aiConversation=AgentConversation()
     val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("arqAgentV2Enabled",app.getSharedPreferences("settings",0).getBoolean("agentUxV2",BuildConfig.ARQ_AGENT_V2_DEFAULT))
     @Volatile private var aiSessionId=uid()
@@ -532,4 +533,5 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         aiSessions.value=emptyList();aiSessionId=uid()
         prefs.edit().putBoolean("demo",false).apply();defaultCategories.forEach {dao.put(Category(it,if(it in Taxonomy.income)"Income"else"Expense"))};Taxonomy.configure(dao.currentCategories())
     }
+    override fun onCleared(){asr.close();ai.cancel();super.onCleared()}
 }

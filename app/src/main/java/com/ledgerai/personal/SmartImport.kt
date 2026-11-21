@@ -115,11 +115,11 @@ object LocalDocuments {
         }
     }
     fun image(uri:Uri){scope.launch {busy=true;try {val bytes=if(vm.ai.installed()&&vm.ai.model.multimodal)ReceiptInput.imageBytes(context,uri)else null;val text=if(bytes!=null)"Analyze this receipt image directly; unknown fields remain empty."else ReceiptInput.ocr(context,uri);textProposal(text,bytes)}catch(e:CancellationException){throw e}catch(e:Exception){status=e.message.orEmpty()}finally{TemporaryMedia.deleteCapture(context,uri);busy=false}}}
-    val photo=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){it?.let(::image)}
+    val photo=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){it?.let(::image)}
     var pages by remember {mutableStateOf<List<String>>(emptyList())}
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)scope.launch {busy=true;try {val doc=withContext(Dispatchers.IO){LocalDocuments.read(context,uri)};if(doc.tables.isNotEmpty()){tables=doc.tables;status="Choose a sheet to review"}else if(doc.text.trim().length>30){pages=doc.text.chunked(4000);status="Choose a document section"}else{pages=LocalDocuments.scannedPdf(context,uri);status="Choose a scanned page"}}catch(e:Exception){status=e.message.orEmpty()}finally{busy=false}}}
     PageTitle(R.string.ui_import_603776ed,"Files to reviewed records")
-    V6ImportChoices({camera=true},{photo.launch("image/*")},{picker.launch(arrayOf("text/*","application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/octet-stream"))},{guide=true},enabled=!busy&&!agentWorking)
+    V6ImportChoices({camera=true},{photo.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},{picker.launch(arrayOf("text/*","application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/octet-stream"))},{guide=true},enabled=!busy&&!agentWorking)
     if(guide)V6ImportGuide {guide=false}
     if(camera)ReceiptCamera({camera=false}){camera=false;image(it)}
     if(busy||agentWorking)LinearProgressIndicator(Modifier.fillMaxWidth())

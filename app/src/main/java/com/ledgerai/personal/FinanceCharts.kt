@@ -1,12 +1,17 @@
 package com.ledgerai.personal
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.*
@@ -86,20 +91,64 @@ object ChartData {
 
 @Composable fun ShareDonut(values:List<Long>,colors:List<Color>,modifier:Modifier=Modifier,select:(Int)->Unit={}) {
     val empty=MaterialTheme.colorScheme.outline
-    Canvas(modifier.pointerInput(values){detectTapGestures {point->val dx=point.x-size.width/2;val dy=point.y-size.height/2;val radius=sqrt(dx*dx+dy*dy);val outer=min(size.width,size.height)/2f;val total=values.sumOf {it.coerceAtLeast(0)};if(total>0&&radius in outer*.62f..outer){val angle=((atan2(dy,dx)*180/PI+450)%360).toFloat();var end=0f;for(i in values.indices){end+=values[i].coerceAtLeast(0).toFloat()/total*360;if(angle<end){select(i);break}}}}}) {val stroke=size.minDimension*.18f;val origin=Offset(stroke/2,stroke/2);val bounds=Size(size.width-stroke,size.height-stroke);val total=values.sumOf {it.coerceAtLeast(0)}
+    val reduce=LocalV6ReduceMotion.current
+    var entered by remember(values,reduce){mutableStateOf(reduce)}
+    LaunchedEffect(values,reduce){if(!reduce)entered=true}
+    val sweepProgress=if(reduce)1f else animateFloatAsState(if(entered)1f else 0f,tween(650,easing=V6Ease),label="donut sweep").value
+    Canvas(modifier.pointerInput(values){detectTapGestures {point->val dx=point.x-size.width/2;val dy=point.y-size.height/2;val radius=sqrt(dx*dx+dy*dy);val outer=min(size.width,size.height)/2f;val total=values.sumOf {it.coerceAtLeast(0)};if(total>0&&radius in outer*.62f..outer){val angle=((atan2(dy,dx)*180/PI+450)%360).toFloat();var end=0f;for(i in values.indices){end+=values[i].coerceAtLeast(0).toFloat()/total*360;if(angle<end){select(i);break}}}}}) {
+        val stroke=size.minDimension*.18f;val origin=Offset(stroke/2,stroke/2);val bounds=Size(size.width-stroke,size.height-stroke);val total=values.sumOf {it.coerceAtLeast(0)}
+        val nonZero=values.count {it>0}
+        val gap=if(nonZero>1)1.8f else 0f
         if(total==0L)drawArc(empty,-90f,360f,false,origin,bounds,style=Stroke(stroke))
-        else {var angle=-90f;values.forEachIndexed {i,v->val sweep=v.coerceAtLeast(0).toFloat()/total*360;drawArc(colors[i%colors.size],angle,sweep,false,origin,bounds,style=Stroke(stroke));angle+=sweep}}
+        else {
+            var angle=-90f
+            values.forEachIndexed {i,v->
+                val rawSweep=v.coerceAtLeast(0).toFloat()/total*360f*sweepProgress
+                val drawSweep=(rawSweep-gap).coerceAtLeast(if(rawSweep>0f)1f else 0f)
+                if(rawSweep>0f)drawArc(colors[i%colors.size],angle,drawSweep,false,origin,bounds,style=Stroke(stroke,cap=StrokeCap.Butt))
+                angle+=rawSweep
+            }
+        }
     }
 }
 
 @Composable fun CategorySummary(total:Long,groups:List<Pair<String,Long>>,income:Boolean,hidden:Boolean=false,select:(Int)->Unit={}) {
-    val colors=ChartColors;val sum=groups.sumOf {it.second}.coerceAtLeast(1)
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f)){Caption(if(income)"TOTAL INCOME"else"TOTAL SPENDING");Text(visibleMoney(hidden,total),fontSize=22.sp,fontWeight=FontWeight.Bold,maxLines=2)}
-        ShareDonut(groups.map {it.second},colors,Modifier.size(110.dp),select)
+    val palette=ChartColors+Color(0xFF7B7D75)
+    val sum=groups.sumOf {it.second}.coerceAtLeast(1)
+    val donutValues=remember(groups){
+        if(groups.size<=6)groups.map {it.second}
+        else groups.take(6).map {it.second}+groups.drop(6).sumOf {it.second}
     }
-    groups.forEachIndexed {i,g->Row(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable {select(i)}.padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(9.dp).background(colors[i%colors.size],CircleShape));Text(g.first,Modifier.weight(1f),fontSize=13.sp)
-        Column(horizontalAlignment=Alignment.End){Text(visibleMoney(hidden,g.second),fontSize=13.sp,fontWeight=FontWeight.Medium);Text(String.format(java.util.Locale.US,"%.1f%%",g.second.toDouble()/sum*100),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
-    }}
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+            Caption(if(income)v6Text("TOTAL PEMASUKAN","TOTAL INCOME")else v6Text("TOTAL PENGELUARAN","TOTAL SPENDING"))
+            V6MoneyText(visibleMoney(hidden,total),fontSize=24.sp,fontWeight=FontWeight.Bold)
+        }
+        ShareDonut(donutValues,palette,Modifier.size(110.dp)){idx->if(idx<groups.size)select(idx)}
+    }
+    groups.forEachIndexed {i,g->
+        val dotColor=palette[if(i<6)i else 6]
+        val share=(g.second.toFloat()/sum).coerceIn(0f,1f)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable {select(i)}
+                .padding(horizontal=4.dp,vertical=8.dp),
+            verticalArrangement=Arrangement.spacedBy(6.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(9.dp).background(dotColor,CircleShape))
+                Text(UiCopy.text(g.first),Modifier.weight(1f),fontSize=13.sp,fontWeight=FontWeight.Medium)
+                Column(horizontalAlignment=Alignment.End){
+                    Text(visibleMoney(hidden,g.second),fontSize=13.sp,fontWeight=FontWeight.SemiBold,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"))
+                    Text(String.format(java.util.Locale.US,"%.1f%%",g.second.toDouble()/sum*100),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"))
+                }
+                Icon(CoolIcons.ChevronRight,null,Modifier.size(15.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outline.copy(alpha=.3f))){
+                Box(Modifier.fillMaxHeight().fillMaxWidth(share).background(dotColor,CircleShape))
+            }
+        }
+    }
 }

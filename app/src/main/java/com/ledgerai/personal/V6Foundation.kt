@@ -4,6 +4,7 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -15,13 +16,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import kotlin.math.roundToInt
 
 /** Presentation routes keep the existing tool/deep-link names intact. */
 object V6Navigation {
@@ -61,13 +66,27 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
 @Composable fun V6Dock(selected:String,navigate:(String)->Unit) {
     val index=V6Navigation.roots.indexOf(V6Navigation.canonical(selected)).coerceAtLeast(0)
     val labels=listOf("Wallet","Flow","Plan","Ask arq.");val icons=listOf(CoolIcons.Wallet,CoolIcons.Chart,CoolIcons.Calendar,CoolIcons.Sparkles)
+    val reduce=LocalV6ReduceMotion.current
+    val haptic=LocalHapticFeedback.current
+    val density=LocalDensity.current
     BoxWithConstraints(Modifier.widthIn(max=520.dp).fillMaxWidth().height(64.dp).testTag("v6-dock").clip(CircleShape).background(Color(0xFF121410)).border(1.dp,Color(0xFF33352D),CircleShape).padding(7.dp)){
         val unit=maxWidth/4.65f
-        val left by animateDpAsState(unit*index,tween(if(LocalV6ReduceMotion.current)0 else 260,easing=V6Ease),label="dock capsule position")
+        val unitPx=with(density){unit.toPx()}
+        val leftPx by animateFloatAsState(
+            unitPx*index,
+            if(reduce)snap() else spring(dampingRatio=Spring.DampingRatioNoBouncy,stiffness=480f),
+            label="dock capsule position"
+        )
         Row(Modifier.fillMaxSize()){
-            V6Navigation.roots.forEachIndexed {i,route->Box(Modifier.weight(if(i==index)1.65f else 1f).fillMaxHeight().clip(CircleShape).semantics {role=Role.Tab;this.selected=i==index;contentDescription=labels[i]}.clickable {navigate(route)},contentAlignment=Alignment.Center){Icon(icons[i],null,Modifier.size(23.dp),tint=if(i==index)Color.Transparent else Color.White)}}
+            V6Navigation.roots.forEachIndexed {i,route->
+                val iconTint by animateColorAsState(if(i==index)Color.Transparent else Color.White,if(reduce)snap() else tween(140),label="dock icon tint")
+                Box(Modifier.weight(if(i==index)1.65f else 1f).fillMaxHeight().clip(CircleShape).semantics {role=Role.Tab;this.selected=i==index;contentDescription=labels[i]}.clickable {
+                    if(i!=index)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    navigate(route)
+                },contentAlignment=Alignment.Center){Icon(icons[i],null,Modifier.size(23.dp),tint=iconTint)}
+            }
         }
-        Box(Modifier.offset(x=left).width(unit*1.65f).fillMaxHeight().background(Color(0xFFF4F4EF),CircleShape)){
+        Box(Modifier.offset { IntOffset(leftPx.roundToInt(),0) }.width(unit*1.65f).fillMaxHeight().background(Color(0xFFF4F4EF),CircleShape)){
             Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){Icon(icons[index],null,Modifier.size(23.dp),tint=Color(0xFF191A18));Spacer(Modifier.width(7.dp));Text(labels[index],color=Color(0xFF191A18),fontWeight=FontWeight.SemiBold,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
         }
     }

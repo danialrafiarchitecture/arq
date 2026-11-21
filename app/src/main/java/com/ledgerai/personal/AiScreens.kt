@@ -53,7 +53,11 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 @OptIn(ExperimentalMaterial3Api::class)
 
-@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,rootNavigation:((String)->Unit)?=null,access:AskArqAccess=AskArqAccess.FULL,sharedDock:Boolean=false,dismiss:()->Unit) {
+@Composable fun AskArq(vm:LedgerViewModel,page:String,startCamera:Boolean=false,rootNavigation:((String)->Unit)?=null,access:AskArqAccess=AskArqAccess.FULL,sharedDock:Boolean=false,initialTranscript:String?=null,autoSubmitTranscript:Boolean=false,initialPhotoUri:android.net.Uri?=null,initialOcrOverride:String?=null,dismiss:()->Unit) {
+    val accountsList by vm.accounts.collectAsState()
+    var voiceState by remember {mutableStateOf(VoiceCaptureUiState())}
+    var consumedWidgetTranscript by androidx.compose.runtime.saveable.rememberSaveable(initialTranscript) {mutableStateOf(false)}
+    var consumedWidgetPhoto by androidx.compose.runtime.saveable.rememberSaveable(initialPhotoUri?.toString()) {mutableStateOf(false)}
 
     val quickOnly=access==AskArqAccess.WIDGET
 
@@ -147,19 +151,47 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
     }
 
-    suspend fun readPhoto(uri:android.net.Uri) {
+    suspend fun readPhoto(uri:android.net.Uri,ocrOverride:String?=null) {
 
         try {
 
-            if(vm.ai.model.multimodal&&vm.ai.installed()){val bytes=ReceiptInput.imageBytes(context,uri);ask("Analyze this receipt image directly. Prepare a transaction draft; unknown fields stay empty for review.",bytes,displayText=UiCopy.key(R.string.ui_receipt_photo_ebba685e),source=InputSource.PHOTO)}
+            if(vm.ai.model.multimodal&&vm.ai.installed()){
+                val bytes=ReceiptInput.imageBytes(context,uri)
+                val prompt=if(ocrOverride.isNullOrBlank())"Analyze this receipt image directly. Prepare a transaction draft; unknown fields stay empty for review." else "Analyze this receipt image directly using the user-verified OCR text as reference. Unknown fields stay empty for review.\nVERIFIED OCR: ${ocrOverride.take(2000)}"
+                ask(prompt,bytes,displayText=UiCopy.key(R.string.ui_receipt_photo_ebba685e),source=InputSource.PHOTO)
+            }
 
-            else {val text=ReceiptInput.ocr(context,uri);if(vm.ai.installed())ask(text,displayText=UiCopy.key(R.string.ui_receipt_photo_ebba685e),source=InputSource.PHOTO)else {input=text;error="Teks struk terbaca. Pilih model AI untuk menyiapkan draft."}}
+            else {
+                val text=ocrOverride?.takeIf {it.isNotBlank()}?:ReceiptInput.ocr(context,uri)
+                if(vm.ai.installed()) {
+                    ask(text,displayText=UiCopy.key(R.string.ui_receipt_photo_ebba685e),source=InputSource.PHOTO)
+                } else {
+                    val parsed=ReceiptParser.parse(text,"",vm.rules.value)
+                    val proposal=AiProposal(action="transaction",type="Expense",amount=if(parsed.amount>0L)Money.edit(parsed.amount)else "",merchant=parsed.merchant,category=parsed.category,date=parsed.date,requestId=uid(),reply=v6Text("Periksa nominal, akun pembayaran, kategori, dan tanggal sebelum menyimpan.","Check amount, funding account, category, and date before saving."))
+                    vm.aiChat.value=(vm.aiChat.value+AiChatMessage("You",UiCopy.key(R.string.ui_receipt_photo_ebba685e))+AiChatMessage("arq.",v6Text("Teks struk dibaca offline via OCR (model AI belum terpasang). Periksa draft di bawah.","Receipt read offline via OCR (AI model not installed). Review the draft below."),proposal=proposal)).takeLast(24)
+                }
+            }
 
         } finally {TemporaryMedia.deleteCapture(context,uri)}
 
     }
 
-    val photo=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->if(uri!=null)scope.launch {
+    LaunchedEffect(sessionReady,working,initialTranscript,initialPhotoUri) {
+        if(!sessionReady || working)return@LaunchedEffect
+        val text=initialTranscript?.trim().orEmpty()
+        if(text.isNotBlank() && !consumedWidgetTranscript) {
+            consumedWidgetTranscript=true
+            if(autoSubmitTranscript)ask(text,source=InputSource.VOICE) else {input=text;inputSource=InputSource.VOICE}
+            return@LaunchedEffect
+        }
+        val uri=initialPhotoUri
+        if(uri!=null && !consumedWidgetPhoto) {
+            consumedWidgetPhoto=true
+            runCatching {readPhoto(uri,initialOcrOverride)}.onFailure {error=it.message?:v6Text("Foto belum terbaca","Could not read receipt photo")}
+        }
+    }
+
+    val photo=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null)scope.launch {
 
         try {readPhoto(uri)}catch(e:Exception){error=e.message?:"Foto belum terbaca"}
 
@@ -198,7 +230,17 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
                 }
 
-                items(if(sessionReady)messages.size else 0) {index->val message=messages[index];Surface(shape=RoundedCornerShape(22.dp),color=if(message.role=="You")MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().padding(start=if(message.role=="You")24.dp else 0.dp,end=if(message.role=="You")0.dp else 12.dp)) {Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(message.role),fontSize=11.sp,color=MaterialTheme.colorScheme.primary);if(message.text.isNotBlank())ArqChatText(if(message.role=="arq.")DisplayMoney.prose(UiCopy.text(message.text))else message.text);if(message.viewPage.isNotBlank()&&(!quickOnly||message.entryId.isNotBlank()))TextButton({
+                items(
+                    count=if(sessionReady)messages.size else 0,
+                    key={index->messages[index].id},
+                    contentType={index->messages[index].role}
+                ) {index->
+                    val message=messages[index]
+                    val isUser=message.role=="You"
+                    val dark=MaterialTheme.colorScheme.background==Color.Black
+                    val bubbleShape=if(isUser)RoundedCornerShape(22.dp,22.dp,6.dp,22.dp) else RoundedCornerShape(22.dp,22.dp,22.dp,6.dp)
+                    val bubbleBorder=if(!isUser)BorderStroke(1.dp,if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.65f)) else null
+                    Surface(shape=bubbleShape,color=if(isUser)MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,border=bubbleBorder,modifier=Modifier.fillMaxWidth().padding(start=if(isUser)24.dp else 0.dp,end=if(isUser)0.dp else 12.dp)) {Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(message.role),fontSize=11.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.primary);if(message.text.isNotBlank())ArqChatText(if(message.role=="arq.")DisplayMoney.prose(UiCopy.text(message.text))else message.text);if(message.viewPage.isNotBlank()&&(!quickOnly||message.entryId.isNotBlank()))TextButton({
                     val target=message.navigationTarget
                     if(target!=null) scope.launch { if(vm.openAgentTarget(target))closeChat() else error=v6Text("Catatan sudah tidak tersedia.","This record is no longer available.") }
                     else {if(message.entryId.isNotBlank())vm.openEntry(message.entryId)else vm.requestedPage.value=message.viewPage;if(!quickOnly)closeChat()}
@@ -212,9 +254,10 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
             }
 
-            Box(Modifier.fillMaxWidth().padding(horizontal=24.dp)){
+            Column(Modifier.fillMaxWidth().padding(horizontal=24.dp)){
+                V6VoiceStatusBar(voiceState)
                 V6AskComposer(input,{input=it},{attachmentOpen=true},{camera=true},{ask(input)},{vm.cancelAiRequest()},working){
-                    AiVoiceInput(!working,nativeAudio=vm.ai.model.multimodal,onText={input=it;inputSource=InputSource.VOICE},onAudio={bytes->vm.launchAiRequest {vm.aiTranscriptDraft.value=vm.ai.transcribe(bytes)}},onError={error=it})
+                    AiVoiceInput(!working,nativeAudio=vm.ai.model.multimodal,coordinator=vm.asr,accounts=accountsList,onText={input=it;inputSource=InputSource.VOICE},onAudio={bytes->vm.launchAiRequest {vm.aiTranscriptDraft.value=vm.ai.transcribe(bytes)}},onError={error=it},onUiStateChanged={voiceState=it})
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -227,12 +270,12 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
     }
 
     if(attachmentOpen)Form(v6Text("Tambahkan","Attach"),{attachmentOpen=false}){
-        V6Link(v6Text("Gambar","Image"),ArqIcons.PhotoLibrary){attachmentOpen=false;photo.launch("image/*")}
+        V6Link(v6Text("Gambar","Image"),ArqIcons.PhotoLibrary){attachmentOpen=false;photo.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))}
         V6Link(v6Text("Scan struk","Scan receipt"),CoolIcons.Camera){attachmentOpen=false;camera=true}
         V6Link(v6Text("CSV, Excel atau PDF","CSV, Excel or PDF"),CoolIcons.File){attachmentOpen=false;if(quickOnly)attachedImport=true else {vm.requestedPage.value="Import";closeChat()}}
     }
     if(attachedImport)Form(v6Text("Impor ke Ask arq.","Import into Ask arq."),{attachedImport=false},fullScreen=true){SmartImportScreen(vm)}
-    if(camera)ReceiptCamera({camera=false}){uri->camera=false;scope.launch {try {readPhoto(uri)}catch(e:Exception){error=e.message.orEmpty()}}}
+    if(camera)ReceiptCamera(dismiss={camera=false},onCapturedWithOcr={uri,editedOcr->camera=false;scope.launch {try {readPhoto(uri,editedOcr)}catch(e:Exception){error=e.message.orEmpty()}}},captured={uri->camera=false;scope.launch {try {readPhoto(uri)}catch(e:Exception){error=e.message.orEmpty()}}})
 
     if(modelSettings)Form(R.string.ui_local_ai_d1c4d455,{modelSettings=false}){V6AiSettingsHome(vm){route->modelSettings=false;vm.requestedPage.value=route;closeChat()}}
 
@@ -515,6 +558,45 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
                 Toggle(v6Text("Analisis mendalam","Deeper reasoning"),v6Text("Luangkan waktu lebih untuk permintaan rumit","Spend more time on complex requests"),thinking){if(!busy){thinking=it;vm.prefs.edit().putBoolean("aiThinking",it).apply()}}
                 if(thinking){var profile by remember {mutableStateOf(AiReasoningProfile.from(vm.prefs.getString("aiReasoningProfile",null)))}
                     Choice(v6Text("Kedalaman analisis","Analysis depth"),profile.label,AiReasoningProfile.entries.map {it.label}){label->if(!busy){profile=AiReasoningProfile.entries.first {it.label==label};vm.prefs.edit().putString("aiReasoningProfile",profile.name).apply()}}
+                }
+            }
+            V6PreferenceGroup(v6Text("Suara & transkripsi offline","Offline voice & speech")){
+                val asrStatus by vm.asr.modelManager.status.collectAsState()
+                val asrProgress by vm.asr.modelManager.progress.collectAsState()
+                val asrDownloading by vm.asr.modelManager.downloading.collectAsState()
+                var asrPack by remember {mutableStateOf(vm.asr.modelManager.selectedPack)}
+                var asrWifi by remember {mutableStateOf(true)}
+                var modeLabel by remember {mutableStateOf(vm.asr.engineMode())}
+                var langTag by remember {mutableStateOf(vm.asr.voiceLanguage())}
+                val langOptions=listOf("auto" to v6Text("Otomatis (ID + EN)","Auto (ID + EN)"),"id-ID" to "Bahasa Indonesia","en-US" to "English")
+                val modeOptions=listOf(
+                    AsrEngineMode.AUTO to v6Text("Otomatis (Offline ASR -> Gemma -> Perangkat)","Auto (Offline ASR -> Gemma -> On-device)"),
+                    AsrEngineMode.SHERPA to v6Text("Model suara lokal (Qwen3 / Whisper)","Offline ASR pack (Qwen3 / Whisper)"),
+                    AsrEngineMode.GEMMA to v6Text("Audio lokal Gemma 4 E2B","Gemma 4 E2B audio"),
+                    AsrEngineMode.ANDROID to v6Text("Suara on-device Android","Android on-device speech")
+                )
+                Choice(v6Text("Paket model suara","Voice model pack"),asrPack.label,AsrModels.all.map {it.label}){chosen->
+                    val next=AsrModels.all.first {it.label==chosen}
+                    vm.asr.modelManager.select(next)
+                    asrPack=vm.asr.modelManager.selectedPack
+                }
+                Caption("$asrStatus · ${asrPack.sizeMb} MB · ${asrPack.license}")
+                if(!vm.asr.modelManager.installed(asrPack)){
+                    Toggle(v6Text("Unduh hanya lewat Wi-Fi","Download voice pack over Wi-Fi only"),"",asrWifi){asrWifi=it}
+                    V6PreferenceAction(v6Text(if(asrDownloading)"Batalkan unduhan suara" else "Unduh ${asrPack.name}","Cancel voice download".takeIf {asrDownloading}?:"Download ${asrPack.name}")){
+                        if(asrDownloading)vm.asr.modelManager.cancelDownload() else vm.asr.modelManager.startDownload(scope,asrWifi,asrPack)
+                    }
+                    if(asrDownloading && asrProgress>0f)LinearProgressIndicator(progress={asrProgress},modifier=Modifier.fillMaxWidth())
+                } else {
+                    V6PreferenceAction(v6Text("Hapus model suara","Remove voice pack"),!asrDownloading,destructive=true){scope.launch {vm.asr.modelManager.remove(asrPack)}}
+                }
+                Choice(v6Text("Mesin transkripsi","Speech engine"),modeOptions.first {it.first==modeLabel}.second,modeOptions.map {it.second}){chosen->
+                    val next=modeOptions.first {it.second==chosen}.first
+                    modeLabel=next;vm.asr.setEngineMode(next)
+                }
+                Choice(v6Text("Bahasa bicara utama","Primary spoken language"),langOptions.first {it.first==langTag}.second,langOptions.map {it.second}){chosen->
+                    val next=langOptions.first {it.second==chosen}.first
+                    langTag=next;vm.asr.setVoiceLanguage(next)
                 }
             }
             V6MenuGroup {V6Link(V6Preferences.page("AI advanced").title,CoolIcons.Controls){vm.requestedPage.value="AI advanced"}}

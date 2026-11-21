@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.*
             Text(title.ifBlank {v6Text("Pilih opsi","Choose an option")},fontSize=20.sp,lineHeight=26.sp,fontWeight=FontWeight.SemiBold)
             if(options.size>6)V6SearchField(query,{query=it},v6Text("Cari pilihan","Search options"))
             LazyColumn(Modifier.weight(1f,fill=false).fillMaxWidth().heightIn(max=420.dp).v6FooterFade().testTag("v6-option-list"),contentPadding=PaddingValues(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                itemsIndexed(rows,key={_,row->row.index}){_,row->
+                itemsIndexed(rows,key={_,row->row.index},contentType={_,_->"option"}){_,row->
                     val active=row.value==selected
                     Surface(onClick={select(row.value);dismiss()},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).semantics {role=Role.RadioButton;this.selected=active},shape=RoundedCornerShape(17.dp),color=if(active)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,contentColor=if(active)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface){
                         Row(Modifier.padding(horizontal=16.dp,vertical=15.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){

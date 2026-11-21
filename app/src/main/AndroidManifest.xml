@@ -13,13 +13,24 @@
         <service android:name=".AutoCaptureService" android:label="arq. Auto Capture" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service>
         <service android:name=".AiTaskService" android:exported="false" android:foregroundServiceType="shortService"/>
         <uses-native-library android:name="libvndksupport.so" android:required="false"/>
-        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider><activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider>
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-        <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/></activity>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
+        </activity>
         <activity android:name=".QuickAskActivity" android:exported="false" android:taskAffinity="${applicationId}.quickask" android:excludeFromRecents="true" android:autoRemoveFromRecents="true" android:allowTaskReparenting="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".QuickVoiceActivity" android:exported="false" android:taskAffinity="${applicationId}.quickvoice" android:excludeFromRecents="true" android:autoRemoveFromRecents="true" android:allowTaskReparenting="false" android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".AskArqWidget" android:exported="false" android:label="@string/widget_ask_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ask_arq_info" />
+        </receiver>
+        <receiver android:name=".VoiceArqWidget" android:exported="false" android:label="@string/widget_voice_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_voice_arq_info" />
+        </receiver>
+        <receiver android:name=".ScanArqWidget" android:exported="false" android:label="@string/widget_scan_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_scan_arq_info" />
         </receiver>
         <receiver android:name=".CaptureLifecycleReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
         <receiver android:name=".ReminderReceiver" android:exported="false">

@@ -16,10 +16,8 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun V6DatePicker(initial:LocalDate,choose:(LocalDate)->Unit) {
     var month by remember(initial){mutableStateOf(YearMonth.from(initial))}
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
-        IconButton({month=month.minusMonths(1)}){Icon(CoolIcons.Back,v6Text("Bulan sebelumnya","Previous month"))}
+    Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center){
         MonthPicker(month,emptyList()){month=it}
-        IconButton({month=month.plusMonths(1)}){Icon(CoolIcons.Forward,v6Text("Bulan berikutnya","Next month"))}
     }
     val weekdays=if(UiCopy.language=="en")listOf("M","T","W","T","F","S","S")else listOf("S","S","R","K","J","S","M")
     Row{weekdays.forEach {Text(it,Modifier.weight(1f),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,textAlign=TextAlign.Center)}}

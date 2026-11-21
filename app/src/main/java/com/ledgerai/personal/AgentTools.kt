@@ -38,11 +38,13 @@ object AgentLanguage {
 
     fun normalize(text:String):String {
 
-        val words=mapOf("bli" to "beli","make" to "pakai","casback" to "cashback","cash back" to "cashback","tf" to "transfer","trf" to "transfer","gajian" to "terima gaji","blm" to "belum","udh" to "sudah","sdh" to "sudah","yg" to "yang","dgn" to "dengan","pke" to "pakai","pake" to "pakai","brp" to "berapa","jt" to "juta","rb" to "ribu","dr" to "dari","kmrn" to "kemarin")
+        val words=mapOf("bli" to "beli","make" to "pakai","casback" to "cashback","cash back" to "cashback","tf" to "transfer","trf" to "transfer","gajian" to "terima gaji","blm" to "belum","udh" to "sudah","sdh" to "sudah","yg" to "yang","dgn" to "dengan","pke" to "pakai","pake" to "pakai","brp" to "berapa","jt" to "juta","rb" to "ribu","dr" to "dari","kmrn" to "kemarin","hrs" to "harus")
 
-        val input=Regex("(?i)(\\d[\\d.,]*)\\s*m\\b").replace(text){it.groupValues[1]+" juta"}
+        val expanded=Regex("(?i)(\\d[\\d.,]*)\\s*m\\b").replace(text){it.groupValues[1]+" juta"}
 
-        return Regex("(?i)\\b[a-z]+\\b").replace(input){words[it.value.lowercase()]?:it.value}
+        val normalizedWords=Regex("(?i)\\b[a-z]+\\b").replace(expanded){words[it.value.lowercase()]?:it.value}
+
+        return SpokenNumberNormalizer.normalize(normalizedWords)
 
     }
 

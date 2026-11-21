@@ -52,7 +52,7 @@ import java.time.format.DateTimeFormatter
                     Spacer(Modifier.height(12.dp))
                     LazyColumn(Modifier.weight(1f).fillMaxWidth().v6FooterFade(),contentPadding=PaddingValues(bottom=48.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         if(sessions.isEmpty())item{Caption(v6Text("Belum ada percakapan tersimpan.","No saved conversations yet."))}
-                        items(sessions,key={it.id}){session->
+                        items(sessions,key={it.id},contentType={"session"}){session->
                             val checked=session.id in selected
                             val title=session.title.ifBlank {v6Text("Percakapan baru","New conversation")}
                             Surface(onClick={if(editing)selected=if(checked)selected-session.id else selected+session.id else open(session)},enabled=!working&&!deleting,modifier=Modifier.fillMaxWidth().testTag("chat-session-${session.id}").semantics {if(editing){this.selected=checked;role=Role.Checkbox}},shape=RoundedCornerShape(16.dp),color=if(checked)MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,contentColor=MaterialTheme.colorScheme.onBackground){

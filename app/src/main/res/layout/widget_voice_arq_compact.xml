@@ -1,0 +1,15 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetAskRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:paddingTop="4dp" android:paddingBottom="4dp" android:contentDescription="@string/widget_voice_open" android:clickable="true" android:focusable="true">
+    <LinearLayout android:id="@+id/widgetAskPill" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/widget_ask_pill" android:paddingStart="12dp" android:paddingEnd="14dp">
+        <FrameLayout android:id="@+id/widgetAskBadge" android:layout_width="32dp" android:layout_height="32dp" android:importantForAccessibility="no">
+            <ImageView android:id="@+id/widgetAskGlow" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_ask_glow" android:contentDescription="@null" />
+            <ImageView android:id="@+id/widgetAskLogo" android:layout_width="12dp" android:layout_height="12dp" android:layout_gravity="center" android:src="@drawable/ic_widget_voice" android:scaleType="fitCenter" android:contentDescription="@null" />
+        </FrameLayout>
+        <TextView android:id="@+id/widgetAskText" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="4dp" android:gravity="start|center_vertical" android:textAlignment="viewStart" android:text="Voice arq." android:textColor="#F4F4EF"
+            android:includeFontPadding="false" android:fontFamily="@font/inter_semibold" android:textSize="18sp" android:maxLines="1" android:ellipsize="end"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="1sp" />
+    </LinearLayout>
+</FrameLayout>

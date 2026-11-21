@@ -44,7 +44,7 @@ class V0302AgentTest {
         compose.runOnUiThread {compose.activity.setContent {LedgerTheme(true){AskArq(vm,"Transactions") {}}}}
         compose.waitForIdle();compose.onNodeWithText("Simpan").performScrollTo().assertIsDisplayed();compose.onNodeWithText("Review transaction").assertDoesNotExist();capture("inline-transfer")
         compose.onNodeWithText("Simpan").performClick();compose.waitUntil(10000){vm.entries.value.any {it.id==p.requestId}};runBlocking {assertEquals(4500000L,vm.db.ledger().entry(p.requestId)!!.amount);assertEquals(100000L,vm.db.ledger().entry("transfer-fee-${p.requestId}")!!.amount)};assertTrue(vm.aiAppliedDrafts.value.contains(p.requestId))
-        compose.runOnUiThread {compose.activity.setContent {LedgerTheme(true){ReceiptCamera({},{})}}}
+        compose.runOnUiThread {compose.activity.setContent {LedgerTheme(true){ReceiptCamera({},captured={})}}}
         compose.waitForIdle();compose.onNodeWithContentDescription("Nyalakan senter").assertExists();val shutter=compose.onNodeWithContentDescription("Capture receipt").fetchSemanticsNode().boundsInWindow
         val height=InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.heightPixels;assertTrue("Shutter must clear bottom edge: $shutter / $height",shutter.bottom<height-60);capture("camera-safe-area")
         val screen=InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot();val buttonPixel=screen.getPixel((shutter.left+shutter.width*.8f).toInt(),shutter.center.y.toInt());screen.recycle();assertTrue("Camera shutter must be visibly drawn above the preview",android.graphics.Color.red(buttonPixel)>150&&android.graphics.Color.green(buttonPixel)>100)

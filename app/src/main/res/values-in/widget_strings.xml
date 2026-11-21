@@ -2,4 +2,10 @@
     <string name="widget_ask_label">Ask arq.</string>
     <string name="widget_ask_open">Buka Ask arq.</string>
     <string name="widget_ask_description">Chat dengan arq. melalui jendela asisten terpisah.</string>
+    <string name="widget_voice_label">Voice arq.</string>
+    <string name="widget_voice_open">Mulai Voice arq.</string>
+    <string name="widget_voice_description">Rekam suara transaksi dengan transkripsi offline ke Ask arq.</string>
+    <string name="widget_scan_label">Scan arq.</string>
+    <string name="widget_scan_open">Mulai Scan arq.</string>
+    <string name="widget_scan_description">Pindai struk atau foto pembayaran langsung ke Ask arq.</string>
 </resources>

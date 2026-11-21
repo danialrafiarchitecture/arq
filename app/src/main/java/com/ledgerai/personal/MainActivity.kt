@@ -71,7 +71,7 @@ class MainActivity:FragmentActivity() {
             androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).apply {isAppearanceLightStatusBars=!dark;isAppearanceLightNavigationBars=!dark}
         }
     }
-    override fun onStart() { super.onStart(); if(::vm.isInitialized){vm.aiForeground.value=true;vm.hidden.value=true;if(vm.ready.value)vm.run {DailyMaintenance.run(this@MainActivity,vm.db)}}; if(backgroundAt>0 && System.currentTimeMillis()-backgroundAt>60_000) unlocked=false }
+    override fun onStart() { super.onStart(); if(::vm.isInitialized){vm.aiForeground.value=true;vm.hidden.value=true;if(vm.ready.value)vm.run {DailyMaintenance.run(this@MainActivity,vm.db)}}; CaptureRecovery.rebind(this); if(backgroundAt>0 && System.currentTimeMillis()-backgroundAt>60_000) unlocked=false }
 }
 
 val Mint=Color(0xFF5EC9A1)
@@ -246,7 +246,11 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     };action?.invoke()}
 }
 @Composable fun Section(title:String,action:String?=null,onClick:()->Unit={}) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(UiCopy.text(title),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis); if(action!=null) TextButton(onClick=onClick) {Text(UiCopy.text(action),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} } }
-@Composable fun Panel(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) { Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(24.dp)).border(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.24f),RoundedCornerShape(24.dp)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content) }
+@Composable fun Panel(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
+    val dark=MaterialTheme.colorScheme.background==Color.Black
+    val stroke=if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.65f)
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(24.dp)).border(1.dp,stroke,RoundedCornerShape(24.dp)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+}
 @Composable fun Caption(text:String) { Text(UiCopy.text(text),fontSize=11.sp,lineHeight=17.sp,color=v6SummaryMuted(LocalV6SummaryTone.current)) }
 @Composable fun Empty(title:String,body:String) { Panel { Text(UiCopy.text(title),fontWeight=FontWeight.SemiBold); Caption(body) } }
 @Composable fun categoryIcon(category:String):ImageVector=CategoryIcons.vector(category)
@@ -255,7 +259,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick=onClick).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         TileIcon(categoryIcon(if(entry.type=="Transfer") "Transfer" else entry.category),if(entry.type in listOf("Income","Refund")) Mint else Lavender)
         Column(Modifier.weight(1f)) { Text(entry.merchant.ifBlank { entry.category },fontSize=14.sp,fontWeight=FontWeight.Medium,maxLines=2); Caption(if(entry.destination.isNotEmpty()) "${accounts.find {it.id==entry.account}?.name.orEmpty()} → ${accounts.find {it.id==entry.destination}?.name.orEmpty()} · ${UiCopy.text(entry.type)}" else "${accounts.find { it.id==entry.account }?.name.orEmpty()} · ${UiCopy.text(entry.category)}") }
-        Text(UiCopy.text(if(hidden) "••••" else (if(entry.type in listOf("Income","Refund")) "+" else if(entry.destination.isNotEmpty()) "" else "−")+DisplayMoney.format(entry.amount)),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=if(entry.type in listOf("Income","Refund")) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
+        Text(UiCopy.text(if(hidden) "••••" else (if(entry.type in listOf("Income","Refund")) "+" else if(entry.destination.isNotEmpty()) "" else "−")+DisplayMoney.format(entry.amount)),fontSize=13.sp,fontWeight=FontWeight.SemiBold,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"),color=if(entry.type in listOf("Income","Refund")) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
     }
 }
 @Composable fun Metric(title:String,amount:Long,icon:ImageVector,color:Color,hidden:Boolean,modifier:Modifier) { Panel(modifier) { Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {Icon(icon,null,Modifier.size(17.dp),tint=color);Caption(title)};Text(UiCopy.text(if(hidden) "••••" else DisplayMoney.format(amount)),fontSize=18.sp,fontWeight=FontWeight.SemiBold) } }

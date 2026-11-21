@@ -76,11 +76,15 @@ class CaptureRepository(val db:LedgerDatabase) {
     }
     suspend fun ingest(event:CapturedEvent):CaptureCandidate? = ingestWithOutcome(event).candidate
 
-    internal suspend fun ingestWithOutcome(event:CapturedEvent):CaptureIngestResult {
+    internal suspend fun ingestWithOutcome(event:CapturedEvent,allowUnmappedSelected:Boolean=false):CaptureIngestResult {
         val parsed=CaptureParser.parse(event)?:return CaptureIngestResult(outcome="Parse rejected")
         return db.withTransaction {
-            val binding=dao.binding(event.source)?.takeIf {it.enabled}
-                ?:return@withTransaction CaptureIngestResult(outcome="Source mapping unavailable")
+            val storedBinding=dao.binding(event.source)
+            val binding=when {
+                storedBinding!=null -> storedBinding.takeIf {it.enabled} ?: return@withTransaction CaptureIngestResult(outcome="Source disabled")
+                allowUnmappedSelected -> CaptureBinding(source=event.source,account="",enabled=true)
+                else -> return@withTransaction CaptureIngestResult(outcome="Source mapping unavailable")
+            }
             val identity=CaptureHash.of(event.source+"|"+event.key)
             val fingerprint=CaptureHash.of(json.toJson(parsed)+"|"+event.posted)
             val legacy=dao.evidence(identity)

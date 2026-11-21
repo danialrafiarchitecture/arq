@@ -1,13 +1,19 @@
 package com.ledgerai.personal
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun BudgetPlanReview(
@@ -76,26 +82,48 @@ internal fun BudgetPlanReview(
     ) {
         if (plan == null || proposal == null || state == null) {
             Caption(v6Text("Memuat rencana…","Loading plan…"))
-        } else Column(Modifier.testTag("budget-plan-review")) {
-            V6DetailLine(v6Text("Periode","Period"),proposal.month)
-            V6DetailLine(v6Text("Status","Status"),state.label())
-            proposal.evidence?.let { facts ->
-                val reviewLines = proposal.lines.mapIndexed { i, line ->
-                    if (!canApprove) line else line.copy(amount = amounts.getOrNull(i)?.let { runCatching { Money.parse(it) }.getOrNull() } ?: line.amount)
+        } else Column(Modifier.testTag("budget-plan-review"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val formattedMonth = runCatching {
+                YearMonth.parse(proposal.month).format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale))
+            }.getOrDefault(proposal.month)
+            val dark = MaterialTheme.colorScheme.background == androidx.compose.ui.graphics.Color.Black
+            val positiveInk = if (dark) Mint else MaterialTheme.colorScheme.secondary
+            val negativeInk = if (dark) Coral else MaterialTheme.colorScheme.error
+            val statusColor = when (state) {
+                BudgetPlanState.FUNDED -> positiveInk
+                BudgetPlanState.APPROVED_UPCOMING -> MaterialTheme.colorScheme.primary
+                BudgetPlanState.CONFLICT, BudgetPlanState.REJECTED -> negativeInk
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Panel {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(v6Text("Periode","Period"), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(formattedMonth, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Surface(shape = CircleShape, color = statusColor.copy(alpha = .14f), border = BorderStroke(1.dp, statusColor.copy(alpha = .25f))) {
+                        Text(state.label(), Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = statusColor)
+                    }
                 }
-                V6DetailLine(v6Text("Total alokasi","Total allocations"),visibleMoney(hidden,reviewLines.map { it.amount }.sumMoney()))
-                V6DetailLine(v6Text("Kewajiban di luar alokasi","Obligations outside allocations"),visibleMoney(hidden,facts.outsideAllocationObligations))
-                V6DetailLine(v6Text("Target tabungan","Savings target"),visibleMoney(hidden,facts.savings))
-                V6DetailLine(v6Text("Kebutuhan rencana","Plan requirement"),visibleMoney(hidden,facts.requirement(reviewLines)))
-                if (facts.uncoveredBills(reviewLines) > 0) V6DetailLine(v6Text("Tagihan belum tercakup","Uncovered bills"),
-                    visibleMoney(hidden,facts.uncoveredBills(reviewLines)))
-                facts.cashShortfall(reviewLines)?.takeIf { it > 0 }?.let {
-                    V6DetailLine(v6Text("Kekurangan kas saat analisis","Cash shortfall at analysis"),visibleMoney(hidden,it))
+                proposal.evidence?.let { facts ->
+                    val reviewLines = proposal.lines.mapIndexed { i, line ->
+                        if (!canApprove) line else line.copy(amount = amounts.getOrNull(i)?.let { runCatching { Money.parse(it) }.getOrNull() } ?: line.amount)
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .35f))
+                    V6DetailLine(v6Text("Total alokasi","Total allocations"),visibleMoney(hidden,reviewLines.map { it.amount }.sumMoney()))
+                    V6DetailLine(v6Text("Kewajiban di luar alokasi","Obligations outside allocations"),visibleMoney(hidden,facts.outsideAllocationObligations))
+                    V6DetailLine(v6Text("Target tabungan","Savings target"),visibleMoney(hidden,facts.savings))
+                    V6DetailLine(v6Text("Kebutuhan rencana","Plan requirement"),visibleMoney(hidden,facts.requirement(reviewLines)))
+                    if (facts.uncoveredBills(reviewLines) > 0) V6DetailLine(v6Text("Tagihan belum tercakup","Uncovered bills"),
+                        visibleMoney(hidden,facts.uncoveredBills(reviewLines)))
+                    facts.cashShortfall(reviewLines)?.takeIf { it > 0 }?.let {
+                        V6DetailLine(v6Text("Kekurangan kas saat analisis","Cash shortfall at analysis"),visibleMoney(hidden,it))
+                    }
+                    facts.incomeShortfall(reviewLines)?.takeIf { it > 0 }?.let {
+                        V6DetailLine(v6Text("Kekurangan terhadap estimasi pemasukan","Shortfall against income estimate"),visibleMoney(hidden,it))
+                    }
+                    Caption(v6Text("Cakupan ${facts.observedMonths}/${facts.historyMonths} bulan. Estimasi pemasukan bukan saldo pendanaan.","Coverage ${facts.observedMonths}/${facts.historyMonths} months. Estimated income is not available funding."))
                 }
-                facts.incomeShortfall(reviewLines)?.takeIf { it > 0 }?.let {
-                    V6DetailLine(v6Text("Kekurangan terhadap estimasi pemasukan","Shortfall against income estimate"),visibleMoney(hidden,it))
-                }
-                Caption(v6Text("Cakupan ${facts.observedMonths}/${facts.historyMonths} bulan. Estimasi pemasukan bukan saldo pendanaan.","Coverage ${facts.observedMonths}/${facts.historyMonths} months. Estimated income is not available funding."))
             }
             if (state == BudgetPlanState.DRAFT && proposal.evidence == null) Caption(v6Text(
                 "Nominal awal menggunakan pengeluaran bruto pada bulan-bulan dengan catatan. Periksa kebutuhan sebelum menyetujui.",
@@ -107,18 +135,29 @@ internal fun BudgetPlanReview(
             ))
             proposal.lines.forEachIndexed { index,line ->
                 key(line.key) {
-                    if (canApprove) V6NumberField(UiCopy.text(line.name),amounts[index]) { value ->
-                        amounts = ArrayList(amounts).apply { set(index,value) }
-                    } else V6DetailLine(UiCopy.text(line.name),visibleMoney(hidden,line.amount))
-                    line.evidence?.let { basis ->
-                        val parts = buildList {
-                            if (basis.essential) add(v6Text("Esensial","Essential"))
-                            if (basis.discretionary) add(v6Text("Diskresioner","Discretionary"))
-                            if (basis.obligations > 0) add(v6Text("Tagihan ${visibleMoney(hidden,basis.obligations)}","Bills ${visibleMoney(hidden,basis.obligations)}"))
-                            if (basis.carried != 0L) add(v6Text("Rollover ${visibleMoney(hidden,basis.carried)}","Rollover ${visibleMoney(hidden,basis.carried)}"))
-                            if (basis.seasonal != null) add(v6Text("Ada pola musiman","Seasonal pattern observed"))
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (canApprove) V6NumberField(UiCopy.text(line.name),amounts[index]) { value ->
+                            amounts = ArrayList(amounts).apply { set(index,value) }
+                        } else V6DetailLine(UiCopy.text(line.name),visibleMoney(hidden,line.amount))
+                        line.evidence?.let { basis ->
+                            val dark = MaterialTheme.colorScheme.background == androidx.compose.ui.graphics.Color.Black
+                            val posInk = if (dark) Mint else MaterialTheme.colorScheme.secondary
+                            val negInk = if (dark) Coral else MaterialTheme.colorScheme.error
+                            val parts = buildList {
+                                if (basis.essential) add(v6Text("Esensial","Essential") to MaterialTheme.colorScheme.primary)
+                                if (basis.discretionary) add(v6Text("Diskresioner","Discretionary") to posInk)
+                                if (basis.obligations > 0) add(v6Text("Tagihan ${visibleMoney(hidden,basis.obligations)}","Bills ${visibleMoney(hidden,basis.obligations)}") to negInk)
+                                if (basis.carried != 0L) add(v6Text("Rollover ${visibleMoney(hidden,basis.carried)}","Rollover ${visibleMoney(hidden,basis.carried)}") to MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (basis.seasonal != null) add(v6Text("Pola musiman","Seasonal") to MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (parts.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                parts.take(3).forEach { (tag, tagColor) ->
+                                    Surface(shape = CircleShape, color = tagColor.copy(alpha = .12f)) {
+                                        Text(tag, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), fontSize = 9.sp, fontWeight = FontWeight.Medium, color = tagColor)
+                                    }
+                                }
+                            }
                         }
-                        if (parts.isNotEmpty()) Caption(parts.joinToString(" · "))
                     }
                 }
             }
@@ -129,12 +168,15 @@ internal fun BudgetPlanReview(
                 }
             }
             if (state in setOf(BudgetPlanState.DRAFT,BudgetPlanState.APPROVED_UPCOMING,BudgetPlanState.CONFLICT)) {
-                TextButton({ if (!loading) vm.run { staged = repository.cancel(id,plan.version)
-                    if(vm.memoryAccessible()) {
-                        vm.memoryStore().reviewedDecision(id+":canceled",vm.activeChatSessionId,proposal.month,false)
-                        if(state==BudgetPlanState.DRAFT && vm.prefs.getBoolean("memoryBehavior",false))vm.memoryStore().rejected(id+":reject",vm.activeChatSessionId)
-                    } } }) {
-                    Text(v6Text("Batalkan rencana","Cancel plan"))
+                TextButton(
+                    { if (!loading) vm.run { staged = repository.cancel(id,plan.version)
+                        if(vm.memoryAccessible()) {
+                            vm.memoryStore().reviewedDecision(id+":canceled",vm.activeChatSessionId,proposal.month,false)
+                            if(state==BudgetPlanState.DRAFT && vm.prefs.getBoolean("memoryBehavior",false))vm.memoryStore().rejected(id+":reject",vm.activeChatSessionId)
+                        } } },
+                    Modifier.fillMaxWidth()
+                ) {
+                    Text(v6Text("Batalkan rencana","Cancel plan"), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 }
             }
         }

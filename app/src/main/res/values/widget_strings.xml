@@ -2,4 +2,10 @@
     <string name="widget_ask_label">Ask arq.</string>
     <string name="widget_ask_open">Open Ask arq.</string>
     <string name="widget_ask_description">Chat with arq. in a separate assistant window.</string>
+    <string name="widget_voice_label">Voice arq.</string>
+    <string name="widget_voice_open">Start Voice arq.</string>
+    <string name="widget_voice_description">Record a voice transaction with offline transcription into Ask arq.</string>
+    <string name="widget_scan_label">Scan arq.</string>
+    <string name="widget_scan_open">Start Scan arq.</string>
+    <string name="widget_scan_description">Scan a receipt or payment image directly into Ask arq.</string>
 </resources>

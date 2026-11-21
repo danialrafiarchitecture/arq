@@ -2,11 +2,19 @@
     <string name="aiux_more_transaction_types">Jenis transaksi lain</string>
     <string name="aiux_account_actions">Tindakan akun</string>
     <string name="aiux_speech_unavailable">Suara offline belum tersedia untuk bahasa ini. Ketuk mikrofon untuk memakai model lokal.</string>
-    <string name="aiux_speech_retry">Suara belum jelas. Coba lagi di tempat lebih tenang.</string>
+    <string name="aiux_speech_retry">Transkripsi suara gagal. Edit teks atau ketuk mikrofon untuk coba lagi.</string>
+    <string name="aiux_speech_err_noise">Kebisingan latar terlalu tinggi menutupi suara. Dekatkan mikrofon atau edit teks.</string>
+    <string name="aiux_speech_err_no_speech">Suara tidak terdengar. Bicara dengan jelas setelah mengetuk mikrofon.</string>
+    <string name="aiux_speech_err_mic">Mikrofon sedang dipakai aplikasi lain atau tidak tersedia.</string>
+    <string name="aiux_speech_err_low_confidence">Hasil transkripsi mungkin perlu dicek sebelum dikirim.</string>
+    <string name="aiux_speech_err_model_missing">Pasang model suara offline di Pengaturan AI atau aktifkan pengenalan suara perangkat.</string>
+    <string name="aiux_speech_err_timeout">Berhenti mendengarkan karena hening. Ketuk mikrofon untuk bicara lagi.</string>
+    <string name="aiux_speech_err_cancelled">Rekaman suara dibatalkan.</string>
+    <string name="aiux_speech_err_failed">Rekaman belum dapat ditranskripsi dengan jelas. Coba lagi atau ketik pesan.</string>
     <string name="aiux_speech_permission">Izinkan mikrofon untuk input suara</string>
     <string name="aiux_speech_stop">Selesai bicara</string>
     <string name="aiux_speech_start">Input suara offline</string>
-    <string name="aiux_speech_language_missing">Suara offline belum tersedia untuk bahasa ini. Gunakan teks atau pasang paket bahasa offline perangkat.</string>
+    <string name="aiux_speech_language_missing">Suara offline belum tersedia untuk bahasa ini. Pasang model suara di Pengaturan AI atau gunakan teks.</string>
     <string name="aiux_task_channel">Proses Ask arq.</string>
     <string name="aiux_task_title">Ask arq. sedang memproses</string>
     <string name="aiux_task_body">Berhenti otomatis saat selesai</string>
@@ -25,5 +33,5 @@
     <string name="aiux_flashlight_off">Matikan senter</string>
     <string name="aiux_unlock_title">Buka kunci arq.</string>
     <string name="aiux_unlock_body">Gunakan biometrik atau kunci layar perangkat</string>
-    <string name="aiux_speech_record_limited">Bicara · maksimal 30 detik</string>
+    <string name="aiux_speech_record_limited">Bicara · maksimal 45 detik</string>
 </resources>

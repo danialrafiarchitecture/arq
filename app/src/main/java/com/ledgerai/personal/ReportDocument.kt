@@ -96,14 +96,14 @@ object ReportDocument {
         val health = listOf(
             "${say("Surplus kas ÷ pemasukan kas","Cash surplus ÷ cash income")}   ${pct(report.ratioCashSurplus)}",
             "${say("Pokok dan biaya utang tercatat ÷ pemasukan kas","Recorded debt principal and charges ÷ cash income")}   ${pct(report.ratioDebtService)}",
-            "${say("Biaya esensial Ã· pemasukan tercatat","Mapped essential costs Ã· recorded income")}   ${pct(measures.essentialBurden)}",
-            "${say("Biaya diskresioner Ã· pemasukan tercatat","Mapped discretionary costs Ã· recorded income")}   ${pct(measures.discretionaryBurden)}",
+            "${say("Biaya esensial ÷ pemasukan tercatat","Mapped essential costs ÷ recorded income")}   ${pct(measures.essentialBurden)}",
+            "${say("Biaya diskresioner ÷ pemasukan tercatat","Mapped discretionary costs ÷ recorded income")}   ${pct(measures.discretionaryBurden)}",
             line("Cadangan darurat yang dipilih","Designated liquid reserve",measures.emergencyReserve),
             line("Dasar biaya esensial bulanan","Monthly essential expense basis",measures.emergencyCostBasis),
-            "${say("Cadangan Ã· biaya esensial (bulan)","Reserve Ã· essential expense (months)")}   ${measures.emergencyMonths ?: "â€”"}",
+            "${say("Cadangan ÷ biaya esensial (bulan)","Reserve ÷ essential expense (months)")}   ${measures.emergencyMonths ?: "—"}",
             say("Dasar cadangan memakai bulan kalender sebelumnya jika periode laporan masih sementara.","Provisional periods use the previous calendar month for the reserve cost baseline."),
             "${say("Target pribadi surplus / batas utang / cadangan (bulan)","Personal targets for surplus / debt ceiling / reserve (months)")}   " +
-                listOf(measures.preferences.cashSurplusTarget?.let { "$it%" },measures.preferences.debtServiceCeiling?.let { "$it%" },measures.preferences.emergencyTarget?.toString()).joinToString(" / ") { it ?: "â€”" }
+                listOf(measures.preferences.cashSurplusTarget?.let { "$it%" },measures.preferences.debtServiceCeiling?.let { "$it%" },measures.preferences.emergencyTarget?.toString()).joinToString(" / ") { it ?: "—" }
         )
         val actions = buildList {
             val due = report.debtDue

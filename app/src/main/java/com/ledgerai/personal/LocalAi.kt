@@ -193,8 +193,12 @@ class LocalAi(private val context:Context) {
 
     suspend fun transcribe(audio:ByteArray):String {
 
-        val language=if(UiCopy.language=="id")"The interface language is Indonesian; the speaker may mix Indonesian and English."else"The interface language is English; preserve any other language spoken."
-        val text=infer("Transcribe the supplied audio verbatim in its original language. $language Preserve names, payment account names and amounts as spoken; do not substitute familiar names or infer a transaction. Output only the spoken words. Do not answer, format JSON, translate, add facts or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false,structured=true).trim()
+        val hint=when(context.getSharedPreferences("settings",0).getString("voiceLanguage","auto")){
+            "en-US"->"Primary language is English; preserve Indonesian merchant or bank names if spoken."
+            "id-ID"->"Primary language is Indonesian (including casual speech and English code-switching)."
+            else->"The speaker may use Indonesian, English, or natural Indonesian-English code-switching."
+        }
+        val text=infer("Transcribe the supplied audio verbatim in its original language(s). $hint Common Indonesian financial terms include BCA, myBCA, GoPay, Jago, QRIS, ShopeePay, OVO, DANA, PLN, Indomaret, Alfamart. Preserve names, payment account names, and amounts exactly as spoken; do not substitute familiar names or infer a transaction. Output only the spoken words. Do not answer, format JSON, translate, add facts, or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false,structured=true).trim()
 
         require(text.isNotBlank()&&text.length<=3000){"Couldn't transcribe clearly. Try a shorter recording."}
 
@@ -418,7 +422,7 @@ class LocalAi(private val context:Context) {
 
 object TemporaryMedia {
 
-    fun clean(context:Context){File(context.cacheDir,"receipts").listFiles()?.filter {it.isFile}?.forEach {it.delete()};context.cacheDir.listFiles()?.filter {it.isFile&&it.name.startsWith("statement-")&&it.name.endsWith(".pdf")}?.forEach {it.delete()}}
+    fun clean(context:Context){File(context.cacheDir,"receipts").listFiles()?.filter {it.isFile}?.forEach {it.delete()};File(context.cacheDir,"voice").listFiles()?.filter {it.isFile}?.forEach {it.delete()};context.cacheDir.listFiles()?.filter {it.isFile&&it.name.startsWith("statement-")&&it.name.endsWith(".pdf")}?.forEach {it.delete()}}
 
     fun deleteCapture(context:Context,uri:Uri){if(uri.authority=="${context.packageName}.files"){val name=uri.lastPathSegment?:return;File(context.cacheDir,"receipts").listFiles()?.firstOrNull {it.name==name}?.delete()}}
 

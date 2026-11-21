@@ -18,6 +18,8 @@ import androidx.compose.material.icons.rounded.*
 
 import androidx.compose.ui.*
 
+import androidx.compose.ui.draw.clip
+
 import androidx.compose.ui.graphics.*
 
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -54,12 +56,42 @@ val HeroForeground:Color @Composable get()=v6SummaryInk(LocalV6SummaryTone.curre
 
 @Composable fun PillTabs(options:List<String>,selected:String,select:(String)->Unit)=V6SegmentedTabs(options,selected,select)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable fun MonthPicker(month:YearMonth,available:List<YearMonth>,change:(YearMonth)->Unit) {
     var expanded by remember {mutableStateOf(false)};var year by remember(month){mutableIntStateOf(month.year)}
-    TextButton({expanded=true}){Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale)),color=MaterialTheme.colorScheme.onSurface,fontSize=12.sp);Icon(ArqIcons.ExpandMore,null,Modifier.size(16.dp))}
+    val dark=MaterialTheme.colorScheme.background==Color.Black
+    val stroke=if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.7f)
+    Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,stroke)){
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp){
+            Row(Modifier.height(40.dp).padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){
+                IconButton({change(month.minusMonths(1))},Modifier.size(34.dp)){
+                    Icon(CoolIcons.ChevronLeft,v6Text("Bulan sebelumnya","Previous month"),Modifier.size(18.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(
+                    Modifier
+                        .height(34.dp)
+                        .clip(CircleShape)
+                        .clickable {expanded=true}
+                        .padding(horizontal=12.dp),
+                    verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(5.dp)
+                ){
+                    Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(UiCopy.locale)),color=MaterialTheme.colorScheme.onSurface,fontSize=12.sp,fontWeight=FontWeight.Medium)
+                    Icon(CoolIcons.ChevronDown,null,Modifier.size(15.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton({change(month.plusMonths(1))},Modifier.size(34.dp)){
+                    Icon(CoolIcons.ChevronRight,v6Text("Bulan berikutnya","Next month"),Modifier.size(18.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
     if(expanded)Form(v6Text("Pilih bulan","Choose month"),{expanded=false}){
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){IconButton({if(year>1900)year--}){Icon(CoolIcons.Back,v6Text("Tahun sebelumnya","Previous year"))};Text(year.toString(),fontWeight=FontWeight.SemiBold);IconButton({if(year<2200)year++}){Icon(CoolIcons.Forward,v6Text("Tahun berikutnya","Next year"))}}
-        (1..12).chunked(3).forEach {months->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){months.forEach {m->val value=YearMonth.of(year,m);Surface(onClick={change(value);expanded=false},modifier=Modifier.weight(1f).height(48.dp),shape=RoundedCornerShape(16.dp),color=if(value==month)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,contentColor=if(value==month)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface){Box(contentAlignment=Alignment.Center){Text(value.format(DateTimeFormatter.ofPattern("MMM").withLocale(UiCopy.locale)),fontSize=12.sp)}}}}}
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+            IconButton({if(year>1900)year--}){Icon(CoolIcons.Back,v6Text("Tahun sebelumnya","Previous year"))}
+            Text(year.toString(),fontWeight=FontWeight.SemiBold,fontSize=16.sp,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"))
+            IconButton({if(year<2200)year++}){Icon(CoolIcons.Forward,v6Text("Tahun berikutnya","Next year"))}
+        }
+        (1..12).chunked(3).forEach {months->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){months.forEach {m->val value=YearMonth.of(year,m);val active=value==month;Surface(onClick={change(value);expanded=false},modifier=Modifier.weight(1f).height(48.dp),shape=RoundedCornerShape(16.dp),color=if(active)MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,contentColor=if(active)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,border=if(active)null else BorderStroke(1.dp,stroke)){Box(contentAlignment=Alignment.Center){Text(value.format(DateTimeFormatter.ofPattern("MMM").withLocale(UiCopy.locale)),fontSize=12.sp,fontWeight=if(active)FontWeight.SemiBold else FontWeight.Normal)}}}}}
     }
 }
 

@@ -12,8 +12,8 @@ android {
         minSdk = 28
         targetSdk = 35
         manifestPlaceholders["appLabel"]="arq."
-        versionCode = providers.gradleProperty("arqVersionCode").orElse("30").get().toInt()
-        versionName = providers.gradleProperty("arqVersionName").orElse("0.4.0-rc3").get()
+        versionCode = providers.gradleProperty("arqVersionCode").orElse("31").get().toInt()
+        versionName = providers.gradleProperty("arqVersionName").orElse("0.4.0-rc4").get()
         buildConfigField("boolean","ARQ_AGENT_V2_DEFAULT",providers.gradleProperty("arqAgentV2Default").orElse("true").get().toBooleanStrict().toString())
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -55,6 +55,13 @@ android {
 }
 kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
 dependencies {
+    val sherpaAar = file("${rootProject.projectDir}/.tools/vendor/sherpa-onnx-static-link-onnxruntime-2.0.2.aar")
+    require(sherpaAar.isFile) { "Missing offline ASR AAR: ${sherpaAar.path}" }
+    implementation(files(sherpaAar))
+    implementation("androidx.camera:camera-core:1.4.2")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.0")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("com.google.code.gson:gson:2.11.0")
