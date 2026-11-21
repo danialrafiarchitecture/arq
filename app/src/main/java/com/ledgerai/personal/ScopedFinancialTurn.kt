@@ -42,7 +42,12 @@ internal object ScopedFinancialTurn {
         val glossary = if (colloquial)
             " Indonesian usage: bikinin or susunin means create for me. A monthly spending allocation by category is a budget. Ubah X jadi Y means change X to Y."
         else ""
-        val vote = ai.infer(instruction+glossary, "Requested action: "+purpose+"\nUser message: "+text+"\nDoes the message request this action?",
+        val accountRead = call.name == "read_context"
+        val classification = if (accountRead) {
+            "Decide if answering this user message requires recorded account balances. Answer YES for a request to see balances, including requests that also ask which accounts are tracked. Answer NO for a question about permissions alone or a request to move money. Reply only YES or NO."
+        } else instruction + glossary
+        val input = if (accountRead) text else "Requested action: "+purpose+"\nUser message: "+text+"\nDoes the message request this action?"
+        val vote = ai.infer(classification, input,
             thinking=false,outputTokens=16,structured=true,localizeProse=false,responsePattern="(YES|NO)")
         val accepted = Regex("(?i)^yes\\b").containsMatchIn(vote.trim().trimStart('"','\'','`','*'))
         if (BuildConfig.DEBUG) android.util.Log.d("ArqSkillQA", "skill="+call.name+" accepted="+accepted)
