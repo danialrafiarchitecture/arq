@@ -1,0 +1,7 @@
+# Consent and learning events
+
+Personalization and automatic behavioral learning are separate opt-ins in Settings → AI assistant → AI Memory. Explicit remember requests, including Indonesian, English and mixed phrasing, produce suggestions. A suggestion can contain several separately reviewable preference slots. Unsupported explicit notes are presented as episodes for review. Typed edits and approval happen in the V6 dialog. The profile has one active value per preference slot.
+
+A budget review can produce a compact episode. Separately, three distinct reviewed budgets with the same scenario or downward discretionary edits can raise a candidate preference. Repeating the same review event does not increment the count. Three canceled drafts can suggest asking the user to choose a scenario next time. Three explicit response-length corrections can suggest a brief or detailed style. Only the recognized length signal is stored as behavioral evidence. No model is started to decide which memories to create. Manual bookkeeping outside these review events is not mined for personality traits.
+
+The management screen shows the source reason, revision and the existing value a suggestion would replace. A forgotten memory is removed from both the active store and lexical index. Chat history remains under its own controls. Sensitive turns are omitted from feedback capture and feedback context. Existing native approval remains necessary for financial changes.
