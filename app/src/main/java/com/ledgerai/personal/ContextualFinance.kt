@@ -30,7 +30,7 @@ internal object ContextualFinance {
     fun fast(
         text: String, snapshot: FinancialSnapshot, scope: AgentScreenScope,
         categories: List<Category>, rules: List<Rule>, memory: AgentConversation,
-        quick: Boolean = false, preferences: ReportPreferences = ReportPreferences(), activeBudget: AiProposal? = null
+        quick: Boolean = false, preferences: ReportPreferences = ReportPreferences(), activeBudget: AiProposal? = null, personalized: PlanningMemory = PlanningMemory()
     ): AiProposal? {
         val english = memory.replyLanguage == "en"
         fun say(id: String, en: String) = if (english) en else id
@@ -67,7 +67,7 @@ internal object ContextualFinance {
                 val selectedMonth = BudgetPlanLanguage.request(text,YearMonth.from(snapshot.today)).month
                 if (selectedMonth !in YearMonth.from(snapshot.today)..YearMonth.from(snapshot.today).plusMonths(1)) {
                     AiProposal(reply=say("Pilih bulan ini atau bulan depan untuk rencana anggaran.","Choose this month or next month for the budget plan."))
-                } else BudgetAgentSkill.prepare(snapshot,categories,preferences,text,language=if(english) "en" else "id")
+                } else BudgetAgentSkill.prepare(snapshot,categories,preferences,text,language=if(english) "en" else "id",personalized=personalized)
             }
             due.containsMatchIn(text) && question.containsMatchIn(text) && (provider != null || Regex("(?i)next month|bulan depan|bulan ini|this month").containsMatchIn(text)) || obligationFollowup -> {
                 val label = provider ?: previous?.takeIf { obligationFollowup }?.label.orEmpty()

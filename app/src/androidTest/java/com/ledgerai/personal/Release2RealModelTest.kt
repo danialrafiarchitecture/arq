@@ -49,6 +49,41 @@ class Release2RealModelTest {
 
     @get:Rule val rule: RuleChain = RuleChain.outerRule(setup).around(compose)
 
+    @Test fun confirmedPreferencesReachAnActualModelBudgetTurn() {
+        lateinit var vm:LedgerViewModel
+        compose.activityRule.scenario.onActivity { vm=ViewModelProvider(it)[LedgerViewModel::class.java] }
+        compose.waitUntil(15_000){vm.ready.value}
+        runBlocking {
+            val store=PersonalMemory(vm.db)
+            check(store.dao.page(0,1,0).isEmpty()) { "Use a fresh synthetic benchmark profile." }
+            val before=vm.financialSnapshot()
+            check(before.entries.isEmpty() && before.accounts.isEmpty())
+            val now=YearMonth.from(before.today)
+            val category=Category(key="qa",name="QA groceries")
+            val wallet=Account(id="qa",name="QA wallet",opening=500_000)
+            val rows=(1L..4).map { Entry(type="Income",amount=100_000,date=now.minusMonths(it).atDay(1).toString(),account=wallet.id) }
+            try {
+                store.suggest("fixture","chat-a",SuggestedMemory(MemorySlot.SAVINGS_PERCENT,"20"))
+                val pending=store.dao.page(0,1,0).single()
+                store.confirm(pending.id,pending.revision,pending.content)
+                val requests=listOf("Put together next month's spending plan using my saved preferences",
+                    "Buatkan anggaran bulan depan dengan preferensi saya", "Bikin budget bulan depan pakai my preferences")
+                val successful=requests.mapIndexed { index,query ->
+                val reply=withTimeout(120_000) {
+                    AgentOrchestrator.chatWithMode(true,vm.ai,before.copy(accounts=listOf(wallet),entries=rows),now,"Plan",
+                        query,listOf(category),emptyList(),AgentConversation(),personalized=store.profile(query))
+                }
+                    assertTrue(vm.ai.requestTimings().isNotEmpty())
+                    assertEquals(before.budgets,vm.financialSnapshot().budgets)
+                    val correct = reply.action=="budget_plan" && reply.budgetPlan?.evidence?.requestedSavings==20_000L
+                    android.util.Log.i("ArqSkillQA","syntheticCase="+index+" correct="+correct+" action="+reply.action)
+                    correct
+                }
+                assertEquals(listOf(true,true,true),successful)
+            } finally {store.clear();vm.ai.release()}
+        }
+    }
+
     @Test fun nativeToolChoiceBudgetRevisionAndExplicitReview() {
         lateinit var vm: LedgerViewModel
         compose.activityRule.scenario.onActivity { vm=ViewModelProvider(it)[LedgerViewModel::class.java] }

@@ -56,6 +56,14 @@ internal fun BudgetPlanReview(
                         val edited = requireNotNull(current).lines.mapIndexed { index, line -> line.key to Money.parse(amounts[index]) }.toMap()
                         val result = repository.approve(id,row.version,edited,vm.envelope.value,reserveIds=vm.reportPreferences.value.reserves)
                         staged = result
+                        if(vm.memoryAccessible() && result.state in setOf("FUNDED","APPROVED_UPCOMING"))
+                            vm.memoryStore().reviewedDecision(id+":approved",vm.activeChatSessionId,current.month,true)
+                        if(result.state in setOf(BudgetPlanState.FUNDED.name,BudgetPlanState.APPROVED_UPCOMING.name) &&
+                            vm.memoryAccessible() && vm.prefs.getBoolean("memoryBehavior",false)) {
+                            val lowered=current.lines.any { it.evidence?.discretionary==true && edited.getValue(it.key)<it.amount }
+                            val pattern=if(lowered)BudgetScenario.SAVINGS_FOCUSED else current.evidence?.scenario
+                            if(pattern!=null)vm.memoryStore().behavior(id,vm.activeChatSessionId,pattern)
+                        }
                         if (result.state == BudgetPlanState.FUNDED.name) {
                             vm.message.value = v6Text("Semua alokasi tersimpan.","All allocations were saved.")
                         } else if (result.state == BudgetPlanState.APPROVED_UPCOMING.name) {
@@ -121,7 +129,11 @@ internal fun BudgetPlanReview(
                 }
             }
             if (state in setOf(BudgetPlanState.DRAFT,BudgetPlanState.APPROVED_UPCOMING,BudgetPlanState.CONFLICT)) {
-                TextButton({ if (!loading) vm.run { staged = repository.cancel(id,plan.version) } }) {
+                TextButton({ if (!loading) vm.run { staged = repository.cancel(id,plan.version)
+                    if(vm.memoryAccessible()) {
+                        vm.memoryStore().reviewedDecision(id+":canceled",vm.activeChatSessionId,proposal.month,false)
+                        if(state==BudgetPlanState.DRAFT && vm.prefs.getBoolean("memoryBehavior",false))vm.memoryStore().rejected(id+":reject",vm.activeChatSessionId)
+                    } } }) {
                     Text(v6Text("Batalkan rencana","Cancel plan"))
                 }
             }

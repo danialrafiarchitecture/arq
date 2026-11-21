@@ -16,7 +16,7 @@ import java.math.RoundingMode
 
 data class AiSplit(val category:String="",val amount:String="")
 
-data class AiProposal(val action:String="answer",val reply:String="",val type:String="Expense",val amount:String="",val merchant:String="",val account:String="",val destination:String="",val category:String="",val date:String="",val months:Int=0,val rate:String="",val interestMethod:String="Monthly flat",val cashbackPercent:String="0",val targetId:String="",val effectiveFrom:String="",val query:String="",val fee:String="0",val externalId:String="",val splits:List<AiSplit> = emptyList(),val requestId:String="",val accountEvidence:String="",val viewPageForTools:String="",val recurrenceDay:Int?=null,val changedFields:List<String>?=null,val budgetPlan:BudgetPlanProposal?=null,val navigationTarget:AgentNavigationTarget?=null)
+data class AiProposal(val action:String="answer",val reply:String="",val type:String="Expense",val amount:String="",val merchant:String="",val account:String="",val destination:String="",val category:String="",val date:String="",val months:Int=0,val rate:String="",val interestMethod:String="Monthly flat",val cashbackPercent:String="0",val targetId:String="",val effectiveFrom:String="",val query:String="",val fee:String="0",val externalId:String="",val splits:List<AiSplit> = emptyList(),val requestId:String="",val accountEvidence:String="",val viewPageForTools:String="",val recurrenceDay:Int?=null,val changedFields:List<String>?=null,val budgetPlan:BudgetPlanProposal?=null,val navigationTarget:AgentNavigationTarget?=null,val asksSavingsChoice:Boolean=false,val asksScenarioChoice:Boolean=false)
 
 
 

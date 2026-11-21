@@ -26,6 +26,7 @@ object V6Preferences {
         V6PreferencePage("Backup create","Backup","Buat backup","Create backup",CoolIcons.Shield,"password encrypt enkripsi ulangi repeat save simpan"),
         V6PreferencePage("Backup restore","Backup","Restore backup","Restore backup",CoolIcons.File,"password choose file replace ganti ledger"),
         V6PreferencePage("Export","Backup","Ekspor data","Export data",CoolIcons.Forward,"CSV transactions transaksi ICS calendar kalender"),
+        V6PreferencePage("AI memory","Local AI","Memori AI","AI Memory",CoolIcons.Book,"memory preferences recall forget ingatan preferensi lupakan"),
         V6PreferencePage("AI install","Local AI","Model lokal","Local model",CoolIcons.File,"select pilih download unduh wifi import impor remove hapus cancel batal"),
         V6PreferencePage("AI preferences","Local AI","Respons & kinerja","Response & performance",CoolIcons.Settings,"backend GPU CPU thinking reasoning depth balanced mendalam"),
         V6PreferencePage("AI advanced","AI preferences","Pengaturan lanjutan","Advanced settings",CoolIcons.Controls,"tokens context top k top p temperature instructions instruksi recommended rekomendasi"),

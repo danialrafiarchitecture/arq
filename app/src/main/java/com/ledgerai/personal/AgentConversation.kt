@@ -12,6 +12,11 @@ import com.google.ai.edge.litertlm.*
 
 class AgentConversation {
 
+    var scenarioQuestion:String?=null
+    var savingsQuestion:String?=null
+    var budgetReviewId:String?=null
+    var screen:String?=null
+    var period:String?=null
     private val turns=mutableListOf<List<Message>>()
     private var restoredReadArguments:Map<String,Any?>?=null
     var financialReferent:FinancialReferent?=null
@@ -20,8 +25,9 @@ class AgentConversation {
         private set
     fun detectLanguage(text:String,fallback:String){replyLanguage=ConversationLanguage.detect(text,replyLanguage,fallback)}
 
-    fun clear(){turns.clear();replyLanguage=null;restoredReadArguments=null;financialReferent=null}
-    fun restore(context:ActiveTaskContext){replyLanguage=context.replyLanguage;restoredReadArguments=context.lastReadArguments;financialReferent=context.financialReferent}
+    fun discardDialogue(){turns.clear();scenarioQuestion=null;savingsQuestion=null}
+    fun clear(){scenarioQuestion=null;savingsQuestion=null;budgetReviewId=null;screen=null;period=null;turns.clear();replyLanguage=null;restoredReadArguments=null;financialReferent=null}
+    fun restore(context:ActiveTaskContext){scenarioQuestion=context.scenarioQuestion;savingsQuestion=context.savingsQuestion;budgetReviewId=context.budgetReviewId;screen=context.screen;period=context.period;replyLanguage=context.replyLanguage;restoredReadArguments=context.lastReadArguments;financialReferent=context.financialReferent}
 
     fun append(messages:List<Message>){
 
@@ -41,7 +47,7 @@ class AgentConversation {
 
             val cost=turn.sumOf {it.toString().length+it.toolCalls.sumOf {call->call.name.length+call.arguments.toString().length}+32}
 
-            if(size+cost>characterBudget)break
+            if(size+cost>characterBudget)continue
 
             selected.add(0,turn);size+=cost
 
@@ -60,7 +66,7 @@ class AgentConversation {
         for(turn in turns.asReversed()) {
             val visible=turn.filter {it.role!=Role.TOOL&&it.toolCalls.isEmpty()}
             val cost=visible.sumOf {it.toString().length+32}
-            if(size+cost>characterBudget)break
+            if(size+cost>characterBudget)continue
             selected.add(0,visible);size+=cost
         }
         return selected.flatten()

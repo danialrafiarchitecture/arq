@@ -49,7 +49,8 @@ data class BudgetPlanningEvidence(
     val reserveIds: Set<String>,
     val asOf: String,
     val currentPeriod: Boolean = false,
-    val historicalSpending: Long? = null
+    val historicalSpending: Long? = null,
+    val existingGoalPace:Long?=null
 ) {
     fun requirement(lines: List<BudgetPlanLine>): Long =
         listOf(lines.map { it.amount }.sumMoney(), outsideAllocationObligations, savings).sumMoney()
@@ -74,7 +75,7 @@ data class BudgetPlanningEvidence(
 object BudgetPlanningEngine {
     fun recommend(
         snapshot: FinancialSnapshot, request: BudgetPlanningRequest, categories: List<Category>,
-        preferences: ReportPreferences = ReportPreferences()
+        preferences: ReportPreferences = ReportPreferences(), personalized:PlanningMemory=PlanningMemory()
     ): BudgetPlanProposal {
         val current = YearMonth.from(snapshot.today)
         require(request.month in current..current.plusMonths(1)) { "Choose this month or next month." }
@@ -130,15 +131,17 @@ object BudgetPlanningEngine {
         }
         val historyTotals = observed.map { month -> FinancialActivity.totals(byMonth[month.toString()].orEmpty()) }
         val incomes = historyTotals.map { it.income }
+        val historicalIncome=incomes.takeIf { it.isNotEmpty() }?.let(::median)
+        val savings=request.savingsTarget ?: personalized.saving(request.expectedIncome ?: historicalIncome)
         val facts = BudgetPlanningEvidence(
             request.historyMonths,observed.size,snapshot.today.dayOfMonth,
             actual.income.takeIf { actualRows.isNotEmpty() },actual.spending.takeIf { actualRows.isNotEmpty() },
-            incomes.takeIf { it.isNotEmpty() }?.let(::median),request.expectedIncome,
-            cash,Math.addExact(debtDue,excludedDue),request.savingsTarget ?: savingsFromGoals,request.savingsTarget,request.scenario,
+            historicalIncome,request.expectedIncome,
+            cash,Math.addExact(debtDue,excludedDue),savings ?: savingsFromGoals,savings,request.scenario,
             bills.coverage == FinancialCoverage.INCOMPLETE,
             currentGross.filterKeys { it !in knownCategories }.values.sumMoney(),unmappedDue,
             request.categoryKeys.isEmpty(),preferences.reserves,snapshot.today.toString(),isCurrent,
-            historyTotals.map { it.spending }.takeIf { it.isNotEmpty() }?.let(::median)
+            historyTotals.map { it.spending }.takeIf { it.isNotEmpty() }?.let(::median),savingsFromGoals.takeIf { activeGoals.isNotEmpty() }
         )
         val lines = chosen.map { category ->
             val name = Taxonomy.canonical(category.name)

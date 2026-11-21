@@ -9,7 +9,7 @@ import sys
 adb = Path(".tools/android-sdk/platform-tools/adb.exe").resolve()
 serial = "emulator-5580"
 package = "com.ledgerai.personal"
-artifacts = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".tools/release2-hardening")
+artifacts = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".tools/rc3")
 ownership = json.loads((artifacts / "emulator.json").read_text(encoding="utf-8-sig"))
 assert ownership["serial"] == serial and ownership["avd"] == "Ledger_QA"
 
@@ -35,14 +35,14 @@ assert call("emu", "avd", "name").splitlines()[0] == "Ledger_QA"
 assert call("shell", "getprop", "ro.hardware").strip() in {"ranchu", "goldfish"}
 assert "package:" + package not in call("shell", "pm", "list", "packages").splitlines()
 
-baseline = Path("deliverables/ARQ-v0.4.0-rc1/arq. v0.4.0-rc1.apk")
+baseline = Path("deliverables/ARQ-v0.4.0-rc2/arq. v0.4.0-rc2.apk")
 with baseline.open("rb") as source:
     assert hashlib.file_digest(source, "sha256").hexdigest() == (
-        "7e9750ecade87e447f26449f7645226a36de5f993ffb2043a7e1bfc789a75634"
+        "0e3c11628fde643d8ad42bc327cf046ae77fd81fbcc3ae44f398f55880c582d1"
     )
 print(call("install", baseline.resolve()), flush=True)
 print(call("install", "-r", "-t", Path("app/build/outputs/apk/androidTest/release/app-release-androidTest.apk").resolve()), flush=True)
 run("upgrade-prepare", "prepareSyntheticBaselineOnPreviousRelease")
 print(call("install", "-r", Path("app/build/outputs/apk/release/app-release.apk").resolve()), flush=True)
 run("upgrade-verify", "verifyCandidateRetainsEntireSnapshotPreferencesAndModelDirectory")
-print("Signed 28 to 29 upgrade preserved the synthetic ledger, settings, model marker and certificate.", flush=True)
+print("Signed 29 to 30 upgrade preserved the synthetic ledger, settings, model marker and certificate.", flush=True)

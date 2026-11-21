@@ -91,16 +91,44 @@ object AgentOrchestrator {
 
         }
 
+        val personalized=if(vm.memoryAccessible() && image==null && !MemoryLanguage.skipPersonalization(text)) {
+            vm.memoryTurn(text,vm.activeChatSessionId)?.let { return it }
+            vm.memoryStore().profile(text)
+        } else PlanningMemory()
+        val report=personalized.report(vm.reportPreferences.value,s.accounts,vm.categories.value)
         val pending=DraftChanges.pending(vm.aiChat.value,vm.aiAppliedDrafts.value,s.entries)
+        vm.aiConversation.screen=page
+        vm.aiConversation.period=month.toString()
         val activeBudget = latestBudgetDraft(vm)
+        if(vm.memoryAccessible() && activeBudget?.budgetPlan?.evidence!=null &&
+            Regex("(?i)(kenapa|mengapa|why).{0,60}(alokasi|allocation|budget|anggaran)").containsMatchIn(text)) {
+            val explanation=vm.aiChat.value.asReversed().firstOrNull { it.proposal?.requestId==activeBudget.requestId }?.proposal?.reply
+            if(!explanation.isNullOrBlank())return AiProposal(reply=explanation)
+        }
         if (vm.aiUxV2 && pending == null) {
             val memory = vm.aiConversation
             memory.detectLanguage(text, UiCopy.language)
+            val scenarioQuestion=memory.scenarioQuestion
+            if(vm.memoryAccessible() && scenarioQuestion!=null && Regex("(?i)(conservative|konservatif|balanced|seimbang|savings.focused|fokus (?:nabung|tabungan))[.! ]*").matches(text.trim())) {
+                memory.scenarioQuestion=null
+                val resolved=BudgetAgentSkill.prepare(s,vm.categories.value,report,scenarioQuestion+" "+text,language=memory.replyLanguage ?: UiCopy.language,personalized=personalized)
+                if(resolved.asksSavingsChoice)memory.savingsQuestion=scenarioQuestion+" "+text
+                return resolved
+            }
+            val previousQuestion=memory.savingsQuestion
+            if(vm.memoryAccessible() && previousQuestion!=null && BudgetPlanLanguage.explicitAmounts(text).size==1 &&
+                Regex("(?i)^(?:(?:target tabungan|savings target)\\s*)?(?:rp\\.?|idr)?\\s*\\d[\\d., ]*(?:rb|k|jt|juta|ribu|m)?[.! ]*$").matches(text.trim())) {
+                val resolved=BudgetAgentSkill.prepare(s,vm.categories.value,report,previousQuestion+" target tabungan "+text,language=memory.replyLanguage ?: UiCopy.language,personalized=personalized)
+                memory.savingsQuestion=null
+                return resolved
+            }
             val notices = if (!vm.quickAskOnly) ContextualNoticeRead.answer(vm,text,memory.replyLanguage) else null
             val native = notices ?: withContext(Dispatchers.Default) {
-                ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,vm.reportPreferences.value,activeBudget)
+                ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,report,activeBudget,personalized)
             }
             if (native != null) {
+                if(native.asksScenarioChoice)memory.scenarioQuestion=text.take(400) else if(native.action=="budget_plan")memory.scenarioQuestion=null
+                if(native.asksSavingsChoice)memory.savingsQuestion=text.take(400) else if(native.action=="budget_plan")memory.savingsQuestion=null
                 memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model(native.reply)))
                 return native
             }
@@ -110,7 +138,7 @@ object AgentOrchestrator {
         require(vm.ai.installed()){ "Pasang model AI untuk menggunakan Ask arq.; pencatatan manual tetap tersedia." }
 
         vm.ensureInferenceLease()
-        return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),vm.reportPreferences.value,!vm.quickAskOnly,activeBudget,onChunk)
+        return chatWithMode(vm.aiUxV2,vm.ai,s,month,page,text,vm.categories.value,vm.rules.value,vm.aiConversation,vm.aiLastEntryId,pending,AiModelOptions.read(vm.prefs),report,!vm.quickAskOnly,activeBudget,personalized,onChunk)
 
     }
 
@@ -122,21 +150,24 @@ object AgentOrchestrator {
 
     private suspend fun latestBudgetDraft(vm:LedgerViewModel):AiProposal? {
         if(vm.quickAskOnly)return null
-        val proposal=vm.aiChat.value.asReversed().firstNotNullOfOrNull { it.proposal }?.takeIf { it.action=="budget_plan" } ?: return null
-        val current = vm.db.budgetPlans().get(proposal.requestId) ?: return proposal
+        val proposal=vm.aiChat.value.asReversed().mapNotNull { it.proposal }.firstOrNull { it.action=="budget_plan" }
+        val id=proposal?.requestId ?: vm.aiConversation.budgetReviewId ?: return null
+        val current = vm.db.budgetPlans().get(id) ?: return proposal
         if(current.state!=BudgetPlanState.DRAFT.name)return null
         val stored=current.proposal()
+        if(proposal==null)return AiProposal(action="budget_plan",requestId=id,budgetPlan=stored,date=stored.month)
         return if(stored.revision>=(proposal.budgetPlan?.revision ?: 0)) proposal.copy(budgetPlan=stored) else proposal
     }
 
     /** Roll back orchestration without deleting schema, financial records or legacy tools. */
-    internal suspend fun chatWithMode(agentV2:Boolean,ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),preferences:ReportPreferences=ReportPreferences(),mainScope:Boolean=true,activeBudget:AiProposal?=null,onChunk:(String)->Unit={}):AiProposal {
+    internal suspend fun chatWithMode(agentV2:Boolean,ai:LocalAi,s:FinancialSnapshot,month:YearMonth,page:String,text:String,categories:List<Category>,rules:List<Rule>,memory:AgentConversation,lastEntry:String="",pending:AiProposal?=null,options:AiModelOptions=AiModelOptions(),preferences:ReportPreferences=ReportPreferences(),mainScope:Boolean=true,activeBudget:AiProposal?=null,personalized:PlanningMemory=PlanningMemory(),onChunk:(String)->Unit={}):AiProposal {
 
         ai.beginRequestTiming()
         memory.detectLanguage(text,UiCopy.language)
 
-        val tools=AgentTools(s,month,categories,rules,lastEntry,pending,request=text,preferences=preferences,mainScope=mainScope,language=memory.replyLanguage?:UiCopy.language,activeBudget=activeBudget)
+        val tools=AgentTools(s,month,categories,rules,lastEntry,pending,request=text,preferences=preferences,mainScope=mainScope,language=memory.replyLanguage?:UiCopy.language,activeBudget=activeBudget,personalized=personalized)
 
+        if(agentV2)ScopedFinancialTurn.respond(ai,text,tools,memory)?.let { return it }
         val draftGoal=if(agentV2)AgentGoal.choose(ai,text,memory,pending,s.bills.map {it.name})else""
         if(pending!=null&&draftGoal=="revise") {
             tools.attempts+=AgentTools.Attempt("route",mapOf("goal" to "revise"),null)
@@ -223,6 +254,8 @@ object AgentOrchestrator {
             "categories" to categories.groupBy {it.group}.mapValues {it.value.map {category->category.name}},"lastReadArguments" to memory.lastReadArguments(),
             "lastSavedTransaction" to s.entries.firstOrNull {it.id==lastEntry}?.let {it.copy(id=AgentReferences.token("t",it.id),account=tools.accountReference(it.account),destination=tools.accountReference(it.destination))},"unsavedDraft" to pending?.let(tools::modelDraft),
             "activeBudget" to activeBudget?.budgetPlan?.let { plan -> mapOf("month" to plan.month,"categories" to plan.lines.map { it.name }) },
+            "confirmedStyleDefaults" to personalized.style(),
+            "historicalBudgetDiscussionsOnly" to personalized.pastBudgets,
             "recordIndex" to if(draftGoal=="review")mapOf(
                 "loans" to s.plans.filter {it.status=="Active"}.sortedBy {if(text.contains(it.name,true))0 else 1}.take(8).map {mapOf("name" to it.name,"id" to AgentReferences.token("l",it.id))},
                 "bills" to s.bills.filter {it.status=="Active"&&it.installmentId.isBlank()&&it.loanAccount.isBlank()}.sortedBy {if(text.contains(it.name,true))0 else 1}.take(8).map {mapOf("name" to it.name,"id" to AgentReferences.token("b",it.id))})else null,

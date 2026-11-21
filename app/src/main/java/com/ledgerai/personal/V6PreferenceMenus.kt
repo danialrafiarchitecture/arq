@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.*
         V6PreferenceInfo(v6Text("Model","Model"),vm.ai.model.name)
         Caption(when {busy->v6Text("Sedang digunakan","In use");progress>0&&!vm.ai.installed()->v6Text("Mengunduh","Downloading");vm.ai.installed()->v6Text("Siap digunakan","Ready");else->v6Text("Belum terpasang","Not installed")})
     }
-    V6MenuGroup {listOf("AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI guide").forEachIndexed {index,route->val item=V6Preferences.page(route)
+    V6MenuGroup {listOf("AI install","AI preferences","AI capabilities","AI benchmark","AI feedback","AI memory","AI guide").forEachIndexed {index,route->val item=V6Preferences.page(route)
         V6Link(item.title,item.icon){navigate(route)}
-        if(index<5)HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+        if(index<6)HorizontalDivider(color=MaterialTheme.colorScheme.outline)
     }}
 }
 

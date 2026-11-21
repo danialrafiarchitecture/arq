@@ -38,7 +38,7 @@ data class AiFeedbackRecord(
     companion object {
         fun capture(messages:List<AiChatMessage>,index:Int):AiFeedbackRecord {
             require(index in messages.indices&&messages[index].role=="arq.")
-            val message=messages[index];val previous=messages.take(index)
+            val message=messages[index];val previous=messages.take(index).takeLastWhile { !it.personalized }
             val input=previous.lastOrNull {it.role=="You"}?.text.orEmpty().take(8000)
             return AiFeedbackRecord(id=message.id,createdAt=message.createdAt,updatedAt=message.createdAt,input=input,response=message.text.take(12000),draft=message.proposal,
                 context=previous.takeLast(12).map {AiFeedbackContext(it.role,it.text.take(2000),it.proposal)},trace=message.trace?:previous.lastOrNull {it.role=="You"}?.trace?.copy(event="app_event",timings=emptyList(),skills=emptyList(),toolEvidence=emptyList()),viewPage=message.viewPage,entryId=message.entryId,

@@ -24,8 +24,8 @@ class SqlChatSessions(private val context:Context,private val db:LedgerDatabase)
         db.agentState().sessions().map {row->ChatSession(row.id,row.title,row.createdAt,row.updatedAt,db.agentState().messages(row.id).map {gson.fromJson(it.payload,AiChatMessage::class.java)})}
     }
     suspend fun context(id:String):ActiveTaskContext? = db.agentState().task(id)?.let {row->
-        if(row.version !in 1..2)return@let null
-        val state=runCatching {gson.fromJson(row.payload,ActiveTaskContext::class.java)}.getOrNull()?.takeIf {it.schemaVersion in 1..2} ?: return@let null
+        if(row.version !in 1..3)return@let null
+        val state=runCatching {gson.fromJson(row.payload,ActiveTaskContext::class.java)}.getOrNull()?.takeIf {it.schemaVersion in 1..3} ?: return@let null
         val committed=state.pendingRequestId?.let {db.agentState().commit(it)}
         if(committed==null)state else state.copy(pendingRequestId=null,lastSavedEntryId=if(committed.actionType=="transaction")committed.entityId else state.lastSavedEntryId)
     }
@@ -49,9 +49,9 @@ class SqlChatSessions(private val context:Context,private val db:LedgerDatabase)
             db.agentState().supersedeDrafts(id,"$id|$active")
         }
         val ids=retained.map {it.id}.toSet()
-        db.agentState().sessions().filterNot {it.id in ids}.forEach {db.agentState().deleteSession(it.id)}
+        db.agentState().sessions().filterNot {it.id in ids}.forEach {PersonalMemory(db).removeSession(it.id);db.agentState().deleteSession(it.id)}
         load()
     }
     suspend fun delete(id:String):List<ChatSession> = delete(setOf(id))
-    suspend fun delete(ids:Set<String>):List<ChatSession> = db.withTransaction {initialize();ids.forEach {db.agentState().deleteSession(it)};load()}
+    suspend fun delete(ids:Set<String>):List<ChatSession> = db.withTransaction {initialize();ids.forEach {PersonalMemory(db).removeSession(it);db.agentState().deleteSession(it)};load()}
 }

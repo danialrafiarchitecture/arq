@@ -7,5 +7,10 @@ data class ActiveTaskContext(
     val replyLanguage:String?=null,
     val lastReadArguments:Map<String,Any?>?=null,
     val pendingRequestId:String?=null,
-    val financialReferent:FinancialReferent?=null
+    val financialReferent:FinancialReferent?=null,
+    val budgetReviewId:String?=null,
+    val screen:String?=null,
+    val period:String?=null,
+    val savingsQuestion:String?=null,
+    val scenarioQuestion:String?=null
 )

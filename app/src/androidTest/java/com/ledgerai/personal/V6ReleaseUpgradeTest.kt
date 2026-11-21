@@ -35,7 +35,7 @@ class V6ReleaseUpgradeTest {
     @Test fun prepareSyntheticBaselineOnPreviousRelease(){
         val context=context()
         val info=context.packageManager.getPackageInfo(context.packageName,0)
-        assertTrue("Use a previously delivered release",info.longVersionCode in setOf(20L,21L,22L,23L,24L,25L,26L,27L,28L))
+        assertTrue("Use a previously delivered release",info.longVersionCode in setOf(20L,21L,22L,23L,24L,25L,26L,27L,28L,29L))
         context.getSharedPreferences("settings",0).edit().putBoolean("lock",false).putBoolean("aiAutomaticInsights",false).commit()
         ActivityScenario.launch(MainActivity::class.java).use {scenario->
             lateinit var vm:LedgerViewModel;scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
@@ -47,6 +47,8 @@ class V6ReleaseUpgradeTest {
             val snapshot=runBlocking {
                 val original=Backup.snapshot(vm)
                 vm.db.withTransaction {Taxonomy.initialize(vm.db.ledger())}
+                // Freeze the same recurring-bill representation a subsequent daily launch reads.
+                if (info.longVersionCode == 29L) ScheduledFinance.postDue(vm.db)
                 val settled=Backup.snapshot(vm)
                 assertEquals(original.entries.sortedBy {it.id},settled.entries.sortedBy {it.id})
                 assertEquals(original.budgets.sumOf {it.amount},settled.budgets.sumOf {it.amount})
@@ -62,6 +64,20 @@ class V6ReleaseUpgradeTest {
                     }
                     File(context.filesDir,"v033-notice-migration-fixture").writeText("schema11")
                 }
+                if(info.longVersionCode==29L) {
+                    val category=vm.db.ledger().currentCategories().first { it.group=="Expense" && !it.archived }
+                    val month=java.time.YearMonth.now().plusMonths(1).toString()
+                    val originalRow=vm.db.ledger().currentBudgets().firstOrNull { it.month==month && it.category==category.name }
+                    val review=BudgetPlanProposal(month,listOf(BudgetPlanLine(category.key,category.name,1234,originalRow)))
+                    val repo=BudgetPlanRepository(vm.db)
+                    val draft=repo.stage("rc3-upgrade-plan",review,true)
+                    assertEquals("APPROVED_UPCOMING",repo.approve(draft.id,draft.version,mapOf(category.key to 1234L),true).state)
+                    val chat="rc3-upgrade-chat"
+                    vm.db.agentState().putSession(StoredChatSession(chat,"Synthetic",1L,1L,"saved"))
+                    vm.db.agentState().putMessage(StoredChatMessage("fixture-message",chat,0,"""{"role":"You","text":"Synthetic previous release note","id":"fixture-message"}"""))
+                    File(context.filesDir,"rc3-upgrade-fixture").writeText("schema13")
+                    return@runBlocking Backup.snapshot(vm)
+                }
                 settled
             }
             File(context.filesDir,"v6-upgrade-baseline.json").writeText(canonical(snapshot))
@@ -72,7 +88,7 @@ class V6ReleaseUpgradeTest {
     }
     @Test fun verifyCandidateRetainsEntireSnapshotPreferencesAndModelDirectory(){
         val context=context();val info=context.packageManager.getPackageInfo(context.packageName,0)
-        assertEquals(29L,info.longVersionCode);assertEquals("0.4.0-rc2",info.versionName)
+        assertEquals(30L,info.longVersionCode);assertEquals("0.4.0-rc3",info.versionName)
         assertFalse(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val certificate=context.packageManager.getPackageInfo(context.packageName,android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo!!.apkContentsSigners.single().toByteArray()
         val digest=MessageDigest.getInstance("SHA-256").digest(certificate).joinToString(""){"%02x".format(it)}
@@ -82,8 +98,12 @@ class V6ReleaseUpgradeTest {
             lateinit var vm:LedgerViewModel;scenario.onActivity {vm=ViewModelProvider(it)[LedgerViewModel::class.java]}
             waitFor {vm.ready.value&&vm.accounts.value.isNotEmpty()}
             assertEquals(baseline,runBlocking {canonical(Backup.snapshot(vm))})
-            assertEquals(13,vm.db.openHelper.readableDatabase.version)
-            assertTrue(runBlocking { vm.db.budgetPlans().approved().isEmpty() })
+            assertEquals(14,vm.db.openHelper.readableDatabase.version)
+            if(File(context.filesDir,"rc3-upgrade-fixture").exists())runBlocking {
+                assertEquals("APPROVED_UPCOMING",vm.db.budgetPlans().get("rc3-upgrade-plan")?.state)
+                assertEquals("Synthetic previous release note",SqlChatSessions(context,vm.db).load().single { it.id=="rc3-upgrade-chat" }.messages.first().text)
+            }
+            else assertTrue(runBlocking { vm.db.budgetPlans().approved().isEmpty() })
             if(File(context.filesDir,"v033-notice-migration-fixture").exists())runBlocking {
                 val pending=vm.db.capture().notice("capture:upgrade-pending")!!
                 assertEquals(0L,pending.completedAt)

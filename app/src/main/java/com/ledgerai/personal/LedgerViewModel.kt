@@ -16,6 +16,7 @@ import java.time.YearMonth
 class LedgerViewModel(app:Application):AndroidViewModel(app) {
     /** Per-activity entry point only; never persisted as an authentication preference. */
     internal var quickAskOnly=false
+    @Volatile internal var memoryAuthenticated=false
     val ai=LocalAi(app)
     val aiConversation=AgentConversation()
     val aiUxV2=app.getSharedPreferences("settings",0).getBoolean("arqAgentV2Enabled",app.getSharedPreferences("settings",0).getBoolean("agentUxV2",BuildConfig.ARQ_AGENT_V2_DEFAULT))
@@ -27,14 +28,15 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val aiSessions=MutableStateFlow<List<ChatSession>>(emptyList())
     val aiChat=MutableStateFlow(if(aiUxV2)emptyList()else AiChatJournal.read(app))
     val aiTranscriptDraft=MutableStateFlow<String?>(null)
+    private fun accessibleSessions(rows:List<ChatSession>)=if(!quickAskOnly)rows else rows.filterNot { chat->chat.messages.any { it.personalized } }
     private suspend fun persistChat() {
         val id=aiSessionId;val rows=aiChat.value;val epoch=aiSessionEpoch
         val latestReview=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()}
-        val context=ActiveTaskContext(schemaVersion=2,financialReferent=aiConversation.financialReferent,lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=latestReview?.takeIf {it.requestId !in aiAppliedDrafts.value}?.requestId)
+        val context=ActiveTaskContext(schemaVersion=3,scenarioQuestion=aiConversation.scenarioQuestion,savingsQuestion=aiConversation.savingsQuestion,budgetReviewId=aiConversation.budgetReviewId,screen=aiConversation.screen,period=aiConversation.period,financialReferent=aiConversation.financialReferent,lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=latestReview?.takeIf {it.requestId !in aiAppliedDrafts.value}?.requestId)
         withContext(Dispatchers.IO) {
             aiSessionMutex.withLock {
                 if(aiUxV2&&(id!=aiSessionId||epoch!=aiSessionEpoch))return@withLock
-                if(aiUxV2)aiSessions.value=SqlChatSessions(getApplication(),db).save(id,rows,context)
+                if(aiUxV2)aiSessions.value=accessibleSessions(SqlChatSessions(getApplication(),db).save(id,rows,context))
                 else AiChatJournal.save(getApplication(),rows)
             }
         }
@@ -46,14 +48,15 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         cancelAiRequest();aiRequestJob?.join()
         persistChat()
         val history=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).load()}}
-        val selected=history.firstOrNull {it.id==resume}
+        val visibleHistory=accessibleSessions(history)
+        val selected=visibleHistory.firstOrNull {it.id==resume}
         aiSessionEpoch++;aiSessionId=selected?.id?:uid();aiChat.value=selected?.messages?:emptyList()
         aiTranscriptDraft.value=null
         aiConversation.clear();aiLastEntryId="";aiRequestError.value=""
         val committed=withContext(Dispatchers.IO){db.agentState().committedRequests(aiChat.value.mapNotNull {it.proposal?.requestId}).toSet()}
-        aiChat.value.forEach {row->if(row.role=="You")aiConversation.detectLanguage(row.text,UiCopy.language);aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {proposal->"\nREVIEW PROPOSAL (${if(proposal.requestId in committed)"already committed; do not repeat"else"not saved; review required"}): "+com.google.gson.Gson().toJson(proposal)}.orEmpty())))}
+        aiChat.value.filter { row -> !row.personalized || row.role=="You" && prefs.getBoolean("personalMemory",false) && !MemoryLanguage.recall(row.text) && !MemoryLanguage.forget(row.text) && MemoryLanguage.candidates(row.text).isEmpty() }.forEach {row->if(row.role=="You")aiConversation.detectLanguage(row.text,UiCopy.language);aiConversation.append(listOf(if(row.role=="You")com.google.ai.edge.litertlm.Message.user(row.text)else com.google.ai.edge.litertlm.Message.model(row.text+row.proposal?.let {proposal->"\nREVIEW PROPOSAL (${if(proposal.requestId in committed)"already committed; do not repeat"else"not saved; review required"}): "+com.google.gson.Gson().toJson(proposal)}.orEmpty())))}
         selected?.let {session->withContext(Dispatchers.IO){SqlChatSessions(getApplication(),db).context(session.id)}?.let {context->aiConversation.restore(context);aiLastEntryId=context.lastSavedEntryId}}
-        aiSessions.value=history;aiSessionOpen=true
+        aiSessions.value=visibleHistory;aiSessionOpen=true
     }
     fun closeChatSession() {if(aiUxV2){aiSessionOpen=false;val closingJob=aiRequestJob;cancelAiRequest();viewModelScope.launch {closingJob?.join();runCatching {persistChat()}.onFailure {message.value=UiCopy.key(R.string.ui_chat_could_not_be_saved_17f45f1e)}}}}
     internal suspend fun closeQuickChat(){
@@ -67,7 +70,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 cancelAiRequest();aiRequestJob?.join()
                 if(aiSessionId in ids){aiSessionEpoch++;aiSessionId=uid();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";aiTranscriptDraft.value=null;aiRequestError.value=""}
             }
-            aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {SqlChatSessions(getApplication(),db).delete(ids)}}
+            aiSessions.value=withContext(Dispatchers.IO){aiSessionMutex.withLock {accessibleSessions(SqlChatSessions(getApplication(),db).delete(ids))}}
             done(true)
         }catch(e:CancellationException){throw e}catch(e:Exception){done(false)}
     }}
@@ -78,7 +81,9 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     val aiFeedback=MutableStateFlow(AiFeedbackSummary())
     private val aiFeedbackMutex=Mutex()
     fun rateAiResponse(record:AiFeedbackRecord,rating:Int){viewModelScope.launch {aiFeedbackMutex.withLock {try {aiFeedback.value=withContext(Dispatchers.IO){AiFeedbackLog.rate(getApplication(),record,rating)}}catch(e:Exception){message.value="Penilaian belum tersimpan. Coba lagi."}}}}
-    fun annotateAiResponse(record:AiFeedbackRecord,note:String,expected:String,onDone:(Boolean)->Unit){viewModelScope.launch {aiFeedbackMutex.withLock {try {aiFeedback.value=withContext(Dispatchers.IO){AiFeedbackLog.annotate(getApplication(),record,note,expected)};onDone(true)}catch(e:Exception){message.value="Catatan feedback belum tersimpan. Coba lagi.";onDone(false)}}}}
+    fun annotateAiResponse(record:AiFeedbackRecord,note:String,expected:String,onDone:(Boolean)->Unit){viewModelScope.launch {aiFeedbackMutex.withLock {try {aiFeedback.value=withContext(Dispatchers.IO){AiFeedbackLog.annotate(getApplication(),record,note,expected)}
+                if(memoryAccessible() && prefs.getBoolean("memoryBehavior",false))memoryStore().feedback("length:"+record.id,activeChatSessionId,note)
+                onDone(true)}catch(e:Exception){message.value="Catatan feedback belum tersimpan. Coba lagi.";onDone(false)}}}}
     fun clearAiFeedback(){viewModelScope.launch {aiFeedbackMutex.withLock {try {withContext(Dispatchers.IO){AiFeedbackLog.clear(getApplication())};aiFeedback.value=AiFeedbackSummary();message.value="Log AI dihapus"}catch(e:Exception){message.value="Log belum bisa dihapus"}}}}
     private var aiRequestJob:Job?=null
     fun cancelAiRequest(){ai.cancel();aiRequestJob?.cancel()}
@@ -205,7 +210,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         viewModelScope.launch {
             aiFeedbackMutex.withLock {runCatching {aiFeedback.value=withContext(Dispatchers.IO){AiFeedbackLog.summary(getApplication())}}}
             aiChat.collect {rows->aiFeedbackMutex.withLock {
-                try {aiFeedback.value=withContext(Dispatchers.IO){rows.forEachIndexed {index,row->if(row.role=="arq.")AiFeedbackLog.capture(getApplication(),AiFeedbackRecord.capture(rows,index))};AiFeedbackLog.summary(getApplication())}}
+                try {aiFeedback.value=withContext(Dispatchers.IO){rows.forEachIndexed {index,row->if(row.role=="arq." && !row.personalized)AiFeedbackLog.capture(getApplication(),AiFeedbackRecord.capture(rows,index))};AiFeedbackLog.summary(getApplication())}}
                 catch(e:Exception){android.util.Log.w("ArqFeedback","Feedback log could not be persisted");message.value="Log AI belum tersimpan. Periksa ruang penyimpanan."}
             }}
         }

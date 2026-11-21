@@ -207,7 +207,7 @@ object AgentLanguage {
 
 /** Whitelisted, bounded tools: read or prepare a review only. No generated code/SQL executes. */
 
-class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categories:List<Category>,val rules:List<Rule>,val lastEntry:String="",val pending:AiProposal?=null,val request:String="",val preferences:ReportPreferences=ReportPreferences(),val mainScope:Boolean=true,val language:String="id",val activeBudget:AiProposal?=null) {
+class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categories:List<Category>,val rules:List<Rule>,val lastEntry:String="",val pending:AiProposal?=null,val request:String="",val preferences:ReportPreferences=ReportPreferences(),val mainScope:Boolean=true,val language:String="id",val activeBudget:AiProposal?=null,val personalized:PlanningMemory=PlanningMemory()) {
     data class Attempt(val name:String,val arguments:Map<String,String>,val error:String?)
     val attempts=mutableListOf<Attempt>()
 
@@ -591,7 +591,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
     private fun budgetResult(draft:AiProposal):Map<String,Any> {
         proposal=draft
-        val plan=requireNotNull(draft.budgetPlan)
+        val plan=draft.budgetPlan ?: return mapOf("status" to "clarification_required","saved" to false,"question" to draft.reply)
         return mapOf("status" to "review_required","saved" to false,"month" to plan.month,"category_count" to plan.lines.size,
             "proposed_total" to money(plan.lines.map { it.amount }.sumMoney()),"explanation" to draft.reply)
     }
@@ -606,7 +606,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
             SkillKind.READ_CONTEXT->contextualRead(skill.slots)
             SkillKind.PREPARE_BUDGET_PLAN->{
                 require(mainScope){"Open the main app to review a budget plan."}
-                budgetResult(BudgetAgentSkill.prepare(snapshot,categories,preferences,request,skill.slots,language))
+                budgetResult(BudgetAgentSkill.prepare(snapshot,categories,preferences,request,skill.slots,language,personalized))
             }
             SkillKind.REVISE_BUDGET_PLAN->{
                 require(mainScope){"Open the main app to review a budget plan."}

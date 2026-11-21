@@ -98,11 +98,11 @@ data class Entry(@PrimaryKey val id:String=uid(),val type:String="Expense",val a
     @Delete suspend fun remove(value:Goal)
     @Query("UPDATE entries SET deleted=:deleted WHERE id=:id") suspend fun deleteEntry(id:String,deleted:Boolean)
 }
-@Database(entities=[Account::class,Entry::class,Budget::class,Goal::class,Bill::class,Rule::class,Category::class,Allocation::class,InstallmentPlan::class,BillTemplate::class,ScheduleHistory::class,PendingReward::class,StoredChatSession::class,StoredChatMessage::class,StoredActionDraft::class,StoredTaskContext::class,AgentStateMeta::class,FinancialCommit::class,MerchantAlias::class,BalanceAdjustment::class,CaptureCandidate::class,CaptureEvidence::class,CaptureBinding::class,CaptureRule::class,AppNotice::class,StoredBudgetPlan::class],version=13,exportSchema=true)
-abstract class LedgerDatabase:RoomDatabase() { abstract fun ledger():LedgerDao; abstract fun agentState():AgentStateDao; abstract fun capture():CaptureDao; abstract fun budgetPlans():BudgetPlanDao }
+@Database(entities=[Account::class,Entry::class,Budget::class,Goal::class,Bill::class,Rule::class,Category::class,Allocation::class,InstallmentPlan::class,BillTemplate::class,ScheduleHistory::class,PendingReward::class,StoredChatSession::class,StoredChatMessage::class,StoredActionDraft::class,StoredTaskContext::class,AgentStateMeta::class,FinancialCommit::class,MerchantAlias::class,BalanceAdjustment::class,CaptureCandidate::class,CaptureEvidence::class,CaptureBinding::class,CaptureRule::class,AppNotice::class,StoredBudgetPlan::class,MemoryRecord::class,MemoryToken::class,MemoryRevision::class,MemorySource::class,MemoryObservation::class],version=14,exportSchema=true)
+abstract class LedgerDatabase:RoomDatabase() { abstract fun ledger():LedgerDao; abstract fun agentState():AgentStateDao; abstract fun capture():CaptureDao; abstract fun memory():MemoryDao; abstract fun budgetPlans():BudgetPlanDao }
 
 object Vault {
-    fun key(context:Context):ByteArray {
+    @Synchronized fun key(context:Context):ByteArray {
         val store=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val alias="ledger_database_wrapper_v1"
         if(!store.containsAlias(alias)) KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore").apply {
@@ -154,7 +154,7 @@ class LedgerApplication:Application() {
                     listOf("installmentId TEXT NOT NULL DEFAULT ''","principalAmount INTEGER NOT NULL DEFAULT 0","interestAmount INTEGER NOT NULL DEFAULT 0").forEach {db.execSQL("ALTER TABLE bills ADD COLUMN $it")}
                     db.execSQL("CREATE TABLE IF NOT EXISTS installments (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, loanAccount TEXT NOT NULL, counterparty TEXT NOT NULL, sourceAccount TEXT NOT NULL, principal INTEGER NOT NULL, interest INTEGER NOT NULL, months INTEGER NOT NULL, firstDue TEXT NOT NULL, createdDate TEXT NOT NULL, originEntry TEXT NOT NULL)")
                 }
-            },Migration6,Migration7,Migration8,Migration9,Migration10,Migration11,Migration12,Migration13).build()
+            },Migration6,Migration7,Migration8,Migration9,Migration10,Migration11,Migration12,Migration13,Migration14).build()
     }
     override fun onCreate() { super.onCreate()
         UiCopy.initialize(this)

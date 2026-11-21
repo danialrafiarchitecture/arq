@@ -90,7 +90,8 @@ object Backup {
     }
     suspend fun restore(vm:LedgerViewModel,s:Snapshot) {
         validate(s)
-        vm.prefs.edit().putBoolean("autoCapture",false).apply()
+        vm.prefs.edit().putBoolean("autoCapture",false).putBoolean("personalMemory",false).apply()
+        vm.aiConversation.discardDialogue()
         vm.db.withTransaction {
             CaptureRepository(vm.db).clear()
             val sql=vm.db.openHelper.writableDatabase

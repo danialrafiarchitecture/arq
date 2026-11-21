@@ -45,6 +45,7 @@ class MainActivity:FragmentActivity() {
         setContent {
             val appearance by vm.appearance.collectAsState(); val dark=when(appearance) {"Dark"->true;"Light"->false;else->isSystemInDarkTheme()}; val lock by vm.locked.collectAsState()
             SideEffect {
+                vm.memoryAuthenticated=unlocked
                 androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightStatusBars=!dark
                 androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightNavigationBars=!dark
             }
@@ -155,7 +156,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
         Box(Modifier.fillMaxSize().consumeWindowInsets(scaffoldInsets).testTag("v6-page-$page"),contentAlignment=Alignment.TopCenter){
         CompositionLocalProvider(LocalV6InsideMenu provides V6Preferences.contains(page),LocalV6ContentInsets provides PaddingValues(top=headerHeight+34.dp,bottom=footerHeight),LocalV6PageSection provides when(page){"Transactions","Transaction"->v6Text("FLOW / TRANSAKSI","FLOW / TRANSACTIONS");"Accounts","Loans"->v6Text("POSISI KEUANGAN","FINANCIAL POSITION");"Monthly Budgets","Bills","Goals","Calendar"->"PLAN";"Features"->v6Text("SEMUA FITUR","ALL FEATURES");"Import"->"IMPORT";else->v6Text("PENGATURAN","SETTINGS")}) {
             if(!ready)V6LedgerLoading()
-            else if(accounts.isEmpty()&&page !in listOf("Settings","Notifications","Auto Capture","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI advanced","AI capabilities","AI benchmark","AI feedback","AI guide"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
+            else if(accounts.isEmpty()&&page !in listOf("Settings","Notifications","Auto Capture","Backup","Backup create","Backup restore","Export","Appearance","Privacy","Reminders","Budget method","Profile","About","Local AI","AI install","AI preferences","AI advanced","AI capabilities","AI benchmark","AI feedback","AI guide","AI memory"))Onboarding({modal="Account"},{vm.demo()},{navigate("Backup")})
             else Column(Modifier.widthIn(max=650.dp).fillMaxSize()){
                 Box(Modifier.weight(1f)){
                     when(page){
@@ -184,6 +185,7 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
                                 "Local AI"->V6AiSettingsHome(vm,navigate)
                                 "AI install","AI preferences","AI advanced","AI capabilities","AI benchmark","AI feedback"->AiSettings(vm,page)
                                 "AI guide"->V6AiGuide(navigate)
+                                "AI memory"->MemorySettings(vm)
                                 "Cashback"->RewardsScreen(vm)
                                 "Rules"->RulesScreen(vm)
                                 "Merchant rules"->RulesScreen(vm,merchantRules=true)
