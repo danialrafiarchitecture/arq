@@ -41,7 +41,7 @@ object CaptureParser {
         "(?i)\\b(gagal|tidak berhasil|belum berhasil|unsuccessful|not successful|declined|ditolak|failed|cancelled|canceled|dibatalkan)\\b"
     )
     private val promoWords = Regex(
-        "(?i)\\b(promo|cashback hingga|diskon|voucher|penawaran|nikmati promo|dapatkan promo|bonus poin)\\b"
+        "(?i)\\b(promo|cashback hingga|diskon|voucher gratis|promo voucher|klaim voucher|penawaran|nikmati promo|dapatkan promo|bonus poin)\\b"
     )
     private val balanceClauseRegex = Regex(
         "(?i)(?:,|\\.|;)?\\s*(?:sisa\\s+saldo|saldo\\s+(?:anda|tersedia|akhir|rekening|efektif)?|remaining\\s+balance|available\\s+balance)\\s*[:=-]?\\s*(?:IDR\\s+)?(?:Rp\\.?|IDR|USD|EUR)?\\s*[0-9][0-9.,]*"
@@ -53,14 +53,22 @@ object CaptureParser {
         "(?i)\\b([0-9][0-9.,]*(?:\\s*(?:rb|ribu|jt|juta|k)\\b)?)\\s+(IDR|USD|EUR)\\b"
     )
 
-    fun parse(event: CapturedEvent): ParsedCapture? {
-        val raw = (event.title + " " + event.text).take(4096).replace(Regex("\\s+"), " ").trim()
-        if (raw.isBlank() || sensitive.containsMatchIn(raw) || raw.contains("content hidden", true)) return null
-        val lower = raw.lowercase()
-        if (failureWords.containsMatchIn(lower)) return null
+    fun parse(event: CapturedEvent): ParsedCapture? = diagnose(event).first
 
-        val textCompletedSuccess = Regex("(?i)\\b(berhasil|sukses|successful|completed|diterima|received|terdebet|mutasi debit|mutasi kredit)\\b").containsMatchIn(event.text.lowercase())
-        if (promoWords.containsMatchIn(lower) && !textCompletedSuccess) return null
+    fun diagnose(event: CapturedEvent): Pair<ParsedCapture?, String> {
+        val raw = (event.title + " " + event.text).take(4096).replace(Regex("\\s+"), " ").trim()
+        if (raw.isBlank() || sensitive.containsMatchIn(raw) || raw.contains("content hidden", true)) {
+            return null to "Empty or sensitive content"
+        }
+        val lower = raw.lowercase()
+        if (failureWords.containsMatchIn(lower)) return null to "Failure notification"
+
+        val textCompletedSuccess = Regex(
+            "(?i)\\b(berhasil|sukses|successful|completed|diterima|received|terdebet|terkirim|mutasi debit|mutasi debet|debet|mutasi kredit|pemindahbukuan)\\b"
+        ).containsMatchIn(event.text.lowercase())
+        if (promoWords.containsMatchIn(lower) && !textCompletedSuccess) {
+            return null to "Promotional notification"
+        }
 
         // Strip remaining-balance clauses so "Sisa saldo Rp5.000.000" does not make the transaction amount ambiguous.
         val transactionText = balanceClauseRegex.replace(raw, " ").trim()
@@ -74,7 +82,7 @@ object CaptureParser {
         }.toList()
 
         val moneyMatches = (prefixMatches + suffixMatches).sortedBy { it.third }
-        if (moneyMatches.isEmpty()) return null
+        if (moneyMatches.isEmpty()) return null to "No monetary amount"
 
         val normalizedCurrencies = moneyMatches.map { (cur, _, _) ->
             cur.uppercase().let { if (it.startsWith("RP")) "IDR" else it }
@@ -89,25 +97,23 @@ object CaptureParser {
         val amount = amounts.singleOrNull()?.takeUnless { mixedCurrencies }?.takeIf { it in 1..Money.MAX } ?: 0L
 
         val incomingPattern = Regex(
-            "(?i)\\b(uang masuk|dana masuk|kredit masuk|mutasi kredit|transfer masuk|transfer diterima|masuk ke rekening|dana diterima|pembayaran diterima|setoran|received from|diterima dari)\\b"
+            "(?i)\\b(uang masuk|dana masuk|kredit masuk|mutasi kredit|kredit rekening|masuk rekening|transfer masuk|transfer diterima|masuk ke rekening|dana diterima|pembayaran diterima|setoran|received from|diterima dari)\\b"
         )
         val kind = when {
             Regex("(?i)\\b(refund|pengembalian|dikembalikan|reversal)\\b").containsMatchIn(lower) -> "Refund"
             incomingPattern.containsMatchIn(lower) ||
                 (Regex("(?i)\\b(diterima|received)\\b").containsMatchIn(lower) &&
-                    !Regex("(?i)\\b(bayar|pembayaran|payment|debit|qris)\\b").containsMatchIn(lower)) -> "Income"
+                    !Regex("(?i)\\b(bayar|pembayaran|payment|debit|debet|qris)\\b").containsMatchIn(lower)) -> "Income"
             Regex("(?i)\\b(pembayaran qris|transaksi qris|qris payment)\\b").containsMatchIn(lower) -> "Expense"
-            Regex("(?i)\\b(top.?up|isi saldo|transfer|bi-?fast|withdraw|tarik tunai|penarikan|kirim dana|kirim uang)\\b").containsMatchIn(lower) -> "Transfer"
-            Regex("(?i)\\b(bayar|pembayaran|pembelian|payment|debit|mutasi debit|autodebit|purchase|belanja|qris|paid|deducted|terpotong|terdebet|tagihan|virtual account|flazz)\\b").containsMatchIn(lower) -> "Expense"
+            Regex("(?i)\\b(top.?up|isi saldo|transfer|pemindahbukuan|bi-?fast|withdraw|tarik tunai|penarikan|kirim dana|kirim uang)\\b").containsMatchIn(lower) -> "Transfer"
+            Regex("(?i)\\b(bayar|pembayaran|pembelian|payment|debit|debet|mutasi debit|mutasi debet|autodebit|dana keluar|mutasi keluar|dibayar|terbayar|purchase|belanja|qris|paid|deducted|terpotong|terdebet|tagihan|virtual account|va|flazz)\\b").containsMatchIn(lower) -> "Expense"
             Regex("(?i)\\btransaksi\\b.{0,80}\\b(?:di|ke|at|pada)\\b").containsMatchIn(lower) -> "Expense"
             else -> "Unknown"
         }
 
-        if (kind == "Unknown" && !Regex("(?i)\\b(transaksi|transaction|order|pesanan)\\b").containsMatchIn(lower)) return null
-
         val status = when {
             Regex("(?i)\\b(pending|diproses|menunggu|processing)\\b").containsMatchIn(lower) -> "PENDING"
-            Regex("(?i)\\b(berhasil|sukses|successful|completed|received|diterima|terdebet|terkirim)\\b").containsMatchIn(lower) -> "SUCCESS"
+            Regex("(?i)\\b(berhasil|sukses|successful|completed|received|diterima|terdebet|terkirim|mutasi debet|mutasi kredit)\\b").containsMatchIn(lower) -> "SUCCESS"
             else -> "UNCONFIRMED"
         }
 
@@ -134,7 +140,7 @@ object CaptureParser {
             Regex("(?i)bi-?fast").containsMatchIn(lower) -> "BI-FAST"
             else -> "Notification"
         }
-        return ParsedCapture(kind, amount, currency, merchant, reference, status, method, pattern = "v2", reason = reason)
+        return ParsedCapture(kind, amount, currency, merchant, reference, status, method, pattern = "v2", reason = reason) to "Captured"
     }
 
     private fun sanitizeMerchant(raw: String): String {
@@ -153,18 +159,32 @@ object CaptureParser {
     }
 
     private fun parseMonetary(rawCurrency: String, rawNum: String, targetCurrency: String): Long? = runCatching {
-        val clean = rawNum.trimEnd('.', ',').replace(" ", "")
-        if (rawCurrency.equals("IDR", true) && clean.contains('.') && clean.contains(',') &&
-            clean.lastIndexOf('.') > clean.lastIndexOf(',')
-        ) {
-            // e.g. 45,000.00 with IDR prefix
-            clean.replace(",", "").toBigDecimal().movePointRight(2)
-                .setScale(0, RoundingMode.UNNECESSARY).longValueExact()
-        } else if (targetCurrency != "IDR") {
-            clean.replace(",", "").toBigDecimal().movePointRight(2)
-                .setScale(0, RoundingMode.UNNECESSARY).longValueExact()
-        } else {
-            Money.parse(clean)
+        val clean = rawNum
+            .replace(Regex(",\\s*-$"), "")
+            .trimEnd('-', '.', ',')
+            .replace(" ", "")
+        when {
+            rawCurrency.equals("IDR", true) && clean.contains('.') && clean.contains(',') &&
+                clean.lastIndexOf('.') > clean.lastIndexOf(',') -> {
+                // e.g. IDR 45,000.00
+                clean.replace(",", "").toBigDecimal().movePointRight(2)
+                    .setScale(0, RoundingMode.UNNECESSARY).longValueExact()
+            }
+            Regex("^\\d{1,3}(,\\d{3})+$").matches(clean) -> {
+                // English comma-grouped integer e.g. IDR 50,000
+                clean.replace(",", "").toBigDecimal().movePointRight(2)
+                    .setScale(0, RoundingMode.UNNECESSARY).longValueExact()
+            }
+            !clean.contains(',') && Regex("^\\d+\\.\\d{2}$").matches(clean) -> {
+                // Dot decimal with exactly 2 fractional digits e.g. IDR 500.00
+                clean.toBigDecimal().movePointRight(2)
+                    .setScale(0, RoundingMode.UNNECESSARY).longValueExact()
+            }
+            targetCurrency != "IDR" -> {
+                clean.replace(",", "").toBigDecimal().movePointRight(2)
+                    .setScale(0, RoundingMode.UNNECESSARY).longValueExact()
+            }
+            else -> Money.parse(clean)
         }
     }.getOrNull()
 }

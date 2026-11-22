@@ -31,8 +31,8 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 @Composable fun Toggle(title:String,subtitle:String,value:Boolean,set:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).toggleable(value=value,role=Role.Switch,onValueChange=set),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(UiCopy.text(title),fontSize=13.sp,lineHeight=19.sp,fontWeight=FontWeight.Medium);if(subtitle.isNotBlank())Text(UiCopy.text(subtitle),fontSize=10.sp,lineHeight=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).toggleable(value=value,role=Role.Switch,onValueChange=set).padding(horizontal=2.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(UiCopy.text(title),fontSize=14.sp,lineHeight=20.sp,fontWeight=FontWeight.Medium);if(subtitle.isNotBlank())Text(UiCopy.text(subtitle),fontSize=11.sp,lineHeight=16.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         Switch(value,null,colors=SwitchDefaults.colors(checkedThumbColor=androidx.compose.ui.graphics.Color(0xFF191A18),checkedTrackColor=Lavender,uncheckedThumbColor=MaterialTheme.colorScheme.onSurfaceVariant,uncheckedTrackColor=MaterialTheme.colorScheme.surfaceVariant))
     }
 }

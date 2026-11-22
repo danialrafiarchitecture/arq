@@ -12,5 +12,9 @@ data class ActiveTaskContext(
     val screen:String?=null,
     val period:String?=null,
     val savingsQuestion:String?=null,
-    val scenarioQuestion:String?=null
+    val scenarioQuestion:String?=null,
+    val activeTopic:String?=null,
+    val activePeriod:String?=null,
+    val lastDomains:List<String> = emptyList(),
+    val sessionEpoch:Long = 0L
 )

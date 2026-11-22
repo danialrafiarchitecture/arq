@@ -1,16 +1,26 @@
 package com.ledgerai.personal
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.YearMonth
 
 internal object BudgetPlanLanguage {
     private val money = Regex("(?i)(?:\\b(?:rp|idr)\\.?\\s*\\d[\\d.,]*(?:\\s*(?:ribu|rb|k|juta|jt|m)\\b)?|\\b\\d[\\d.,]*\\s*(?:ribu|rb|k|juta|jt|m)\\b|\\b\\d{1,3}(?:[.,]\\d{3})+\\b)")
-    private val months = Regex("(?i)\\b([3-6]|tiga|empat|lima|enam|three|four|five|six)\\s+(?:bulan|months?)\\b")
-    private val numberWords = listOf(setOf("tiga","three"),setOf("empat","four"),setOf("lima","five"),setOf("enam","six"))
+    private val percentRegex = Regex("(?i)(\\d{1,3}(?:[.,]\\d+)?)\\s*(?:%|persen|percent)")
+    private val months = Regex("(?i)\\b(1[0-2]|[1-9]|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|dua belas|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s+(?:bulan|months?)\\b")
+    private val numberWords = listOf(
+        setOf("satu", "one"), setOf("dua", "two"), setOf("tiga", "three"), setOf("empat", "four"),
+        setOf("lima", "five"), setOf("enam", "six"), setOf("tujuh", "seven"), setOf("delapan", "eight"),
+        setOf("sembilan", "nine"), setOf("sepuluh", "ten"), setOf("sebelas", "eleven"), setOf("dua belas", "twelve")
+    )
     private val next = Regex("(?i)bulan depan|bulan mendatang|next month")
     private val current = Regex("(?i)untuk bulan ini|for this month|this month's budget|anggaran bulan ini")
     private val income = Regex("(?i)\\b(?:confirmed (?:monthly )?income|expect to receive|expected income|pemasukan (?:pasti|terkonfirmasi)|penghasilan (?:pasti|terkonfirmasi)|gaji pasti)\\b")
     private val savings = Regex("(?i)\\b(?:target (?:tabungan|nabung)|(?:saving|savings) target|set aside for savings|sisihkan untuk tabungan)\\b")
-    private val edit = Regex("(?i)\\b(?:ubah|ganti|turunin|naikin|kurangi|tambahin|jadikan|set|change|make|bump|cut|lower|raise|adjust)\\b")
+    private val edit = Regex("(?i)\\b(?:ubah|ganti|turunin|naikin|kurangi|tambahin|tambah|potong|pangkas|jadikan|set|change|make|bump|cut|lower|raise|adjust|reduce|increase)\\b")
+    private val decreaseVerb = Regex("(?i)\\b(?:turunin|kurangi|potong|pangkas|cut|lower|reduce)\\b")
+    private val increaseVerb = Regex("(?i)\\b(?:naikin|tambahin|tambah|bump|raise|increase)\\b")
+    private val absoluteTargetMarker = Regex("(?i)\\b(?:jadi|menjadi|ke|to)\\b")
     private val unrelated = Regex("(?i)\\b(?:catat|record|logged|beli|bought|transfer|hapus|delete|cancel|batal)\\b")
 
     fun request(text: String, today: YearMonth, slots: Map<String,String?> = emptyMap()): BudgetPlanningRequest {
@@ -22,8 +32,8 @@ internal object BudgetPlanLanguage {
             else -> slots["month"]?.takeIf { it.isNotBlank() }?.let(YearMonth::parse) ?: today.plusMonths(1)
         }
         val history = months.find(text)?.groupValues?.get(1)?.lowercase()?.let { value ->
-            value.toIntOrNull() ?: (numberWords.indexOfFirst { value in it } + 3)
-        } ?: slots["history_months"]?.takeIf(String::isNotBlank)?.let(String::toInt) ?: 4
+            value.toIntOrNull() ?: (numberWords.indexOfFirst { value in it } + 1).takeIf { it > 0 }
+        }?.coerceIn(1, 12) ?: slots["history_months"]?.takeIf(String::isNotBlank)?.let(String::toInt)?.coerceIn(1, 12) ?: 4
         return BudgetPlanningRequest(
             month,history,slots["scenario"]?.uppercase()?.let(BudgetScenario::valueOf) ?: scenario(text),
             expectedIncome=assumption(text,income,slots["expected_income"]),
@@ -51,29 +61,79 @@ internal object BudgetPlanLanguage {
 
     fun revision(text: String, categories: List<Category>, plan: BudgetPlanProposal): Map<String,Long>? {
         if (!edit.containsMatchIn(text) || unrelated.containsMatchIn(text)) return null
-        if (Regex("(?i)\\b(?:by|sebesar|kurangi|tambahin|naikin|turunin|raise|lower|cut|bump)\\b").containsMatchIn(text) &&
-            !Regex("(?i)\\b(?:jadi|menjadi|ke|to)\\b").containsMatchIn(text)) return null
-        val found = matches(text,categories.filter { category -> plan.lines.any { it.key==category.key } })
+        val found = matches(text, categories.filter { category -> plan.lines.any { it.key == category.key } })
         if (found.isEmpty() || found.map { it.second }.distinct().size != found.size) return null
-        val rows = found.mapIndexed { index, (offset,key) ->
-            val clause = text.substring(offset,found.getOrNull(index+1)?.first ?: text.length)
-            val value = explicitAmounts(clause).singleOrNull() ?: return null
-            key to value
+        val clauseSep = Regex("(?i)(?:\\s*[,;]\\s*|\\s+(?:dan|and|lalu|terus|serta)\\s+)")
+        val clauseBounds = buildList {
+            var cursor = 0
+            for (m in clauseSep.findAll(text)) {
+                if (m.range.first > cursor) add(cursor to m.range.first)
+                cursor = m.range.last + 1
+            }
+            if (cursor < text.length) add(cursor to text.length)
+        }.ifEmpty { listOf(0 to text.length) }
+        val leadingDecrease = decreaseVerb.containsMatchIn(text.substring(0, found.first().first.coerceAtLeast(0))) &&
+            !increaseVerb.containsMatchIn(text.substring(0, found.first().first.coerceAtLeast(0)))
+        val leadingIncrease = increaseVerb.containsMatchIn(text.substring(0, found.first().first.coerceAtLeast(0))) &&
+            !decreaseVerb.containsMatchIn(text.substring(0, found.first().first.coerceAtLeast(0)))
+        val lineMap = plan.lines.associateBy { it.key }
+        val rows = found.mapIndexed { index, (offset, key) ->
+            val segment = clauseBounds.firstOrNull { offset in it.first until it.second }
+            val nextCatStart = found.getOrNull(index + 1)?.first ?: text.length
+            val clauseStart = if (segment != null) maxOf(segment.first, if (index == 0) 0 else offset) else if (index == 0) 0 else offset
+            val clauseEnd = minOf(segment?.second ?: text.length, nextCatStart)
+            val clause = text.substring(clauseStart, clauseEnd)
+            val clauseWindow = if (segment != null) text.substring(segment.first, minOf(segment.second, nextCatStart)) else clause
+            val currentAmount = lineMap[key]?.amount ?: return null
+            val pctMatch = percentRegex.find(clause)
+            val amtMatch = explicitAmounts(clause).singleOrNull()
+            val hasDecrease = decreaseVerb.containsMatchIn(clauseWindow) ||
+                (!increaseVerb.containsMatchIn(clauseWindow) && leadingDecrease)
+            val hasIncrease = increaseVerb.containsMatchIn(clauseWindow) ||
+                (!decreaseVerb.containsMatchIn(clauseWindow) && leadingIncrease)
+            val updated: Long? = when {
+                pctMatch != null && amtMatch == null -> {
+                    val pct = pctMatch.groupValues[1].replace(',', '.').toBigDecimalOrNull() ?: return null
+                    if (pct <= BigDecimal.ZERO || pct > BigDecimal(100)) return null
+                    val factor = when {
+                        hasDecrease && !hasIncrease -> BigDecimal(100).subtract(pct)
+                        hasIncrease && !hasDecrease -> BigDecimal(100).add(pct)
+                        else -> return null
+                    }
+                    BigDecimal.valueOf(currentAmount)
+                        .multiply(factor)
+                        .divide(BigDecimal(100), 0, RoundingMode.HALF_UP)
+                        .longValueExact()
+                        .coerceIn(0L, Money.MAX)
+                }
+                amtMatch != null && !absoluteTargetMarker.containsMatchIn(clauseWindow) && hasDecrease && !hasIncrease -> {
+                    if (amtMatch > currentAmount) null
+                    else Math.subtractExact(currentAmount, amtMatch).coerceIn(0L, Money.MAX)
+                }
+                amtMatch != null && !absoluteTargetMarker.containsMatchIn(clauseWindow) && hasIncrease && !hasDecrease -> {
+                    Math.addExact(currentAmount, amtMatch).coerceIn(0L, Money.MAX)
+                }
+                amtMatch != null && !Regex("(?i)\\b(?:by|sebesar)\\b").containsMatchIn(clauseWindow) -> amtMatch
+                else -> null
+            }
+            if (updated == null) return null
+            key to updated
         }
         return rows.toMap()
     }
 
     fun validateModelEdits(text: String,amounts: Map<String,Long>,categories: List<Category>,plan: BudgetPlanProposal) {
+        val resolvedRevision = revision(text, categories, plan)
+        if (resolvedRevision != null) {
+            require(resolvedRevision == amounts) { "Keep each adjusted amount aligned with the requested change." }
+            return
+        }
         val literalValues = explicitAmounts(text)
         require(literalValues.isNotEmpty() && amounts.values.all { it in literalValues }) { "Use amounts explicitly stated by the user." }
-        val matches = revision(text,categories,plan)
-        if (matches != null) require(matches == amounts) { "Keep each amount with its stated category." }
-        else {
-            val named = namedCategories(text,categories)
-            require(amounts.size == 1 && literalValues.size == 1 && named == amounts.keys &&
-                !Regex("(?i)\\b(?:sebesar|by)\\b").containsMatchIn(text)) {
-                "Ask which exact amount belongs to each category."
-            }
+        val named = namedCategories(text,categories)
+        require(amounts.size == 1 && literalValues.size == 1 && named == amounts.keys &&
+            !Regex("(?i)\\b(?:sebesar|by)\\b").containsMatchIn(text)) {
+            "Ask which exact amount belongs to each category."
         }
     }
 

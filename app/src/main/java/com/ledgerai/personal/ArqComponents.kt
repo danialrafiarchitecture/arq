@@ -61,7 +61,7 @@ val HeroForeground:Color @Composable get()=v6SummaryInk(LocalV6SummaryTone.curre
     var expanded by remember {mutableStateOf(false)};var year by remember(month){mutableIntStateOf(month.year)}
     val dark=MaterialTheme.colorScheme.background==Color.Black
     val stroke=if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.7f)
-    Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,stroke)){
+    Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(.5.dp,stroke)){
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp){
             Row(Modifier.height(40.dp).padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){
                 IconButton({change(month.minusMonths(1))},Modifier.size(34.dp)){

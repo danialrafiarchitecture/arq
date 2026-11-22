@@ -14,25 +14,29 @@ import androidx.compose.ui.unit.*
 
 /** V6 compact-row, used by the root previews without replacing full transaction editors. */
 @Composable internal fun V6CompactRecord(icon:ImageVector,title:String,subtitle:String,value:String,last:Boolean,open:()->Unit) {
+    val dark=MaterialTheme.colorScheme.background==Color.Black
+    val badgeStroke=if(dark)Color.White.copy(alpha=.06f) else MaterialTheme.colorScheme.outline.copy(alpha=.5f)
     Column {
         Surface(onClick=open,color=Color.Transparent){
             Row(Modifier.fillMaxWidth().padding(vertical=13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                Surface(Modifier.size(39.dp),shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surface){Box(contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(20.dp))}}
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                    Text(title,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    Text(subtitle,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Surface(Modifier.size(40.dp),shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(.5.dp,badgeStroke)){Box(contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(19.dp))}}
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                    Text(title,fontSize=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                    Text(subtitle,fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
                 }
-                V6MoneyText(value,Modifier.widthIn(max=140.dp),fontSize=11.sp,fontWeight=FontWeight.Medium)
+                V6MoneyText(value,Modifier.widthIn(max=140.dp),fontSize=13.sp,fontWeight=FontWeight.SemiBold)
             }
         }
-        if(!last)HorizontalDivider(color=MaterialTheme.colorScheme.outline,thickness=1.dp)
+        if(!last)HorizontalDivider(color=MaterialTheme.colorScheme.outline.copy(alpha=.45f),thickness=.5.dp)
     }
 }
 
 @Composable internal fun V6WalletMetric(title:String,value:String,open:()->Unit) {
-    Surface(onClick=open,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),color=Color.Transparent,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
-        Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-            Text(title,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    val dark=MaterialTheme.colorScheme.background==Color.Black
+    val stroke=if(dark)Color.White.copy(alpha=.07f) else MaterialTheme.colorScheme.outline.copy(alpha=.75f)
+    Surface(onClick=open,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(.5.dp,stroke)){
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(title,fontSize=11.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             V6MoneyText(value,fontSize=18.sp,fontWeight=FontWeight.Bold)
         }
     }

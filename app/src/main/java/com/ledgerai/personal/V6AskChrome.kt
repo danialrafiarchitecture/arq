@@ -4,6 +4,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,10 +30,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
         Spacer(Modifier.height(48.dp))
         val suggestions=listOf(v6Text("Catat makan siang 45rb dari Jago","Record lunch 45k from Jago"),v6Text("Bagaimana pengeluaranku?","How is my spending?"),v6Text("Lihat tagihan mendatang","Show upcoming bills"))
         Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            val dark=MaterialTheme.colorScheme.background==Color.Black
+            val pillStroke=if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.8f)
             suggestions.forEach {suggestion->
-                OutlinedButton({prompt(suggestion)},Modifier.fillMaxWidth().height(48.dp),shape=CircleShape,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline),contentPadding=PaddingValues(horizontal=17.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=.5f),contentColor=MaterialTheme.colorScheme.onBackground)){
-                    Text(suggestion,Modifier.weight(1f),fontSize=11.sp,maxLines=1,fontWeight=FontWeight.Normal)
-                    Icon(CoolIcons.Outgoing,null,Modifier.size(16.dp))
+                OutlinedButton({prompt(suggestion)},Modifier.fillMaxWidth().height(48.dp),shape=CircleShape,border=BorderStroke(.5.dp,pillStroke),contentPadding=PaddingValues(horizontal=18.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=.7f),contentColor=MaterialTheme.colorScheme.onBackground)){
+                    Text(suggestion,Modifier.weight(1f),fontSize=12.sp,maxLines=1,fontWeight=FontWeight.Medium)
+                    Icon(CoolIcons.Outgoing,null,Modifier.size(16.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -41,17 +44,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun V6AskComposer(input:String,change:(String)->Unit,add:()->Unit,camera:()->Unit,send:()->Unit,stop:()->Unit,working:Boolean,voice:@Composable ()->Unit) {
-    val card=if(MaterialTheme.colorScheme.background==Color.Black)Color(0xFF171717)else Color.White
-    Surface(Modifier.fillMaxWidth().height(58.dp),shape=CircleShape,color=card,contentColor=MaterialTheme.colorScheme.onBackground,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 35.dp){
-            Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                IconButton(add,Modifier.size(35.dp),enabled=!working){Icon(CoolIcons.Add,v6Text("Tambahkan gambar atau berkas","Attach image or file"),Modifier.size(21.dp))}
-                BasicTextField(input,change,Modifier.weight(1f).v6RevealOnFocus().testTag("ask-message-input"),singleLine=true,textStyle=LocalTextStyle.current.copy(fontSize=11.sp,color=MaterialTheme.colorScheme.onBackground),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),decorationBox={field->if(input.isBlank())Text(v6Text("Tanya arq.…","Ask arq.…"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
-                IconButton(camera,Modifier.size(35.dp),enabled=!working){Icon(CoolIcons.Camera,UiCopy.key(R.string.ui_scan_receipt_d6eb9adc),Modifier.size(21.dp))}
+    val dark=MaterialTheme.colorScheme.background==Color.Black
+    val card=if(dark)Color(0xFF141512)else Color.White
+    val rim=if(dark)Color.White.copy(alpha=.10f) else MaterialTheme.colorScheme.outline.copy(alpha=.85f)
+    Surface(Modifier.fillMaxWidth().heightIn(min=56.dp),shape=RoundedCornerShape(28.dp),color=card,contentColor=MaterialTheme.colorScheme.onBackground,border=BorderStroke(.5.dp,rim)){
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp){
+            Row(Modifier.padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                IconButton(add,Modifier.size(36.dp),enabled=!working){Icon(CoolIcons.Add,v6Text("Tambahkan gambar atau berkas","Attach image or file"),Modifier.size(21.dp))}
+                BasicTextField(input,change,Modifier.weight(1f).v6RevealOnFocus().testTag("ask-message-input"),singleLine=true,textStyle=LocalTextStyle.current.copy(fontSize=13.sp,color=MaterialTheme.colorScheme.onBackground),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),decorationBox={field->if(input.isBlank())Text(v6Text("Tanya arq.…","Ask arq.…"),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
+                IconButton(camera,Modifier.size(36.dp),enabled=!working){Icon(CoolIcons.Camera,UiCopy.key(R.string.ui_scan_receipt_d6eb9adc),Modifier.size(21.dp))}
                 when {
-                    working->Box(Modifier.size(35.dp),contentAlignment=Alignment.Center){Icon(CoolIcons.Mic,null,Modifier.size(21.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
-                    input.isNotBlank()->FilledIconButton(send,Modifier.size(35.dp),shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Lavender,contentColor=Color(0xFF191A18))){Icon(CoolIcons.Forward,UiCopy.key(R.string.ui_send_11c7a905),Modifier.size(19.dp))}
-                    else->Box(Modifier.size(35.dp),contentAlignment=Alignment.Center){voice()}
+                    working->Box(Modifier.size(36.dp),contentAlignment=Alignment.Center){Icon(CoolIcons.Mic,null,Modifier.size(21.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
+                    input.isNotBlank()->FilledIconButton(send,Modifier.size(36.dp),shape=CircleShape,colors=IconButtonDefaults.filledIconButtonColors(containerColor=Lavender,contentColor=Color(0xFF191A18))){Icon(CoolIcons.Forward,UiCopy.key(R.string.ui_send_11c7a905),Modifier.size(19.dp))}
+                    else->Box(Modifier.size(36.dp),contentAlignment=Alignment.Center){voice()}
                 }
             }
         }
@@ -82,7 +87,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
     DisposableEffect(owner){val observer=LifecycleEventObserver{_,_->resumed=owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)};owner.lifecycle.addObserver(observer);onDispose{owner.lifecycle.removeObserver(observer)}}
     val reduced=LocalV6ReduceMotion.current
     val phase=if(resumed&&!reduced){val transition=rememberInfiniteTransition(label="V6 aurora");transition.animateFloat(0f,2f,infiniteRepeatable(tween(12000,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="V6 aurora drift").value}else 0f
-    val opacity=if(MaterialTheme.colorScheme.background==Color.Black).6f else .5f
+    val opacity=if(MaterialTheme.colorScheme.background==Color.Black).12f else .08f
     fun position(a:Float,b:Float,c:Float)=if(phase<=1f)a+(b-a)*phase else b+(c-b)*(phase-1f)
     BoxWithConstraints(modifier,contentAlignment=Alignment.BottomCenter){
         Image(painterResource(R.drawable.v6_aurora),null,Modifier.requiredSize(maxWidth*1.6f,480.dp).offset(y=90.dp).graphicsLayer {

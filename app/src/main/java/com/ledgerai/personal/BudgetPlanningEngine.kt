@@ -50,7 +50,15 @@ data class BudgetPlanningEvidence(
     val asOf: String,
     val currentPeriod: Boolean = false,
     val historicalSpending: Long? = null,
-    val existingGoalPace:Long?=null
+    val existingGoalPace:Long?=null,
+    val requestedHistoryMonths: Int = historyMonths,
+    val observedCompletedMonths: Int = observedMonths,
+    val missingInformation: List<String> = emptyList(),
+    val confidenceLevel: String = when {
+        observedCompletedMonths >= 3 -> "high"
+        observedMonths >= 1 -> "medium"
+        else -> "preliminary"
+    }
 ) {
     fun requirement(lines: List<BudgetPlanLine>): Long =
         listOf(lines.map { it.amount }.sumMoney(), outsideAllocationObligations, savings).sumMoney()
@@ -79,7 +87,7 @@ object BudgetPlanningEngine {
     ): BudgetPlanProposal {
         val current = YearMonth.from(snapshot.today)
         require(request.month in current..current.plusMonths(1)) { "Choose this month or next month." }
-        require(request.historyMonths in 3..6) { "Use three to six months." }
+        require(request.historyMonths in 1..12) { "Use 1 to 12 months." }
         require(listOfNotNull(request.expectedIncome,request.savingsTarget).all { it in 0..Money.MAX })
         val all = categories.filter { !it.archived && it.group == "Expense" }.distinctBy { it.key }
         require(all.map { it.key }.toSet().containsAll(request.categoryKeys)) { "Unknown expense category." }
@@ -131,17 +139,40 @@ object BudgetPlanningEngine {
         }
         val historyTotals = observed.map { month -> FinancialActivity.totals(byMonth[month.toString()].orEmpty()) }
         val incomes = historyTotals.map { it.income }
-        val historicalIncome=incomes.takeIf { it.isNotEmpty() }?.let(::median)
-        val savings=request.savingsTarget ?: personalized.saving(request.expectedIncome ?: historicalIncome)
+        val actualObserved = actualRows.any { it.type == "Income" || it.type == "Expense" || it.type == "Refund" }
+        val effectiveObservedMonths = observed.size + if (observed.isEmpty() && actualObserved) 1 else 0
+        val historicalIncome = incomes.takeIf { it.isNotEmpty() }?.let(::median)
+            ?: actual.income.takeIf { actualObserved && it > 0L }
+        val historicalSpendingValue = historyTotals.map { it.spending }.takeIf { it.isNotEmpty() }?.let(::median)
+            ?: actual.spending.takeIf { actualObserved && it > 0L }
+        val savings = request.savingsTarget ?: personalized.saving(request.expectedIncome ?: historicalIncome)
+        val missingInfo = buildList {
+            if (observed.size < request.historyMonths) {
+                add("Diminta analisis ${request.historyMonths} bulan; tersedia ${observed.size} bulan penuh" +
+                    if (actualObserved && observed.isEmpty()) " plus bulan berjalan $current" else "")
+            }
+            if (bills.coverage == FinancialCoverage.INCOMPLETE) add("Cakupan jadwal tagihan atau cicilan belum lengkap")
+            if (cashAccounts.isEmpty()) add("Tidak ada rekening kas operasional aktif")
+            if (historicalIncome == null && request.expectedIncome == null) add("Pemasukan terkonfirmasi belum tersedia")
+        }
+        val confidence = when {
+            observed.size >= 3 -> "high"
+            effectiveObservedMonths >= 1 -> "preliminary"
+            else -> "baseline_only"
+        }
         val facts = BudgetPlanningEvidence(
-            request.historyMonths,observed.size,snapshot.today.dayOfMonth,
+            request.historyMonths,effectiveObservedMonths,snapshot.today.dayOfMonth,
             actual.income.takeIf { actualRows.isNotEmpty() },actual.spending.takeIf { actualRows.isNotEmpty() },
             historicalIncome,request.expectedIncome,
             cash,Math.addExact(debtDue,excludedDue),savings ?: savingsFromGoals,savings,request.scenario,
             bills.coverage == FinancialCoverage.INCOMPLETE,
             currentGross.filterKeys { it !in knownCategories }.values.sumMoney(),unmappedDue,
             request.categoryKeys.isEmpty(),preferences.reserves,snapshot.today.toString(),isCurrent,
-            historyTotals.map { it.spending }.takeIf { it.isNotEmpty() }?.let(::median),savingsFromGoals.takeIf { activeGoals.isNotEmpty() }
+            historicalSpendingValue,savingsFromGoals.takeIf { activeGoals.isNotEmpty() },
+            requestedHistoryMonths=request.historyMonths,
+            observedCompletedMonths=observed.size,
+            missingInformation=missingInfo,
+            confidenceLevel=confidence
         )
         val lines = chosen.map { category ->
             val name = Taxonomy.canonical(category.name)
@@ -162,7 +193,7 @@ object BudgetPlanningEngine {
             val firm = dueByCategory[name] ?: 0
             val seasonalValue = seasonal[name]?.takeIf { it > (typical ?: 0) }
             val exceptional = history.maxOrNull()?.takeIf { peak -> peak > (typical ?: 0) && (typical == 0L || peak - (typical ?: 0) > (typical ?: 0)) }
-            val balanced = typical ?: normalized ?: planned ?: 0L
+            val balanced = typical ?: normalized ?: thisMonth?.takeIf { observed.isEmpty() && it > 0L } ?: planned ?: 0L
             val estimate = when {
                 discretionary && request.scenario == BudgetScenario.SAVINGS_FOCUSED ->
                     history.filter { it > 0 }.minOrNull() ?: balanced

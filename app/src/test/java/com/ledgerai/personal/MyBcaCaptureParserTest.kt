@@ -86,4 +86,86 @@ class MyBcaCaptureParserTest {
         val b = CaptureEvidence("e2", "c1", "id.co.bank.other", "h2", 2000L, 3500000L, "IDR", "Expense", "Kopi Kenangan", "qr202601", "global", "BCA", "", "SUCCESS", "v1")
         assertTrue(CaptureMatching.exact(a, b))
     }
+
+    @Test
+    fun myBcaDebetPemindahbukuanAndMonetaryFormatsCaptureProperly() {
+        val debet = parseMyBca(
+            "myBCA",
+            "Mutasi Debet IDR 50,000 di Indomaret Sudirman. Ref: DBT1002"
+        )
+        assertNotNull(debet)
+        assertEquals("Expense", debet!!.kind)
+        assertEquals(5_000_000L, debet.amount)
+        assertEquals("Indomaret Sudirman", debet.merchant)
+        assertEquals("DBT1002", debet.reference)
+
+        val pemindahbukuan = parseMyBca(
+            "myBCA",
+            "Pemindahbukuan Rp. 35.000,- ke BCA - Andi berhasil. Ref: PB9988"
+        )
+        assertNotNull(pemindahbukuan)
+        assertEquals("Transfer", pemindahbukuan!!.kind)
+        assertEquals(3_500_000L, pemindahbukuan.amount)
+        assertEquals("SUCCESS", pemindahbukuan.status)
+
+        val dotDecimal = parseMyBca(
+            "Debet Kartu",
+            "Pembayaran IDR 500.00 di Kopi Kenangan berhasil"
+        )
+        assertNotNull(dotDecimal)
+        assertEquals("Expense", dotDecimal!!.kind)
+        assertEquals(50_000L, dotDecimal.amount)
+    }
+
+    @Test
+    fun selectedSourceMinimalMonetaryNotificationIsKeptForReviewAndDiagnosed() {
+        val minimal = parseMyBca("Notifikasi myBCA", "Transaksi Rp 35.000")
+        assertNotNull(minimal)
+        assertEquals("Unknown", minimal!!.kind)
+        assertEquals(3_500_000L, minimal.amount)
+        assertEquals("Transaction type is unconfirmed", minimal.reason)
+
+        val bareMonetary = parseMyBca("Notifikasi myBCA", "Rp 35.000 tercatat pada akun Anda")
+        assertNotNull(bareMonetary)
+        assertEquals("Unknown", bareMonetary!!.kind)
+        assertEquals(3_500_000L, bareMonetary.amount)
+
+        val voucherPayment = parseMyBca(
+            "Pembayaran Berhasil",
+            "Pembayaran voucher Tokopedia Rp50.000 berhasil"
+        )
+        assertNotNull(voucherPayment)
+        assertEquals("Expense", voucherPayment!!.kind)
+        assertEquals(5_000_000L, voucherPayment.amount)
+
+        val promoVoucher = parseMyBca(
+            "Promo Spesial",
+            "Klaim promo voucher gratis Rp50.000 di myBCA sekarang!"
+        )
+        assertNull(promoVoucher)
+
+        val (diagParsed, diagLabel) = CaptureParser.diagnose(
+            CapturedEvent("com.bca.mybca.omni.android", "k2", 1_795_200_000_000L, "Info myBCA", "Selamat pagi dari BCA")
+        )
+        assertNull(diagParsed)
+        assertEquals("No monetary amount", diagLabel)
+    }
+
+    @Test
+    fun captureExtractorDeduplicatesTruncatedSummaryAndBigText() {
+        val (title, body) = CaptureExtractor.extractText(
+            titleBig = "Pembayaran QRIS Berhasil",
+            title = "Pembayaran QRIS",
+            subText = "myBCA",
+            bigText = "Pembayaran QRIS Rp35.000 di Kopi Kenangan berhasil. Sisa saldo Rp1.465.000",
+            text = "Pembayaran QRIS Rp35.000 di Kopi…",
+            infoText = "",
+            lines = emptyList()
+        )
+        assertEquals("Pembayaran QRIS Berhasil · myBCA", title)
+        assertEquals("Pembayaran QRIS Rp35.000 di Kopi Kenangan berhasil. Sisa saldo Rp1.465.000", body)
+        val parsed = parseMyBca(title, body)
+        assertNotNull(parsed)
+        assertEquals(3_500_000L, parsed!!.amount)
+    }
 }

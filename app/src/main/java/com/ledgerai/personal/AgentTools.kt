@@ -261,7 +261,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
         val kind=AgentLanguage.requestedScope(request)?:scope.lowercase()
 
-        require(kind in listOf("transactions","spending","income","bills","accounts","budgets","goals","loans"))
+        require(kind in listOf("transactions","spending","income","bills","accounts","budgets","goals","loans","overview"))
 
         require(!AgentLanguage.newExpense(request)||kind !in listOf("transactions","spending","income")){"This is a NEW purchase statement. Prepare its transaction draft with prepare_transaction; do not search historical transactions. Reading does not record it."}
 
@@ -326,6 +326,12 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
             "loans"->result["records"]=snapshot.plans.filter {filterQuery.isBlank()||it.name.contains(filterQuery,true)}.take(12).map {p->val bills=snapshot.bills.filter {it.installmentId==p.id};mapOf("id" to AgentReferences.token("l",p.id),"name" to p.name,"status" to p.status,"payments" to p.months,"paid_payments" to bills.count {it.status=="Paid"},"remaining" to money(bills.filter {it.status=="Active"}.sumOf {it.amount}),"rate" to p.monthlyRate,"method" to p.interestMethod)}
 
             "budgets"->result["records"]=Finance.budgetMonths(snapshot.budgets,snapshot.entries,FinancialAgent.period(period,selected,snapshot.today),snapshot.today).filter {filterQuery.isBlank()||it.category.contains(filterQuery,true)}.map {mapOf("category" to it.category,"available" to money(it.available),"spent" to money(it.spent),"remaining" to money(it.available-it.spent))}
+
+            "overview"->{
+                val projection=FinancialOverviewProjection.project(snapshot,YearMonth.from(start),preferences)
+                result.putAll(projection.toFactMap(::money))
+                result["status"]=if(snapshot.accounts.isEmpty()&&projection.obligationsCoverage==FinancialCoverage.INCOMPLETE)FinancialCoverage.INCOMPLETE.name else FinancialCoverage.SUCCESS.name
+            }
 
             else->{
 
@@ -690,7 +696,7 @@ class AgentTools(val snapshot:FinancialSnapshot,val selected:YearMonth,val categ
 
     fun providers():List<ToolProvider> = specs.map {(name,description,fields)->tool(object:OpenApiTool {
 
-        override fun getToolDescriptionJsonString()=Gson().toJson(mapOf("name" to name,"description" to description.take(180),"parameters" to mapOf("type" to "object","properties" to fields.mapValues {(field,desc)->buildMap<String,Any>{put("type","string");put("description",desc.take(85));when(field){"type"->put("enum",listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Borrow","Repay","Lend","Collect"));"page"->put("enum",pages);"form"->put("enum",listOf("Expense","Income","Transfer","Savings","Refund"));"domain"->put("enum",CapabilityDomain.entries.map { it.name.lowercase(java.util.Locale.ROOT) });"scope"->put("enum",listOf("transactions","spending","income","bills","accounts","budgets","goals","loans"));"kind"->put("enum",listOf("transaction","delete_transaction","bill","loan","budget","goal","rule"))}}},"required" to when(name){"read_ledger"->listOf("scope");"prepare_transaction"->listOf("type");"change_record"->listOf("kind","target");"prepare_bill"->listOf("name");"prepare_bill_payment"->listOf("target");"calculate_money"->listOf("expression");"cancel_draft"->emptyList<String>();"load_skill"->listOf("name");"read_context"->listOf("domain");"prepare_budget_plan"->emptyList<String>();"revise_budget_plan"->listOf("edits");"prepare_cashback"->listOf("target");else->listOf("page")})))
+        override fun getToolDescriptionJsonString()=Gson().toJson(mapOf("name" to name,"description" to description.take(180),"parameters" to mapOf("type" to "object","properties" to fields.mapValues {(field,desc)->buildMap<String,Any>{put("type","string");put("description",desc.take(85));when(field){"type"->put("enum",listOf("Expense","Income","Refund","Transfer","Savings","Savings withdrawal","Borrow","Repay","Lend","Collect"));"page"->put("enum",pages);"form"->put("enum",listOf("Expense","Income","Transfer","Savings","Refund"));"domain"->put("enum",CapabilityDomain.entries.map { it.name.lowercase(java.util.Locale.ROOT) });"scope"->put("enum",listOf("transactions","spending","income","bills","accounts","budgets","goals","loans","overview"));"kind"->put("enum",listOf("transaction","delete_transaction","bill","loan","budget","goal","rule"))}}},"required" to when(name){"read_ledger"->listOf("scope");"prepare_transaction"->listOf("type");"change_record"->listOf("kind","target");"prepare_bill"->listOf("name");"prepare_bill_payment"->listOf("target");"calculate_money"->listOf("expression");"cancel_draft"->emptyList<String>();"load_skill"->listOf("name");"read_context"->listOf("domain");"prepare_budget_plan"->emptyList<String>();"revise_budget_plan"->listOf("edits");"prepare_cashback"->listOf("target");else->listOf("page")})))
 
         override fun execute(paramsJsonString:String):String=error("Manual dispatch only")
 

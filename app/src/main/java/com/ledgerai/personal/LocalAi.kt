@@ -87,6 +87,8 @@ class LocalAi(private val context:Context) {
 
     private var actualBackend=""
 
+    val backendName: String get() = actualBackend.ifBlank { context.getSharedPreferences("settings", 0).getString("aiBackend", "GPU") ?: "GPU" }
+
     fun beginRequestTiming(){synchronized(timingSamples){timingSamples.clear()};lastToolAttempts=emptyList()}
 
     fun requestTimings():List<Timing> = synchronized(timingSamples){timingSamples.toList()}

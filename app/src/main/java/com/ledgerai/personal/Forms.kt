@@ -94,6 +94,7 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
     val captureRepo=remember(vm){CaptureRepository(vm.db)}
     var currency by rememberSaveable {mutableStateOf(captureCurrency)}
     var completion by rememberSaveable {mutableStateOf(captureComplete)}
+    LaunchedEffect(captureId, captureComplete) { if (captureId != null && captureComplete) completion = true }
     var rememberPattern by rememberSaveable {mutableStateOf(false)}
     var captureSaving by remember {mutableStateOf(false)}
     val captureError by vm.actionError.collectAsState()

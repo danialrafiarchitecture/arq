@@ -31,6 +31,7 @@ fun LedgerViewModel.reviseReviewedPlan(plan:InstallmentPlan,parts:List<CreditEng
         val version=plan.scheduleVersion+1
         parts.forEachIndexed {i,p->dao.put(Bill(id="${plan.id}-v$version-${i+1}",name=plan.name,plan="Payment ${i+1}/${parts.size}",amount=p.total,account=source,category="Fees & Taxes",due=p.due.toString(),recurrence="Once",loanAccount=plan.loanAccount,installmentId=plan.id,principalAmount=p.principal,interestAmount=p.interest,feeAmount=p.fee,manuallyAdjusted=CreditEngine.decode(calculated).getOrNull(i)!=p))}
         dao.put(latest.copy(months=parts.size,interest=parts.sumOf {it.interest},sourceAccount=source,firstDue=parts.first().due.toString(),interestMethod=method,monthlyRate=rate,scheduleVersion=version,calculatedSchedule=calculated))
+        if (plan.loanAccount.isNotBlank()) syncCreditBills(setOf(plan.loanAccount))
     };done()
 }
 
@@ -53,5 +54,6 @@ fun LedgerViewModel.correctReviewedUnpaid(plan:InstallmentPlan,parts:List<Pair<B
         dao.put(ScheduleHistory("${plan.id}-${plan.scheduleVersion}",plan.id,plan.scheduleVersion,Gson().toJson(rows)))
         parts.forEach {(b,p)->dao.put(b.copy(account=source,due=p.due.toString(),principalAmount=p.principal,interestAmount=p.interest,feeAmount=p.fee,amount=p.total,manuallyAdjusted=true))}
         dao.put(latest.copy(sourceAccount=source,interest=rows.filter {it.status=="Paid"}.sumOf {it.interestAmount}+parts.sumOf {it.second.interest},scheduleVersion=latest.scheduleVersion+1,interestMethod=method,monthlyRate=rate,calculatedSchedule=calculated))
+        if (plan.loanAccount.isNotBlank()) syncCreditBills(setOf(plan.loanAccount))
     };done()
 }

@@ -41,7 +41,7 @@ import kotlin.math.abs
     }
     val threshold=with(LocalDensity.current){45.dp.toPx()}
     var drag by remember {mutableFloatStateOf(0f)}
-    val tilt by animateFloatAsState(if(reduced)0f else (drag/threshold).coerceIn(-1f,1f)*1.5f,tween(if(reduced)0 else 180,easing=V6Ease),label="wallet touch tilt")
+    val tilt by animateFloatAsState(if(reduced)0f else (drag/threshold).coerceIn(-1f,1f)*1.2f,tween(if(reduced)0 else 180,easing=V6Ease),label="wallet touch tilt")
     Box(Modifier.fillMaxWidth().height(263.dp).testTag("v6-wallet-stack")
         .semantics {stateDescription="${current+1}/$count";customActions=listOf(CustomAccessibilityAction(v6Text("Kartu sebelumnya","Previous card")){select((current-1+count)%count);true},CustomAccessibilityAction(v6Text("Kartu berikutnya","Next card")){select((current+1)%count);true})}
         .pointerInput(count,current,threshold){detectVerticalDragGestures(
@@ -52,9 +52,9 @@ import kotlin.math.abs
             Box(Modifier.align(Alignment.BottomCenter).padding(bottom=3.dp).fillMaxWidth().height(226.dp)
                 .graphicsLayer {
                     transformOrigin=TransformOrigin(.5f,1f)
-                    translationX=(if(distance==1)5 else -4).dp.toPx()
-                    translationY=(if(distance==1)-17 else -31).dp.toPx()
-                    rotationZ=if(distance==1)-4f else 3f
+                    translationX=(if(distance==1)4 else -3).dp.toPx()
+                    translationY=(if(distance==1)-14 else -26).dp.toPx()
+                    rotationZ=if(distance==1)-2.8f else 2.2f
                     scaleX=if(distance==1).96f else .91f;scaleY=scaleX
                 }.background(color(index),RoundedCornerShape(28.dp)).clearAndSetSemantics {}){
                 Text(label(index),Modifier.padding(horizontal=24.dp,vertical=17.dp),fontSize=11.sp,color=(if(color(index).luminance()>.35f)BrightCardInk else Color(0xFFF4F4EF)).copy(alpha=.75f),maxLines=1)

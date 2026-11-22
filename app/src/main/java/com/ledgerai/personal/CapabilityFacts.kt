@@ -4,7 +4,7 @@ import java.time.YearMonth
 
 enum class CapabilityDomain(val route: String) {
     ACCOUNTS("Accounts"), TRANSACTIONS("Transactions"), CATEGORIES("Rules"), RULES("Rules"),
-    FLOW("Insight"), BUDGETS("Monthly Budgets"), BILLS("Bills"), RECURRING("Bills"),
+    FLOW("Insight"), OVERVIEW("Insight"), BUDGETS("Monthly Budgets"), BILLS("Bills"), RECURRING("Bills"),
     LOANS("Loans"), PAYLATER("Loans"), SAVINGS("Accounts"), GOALS("Goals"),
     CASHBACK("Cashback"), CALENDAR("Calendar"), NOTIFICATIONS("Notifications"),
     AUTO_CAPTURE("Notifications"), INSIGHTS("Insight")
@@ -53,11 +53,18 @@ internal object CapabilityReader {
                 status ?: if (record.isEmpty()) FinancialCoverage.EMPTY else FinancialCoverage.SUCCESS,notes)
         fun target(kind: AgentTargetKind,id: String,name: String,amount: Long? = null,date: String = "",detail: String = "") =
             CapabilityRecord(kind,id,name,amount,date,detail)
-        fun bills(recurring: Boolean = false, credit: Boolean = false, calendared: Boolean = false): CapabilityFacts {
-            val facts = FinancialObligations.read(snapshot,period.start,period.endExclusive,query)
+        fun bills(recurring: Boolean = false, credit: Boolean = false, calendared: Boolean = false, forcePayLater: Boolean = false): CapabilityFacts {
+            val hasPayLater = snapshot.accounts.any {
+                it.loanKind.equals("PayLater", true) ||
+                    FinancialObligations.alias(it.name + it.provider).contains("paylater") ||
+                    FinancialObligations.alias(it.name + it.provider).contains("kredivo")
+            } || snapshot.plans.any { FinancialObligations.alias(it.name + it.counterparty).contains("paylater") }
+            val effectiveQuery = if (forcePayLater && query.isBlank() && hasPayLater) "paylater" else query
+            val facts = FinancialObligations.read(snapshot, period.start, period.endExclusive, effectiveQuery)
             val matching = facts.rows.filter {
                 if (recurring) it.templateId.isNotBlank() || it.recurrence != "Once"
-                else !credit || it.loanAccount.isNotBlank() || it.installmentId.isNotBlank()
+                else !credit || it.loanAccount.isNotBlank() || it.installmentId.isNotBlank() ||
+                    FinancialObligations.alias(it.name).contains("paylater")
             }
             val names = matching.map { bill -> target(
                 AgentTargetKind.BILL,bill.id,bill.name,bill.amount,bill.due,
@@ -109,6 +116,34 @@ internal object CapabilityReader {
                     mapOf("record_count" to totals.count),coverage=if (rows.isEmpty()) FinancialCoverage.EMPTY else FinancialCoverage.SUCCESS,
                     notes=listOf("Net spending offsets refunds. Recorded result is not cash on hand."))
             }
+            CapabilityDomain.OVERVIEW -> {
+                val overview = FinancialOverviewProjection.project(snapshot, month, preferences)
+                val topRecords = overview.topSpendingCategories.map {
+                    CapabilityRecord(label = it.category, amount = it.amount, detail = "${it.sharePercent}% of spending")
+                }
+                CapabilityFacts(
+                    amounts = mapOf(
+                        "liquid_cash" to overview.liquidCash,
+                        "protected_reserves" to overview.reservesTotal,
+                        "income" to overview.income,
+                        "spending" to overview.spending,
+                        "net_flow" to overview.netFlow,
+                        "total_unpaid_obligations" to overview.totalUnpaidObligations,
+                        "paylater_unpaid" to overview.payLaterUnpaid,
+                        "committed_budget_remaining" to overview.committedBudgetRemaining,
+                        "safe_to_spend_after_obligations" to overview.safeAfterObligations,
+                        "safe_to_spend_after_obligations_and_budgets" to overview.safeAfterObligationsAndBudgets
+                    ),
+                    counts = mapOf("top_categories" to topRecords.size, "missing_items" to overview.missingData.size),
+                    records = topRecords,
+                    coverage = if (snapshot.accounts.isEmpty() && overview.obligationsCoverage == FinancialCoverage.INCOMPLETE) {
+                        FinancialCoverage.INCOMPLETE
+                    } else {
+                        FinancialCoverage.SUCCESS
+                    },
+                    notes = listOf("Multi-domain overview combines tracked cash, reserves, income/spending, reconciled obligations, and remaining budgets.") + overview.missingData
+                )
+            }
             CapabilityDomain.BUDGETS -> {
                 val budget = Finance.budgetMonths(snapshot.budgets,snapshot.entries,month,snapshot.today).filter { includes(it.category) }
                 of(budget.map { CapabilityRecord(label=it.category,amount=it.remaining,detail="remaining") },
@@ -118,7 +153,7 @@ internal object CapabilityReader {
             }
             CapabilityDomain.BILLS -> bills()
             CapabilityDomain.RECURRING -> bills(recurring=true)
-            CapabilityDomain.PAYLATER -> bills(credit=true)
+            CapabilityDomain.PAYLATER -> bills(credit=true, forcePayLater=true)
             CapabilityDomain.CALENDAR -> bills(calendared=true)
             CapabilityDomain.LOANS -> {
                 val relevant = snapshot.plans.filter { includes(it.name,it.counterparty,snapshot.accounts.firstOrNull { a -> a.id==it.loanAccount }?.provider.orEmpty()) }

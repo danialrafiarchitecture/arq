@@ -36,16 +36,27 @@ import java.time.format.DateTimeFormatter
     V6WalletStack(cards,current,{index=it},::cardColor,::cardLabel){card,modifier,interactive->
         val selected=accounts.getOrNull(card-1)
         val yellow=card==0
-        Surface(onClick={when {yellow->navigate("Accounts");selected!=null->account(selected);else->{vm.insightTab.value="Overview";navigate("Insight")}}},enabled=interactive,modifier=modifier.v6BrightSurface(selected?.type!="Credit"),shape=RoundedCornerShape(28.dp),color=cardColor(card)) {
-            val ink=if(selected?.type=="Credit")Color(0xFFF4EEDB)else BrightCardInk
-            Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
-                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)"TOTAL NET WORTH"else selected?.name?:v6Text("ARQ. INSIGHT","ARQ. INSIGHT"),Modifier.weight(1f),fontSize=11.sp,color=ink);Icon(if(card==cards-1)CoolIcons.Sparkles else if(selected?.type=="Credit")CoolIcons.CreditCard else CoolIcons.Wallet,null,tint=ink)}
+        val creditCard=selected?.type=="Credit"
+        val cardBrush=when {
+            yellow -> Brush.linearGradient(listOf(Color(0xFFF3E283), Color(0xFFE8CA4B)))
+            card == cards - 1 -> Brush.linearGradient(listOf(Color(0xFFD0C07E), Color(0xFFBAA860)))
+            creditCard -> Brush.linearGradient(listOf(Color(0xFF23251E), Color(0xFF161713)))
+            selected?.type == "Savings" -> Brush.linearGradient(listOf(Color(0xFFDAD4BC), Color(0xFFC9C2A4)))
+            else -> Brush.linearGradient(listOf(Color(0xFFEDE2BA), Color(0xFFE2D4A0)))
+        }
+        val cardBorder=if(creditCard)BorderStroke(.5.dp,Color(0xFFE8DCA9).copy(alpha=.18f)) else null
+        Surface(onClick={when {yellow->navigate("Accounts");selected!=null->account(selected);else->{vm.insightTab.value="Overview";navigate("Insight")}}},enabled=interactive,modifier=modifier.v6BrightSurface(!creditCard),shape=RoundedCornerShape(28.dp),color=Color.Transparent,border=cardBorder) {
+            val ink=if(creditCard)Color(0xFFF4EEDB)else BrightCardInk
+            Box(Modifier.fillMaxSize().background(cardBrush)){
+            Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
+                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)"TOTAL NET WORTH"else selected?.name?:v6Text("ARQ. INSIGHT","ARQ. INSIGHT"),Modifier.weight(1f),fontSize=11.sp,letterSpacing=if(yellow).6.sp else 0.sp,fontWeight=FontWeight.Medium,color=ink);Icon(if(card==cards-1)CoolIcons.Sparkles else if(creditCard)CoolIcons.CreditCard else CoolIcons.Wallet,null,tint=ink)}
                 Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
                     if(card!=cards-1)Text(if(yellow)v6Text("Kekayaan bersih tercatat","Recorded net worth")else selected?.let {UiCopy.text(it.type)}?:v6Text("Pola dari catatanmu","Patterns in your records"),fontSize=12.sp,color=ink)
                     if(card==cards-1)WalletInsightHeadline(vm,ink)
                     else V6MoneyText(visibleMoney(hidden,if(yellow)netWorth else selected?.let {balances[it.id]?:it.opening}?:0),fontSize=32.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis,color=ink)
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)v6Text("Berdasarkan catatan rekening & utang","Based on recorded accounts & debt")else selected?.let {v6Text("Aktivitas rekening","Account activity")}?:v6Text("Lihat Flow","View Flow"),Modifier.weight(1f),fontSize=10.sp,color=ink);Icon(CoolIcons.Outgoing,null,tint=ink,modifier=Modifier.size(18.dp))}
+            }
             }
         }
     }
@@ -92,13 +103,15 @@ import java.time.format.DateTimeFormatter
 }
 
 @Composable fun V6AllToolsCard(tag:String,open:()->Unit) {
-    Surface(Modifier.fillMaxWidth().testTag(tag),shape=RoundedCornerShape(24.dp),color=Color.Transparent,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){
-        Row(Modifier.padding(15.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                Text(v6Text("Semua alat keuanganmu","All your financial tools"),fontSize=12.sp,fontWeight=FontWeight.SemiBold)
-                Text(v6Text("Akun, cashback, aturan, rekonsiliasi, dan lainnya.","Accounts, cashback, rules, reconciliation, and more."),fontSize=10.sp,lineHeight=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    val dark=MaterialTheme.colorScheme.background==Color.Black
+    val stroke=if(dark)Color.White.copy(alpha=.07f) else MaterialTheme.colorScheme.outline.copy(alpha=.75f)
+    Surface(Modifier.fillMaxWidth().testTag(tag),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(.5.dp,stroke)){
+        Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                Text(v6Text("Semua alat keuanganmu","All your financial tools"),fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                Text(v6Text("Akun, cashback, aturan, rekonsiliasi, dan lainnya.","Accounts, cashback, rules, reconciliation, and more."),fontSize=11.sp,lineHeight=16.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Button(open,shape=CircleShape,contentPadding=PaddingValues(horizontal=15.dp,vertical=9.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Buka semua","View all"),fontSize=10.sp,maxLines=1)}
+            Button(open,shape=CircleShape,contentPadding=PaddingValues(horizontal=16.dp,vertical=9.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.onBackground,contentColor=MaterialTheme.colorScheme.background)){Text(v6Text("Buka semua","View all"),fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1)}
         }
     }
 }
@@ -120,18 +133,28 @@ private fun Modifier.alignForWallet()=fillMaxWidth()
     V6Heading("Plan",v6Text("Ruang untuk rencanamu.","Room for your plans."))
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(v6Text("Anggaran ","Budget ")+YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM").withLocale(UiCopy.locale)),Modifier.weight(1f),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}
     val assigned=metrics.budgets.sumOf {it.available};val used=metrics.budgets.sumOf {it.spent}
-    Surface(onClick={navigate("Monthly Budgets")},modifier=Modifier.fillMaxWidth().height(165.dp).v6BrightSurface(),shape=RoundedCornerShape(28.dp),color=Lavender,contentColor=BrightCardInk) {
+    val planRatio=if(assigned>0)(used.toFloat()/assigned.toFloat()).coerceIn(0f,1f) else 0f
+    Surface(onClick={navigate("Monthly Budgets")},modifier=Modifier.fillMaxWidth().height(165.dp).v6BrightSurface(),shape=RoundedCornerShape(28.dp),color=Color.Transparent,contentColor=BrightCardInk) {
         V6BrightCardContent {
-        Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
-            Text(v6Text("Sisa anggaran · Pengeluaran bruto","Budget left · Gross expenses"),fontSize=12.sp)
+        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFFF3E283),Color(0xFFE8CA4B))))){
+        Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
+            Text(v6Text("Sisa anggaran · Pengeluaran bruto","Budget left · Gross expenses"),fontSize=12.sp,fontWeight=FontWeight.Medium)
             V6MoneyText(visibleMoney(hidden,assigned-used),fontSize=32.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-            Text(v6Text("${visibleMoney(hidden,used)} dari ${visibleMoney(hidden,assigned)} terpakai  ↗","${visibleMoney(hidden,used)} of ${visibleMoney(hidden,assigned)} used  ↗"),fontSize=11.sp)
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(BrightCardInk.copy(alpha=.16f))){
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(planRatio).background(BrightCardInk,CircleShape))
+                }
+                Text(v6Text("${visibleMoney(hidden,used)} dari ${visibleMoney(hidden,assigned)} terpakai  ↗","${visibleMoney(hidden,used)} of ${visibleMoney(hidden,assigned)} used  ↗"),fontSize=11.sp)
+            }
+        }
         }
         }
     }
     Row(Modifier.padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        val dark=MaterialTheme.colorScheme.background==Color.Black
+        val tileBorder=if(dark)Color.White.copy(alpha=.07f) else MaterialTheme.colorScheme.outline.copy(alpha=.75f)
         listOf(Triple("Bills",CoolIcons.Receipt,v6Text("Tagihan","Bills")),Triple("Goals",CoolIcons.Target,v6Text("Tujuan","Goals")),Triple("Loans",CoolIcons.CreditCard,v6Text("Pinjaman","Loans")),Triple("Calendar",CoolIcons.Calendar,v6Text("Kalender","Calendar"))).forEach {(route,icon,title)->
-            Surface(onClick={navigate(route)},modifier=Modifier.weight(1f).heightIn(min=79.dp),shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)){Column(Modifier.padding(vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)){Icon(icon,null,Modifier.size(22.dp));Text(title,fontSize=10.sp,maxLines=1)}}
+            Surface(onClick={navigate(route)},modifier=Modifier.weight(1f).heightIn(min=79.dp),shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(.5.dp,tileBorder)){Column(Modifier.padding(vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)){Icon(icon,null,Modifier.size(22.dp));Text(title,fontSize=11.sp,fontWeight=FontWeight.Medium,maxLines=1)}}
         }
     }
     Section(v6Text("Tagihan mendatang","Upcoming bills"),v6Text("Semua","All"),{navigate("Bills")})
@@ -161,7 +184,7 @@ private fun Modifier.alignForWallet()=fillMaxWidth()
     groups.forEach {(title,items)->
         Caption(title)
         items.chunked(3).forEach {row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            row.forEach {(route,icon,label)->Surface(onClick={navigate(route)},modifier=Modifier.weight(1f).height(96.dp),shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.3f))){Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Icon(icon,null,Modifier.size(24.dp));Spacer(Modifier.height(12.dp));Text(label,fontSize=10.sp,maxLines=2,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}}}
+            row.forEach {(route,icon,label)->Surface(onClick={navigate(route)},modifier=Modifier.weight(1f).height(96.dp),shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(.5.dp,MaterialTheme.colorScheme.outline.copy(alpha=.6f))){Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Icon(icon,null,Modifier.size(24.dp));Spacer(Modifier.height(10.dp));Text(label,fontSize=11.sp,fontWeight=FontWeight.Medium,maxLines=2,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}}}
             repeat(3-row.size){Spacer(Modifier.weight(1f))}
         }}
     }

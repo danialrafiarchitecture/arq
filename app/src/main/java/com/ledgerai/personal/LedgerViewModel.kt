@@ -33,7 +33,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     private suspend fun persistChat() {
         val id=aiSessionId;val rows=aiChat.value;val epoch=aiSessionEpoch
         val latestReview=rows.asReversed().mapNotNull {it.proposal}.firstOrNull {it.requestId.isNotBlank()}
-        val context=ActiveTaskContext(schemaVersion=3,scenarioQuestion=aiConversation.scenarioQuestion,savingsQuestion=aiConversation.savingsQuestion,budgetReviewId=aiConversation.budgetReviewId,screen=aiConversation.screen,period=aiConversation.period,financialReferent=aiConversation.financialReferent,lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=latestReview?.takeIf {it.requestId !in aiAppliedDrafts.value}?.requestId)
+        val context=ActiveTaskContext(schemaVersion=3,scenarioQuestion=aiConversation.scenarioQuestion,savingsQuestion=aiConversation.savingsQuestion,budgetReviewId=aiConversation.budgetReviewId,screen=aiConversation.screen,period=aiConversation.period,financialReferent=aiConversation.financialReferent,lastSavedEntryId=aiLastEntryId,replyLanguage=aiConversation.replyLanguage,lastReadArguments=aiConversation.lastReadArguments(),pendingRequestId=latestReview?.takeIf {it.requestId !in aiAppliedDrafts.value}?.requestId,activeTopic=aiConversation.activeTopic,activePeriod=aiConversation.activePeriod,lastDomains=aiConversation.lastDomains,sessionEpoch=aiSessionEpoch)
         withContext(Dispatchers.IO) {
             aiSessionMutex.withLock {
                 if(aiUxV2&&(id!=aiSessionId||epoch!=aiSessionEpoch))return@withLock

@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.*
                 val positive=total>=0
                 val statusInk=if(positive)positiveInk else negativeInk
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    Surface(shape=CircleShape,color=statusInk.copy(alpha=.14f),border=BorderStroke(1.dp,statusInk.copy(alpha=.25f))){
+                    Surface(shape=CircleShape,color=statusInk.copy(alpha=.14f),border=BorderStroke(.5.dp,statusInk.copy(alpha=.25f))){
                         Row(Modifier.padding(horizontal=10.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
                             Icon(if(positive)CoolIcons.Trending else CoolIcons.Outgoing,null,Modifier.size(13.dp),tint=statusInk)
                             Text(v6Text(if(positive)"Surplus tercatat"else"Defisit tercatat",if(positive)"Recorded surplus"else"Recorded deficit"),fontSize=10.sp,fontWeight=FontWeight.SemiBold,color=statusInk)
@@ -64,14 +64,14 @@ import androidx.compose.ui.unit.*
                     }
                     if(!hidden && report.activity.income>0){
                         FinancialReport.ratio(report.activity.difference,report.activity.income)?.let {rate->
-                            Surface(shape=CircleShape,color=innerBg,border=BorderStroke(1.dp,innerStroke)){
+                            Surface(shape=CircleShape,color=innerBg,border=BorderStroke(.5.dp,innerStroke)){
                                 Text("${rate.toPlainString()}% "+v6Text("neto","net"),Modifier.padding(horizontal=10.dp,vertical=5.dp),fontSize=10.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"))
                             }
                         }
                     }
                 }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    Surface(Modifier.weight(1f),shape=RoundedCornerShape(16.dp),color=innerBg,border=BorderStroke(1.dp,innerStroke)){
+                    Surface(Modifier.weight(1f),shape=RoundedCornerShape(16.dp),color=innerBg,border=BorderStroke(.5.dp,innerStroke)){
                         Column(Modifier.padding(horizontal=12.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                                 Box(Modifier.size(6.dp).background(positiveInk,CircleShape))
@@ -80,7 +80,7 @@ import androidx.compose.ui.unit.*
                             V6MoneyText(visibleMoney(hidden,report.activity.income),fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                         }
                     }
-                    Surface(Modifier.weight(1f),shape=RoundedCornerShape(16.dp),color=innerBg,border=BorderStroke(1.dp,innerStroke)){
+                    Surface(Modifier.weight(1f),shape=RoundedCornerShape(16.dp),color=innerBg,border=BorderStroke(.5.dp,innerStroke)){
                         Column(Modifier.padding(horizontal=12.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                                 Box(Modifier.size(6.dp).background(Lavender,CircleShape))

@@ -102,9 +102,14 @@ internal object BudgetAgentSkill {
             if (facts != null) {
                 val total = Money.format(facts.requirement(lines))
                 add(say("Kebutuhan rencana $total termasuk kewajiban dan target tabungan.","The plan needs $total including obligations and the savings target."))
-                if (facts.observedMonths < facts.historyMonths || facts.incompleteSchedules) {
-                    add(say("Ini rencana awal dengan cakupan ${facts.observedMonths}/${facts.historyMonths} bulan. Isi kebutuhan tetap yang belum tercatat saat review.",
-                        "This is a preliminary plan using ${facts.observedMonths}/${facts.historyMonths} months. Add any missing regular costs in review."))
+                if (facts.observedCompletedMonths < facts.requestedHistoryMonths || facts.incompleteSchedules) {
+                    val windowDetail = if (facts.observedCompletedMonths == 0 && facts.observedMonths > 0) {
+                        say("Permintaan analisis ${facts.requestedHistoryMonths} bulan, data penuh ${facts.observedCompletedMonths} bulan plus bulan berjalan.", "Requested ${facts.requestedHistoryMonths}-month window; ${facts.observedCompletedMonths} completed prior months plus current active month observed.")
+                    } else {
+                        say("Cakupan ${facts.observedCompletedMonths}/${facts.requestedHistoryMonths} bulan.", "Observed ${facts.observedCompletedMonths}/${facts.requestedHistoryMonths} months.")
+                    }
+                    add(say("Ini rencana awal ($windowDetail). Isi kebutuhan tetap yang belum tercatat saat review.",
+                        "This is a preliminary plan ($windowDetail). Add any missing regular costs in review."))
                 }
                 val unbased = lines.count { line ->
                     line.evidence?.let { it.historical == null && it.obligations == 0L && it.previousAssignment == null && line.amount == 0L } == true

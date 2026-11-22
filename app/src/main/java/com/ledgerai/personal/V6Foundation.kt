@@ -69,7 +69,7 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
     val reduce=LocalV6ReduceMotion.current
     val haptic=LocalHapticFeedback.current
     val density=LocalDensity.current
-    BoxWithConstraints(Modifier.widthIn(max=520.dp).fillMaxWidth().height(64.dp).testTag("v6-dock").clip(CircleShape).background(Color(0xFF121410)).border(1.dp,Color(0xFF33352D),CircleShape).padding(7.dp)){
+    BoxWithConstraints(Modifier.widthIn(max=520.dp).fillMaxWidth().height(62.dp).testTag("v6-dock").clip(CircleShape).background(Color(0xFF11120F)).border(.5.dp,Color.White.copy(alpha=.10f),CircleShape).padding(6.dp)){
         val unit=maxWidth/4.65f
         val unitPx=with(density){unit.toPx()}
         val leftPx by animateFloatAsState(
@@ -103,8 +103,8 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
 
 @Composable fun V6Heading(section:String,title:String) {
     if(LocalV6InsideMenu.current){Text(title,fontSize=24.sp,lineHeight=30.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=4.dp,bottom=12.dp));return}
-    Column(Modifier.padding(top=12.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        if(section.isNotBlank())Text(section.uppercase(UiCopy.locale),fontSize=9.sp,lineHeight=11.sp,letterSpacing=1.1.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.padding(top=12.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        if(section.isNotBlank())Text(section.uppercase(UiCopy.locale),fontSize=9.sp,lineHeight=11.sp,letterSpacing=1.4.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant)
         Text(title,fontSize=29.sp,lineHeight=34.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-1).sp)
     }
 }
@@ -126,10 +126,12 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
 }
 
 @Composable fun V6Link(title:String,icon:ImageVector,subtitle:String="",value:String="",click:()->Unit) {
+    val dark=MaterialTheme.colorScheme.background==Color.Black
+    val badgeBorder=if(dark)Color.White.copy(alpha=.06f) else MaterialTheme.colorScheme.outline.copy(alpha=.5f)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick=click).heightIn(min=64.dp).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(34.dp).background(if(LocalV6InsideMenu.current)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,CircleShape),contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(19.dp))}
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(title,fontSize=13.sp,fontWeight=FontWeight.SemiBold);if(subtitle.isNotEmpty())Text(subtitle,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
-        if(value.isNotEmpty())Text(value,fontSize=13.sp,fontWeight=FontWeight.Medium)else Icon(CoolIcons.ChevronRight,null,Modifier.size(19.dp))
+        Box(Modifier.size(36.dp).background(if(LocalV6InsideMenu.current)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,CircleShape).border(.5.dp,badgeBorder,CircleShape),contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(18.dp))}
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){Text(title,fontSize=14.sp,fontWeight=FontWeight.SemiBold);if(subtitle.isNotEmpty())Text(subtitle,fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+        if(value.isNotEmpty())Text(value,fontSize=13.sp,fontWeight=FontWeight.Medium,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"))else Icon(CoolIcons.ChevronRight,null,Modifier.size(18.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -372,7 +372,7 @@ private fun FlowKpiTile(
     badge: String? = null,
     progress: Float? = null
 ) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(16.dp), color = bg, border = BorderStroke(1.dp, stroke)) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(16.dp), color = bg, border = BorderStroke(.5.dp, stroke)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(icon, null, Modifier.size(14.dp), tint = accent)
@@ -419,7 +419,7 @@ private fun FlowActionTile(
     accent: Color = MaterialTheme.colorScheme.primary,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = bg, border = BorderStroke(1.dp, stroke)) {
+    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = bg, border = BorderStroke(.5.dp, stroke)) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(32.dp).background(accent.copy(alpha = .14f), CircleShape), contentAlignment = Alignment.Center) {
                 Icon(icon, null, Modifier.size(16.dp), tint = accent)
@@ -439,8 +439,8 @@ internal fun OpportunityLink(opportunity: FinanceOpportunity, hidden: Boolean, n
     val dark = MaterialTheme.colorScheme.background == Color.Black
     val accent = if (due) (if (dark) Coral else MaterialTheme.colorScheme.error) else MaterialTheme.colorScheme.primary
     val title = if (due) v6Text("Segera jatuh tempo", "Due soon") else v6Text("Melebihi anggaran", "Over budget")
-    val stroke = if (dark) Color.White.copy(alpha = .08f) else MaterialTheme.colorScheme.outline.copy(alpha = .65f)
-    Surface(onClick = { navigate(opportunity.kind.destination) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, stroke)) {
+    val stroke = if (dark) Color.White.copy(alpha = .07f) else MaterialTheme.colorScheme.outline.copy(alpha = .75f)
+    Surface(onClick = { navigate(opportunity.kind.destination) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(.5.dp, stroke)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(38.dp).background(accent.copy(alpha = .14f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                 Icon(if (due) CoolIcons.Calendar else CoolIcons.Wallet, null, Modifier.size(19.dp), tint = accent)

@@ -189,32 +189,65 @@ internal object CaptureExtractor {
     fun extract(sbn: StatusBarNotification): CapturedEvent {
         val extras = sbn.notification.extras
         fun clean(cs: CharSequence?) = cs?.toString()?.trim().orEmpty()
-        val title = listOf(
-            clean(extras.getCharSequence(Notification.EXTRA_TITLE_BIG)),
-            clean(extras.getCharSequence(Notification.EXTRA_TITLE)),
-            clean(extras.getCharSequence(Notification.EXTRA_SUB_TEXT))
-        ).filter { it.isNotBlank() }.distinct().joinToString(" · ").take(512)
-
         val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
             ?.map { clean(it) }
             ?.filter { it.isNotBlank() }
             .orEmpty()
 
-        val bodyParts = listOf(
-            clean(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)),
-            clean(extras.getCharSequence(Notification.EXTRA_TEXT)),
-            clean(extras.getCharSequence(Notification.EXTRA_INFO_TEXT)),
-            lines.joinToString(" ; ")
-        ).filter { it.isNotBlank() }.distinct()
+        val (title, body) = extractText(
+            titleBig = clean(extras.getCharSequence(Notification.EXTRA_TITLE_BIG)),
+            title = clean(extras.getCharSequence(Notification.EXTRA_TITLE)),
+            subText = clean(extras.getCharSequence(Notification.EXTRA_SUB_TEXT)),
+            bigText = clean(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)),
+            text = clean(extras.getCharSequence(Notification.EXTRA_TEXT)),
+            infoText = clean(extras.getCharSequence(Notification.EXTRA_INFO_TEXT)),
+            lines = lines
+        )
+        return CapturedEvent(sbn.packageName, CaptureHash.of(sbn.key), sbn.postTime, title, body)
+    }
 
-        // Preserve longest/distinct parts without duplicating substrings already in BIG_TEXT
-        val body = buildList<String> {
-            for (part in bodyParts) {
-                if (none { it.contains(part, ignoreCase = true) }) add(part)
+    internal fun extractText(
+        titleBig: String,
+        title: String,
+        subText: String,
+        bigText: String,
+        text: String,
+        infoText: String,
+        lines: List<String>
+    ): Pair<String, String> {
+        fun cleanEllipsis(s: String) = s.trim().removeSuffix("…").removeSuffix("...").trim()
+        fun containsFolded(container: String, candidate: String): Boolean {
+            val probe = cleanEllipsis(candidate)
+            if (probe.isBlank()) return true
+            return container.contains(probe, ignoreCase = true)
+        }
+
+        val titleParts = buildList {
+            if (titleBig.isNotBlank()) add(titleBig)
+            if (title.isNotBlank() && none { containsFolded(it, title) }) add(title)
+            if (subText.isNotBlank() && none { containsFolded(it, subText) }) add(subText)
+        }
+        val finalTitle = titleParts.joinToString(" · ").take(512)
+
+        val candidates = buildList {
+            if (bigText.isNotBlank()) {
+                add(bigText)
+                if (text.isNotBlank() && !containsFolded(bigText, text)) add(text)
+            } else if (text.isNotBlank()) {
+                add(text)
+            }
+            if (infoText.isNotBlank()) add(infoText)
+            val joinedLines = lines.map { it.trim() }.filter { it.isNotBlank() }.distinct().joinToString(" ; ")
+            if (joinedLines.isNotBlank()) add(joinedLines)
+        }
+
+        val body = buildList {
+            for (part in candidates) {
+                if (none { containsFolded(it, part) }) add(part)
             }
         }.joinToString(" · ").take(3584)
 
-        return CapturedEvent(sbn.packageName, CaptureHash.of(sbn.key), sbn.postTime, title, body)
+        return finalTitle to body
     }
 }
 
@@ -227,8 +260,12 @@ internal object CaptureSpool {
     private val type = object : TypeToken<List<CapturedEvent>>() {}.type
     private val fileLock = Any()
     private val sensitive = Regex("(?i)\\b(otp|one.time.password|verification code|kode (?:verifikasi|otp|keamanan)|security code|password|kata sandi|pin|cvv|cvc)\\b")
+    private var cachedKey: SecretKeySpec? = null
 
     private fun spoolFile(context: Context) = File(context.noBackupFilesDir, "capture-spool.enc")
+
+    private fun keySpecLocked(context: Context): SecretKeySpec =
+        cachedKey ?: SecretKeySpec(Vault.key(context), "AES").also { cachedKey = it }
 
     fun enqueue(context: Context, event: CapturedEvent) {
         val merged = "${event.title} ${event.text}"
@@ -265,7 +302,7 @@ internal object CaptureSpool {
         val iv = raw.copyOfRange(0, 12)
         val ciphertext = raw.copyOfRange(12, raw.size)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(Vault.key(context), "AES"), GCMParameterSpec(128, iv))
+        cipher.init(Cipher.DECRYPT_MODE, keySpecLocked(context), GCMParameterSpec(128, iv))
         val plaintext = String(cipher.doFinal(ciphertext), Charsets.UTF_8)
         json.fromJson<List<CapturedEvent>>(plaintext, type).orEmpty()
     }.getOrDefault(emptyList())
@@ -278,7 +315,7 @@ internal object CaptureSpool {
         }
         val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(Vault.key(context), "AES"), GCMParameterSpec(128, iv))
+        cipher.init(Cipher.ENCRYPT_MODE, keySpecLocked(context), GCMParameterSpec(128, iv))
         val encrypted = cipher.doFinal(json.toJson(rows).toByteArray(Charsets.UTF_8))
         val tmp = File(file.parentFile, "${file.name}.tmp")
         tmp.writeBytes(iv + encrypted)
@@ -333,7 +370,10 @@ private object CaptureDispatch {
 
     init {
         lane.launch {
-            for ((context, event) in queue) process(context, event)
+            for ((context, event) in queue) {
+                CaptureSpool.enqueue(context, event)
+                process(context, event)
+            }
         }
     }
 
@@ -343,8 +383,8 @@ private object CaptureDispatch {
             .putLong("captureLastCallbackAt", System.currentTimeMillis())
             .putString("captureLastSource", CaptureSources.label(event.source))
             .apply()
-        CaptureSpool.enqueue(context, event)
         if (queue.trySend(CapturedEventContext(context, event)).isFailure) {
+            lane.launch { CaptureSpool.enqueue(context, event) }
             prefs.edit().putString("captureOutcome", "Queue full").putString("captureError", "Processing needs attention").apply()
             CaptureRecovery.enqueue(context)
         }

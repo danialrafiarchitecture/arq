@@ -218,7 +218,7 @@ internal object V6ChartScale {
             }
         }
         if(data.cutoff>0){
-            Surface(shape=RoundedCornerShape(16.dp),color=innerBg,border=BorderStroke(1.dp,innerStroke)){
+            Surface(shape=RoundedCornerShape(16.dp),color=innerBg,border=BorderStroke(.5.dp,innerStroke)){
                 Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         Text(data.month.atDay(selected+1).format(DateTimeFormatter.ofPattern("d MMMM yyyy").withLocale(UiCopy.locale)),Modifier.weight(1f),fontSize=11.sp,fontWeight=FontWeight.SemiBold)
@@ -232,14 +232,14 @@ internal object V6ChartScale {
                             }
                         }
                     }
-                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    Column(verticalArrangement=Arrangement.spacedBy(7.dp)){
                         labels.forEachIndexed {i,label->
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                                Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                                     Box(Modifier.size(6.dp).background(colors[i],CircleShape))
-                                    Text(label,fontSize=9.sp,color=muted,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text(label,fontSize=11.sp,color=muted,maxLines=1,overflow=TextOverflow.Ellipsis)
                                 }
-                                V6MoneyText(visibleMoney(hidden,all[i][selected]),fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                                V6MoneyText(visibleMoney(hidden,all[i][selected]),fontSize=12.sp,fontWeight=if(i==0)FontWeight.SemiBold else FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
                             }
                         }
                     }

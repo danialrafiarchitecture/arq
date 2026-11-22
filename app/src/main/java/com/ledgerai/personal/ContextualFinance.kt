@@ -16,7 +16,7 @@ data class AgentScreenScope(val route: String, val month: YearMonth)
 internal object ContextualFinance {
     private val question = Regex("(?i)\\?|\\b(berapa|how much|what|total|cek|check|show|what about|bagaimana|gimana)\\b")
     private val due = Regex("(?i)\\b(tagihan|bills?|cicilan|installments?|outstanding|due)\\b")
-    private val cap = Regex("(?i)\\b(buat(?:kan)?|susun|rencanakan|make|create|plan|rebalance|sesuaikan|prepare|build)\\b")
+    private val cap = Regex("(?i)\\b(buat(?:kan)?|bikin(?:in)?|susun(?:kan)?|rancang|rencanakan|make|create|plan|rebalance|sesuaikan|prepare|build)\\b")
     private val budget = Regex("(?i)\\b(anggaran|budget(?:ing|s)?|alokasi|allocation)\\b")
     private val affordability = Regex("(?i)\\b(afford|mampu|sanggup|terjangkau|cukup (?:untuk )?beli|aman (?:untuk )?beli)\\b")
     private val installmentCount = Regex("(?i)\\b(\\d{1,3})\\s*(?:kali|bulan|months?|installments?|payments?)\\b")
@@ -30,12 +30,15 @@ internal object ContextualFinance {
     fun fast(
         text: String, snapshot: FinancialSnapshot, scope: AgentScreenScope,
         categories: List<Category>, rules: List<Rule>, memory: AgentConversation,
-        quick: Boolean = false, preferences: ReportPreferences = ReportPreferences(), activeBudget: AiProposal? = null, personalized: PlanningMemory = PlanningMemory()
+        quick: Boolean = false, preferences: ReportPreferences = ReportPreferences(),
+        activeBudget: AiProposal? = null, personalized: PlanningMemory = PlanningMemory(),
+        modelAvailable: Boolean = false
     ): AiProposal? {
         val english = memory.replyLanguage == "en"
         fun say(id: String, en: String) = if (english) en else id
         val previous = memory.financialReferent
         val period = FinancialAgent.period(text, scope.month, snapshot.today)
+        val arbitration = IntentArbitrator.arbitrate(text, memory, categories, activeBudget)
         val provider = genericDebt.find(text)?.value ?: snapshot.accounts.asSequence()
             .filter { it.type == "Credit" }.flatMap { sequenceOf(it.name, it.provider) }
             .filter { it.length >= 4 }.firstOrNull { text.contains(it, ignoreCase = true) }
@@ -62,16 +65,61 @@ internal object ContextualFinance {
                 memory.financialReferent = null
                 AiProposal(action="transaction",type="Income",amount=Money.edit(amount),merchant=previous.label,requestId=uid())
             }
-            !quick && cap.containsMatchIn(text) && budget.containsMatchIn(text) &&
-                !Regex("(?i)\\b(?:jangan|don't|do not|tanpa membuat)\\b").containsMatchIn(text) -> {
+            !quick && arbitration.intent == ArbitratedIntent.BUDGET_PLANNING -> {
                 val selectedMonth = BudgetPlanLanguage.request(text,YearMonth.from(snapshot.today)).month
                 if (selectedMonth !in YearMonth.from(snapshot.today)..YearMonth.from(snapshot.today).plusMonths(1)) {
                     AiProposal(reply=say("Pilih bulan ini atau bulan depan untuk rencana anggaran.","Choose this month or next month for the budget plan."))
                 } else BudgetAgentSkill.prepare(snapshot,categories,preferences,text,language=if(english) "en" else "id",personalized=personalized)
             }
-            due.containsMatchIn(text) && question.containsMatchIn(text) && (provider != null || Regex("(?i)next month|bulan depan|bulan ini|this month").containsMatchIn(text)) || obligationFollowup -> {
-                val label = provider ?: previous?.takeIf { obligationFollowup }?.label.orEmpty()
+            arbitration.intent == ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS -> {
+                memory.rememberTopic("financial_overview", period.toString(), arbitration.matchedDomains)
+                memory.rememberRead(mapOf("domain" to "overview", "period" to period.toString(), "query" to ""))
+                if (modelAvailable) {
+                    null
+                } else {
+                    val overview = FinancialOverviewProjection.project(snapshot, period, preferences)
+                    AiProposal(
+                        reply = overview.renderSummary(english, partialDisclosure = true),
+                        viewPageForTools = if (quick) "" else "Insight"
+                    )
+                }
+            }
+            arbitration.intent == ArbitratedIntent.CONTEXTUAL_FOLLOW_UP -> {
+                val targetPeriod = memory.activePeriod?.let { runCatching { YearMonth.parse(it) }.getOrNull() } ?: period
+                memory.rememberTopic(memory.activeTopic ?: "spending_drivers", targetPeriod.toString(), arbitration.matchedDomains)
+                memory.rememberRead(mapOf("scope" to "spending", "period" to targetPeriod.toString(), "query" to ""))
+                if (modelAvailable) {
+                    null
+                } else {
+                    val overview = FinancialOverviewProjection.project(snapshot, targetPeriod, preferences)
+                    val reply = if (overview.topSpendingCategories.isEmpty()) {
+                        say("Belum ada pengeluaran tercatat pada $targetPeriod.", "No spending is recorded for $targetPeriod.")
+                    } else {
+                        val cats = overview.topSpendingCategories.take(3).joinToString(", ") {
+                            "${it.category} ${Money.format(it.amount)} (${it.sharePercent}%)"
+                        }
+                        val merchants = overview.topExpenseMerchants.take(3).joinToString(", ") { (m, a) ->
+                            "$m ${Money.format(a)}"
+                        }
+                        val driverNote = if (merchants.isNotBlank()) {
+                            say(" Transaksi terbesar: $merchants.", " Top merchants: $merchants.")
+                        } else ""
+                        say(
+                            "Untuk periode $targetPeriod (lanjutan topik ${memory.activeTopic ?: "keuangan"}), pengeluaran terbesar: $cats.$driverNote",
+                            "For $targetPeriod (continuing ${memory.activeTopic ?: "your review"}), biggest spending categories: $cats.$driverNote"
+                        )
+                    }
+                    AiProposal(reply = reply, viewPageForTools = if (quick) "" else "Insight")
+                }
+            }
+            arbitration.intent in setOf(ArbitratedIntent.PAYLATER_OBLIGATIONS, ArbitratedIntent.SINGLE_DOMAIN_OBLIGATIONS) &&
+                previous?.kind != "purchase" &&
+                (provider != null || arbitration.isPayLater || Regex("(?i)\\b(?:next month|bulan depan|bulan ini|this month|semua|all|total)\\b").containsMatchIn(text)) ||
+                obligationFollowup -> {
+                val label = provider ?: previous?.takeIf { obligationFollowup }?.label
+                    ?: if (arbitration.isPayLater) "paylater" else ""
                 memory.financialReferent = FinancialReferent("obligation", label, period.toString())
+                memory.rememberTopic("obligations", period.toString(), listOf(if (arbitration.isPayLater) "paylater" else "bills"))
                 val facts = FinancialObligations.read(snapshot, period.atDay(1), period.plusMonths(1).atDay(1), label)
                 val unpaid = facts.rows.filter { it.status == "Active" }
                 val known = if (unpaid.isEmpty()) "" else {

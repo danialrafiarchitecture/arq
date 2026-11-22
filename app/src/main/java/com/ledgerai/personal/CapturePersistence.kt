@@ -77,7 +77,8 @@ class CaptureRepository(val db:LedgerDatabase) {
     suspend fun ingest(event:CapturedEvent):CaptureCandidate? = ingestWithOutcome(event).candidate
 
     internal suspend fun ingestWithOutcome(event:CapturedEvent,allowUnmappedSelected:Boolean=false):CaptureIngestResult {
-        val parsed=CaptureParser.parse(event)?:return CaptureIngestResult(outcome="Parse rejected")
+        val (parsed, diagnostic) = CaptureParser.diagnose(event)
+        if (parsed == null) return CaptureIngestResult(outcome = diagnostic)
         return db.withTransaction {
             val storedBinding=dao.binding(event.source)
             val binding=when {

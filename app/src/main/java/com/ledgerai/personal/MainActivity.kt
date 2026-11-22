@@ -79,8 +79,8 @@ val Coral=Color(0xFFF08070)
 val Lavender=Color(0xFFFBD102)
 val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,Color(0xFFC495CF))
 @Composable fun LedgerTheme(dark:Boolean,content:@Composable ()->Unit) {
-    val colors=if(dark) darkColorScheme(primary=Lavender,onPrimary=Color.Black,background=Color.Black,surface=Color(0xFF111111),surfaceVariant=Color(0xFF171717),onBackground=Color(0xFFF4F4EF),onSurface=Color(0xFFF4F4EF),onSurfaceVariant=Color(0xFFA2A49C),outline=Color(0xFF282A25),secondaryContainer=Color(0xFF363636),secondary=Color(0xFF91D6AC),error=Color(0xFFF2A18E),onError=Color(0xFF191A18))
-    else lightColorScheme(primary=Color(0xFF806400),onPrimary=Color.White,primaryContainer=Lavender,onPrimaryContainer=Color.Black,background=Color(0xFFFAF8F4),surface=Color(0xFFF0EDE7),surfaceVariant=Color(0xFFF0EDE7),onBackground=Color(0xFF191A18),onSurface=Color(0xFF191A18),onSurfaceVariant=Color(0xFF51554B),outline=Color(0xFFE6E3DC),secondaryContainer=Color(0xFFE0E0DA),secondary=Color(0xFF347454),error=Color(0xFFB55642),onError=Color.White)
+    val colors=if(dark) darkColorScheme(primary=Lavender,onPrimary=Color.Black,background=Color.Black,surface=Color(0xFF0E0F0D),surfaceVariant=Color(0xFF161714),onBackground=Color(0xFFF4F4EF),onSurface=Color(0xFFF4F4EF),onSurfaceVariant=Color(0xFFA6A89F),outline=Color(0xFF232520),secondaryContainer=Color(0xFF363636),secondary=Color(0xFF91D6AC),error=Color(0xFFF2A18E),onError=Color(0xFF191A18))
+    else lightColorScheme(primary=Color(0xFF806400),onPrimary=Color.White,primaryContainer=Lavender,onPrimaryContainer=Color.Black,background=Color(0xFFFAF8F4),surface=Color(0xFFF3F0EA),surfaceVariant=Color(0xFFEBE7DF),onBackground=Color(0xFF191A18),onSurface=Color(0xFF191A18),onSurfaceVariant=Color(0xFF53564D),outline=Color(0xFFDAD5CA),secondaryContainer=Color(0xFFE0E0DA),secondary=Color(0xFF347454),error=Color(0xFFB55642),onError=Color.White)
     val font=FontFamily(Font(R.font.inter_regular),Font(R.font.inter_medium,FontWeight.Medium),Font(R.font.inter_semibold,FontWeight.SemiBold),Font(R.font.inter_bold,FontWeight.Bold))
     val t=Typography()
     MaterialTheme(colorScheme=colors,typography=Typography(
@@ -248,8 +248,8 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
 @Composable fun Section(title:String,action:String?=null,onClick:()->Unit={}) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(UiCopy.text(title),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis); if(action!=null) TextButton(onClick=onClick) {Text(UiCopy.text(action),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} } }
 @Composable fun Panel(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
     val dark=MaterialTheme.colorScheme.background==Color.Black
-    val stroke=if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.65f)
-    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(24.dp)).border(1.dp,stroke,RoundedCornerShape(24.dp)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+    val stroke=if(dark)Color.White.copy(alpha=.07f) else MaterialTheme.colorScheme.outline.copy(alpha=.75f)
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(24.dp)).border(.5.dp,stroke,RoundedCornerShape(24.dp)).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
 }
 @Composable fun Caption(text:String) { Text(UiCopy.text(text),fontSize=11.sp,lineHeight=17.sp,color=v6SummaryMuted(LocalV6SummaryTone.current)) }
 @Composable fun Empty(title:String,body:String) { Panel { Text(UiCopy.text(title),fontWeight=FontWeight.SemiBold); Caption(body) } }

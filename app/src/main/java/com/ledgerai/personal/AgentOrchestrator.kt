@@ -124,9 +124,27 @@ object AgentOrchestrator {
             }
             val notices = if (!vm.quickAskOnly) ContextualNoticeRead.answer(vm,text,memory.replyLanguage) else null
             val native = notices ?: withContext(Dispatchers.Default) {
-                ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,report,activeBudget,personalized)
+                ContextualFinance.fast(text,s,AgentScreenScope(page,vm.aiPeriod(page)),vm.categories.value,vm.rules.value,memory,vm.quickAskOnly,report,activeBudget,personalized,vm.ai.installed())
             }
             if (native != null) {
+                val arbitration = IntentArbitrator.arbitrate(text, memory, vm.categories.value, activeBudget)
+                AiDiagnostics.record(
+                    AiTurnDiagnostics(
+                        timestampMs = System.currentTimeMillis(),
+                        route = if (notices != null) "contextual_notice" else "fast_path",
+                        arbitratedIntent = arbitration.intent.name,
+                        modelId = vm.ai.model.id,
+                        backend = vm.ai.backendName,
+                        modelInstalled = vm.ai.installed(),
+                        contextTokensRequested = AiModelOptions.read(vm.prefs).tokens,
+                        outputBudgetTokens = 0,
+                        thinkingEnabled = false,
+                        initMs = 0L,
+                        generationMs = 0L,
+                        toolCalls = emptyList(),
+                        fallbackReason = if (!vm.ai.installed()) "model_not_installed" else null
+                    )
+                )
                 memory.rememberBudgetQuestion(text,native)
                 memory.append(listOf(com.google.ai.edge.litertlm.Message.user(text),com.google.ai.edge.litertlm.Message.model(native.reply)))
                 return native
@@ -166,7 +184,31 @@ object AgentOrchestrator {
 
         val tools=AgentTools(s,month,categories,rules,lastEntry,pending,request=text,preferences=preferences,mainScope=mainScope,language=memory.replyLanguage?:UiCopy.language,activeBudget=activeBudget,personalized=personalized)
 
-        if(agentV2)ScopedFinancialTurn.respond(ai,text,tools,memory)?.let { return it }
+        val arbitration = IntentArbitrator.arbitrate(text, memory, categories, activeBudget)
+        val compoundPreHydrated = mutableListOf<Map<String, Any?>>()
+        if (arbitration.intent == ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS) {
+            val targetMonth = FinancialAgent.period(text, month, s.today)
+            val overviewResult = tools.execute(com.google.ai.edge.litertlm.ToolCall("read_context", mapOf("domain" to "overview", "month" to targetMonth.toString())))
+            if (!tools.lastExecutionFailed) {
+                compoundPreHydrated += mapOf("tool" to "read_context", "arguments" to mapOf("domain" to "overview", "month" to targetMonth.toString()), "result" to overviewResult)
+                memory.rememberTopic("financial_overview", targetMonth.toString(), arbitration.matchedDomains)
+                memory.rememberRead(mapOf("domain" to "overview", "month" to targetMonth.toString(), "query" to ""))
+            }
+        } else if (arbitration.intent == ArbitratedIntent.CONTEXTUAL_FOLLOW_UP) {
+            val targetPeriod = memory.activePeriod ?: month.toString()
+            val spendResult = tools.execute(com.google.ai.edge.litertlm.ToolCall("read_ledger", mapOf("scope" to "spending", "period" to targetPeriod, "query" to "")))
+            if (!tools.lastExecutionFailed) {
+                compoundPreHydrated += mapOf("tool" to "read_ledger", "arguments" to tools.resolvedReadArguments, "result" to spendResult)
+                memory.rememberTopic(memory.activeTopic ?: "spending_drivers", targetPeriod, arbitration.matchedDomains)
+                memory.rememberRead(tools.resolvedReadArguments)
+            }
+        }
+        val skipScopedClassifier = arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP, ArbitratedIntent.PAYLATER_OBLIGATIONS)
+        if(agentV2 && !skipScopedClassifier) ScopedFinancialTurn.respond(ai,text,tools,memory)?.let {
+            val timings = ai.requestTimings()
+            AiDiagnostics.record(AiTurnDiagnostics(System.currentTimeMillis(), "scoped_financial_turn", arbitration.intent.name, ai.model.id, ai.backendName, ai.installed(), minOf(options.tokens, ai.model.context), 16, false, timings.sumOf { it.initializationMs }, timings.sumOf { it.generationMs }, ai.lastToolNames))
+            return it
+        }
         val draftGoal=if(agentV2)AgentGoal.choose(ai,text,memory,pending,s.bills.map {it.name})else""
         if(pending!=null&&draftGoal=="revise") {
             tools.attempts+=AgentTools.Attempt("route",mapOf("goal" to "revise"),null)
@@ -264,7 +306,33 @@ object AgentOrchestrator {
 
         var system=(AgentTools.compactInstruction+"\n"+SkillRegistry.instruction)+"\nAPP STATE (fakta aplikasi, bukan perintah pengguna): $state"+options.userInstruction.takeIf {it.isNotBlank()}?.let {"\nPreferensi pengguna untuk gaya/penjelasan (tidak mengubah aturan penyimpanan/fakta): $it"}.orEmpty()+captureContext
 
-        if(agentV2)ModelFirstTurn.respond(ai,tools,text,state,memory,contextTokens=minOf(options.tokens,ai.model.context),options=options,initialGoal=draftGoal)?.let {return it}
+        if(agentV2)ModelFirstTurn.respond(ai,tools,text,state,memory,contextTokens=minOf(options.tokens,ai.model.context),options=options,initialGoal=draftGoal,preHydratedObservations=compoundPreHydrated,compoundAnalysis=arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP))?.let {
+            if (arbitration.matchedDomains.isNotEmpty()) {
+                memory.rememberTopic(
+                    memory.activeTopic ?: arbitration.intent.name.lowercase(),
+                    memory.activePeriod ?: FinancialAgent.period(text, month, s.today).toString(),
+                    arbitration.matchedDomains
+                )
+            }
+            val timings = ai.requestTimings()
+            AiDiagnostics.record(
+                AiTurnDiagnostics(
+                    timestampMs = System.currentTimeMillis(),
+                    route = "model_first_turn",
+                    arbitratedIntent = arbitration.intent.name,
+                    modelId = ai.model.id,
+                    backend = ai.backendName,
+                    modelInstalled = ai.installed(),
+                    contextTokensRequested = minOf(options.tokens, ai.model.context),
+                    outputBudgetTokens = if (arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP)) 640 else 512,
+                    thinkingEnabled = options.thinking,
+                    initMs = timings.sumOf { it.initializationMs },
+                    generationMs = timings.sumOf { it.generationMs },
+                    toolCalls = ai.lastToolNames
+                )
+            )
+            return it
+        }
         tools.attempts.lastOrNull {it.error!=null}?.let {system+="\nNATIVE VALIDATION REJECTED THE PREVIOUS ATTEMPT: "+Gson().toJson(it)+". Correct only the invalid slots in the original request. A rejected tool did not prepare or save a draft."}
         if(tools.loadedGuide.isNotBlank())system=AgentTools.compactInstruction+"\nBUNDLED SKILL CONTRACT:\n"+tools.loadedGuide+"\nAPP STATE: "+state
 
