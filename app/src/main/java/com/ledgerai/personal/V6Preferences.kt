@@ -15,7 +15,7 @@ data class V6PreferencePage(val route:String,val parent:String,val id:String,val
 object V6Preferences {
     val pages get()=listOf(
         V6PreferencePage("Profile","Settings","Profil","Profile",CoolIcons.User,"name nama save simpan"),
-        V6PreferencePage("Appearance","Settings","Tampilan & bahasa","Appearance & language",CoolIcons.Sun,"theme light dark system nominal decimals language bahasa tema desimal"),
+        V6PreferencePage("Appearance","Settings","Tampilan & bahasa","Appearance & language",CoolIcons.Sun,"theme light dark system nominal language bahasa tema"),
         V6PreferencePage("Budget method","Settings","Metode anggaran","Budgeting method",CoolIcons.Wallet,"envelope amplop category limits kategori allocation alokasi"),
         V6PreferencePage("Auto Capture","Settings","Deteksi otomatis & notifikasi","Auto Capture & notifications",CoolIcons.Bell,"notification deteksi capture inbox sources mybca bca gopay jago permission izin smart auto review"),
         V6PreferencePage("Reminders","Settings","Pengingat","Reminders",CoolIcons.Calendar,"notifications notifikasi bills tagihan check-in ICS"),
@@ -41,7 +41,7 @@ object V6Preferences {
 }
 @Composable fun V6PreferenceGroup(title:String="",description:String="",content:@Composable ColumnScope.()->Unit){
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-        if(title.isNotBlank())Text(title,Modifier.padding(horizontal=4.dp),fontSize=11.sp,lineHeight=16.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        if(title.isNotBlank())Text(title.uppercase(UiCopy.locale),Modifier.padding(horizontal=4.dp),fontSize=10.sp,lineHeight=14.sp,letterSpacing=1.1.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onSurfaceVariant)
         Panel(content=content)
         if(description.isNotBlank())Text(description,Modifier.padding(horizontal=4.dp),fontSize=11.sp,lineHeight=17.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }

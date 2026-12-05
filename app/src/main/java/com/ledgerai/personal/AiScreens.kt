@@ -89,6 +89,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
         val personalized=vm.memoryAccessible() && source!=InputSource.PHOTO
         val kind=when(source){InputSource.PHOTO->"photo";InputSource.VOICE->"audio";else->"text"}
         inputSource=InputSource.TEXT
+        voiceState=VoiceCaptureUiState()
 
         keyboard?.hide();vm.aiChat.value=(vm.aiChat.value+AiChatMessage("You",displayText,personalized=personalized,trace=AiFeedbackTrace.capture(vm,page,kind,"input"))).takeLast(24);input="";error=""
 
@@ -238,13 +239,55 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
                     val message=messages[index]
                     val isUser=message.role=="You"
                     val dark=MaterialTheme.colorScheme.background==Color.Black
-                    val bubbleShape=if(isUser)RoundedCornerShape(22.dp,22.dp,6.dp,22.dp) else RoundedCornerShape(22.dp,22.dp,22.dp,6.dp)
-                    val bubbleBorder=BorderStroke(.5.dp,if(dark)Color.White.copy(alpha=if(isUser).05f else .08f) else MaterialTheme.colorScheme.outline.copy(alpha=.7f))
-                    Surface(shape=bubbleShape,color=if(isUser)MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,border=bubbleBorder,modifier=Modifier.fillMaxWidth().padding(start=if(isUser)28.dp else 0.dp,end=if(isUser)0.dp else 12.dp)) {Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(UiCopy.text(message.role),fontSize=11.sp,letterSpacing=.4.sp,fontWeight=FontWeight.SemiBold,color=if(isUser)MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary);if(message.text.isNotBlank())ArqChatText(if(message.role=="arq.")DisplayMoney.prose(UiCopy.text(message.text))else message.text);if(message.viewPage.isNotBlank()&&(!quickOnly||message.entryId.isNotBlank()))TextButton({
-                    val target=message.navigationTarget
-                    if(target!=null) scope.launch { if(vm.openAgentTarget(target))closeChat() else error=v6Text("Catatan sudah tidak tersedia.","This record is no longer available.") }
-                    else {if(message.entryId.isNotBlank())vm.openEntry(message.entryId)else vm.requestedPage.value=message.viewPage;if(!quickOnly)closeChat()}
-                }){Text(UiCopy.key(R.string.ui_view_eb22309a))};message.proposal?.let {p->if(p.requestId.isNotBlank()&&p.requestId in appliedRequests)Text(UiCopy.key(R.string.ui_saved_b9cffa9b),color=MaterialTheme.colorScheme.primary)else if(p.action=="transaction")InlineTransactionDraft(vm,p)else if(p.action=="bill_settle")BillPaymentReview(vm,p,{},inline=true)else TextButton({draft=p}){Text(UiCopy.text(if(p.action=="search")"Lihat transaksi"else"Lihat perubahan"))}};if(message.role=="arq." && !message.personalized)AiFeedbackButtons(vm,AiFeedbackRecord.capture(messages,index))}}
+                    if(isUser){
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){
+                            Surface(
+                                shape=RoundedCornerShape(22.dp,22.dp,6.dp,22.dp),
+                                color=if(dark)Color(0xFF1F211C) else MaterialTheme.colorScheme.surfaceVariant,
+                                border=BorderStroke(.5.dp,if(dark)Color.White.copy(alpha=.07f) else MaterialTheme.colorScheme.outline.copy(alpha=.65f)),
+                                modifier=Modifier.widthIn(max=310.dp)
+                            ){
+                                Column(Modifier.padding(horizontal=16.dp,vertical=12.dp)){
+                                    if(message.text.isNotBlank())ArqChatText(message.text)
+                                }
+                            }
+                        }
+                    } else {
+                        Column(Modifier.fillMaxWidth().padding(vertical=4.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                                Image(androidx.compose.ui.res.painterResource(R.drawable.arq_mark),"arq.",Modifier.size(16.dp))
+                                Text("arq.",fontSize=12.sp,letterSpacing=.3.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.primary)
+                            }
+                            if(message.text.isNotBlank())ArqChatText(DisplayMoney.prose(UiCopy.text(message.text)))
+                            if(message.viewPage.isNotBlank()&&(!quickOnly||message.entryId.isNotBlank()))TextButton({
+                                val target=message.navigationTarget
+                                if(target!=null) scope.launch { if(vm.openAgentTarget(target))closeChat() else error=v6Text("Catatan sudah tidak tersedia.","This record is no longer available.") }
+                                else {if(message.entryId.isNotBlank())vm.openEntry(message.entryId)else vm.requestedPage.value=message.viewPage;if(!quickOnly)closeChat()}
+                            },contentPadding=PaddingValues(horizontal=8.dp,vertical=2.dp)){Text(UiCopy.key(R.string.ui_view_eb22309a))}
+                            message.proposal?.let {p->
+                                Surface(
+                                    shape=RoundedCornerShape(22.dp),
+                                    color=MaterialTheme.colorScheme.surface,
+                                    border=BorderStroke(.5.dp,if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.7f)),
+                                    modifier=Modifier.fillMaxWidth()
+                                ){
+                                    Box(Modifier.padding(14.dp)){
+                                        if(p.requestId.isNotBlank()&&p.requestId in appliedRequests)Text(UiCopy.key(R.string.ui_saved_b9cffa9b),color=MaterialTheme.colorScheme.primary)
+                                        else if(p.action=="transaction")InlineTransactionDraft(vm,p)
+                                        else if(p.action=="bill_settle")BillPaymentReview(vm,p,{},inline=true)
+                                        else TextButton({draft=p}){Text(UiCopy.text(if(p.action=="search")"Lihat transaksi"else"Lihat perubahan"))}
+                                    }
+                                }
+                            }
+                            if(!message.personalized)AiFeedbackButtons(vm,AiFeedbackRecord.capture(messages,index))
+                        }
+                    }
+
+
+
+
+
+
 
                 }
 
@@ -257,7 +300,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
             Column(Modifier.fillMaxWidth().padding(horizontal=24.dp)){
                 V6VoiceStatusBar(voiceState)
                 V6AskComposer(input,{input=it},{attachmentOpen=true},{camera=true},{ask(input)},{vm.cancelAiRequest()},working){
-                    AiVoiceInput(!working,nativeAudio=vm.ai.model.multimodal,coordinator=vm.asr,accounts=accountsList,onText={input=it;inputSource=InputSource.VOICE},onAudio={bytes->vm.launchAiRequest {vm.aiTranscriptDraft.value=vm.ai.transcribe(bytes)}},onError={error=it},onUiStateChanged={voiceState=it})
+                    AiVoiceInput(!working,nativeAudio=vm.ai.model.multimodal,coordinator=vm.asr,accounts=accountsList,onText={voiceState=VoiceCaptureUiState();input=it;inputSource=InputSource.VOICE},onAudio={bytes->vm.launchAiRequest {vm.aiTranscriptDraft.value=vm.ai.transcribe(bytes)}},onError={error=it},onUiStateChanged={voiceState=it})
                 }
             }
             Spacer(Modifier.height(16.dp))

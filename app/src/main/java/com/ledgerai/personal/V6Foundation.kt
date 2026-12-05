@@ -112,16 +112,11 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
 /** One pair per page/summary. Hidden amounts stay masked in rendered semantics too. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun V6MoneyControls(hidden:Boolean,toggle:()->Unit) {
-    val context=LocalContext.current;val tone=LocalV6SummaryTone.current
+    val tone=LocalV6SummaryTone.current
     val fill=when(tone){V6SummaryTone.Straw->Color.White.copy(alpha=.31f);V6SummaryTone.Charcoal->Color(0xFF3B3D32);else->if(LocalV6InsideSummary.current)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface}
     val ink=when(tone){V6SummaryTone.Straw->Color(0xFF494939);V6SummaryTone.Charcoal->Color(0xFFEAE7D7);else->MaterialTheme.colorScheme.onSurfaceVariant}
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp){
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically){
-            Surface(shape=CircleShape,color=fill,contentColor=ink){MoneyVisibilityButton(hidden,toggle)}
-            Surface(shape=CircleShape,color=fill,contentColor=ink){IconButton({DisplayMoney.decimals=!DisplayMoney.decimals;context.getSharedPreferences("settings",0).edit().putBoolean("moneyDecimals",DisplayMoney.decimals).apply()},Modifier.size(40.dp).semantics {stateDescription=if(DisplayMoney.decimals)v6Text("Desimal aktif","Decimals on")else v6Text("Desimal nonaktif","Decimals off")}){
-                Icon(CoolIcons.Hash,v6Text("Tampilkan desimal","Show decimals"),Modifier.size(22.dp),tint=ink)
-            }}
-        }
+        Surface(shape=CircleShape,color=fill,contentColor=ink){MoneyVisibilityButton(hidden,toggle)}
     }
 }
 
@@ -136,8 +131,7 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
 }
 
 @Composable fun V6WalletHeaderControls(vm:LedgerViewModel){
-    val hidden by vm.hidden.collectAsState();val context=LocalContext.current
+    val hidden by vm.hidden.collectAsState()
     CaptureBell(vm)
     IconButton({vm.setting("hidden",!hidden)},Modifier.size(40.dp).semantics {stateDescription=if(hidden)"Hidden"else"Visible"}){Icon(if(hidden)CoolIcons.EyeOff else CoolIcons.Eye,v6Text(if(hidden)"Tampilkan nominal"else"Sembunyikan nominal",if(hidden)"Show amounts"else"Hide amounts"),Modifier.size(24.dp))}
-    IconButton({DisplayMoney.decimals=!DisplayMoney.decimals;context.getSharedPreferences("settings",0).edit().putBoolean("moneyDecimals",DisplayMoney.decimals).apply()},Modifier.size(40.dp).semantics {stateDescription=if(DisplayMoney.decimals)"Decimals on"else"Decimals off"}){Icon(CoolIcons.Hash,v6Text("Tampilkan desimal","Show decimals"),Modifier.size(24.dp))}
 }

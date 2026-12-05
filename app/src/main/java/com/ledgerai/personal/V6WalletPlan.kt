@@ -31,32 +31,28 @@ import java.time.format.DateTimeFormatter
     val cards=accounts.size+2
     var index by remember {mutableIntStateOf(0)}
     val current=index.coerceIn(0,cards-1)
-    fun cardColor(card:Int)=when {card==0->Lavender;card==cards-1->Color(0xFFBDAA61);else->when(accounts.getOrNull(card-1)?.type){"Savings"->Color(0xFFCFC8AB);"Credit"->Color(0xFF2B2D24);else->Color(0xFFE8DCA9)}}
+    fun cardColor(card:Int)=when {card==0->Color(0xFF1D1F18);card==cards-1->Color(0xFFBDAA61);else->accounts.getOrNull(card-1)?.let {BankCardCatalog.resolve(it).startColor}?:Lavender}
     fun cardLabel(card:Int)=when(card){0->"TOTAL NET WORTH";cards-1->"ARQ. INSIGHT";else->accounts.getOrNull(card-1)?.name.orEmpty()}
     V6WalletStack(cards,current,{index=it},::cardColor,::cardLabel){card,modifier,interactive->
         val selected=accounts.getOrNull(card-1)
         val yellow=card==0
-        val creditCard=selected?.type=="Credit"
-        val cardBrush=when {
-            yellow -> Brush.linearGradient(listOf(Color(0xFFF3E283), Color(0xFFE8CA4B)))
-            card == cards - 1 -> Brush.linearGradient(listOf(Color(0xFFD0C07E), Color(0xFFBAA860)))
-            creditCard -> Brush.linearGradient(listOf(Color(0xFF23251E), Color(0xFF161713)))
-            selected?.type == "Savings" -> Brush.linearGradient(listOf(Color(0xFFDAD4BC), Color(0xFFC9C2A4)))
-            else -> Brush.linearGradient(listOf(Color(0xFFEDE2BA), Color(0xFFE2D4A0)))
-        }
-        val cardBorder=if(creditCard)BorderStroke(.5.dp,Color(0xFFE8DCA9).copy(alpha=.18f)) else null
-        Surface(onClick={when {yellow->navigate("Accounts");selected!=null->account(selected);else->{vm.insightTab.value="Overview";navigate("Insight")}}},enabled=interactive,modifier=modifier.v6BrightSurface(!creditCard),shape=RoundedCornerShape(28.dp),color=Color.Transparent,border=cardBorder) {
-            val ink=if(creditCard)Color(0xFFF4EEDB)else BrightCardInk
-            Box(Modifier.fillMaxSize().background(cardBrush)){
-            Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
-                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)"TOTAL NET WORTH"else selected?.name?:v6Text("ARQ. INSIGHT","ARQ. INSIGHT"),Modifier.weight(1f),fontSize=11.sp,letterSpacing=if(yellow).6.sp else 0.sp,fontWeight=FontWeight.Medium,color=ink);Icon(if(card==cards-1)CoolIcons.Sparkles else if(creditCard)CoolIcons.CreditCard else CoolIcons.Wallet,null,tint=ink)}
-                Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
-                    if(card!=cards-1)Text(if(yellow)v6Text("Kekayaan bersih tercatat","Recorded net worth")else selected?.let {UiCopy.text(it.type)}?:v6Text("Pola dari catatanmu","Patterns in your records"),fontSize=12.sp,color=ink)
-                    if(card==cards-1)WalletInsightHeadline(vm,ink)
-                    else V6MoneyText(visibleMoney(hidden,if(yellow)netWorth else selected?.let {balances[it.id]?:it.opening}?:0),fontSize=32.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis,color=ink)
+        if(yellow){
+            ArqNetWorthHeroCard(netWorth,hidden,{if(interactive)navigate("Accounts")},modifier)
+        } else if(selected!=null){
+            ArqPhysicalBankCard(selected,balances[selected.id]?:selected.opening,hidden,{if(interactive)account(selected)},modifier)
+        } else {
+            val cardBrush=Brush.linearGradient(listOf(Color(0xFFD0C07E), Color(0xFFBAA860)))
+            Surface(onClick={vm.insightTab.value="Overview";navigate("Insight")},enabled=interactive,modifier=modifier.v6BrightSurface(true),shape=RoundedCornerShape(28.dp),color=Color.Transparent) {
+                val ink=BrightCardInk
+                Box(Modifier.fillMaxSize().background(cardBrush)){
+                Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.SpaceBetween){
+                    Row(verticalAlignment=Alignment.CenterVertically){Text("ARQ. INSIGHT",Modifier.weight(1f),fontSize=11.sp,fontWeight=FontWeight.Medium,color=ink);Icon(CoolIcons.Sparkles,null,tint=ink)}
+                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        WalletInsightHeadline(vm,ink)
+                    }
+                    Row(verticalAlignment=Alignment.CenterVertically){Text(v6Text("Lihat Flow","View Flow"),Modifier.weight(1f),fontSize=10.sp,color=ink);Icon(CoolIcons.Outgoing,null,tint=ink,modifier=Modifier.size(18.dp))}
                 }
-                Row(verticalAlignment=Alignment.CenterVertically){Text(if(yellow)v6Text("Berdasarkan catatan rekening & utang","Based on recorded accounts & debt")else selected?.let {v6Text("Aktivitas rekening","Account activity")}?:v6Text("Lihat Flow","View Flow"),Modifier.weight(1f),fontSize=10.sp,color=ink);Icon(CoolIcons.Outgoing,null,tint=ink,modifier=Modifier.size(18.dp))}
-            }
+                }
             }
         }
     }

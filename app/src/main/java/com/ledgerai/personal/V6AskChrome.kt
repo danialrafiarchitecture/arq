@@ -28,7 +28,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
         Spacer(Modifier.height(24.dp))
         Text(v6Text("Apa yang ingin\nkamu lakukan?","What would you\nlike to do?"),Modifier.widthIn(max=330.dp),fontSize=28.sp,lineHeight=35.sp,fontWeight=FontWeight.Medium,letterSpacing=(-.9).sp,textAlign=TextAlign.Center)
         Spacer(Modifier.height(48.dp))
-        val suggestions=listOf(v6Text("Catat makan siang 45rb dari Jago","Record lunch 45k from Jago"),v6Text("Bagaimana pengeluaranku?","How is my spending?"),v6Text("Lihat tagihan mendatang","Show upcoming bills"))
+        val suggestions=listOf(v6Text("Catat makan siang 45rb dari Jago","Record lunch 45k from Jago"),v6Text("Analisis kondisi keuanganku bulan ini","Analyze my financial health this month"),v6Text("Lihat tagihan mendatang","Show upcoming bills"))
         Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
             val dark=MaterialTheme.colorScheme.background==Color.Black
             val pillStroke=if(dark)Color.White.copy(alpha=.08f) else MaterialTheme.colorScheme.outline.copy(alpha=.8f)
@@ -51,7 +51,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp){
             Row(Modifier.padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 IconButton(add,Modifier.size(36.dp),enabled=!working){Icon(CoolIcons.Add,v6Text("Tambahkan gambar atau berkas","Attach image or file"),Modifier.size(21.dp))}
-                BasicTextField(input,change,Modifier.weight(1f).v6RevealOnFocus().testTag("ask-message-input"),singleLine=true,textStyle=LocalTextStyle.current.copy(fontSize=13.sp,color=MaterialTheme.colorScheme.onBackground),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),decorationBox={field->if(input.isBlank())Text(v6Text("Tanya arq.…","Ask arq.…"),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
+                BasicTextField(input,change,Modifier.weight(1f).v6RevealOnFocus().testTag("ask-message-input"),singleLine=false,maxLines=4,textStyle=LocalTextStyle.current.copy(fontSize=14.sp,lineHeight=20.sp,color=MaterialTheme.colorScheme.onBackground),cursorBrush=SolidColor(MaterialTheme.colorScheme.primary),decorationBox={field->if(input.isBlank())Text(v6Text("Tanya arq.…","Ask arq.…"),fontSize=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);field()})
                 IconButton(camera,Modifier.size(36.dp),enabled=!working){Icon(CoolIcons.Camera,UiCopy.key(R.string.ui_scan_receipt_d6eb9adc),Modifier.size(21.dp))}
                 when {
                     working->Box(Modifier.size(36.dp),contentAlignment=Alignment.Center){Icon(CoolIcons.Mic,null,Modifier.size(21.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}

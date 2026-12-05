@@ -1,20 +1,48 @@
 package com.ledgerai.personal
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.*
-@Composable fun V6Appearance(vm:LedgerViewModel) {
-    val appearance by vm.appearance.collectAsState();val hidden by vm.hidden.collectAsState();val context=LocalContext.current
-    PageTitle(v6Text("Tampilan & bahasa","Appearance & language"),"")
-    Text(v6Text("Tema","Theme"),fontSize=12.sp,fontWeight=FontWeight.Medium)
-    V6SegmentedTabs(listOf("Light","Dark","System"),appearance,{vm.appearance(it)}){UiCopy.text(it)}
-    Panel {
-        Toggle(v6Text("Tampilkan nominal","Show amounts"),"",!hidden){vm.setting("hidden",!it)}
-        HorizontalDivider(color=MaterialTheme.colorScheme.outline)
-        Toggle(v6Text("Tampilkan desimal","Show decimals"),"",DisplayMoney.decimals){DisplayMoney.decimals=it;vm.prefs.edit().putBoolean("moneyDecimals",it).apply()}
+
+@Composable fun V6Appearance(vm: LedgerViewModel) {
+    val appearance by vm.appearance.collectAsState()
+    val hidden by vm.hidden.collectAsState()
+    val context = LocalContext.current
+    PageTitle(v6Text("Tampilan & bahasa", "Appearance & language"), "")
+
+    V6PreferenceGroup(
+        title = v6Text("Tema tampilan", "Theme"),
+        description = v6Text(
+            "Tema gelap menggunakan latar OLED hitam pekat untuk kontras tinggi dan hemat daya.",
+            "Dark theme uses a pure black canvas for crisp contrast and lower power draw."
+        )
+    ) {
+        V6SegmentedTabs(listOf("Light", "Dark", "System"), appearance, { vm.appearance(it) }) { UiCopy.text(it) }
     }
-    Choice(v6Text("Bahasa","Language"),if(UiCopy.language=="en")"English"else"Bahasa Indonesia",listOf("English","Bahasa Indonesia")){UiCopy.set(context,if(it=="English")"en"else"id");vm.aiOverviewText.clear()}
+
+    V6PreferenceGroup(
+        title = v6Text("Privasi nominal", "Amount privacy"),
+        description = v6Text(
+            "Jika dibuka, nominal otomatis disembunyikan kembali setelah 10 detik keluar dari aplikasi.",
+            "When shown, amounts automatically hide again after 10 seconds away from the app."
+        )
+    ) {
+        Toggle(
+            v6Text("Tampilkan nominal sekarang", "Show amounts now"),
+            v6Text("Semua nominal ditampilkan bulat dalam Rupiah.", "All amounts are displayed as whole Rupiah."),
+            !hidden
+        ) { vm.setting("hidden", !it) }
+    }
+
+    V6PreferenceGroup(title = v6Text("Bahasa", "Language")) {
+        Choice(
+            v6Text("Bahasa aplikasi", "App language"),
+            if (UiCopy.language == "en") "English" else "Bahasa Indonesia",
+            listOf("English", "Bahasa Indonesia")
+        ) {
+            UiCopy.set(context, if (it == "English") "en" else "id")
+            vm.aiOverviewText.clear()
+        }
+    }
 }

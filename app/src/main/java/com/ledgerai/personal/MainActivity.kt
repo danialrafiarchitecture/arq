@@ -37,6 +37,7 @@ class MainActivity:FragmentActivity() {
     private lateinit var vm:LedgerViewModel
     private var unlocked by mutableStateOf(false)
     private var backgroundAt=0L
+    private var wasBackgrounded=false
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
         if(android.os.Build.VERSION.SDK_INT>=29)window.isNavigationBarContrastEnforced=false
@@ -63,7 +64,7 @@ class MainActivity:FragmentActivity() {
         })
         prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(arqText(R.string.aiux_unlock_title)).setSubtitle(arqText(R.string.aiux_unlock_body)).setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG or androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build())
     }
-    override fun onStop() { super.onStop(); backgroundAt=System.currentTimeMillis(); if(::vm.isInitialized)vm.aiForeground.value=false; if(::vm.isInitialized&&!AiTaskService.active()){vm.ai.cancel();vm.run {vm.ai.release()}} }
+    override fun onStop() { super.onStop(); backgroundAt=System.currentTimeMillis(); wasBackgrounded=true; if(::vm.isInitialized)vm.aiForeground.value=false; if(::vm.isInitialized&&!AiTaskService.active()){vm.ai.cancel();vm.run {vm.ai.release()}} }
     override fun onWindowFocusChanged(hasFocus:Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if(hasFocus && ::vm.isInitialized) {
@@ -71,7 +72,7 @@ class MainActivity:FragmentActivity() {
             androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).apply {isAppearanceLightStatusBars=!dark;isAppearanceLightNavigationBars=!dark}
         }
     }
-    override fun onStart() { super.onStart(); if(::vm.isInitialized){vm.aiForeground.value=true;vm.hidden.value=true;if(vm.ready.value)vm.run {DailyMaintenance.run(this@MainActivity,vm.db)}}; CaptureRecovery.rebind(this); if(backgroundAt>0 && System.currentTimeMillis()-backgroundAt>60_000) unlocked=false }
+    override fun onStart() { super.onStart(); val now=System.currentTimeMillis(); if(::vm.isInitialized){vm.aiForeground.value=true;if(wasBackgrounded&&AutoHidePolicy.shouldHideOnStart(vm.hidden.value,backgroundAt,now))vm.hidden.value=true;if(vm.ready.value)vm.run {DailyMaintenance.run(this@MainActivity,vm.db)}}; CaptureRecovery.rebind(this); if(wasBackgrounded&&backgroundAt>0&&now-backgroundAt>60_000) unlocked=false; wasBackgrounded=false }
 }
 
 val Mint=Color(0xFF5EC9A1)
@@ -199,14 +200,15 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             }
         }
             if(ready&&(accounts.isNotEmpty()||page in listOf("Settings","Backup","Appearance","Privacy","Backup create","Backup restore","Export","Local AI"))){
+                if(root)ArqAmbientBackdrop(page,Modifier.align(Alignment.TopCenter))
                 V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(headerHeight+34.dp))
                 Box(Modifier.align(Alignment.TopCenter).widthIn(max=650.dp).fillMaxWidth().statusBarsPadding().padding(horizontal=if(root)24.dp else 12.dp).padding(top=26.dp)){
-                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->CoolIcons.Calendar;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->UiCopy.text("Calendar");else->UiCopy.text("Settings")},beforeAction=when(page){"Home"->{{V6WalletHeaderControls(vm)}};"Insight"->{{FlowReportExport(vm)}};else->null}){navigate(when(page){"Insight"->"Search";"Plan"->"Calendar";else->"Settings"})}
+                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");else->UiCopy.text("Settings")},beforeAction=when(page){"Home"->{{V6WalletHeaderControls(vm)}};"Insight"->{{FlowReportExport(vm)}};else->null}){navigate(when(page){"Insight"->"Search";else->"Settings"})}
                     else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         IconButton(back,Modifier.clip(CircleShape)){Icon(CoolIcons.Back,UiCopy.key(R.string.ui_back_06301ea1),tint=MaterialTheme.colorScheme.onBackground)}
                         Spacer(Modifier.weight(1f))
                         if(page=="Account")IconButton({accountEditRequested=true}){Icon(CoolIcons.Settings,UiCopy.text("Edit account"),tint=MaterialTheme.colorScheme.onBackground)}
-                        if(page in listOf("Accounts","Bills","Goals","Loans"))IconButton({if(page=="Loans")newPlanRequested=true else modal=when(page){"Accounts"->"Account";"Bills"->"Bill";else->"Goal"}}){Icon(CoolIcons.Add,v6Text("Tambah","Add"),tint=MaterialTheme.colorScheme.onBackground)}
+                        if(page in listOf("Transactions","Accounts","Bills","Goals","Loans"))IconButton({when(page){"Transactions"->add();"Loans"->newPlanRequested=true;else->modal=when(page){"Accounts"->"Account";"Bills"->"Bill";else->"Goal"}}}){Icon(CoolIcons.Add,v6Text("Tambah","Add"),tint=MaterialTheme.colorScheme.onBackground)}
                     }
                 }
             }

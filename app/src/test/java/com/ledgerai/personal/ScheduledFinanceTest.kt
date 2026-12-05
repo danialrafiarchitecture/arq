@@ -31,10 +31,10 @@ class ScheduledFinanceTest {
     @Test fun taxRoundsOnceToWholeRupiah() {assertEquals(201L,ScheduledFinance.tax(1003,2000));assertEquals(0L,ScheduledFinance.tax(1000,0));assertEquals(1000L,ScheduledFinance.tax(1000,10000))}
     @Test fun formattingAddsDotsAndKeepsCursorMappingBounded() {
         val transformed=RupiahVisualTransformation.filter(AnnotatedString("1000000"))
-        assertEquals("1.000.000,00",transformed.text.text)
+        assertEquals("1.000.000",transformed.text.text)
         (0..7).forEach {i->assertEquals(i,transformed.offsetMapping.transformedToOriginal(transformed.offsetMapping.originalToTransformed(i)))}
         (0..9).forEach {assertTrue(transformed.offsetMapping.transformedToOriginal(it) in 0..7)}
-        assertEquals("-1.000,00",RupiahVisualTransformation.filter(AnnotatedString("-1000")).text.text)
+        assertEquals("-1.000",RupiahVisualTransformation.filter(AnnotatedString("-1000")).text.text)
         assertEquals("65k+100",RupiahVisualTransformation.filter(AnnotatedString("65k+100")).text.text)
     }
     @Test fun checkInsRespectSixHoursAndQuietTime() {

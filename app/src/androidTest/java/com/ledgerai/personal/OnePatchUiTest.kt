@@ -121,14 +121,9 @@ class OnePatchUiTest {
             UiCopy.set(context,"en")
             assertEquals("Statement day 5 · Due day 20",UiCopy.text("Tanggal cetak 5 · Jatuh tempo 20"))
             assertEquals("Payment 2/6",UiCopy.text("Cicilan 2/6"))
-            DisplayMoney.decimals=false
             compose.activity.setContent {LedgerTheme(true){EntryRow(Entry(amount=1234567,merchant="Synthetic decimal check"),emptyList()) {}}}
         }
-        try {
-            compose.onNodeWithText("−Rp.12.346").assertIsDisplayed()
-            compose.runOnIdle {DisplayMoney.decimals=true}
-            compose.onNodeWithText("−Rp.12.345,67").assertIsDisplayed()
-        } finally {compose.runOnIdle {DisplayMoney.decimals=true}}
+        compose.onNodeWithText("−Rp.12.346").assertIsDisplayed()
     }
 
     @Test fun newChatExplicitReopenAndConfigurationRecoveryKeepDistinctSemantics() {
@@ -160,9 +155,9 @@ class OnePatchUiTest {
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 4").close()
         compose.waitUntil(10000){!vm.aiChatActive.value}
         compose.runOnIdle {vm.requestedTransactionType.value="Expense"}
-        compose.onNodeWithText("Jenis transaksi lain").assertIsDisplayed()
+        compose.onNodeWithText("Jenis transaksi lain").performScrollTo().assertIsDisplayed()
         compose.runOnIdle {UiCopy.set(compose.activity,"en")}
-        compose.onNodeWithText("More transaction types").assertIsDisplayed()
+        compose.onNodeWithText("More transaction types").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Save transaction").performScrollTo().assertIsDisplayed()
         assertEquals("Account",UiCopy.original(R.string.ui_account_9a4a5c23))
         val before=runBlocking {vm.db.ledger().currentBills().size}

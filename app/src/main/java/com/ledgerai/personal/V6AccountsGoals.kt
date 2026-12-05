@@ -32,11 +32,7 @@ import java.time.format.DateTimeFormatter
     var filter by remember {mutableStateOf("All")}
     PillTabs(listOf("All")+accounts.map {it.type}.distinct(),filter){filter=it}
     accounts.filter {filter=="All"||it.type==filter}.forEach {a->
-        val accent=a.type=="Savings";val credit=a.type=="Credit";val surface=if(accent)Color(0xFFE8DCA9)else if(credit)Color(0xFF2B2D24)else MaterialTheme.colorScheme.surface;val ink=if(accent)BrightCardInk else if(credit)Color(0xFFF5F0DF)else MaterialTheme.colorScheme.onSurface
-        Surface(onClick={open(a)},modifier=Modifier.fillMaxWidth().v6BrightSurface(accent),shape=RoundedCornerShape(26.dp),color=surface,contentColor=ink){Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(24.dp)){
-            Row(verticalAlignment=Alignment.CenterVertically){Text(a.name,Modifier.weight(1f),fontSize=20.sp,fontWeight=FontWeight.SemiBold);Icon(if(a.type=="Credit")CoolIcons.CreditCard else CoolIcons.Wallet,null)}
-            Row(verticalAlignment=Alignment.CenterVertically){Text(UiCopy.text(a.type),Modifier.weight(1f),fontSize=11.sp);V6MoneyText(visibleMoney(hidden,balances[a.id]?:a.opening),fontSize=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)}
-        }}
+        ArqPhysicalBankCard(a,balances[a.id]?:a.opening,hidden,onClick={open(a)},compact=true)
     }
 
 }

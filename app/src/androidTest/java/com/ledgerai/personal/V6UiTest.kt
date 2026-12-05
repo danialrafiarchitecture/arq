@@ -102,8 +102,7 @@ class V6UiTest {
         compose.onNodeWithContentDescription("Hide amounts").performClick();compose.waitForIdle()
         compose.onAllNodes(hasText("Rp",substring=true)).assertCountEquals(0)
         compose.onNodeWithContentDescription("Comparison chart; amounts hidden.").assertExists()
-        val initial=DisplayMoney.decimals
-        compose.onNodeWithContentDescription("Show decimals",useUnmergedTree=true).performClick();compose.runOnIdle {assertEquals(!initial,DisplayMoney.decimals)}
+        compose.onAllNodesWithContentDescription("Show decimals",useUnmergedTree=true).assertCountEquals(0)
         assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
     }
 
@@ -303,7 +302,7 @@ class V6UiTest {
         prepare();val before=runBlocking {vm.db.ledger().currentEntries()}
         val bright=SemanticsMatcher.expectValue(V6BrightSurfaceKey,true)
         val text=SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(bright)
-        for(dark in listOf(true,false))for(screen in listOf("Wallet","Plan","Accounts","Budgets","Onboarding","Legacy hero","Summary")){
+        for(dark in listOf(true,false))for(screen in listOf("Plan","Budgets","Onboarding","Legacy hero","Summary")){
             render(dark){key(screen,dark){
                 if(screen=="Onboarding")Onboarding({},{},{})
                 else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())){

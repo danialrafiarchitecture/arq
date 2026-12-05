@@ -9,7 +9,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +37,7 @@ import java.time.format.DateTimeFormatter
     PillTabs(listOf("All")+accounts.map {it.type}.distinct(),accountFilter){accountFilter=it}
     accounts.filter {accountFilter=="All" || it.type==accountFilter}.forEach {a->
         Panel(Modifier.clip(RoundedCornerShape(24.dp)).clickable {if(openAccount!=null)openAccount(a)else selected=a;statement="";statementDate=vm.prefs.getString("reconcile-date-${a.id}",LocalDate.now().toString()).orEmpty()}) {
-            Row(verticalAlignment=Alignment.CenterVertically){TileIcon(if(a.icon.isBlank())ArqIcons.AccountBalanceWallet else CategoryIcons.vector(a.icon));Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(a.name,fontWeight=FontWeight.SemiBold);Caption("${a.type} · ${activityCounts[a.id]?:0} entries")};Text(UiCopy.text(if(hidden) "••••" else DisplayMoney.format(balanceMap[a.id]?:a.opening)),fontWeight=FontWeight.SemiBold)}
+            Row(verticalAlignment=Alignment.CenterVertically){TileIcon(if(a.icon.isBlank()||a.icon.startsWith(BankCardCatalog.CUSTOM_PREFIX))ArqIcons.AccountBalanceWallet else CategoryIcons.vector(a.icon));Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(a.name,fontWeight=FontWeight.SemiBold);Caption("${a.type} · ${activityCounts[a.id]?:0} entries")};Text(UiCopy.text(if(hidden) "••••" else DisplayMoney.format(balanceMap[a.id]?:a.opening)),fontWeight=FontWeight.SemiBold)}
         }
     }
     accountEdit?.let {AccountDialog(vm,{accountEdit=null},it)}
@@ -79,11 +81,61 @@ import java.time.format.DateTimeFormatter
 }
 
 @Composable fun CalendarScreen(vm:LedgerViewModel,edit:(Entry)->Unit) {
+    val context=LocalContext.current;val scope=rememberCoroutineScope()
     val tx by vm.entries.collectAsState();val bills by vm.bills.collectAsState();val accounts by vm.accounts.collectAsState();var month by remember {mutableStateOf(YearMonth.now())};var selected by remember {mutableStateOf(LocalDate.now())}
     var selectedBill by remember {mutableStateOf<Bill?>(null)}
     selectedBill?.let {V6BillDetail(vm,it){selectedBill=null}}
     val hidden by vm.hidden.collectAsState()
+    var syncEnabled by remember {mutableStateOf(AndroidCalendarSync.isEnabled(context))}
+    var syncPerm by remember {mutableStateOf(AndroidCalendarSync.hasPermission(context))}
+    var syncStatus by remember {mutableStateOf("")}
+    val calendarPermission=androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()){grants->
+        val ok=grants[android.Manifest.permission.READ_CALENDAR]==true && grants[android.Manifest.permission.WRITE_CALENDAR]==true
+        syncPerm=ok
+        if(ok){
+            syncEnabled=true
+            vm.prefs.edit().putBoolean(AndroidCalendarSync.PREF_ENABLED,true).apply()
+            scope.launch {
+                val res=AndroidCalendarSync.syncNow(context,bills)
+                syncStatus=if(res.ok)v6Text("${res.syncedCount} jadwal tersinkron ke kalender \"arq.\"","${res.syncedCount} events synced to \"arq.\" calendar")else res.message
+            }
+        } else {
+            syncStatus=v6Text("Izinkan akses kalender di Android.","Allow calendar access in Android settings.")
+        }
+    }
     PageTitle(UiCopy.text("Calendar"),"")
+    Surface(
+        shape=RoundedCornerShape(18.dp),
+        color=MaterialTheme.colorScheme.surface,
+        border=BorderStroke(.5.dp,MaterialTheme.colorScheme.outline.copy(alpha=.65f)),
+        modifier=Modifier.fillMaxWidth()
+    ){
+        Row(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Icon(CoolIcons.Calendar,null,Modifier.size(18.dp),tint=if(syncEnabled&&syncPerm)Mint else MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
+                Text(v6Text("Sinkronisasi kalender HP","Phone calendar sync"),fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+                Text(
+                    when {
+                        syncStatus.isNotBlank()->syncStatus
+                        syncEnabled&&syncPerm->v6Text("Aktif · kalender \"arq.\" (satu arah)","Active · \"arq.\" calendar (one-way)")
+                        else->v6Text("Sinkronkan tagihan ke kalender bawaan HP","Sync upcoming bills to your phone calendar")
+                    },
+                    fontSize=11.sp,
+                    color=MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton({
+                if(!syncPerm)calendarPermission.launch(arrayOf(android.Manifest.permission.READ_CALENDAR,android.Manifest.permission.WRITE_CALENDAR))
+                else {
+                    if(!syncEnabled){syncEnabled=true;vm.prefs.edit().putBoolean(AndroidCalendarSync.PREF_ENABLED,true).apply()}
+                    scope.launch {
+                        val res=AndroidCalendarSync.syncNow(context,bills)
+                        syncStatus=if(res.ok)v6Text("${res.syncedCount} jadwal tersinkron","${res.syncedCount} synced")else res.message
+                    }
+                }
+            }){Text(v6Text(if(syncEnabled&&syncPerm)"Sinkronkan"else"Aktifkan",if(syncEnabled&&syncPerm)"Sync now"else"Enable"),fontSize=11.sp,fontWeight=FontWeight.SemiBold)}
+        }
+    }
     Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center){MonthPicker(month,emptyList()){month=it;selected=it.atDay(1)}}
     Panel {Row {(if(UiCopy.language=="en")listOf("M","T","W","T","F","S","S")else listOf("S","S","R","K","J","S","M")).forEach {Text(it,Modifier.weight(1f),textAlign=TextAlign.Center,fontSize=11.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant)}};val offset=month.atDay(1).dayOfWeek.value-1;val count=((offset+month.lengthOfMonth()+6)/7)*7;(0 until count step 7).forEach {start->Row {repeat(7){col->val day=start+col-offset+1;Box(Modifier.weight(1f).height(50.dp),contentAlignment=Alignment.Center){if(day in 1..month.lengthOfMonth()){val date=month.atDay(day);val activity=tx.any {it.date==date.toString()};val due=bills.any {Finance.occurrences(it,month.atEndOfMonth()).contains(date)};val isSelected=selected==date;Column(Modifier.size(42.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if(isSelected)MaterialTheme.colorScheme.onBackground else Color.Transparent,androidx.compose.foundation.shape.CircleShape).clickable {selected=date},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(day.toString(),fontSize=12.sp,fontWeight=if(isSelected)FontWeight.SemiBold else FontWeight.Normal,color=if(isSelected)MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,style=LocalTextStyle.current.copy(fontFeatureSettings="tnum"));if(activity||due)Row(Modifier.padding(top=2.dp),horizontalArrangement=Arrangement.spacedBy(3.dp)){if(activity)Box(Modifier.size(4.dp).background(Mint,androidx.compose.foundation.shape.CircleShape));if(due)Box(Modifier.size(4.dp).background(Coral,androidx.compose.foundation.shape.CircleShape))}}}}}}}}
     Section(selected.format(DateTimeFormatter.ofPattern("d MMMM").withLocale(UiCopy.locale)))

@@ -61,7 +61,8 @@ internal data class VoiceCaptureUiState(
     val canRetryLastAudio: Boolean = false,
     val onStop: () -> Unit = {},
     val onCancel: () -> Unit = {},
-    val onRetryAudio: () -> Unit = {}
+    val onRetryAudio: () -> Unit = {},
+    val onDismissRetry: () -> Unit = {}
 )
 
 /**
@@ -130,14 +131,16 @@ internal fun AiVoiceInput(
                 try {
                     val res = asr.transcribeRecorded(recorded, currentAccounts)
                     if (res.text.isNotBlank()) {
+                        transcribing = false
+                        AudioCapturePipeline.deleteTempWav(recorded.wavFile)
+                        lastRecorded = null
+                        stateCallback?.invoke(VoiceCaptureUiState())
                         textCallback(res.text)
                         if (res.lowConfidence || res.errorKind == SpeechErrorKind.LOW_CONFIDENCE) {
                             errorCallback(SpeechErrorClassifier.message(SpeechErrorKind.LOW_CONFIDENCE))
                         } else if (recorded.interruptedByFocusLoss) {
                             errorCallback(v6Text("Rekaman dihentikan oleh gangguan audio; silakan periksa teks.", "Recording stopped due to audio interruption; please check the text."))
                         }
-                        AudioCapturePipeline.deleteTempWav(recorded.wavFile)
-                        lastRecorded = null
                     } else {
                         lastRecorded = recorded
                         errorCallback(SpeechErrorClassifier.message(res.errorKind ?: SpeechErrorKind.RECOGNITION_FAILED))
@@ -162,7 +165,8 @@ internal fun AiVoiceInput(
                         pipeline.cancel()
                         cleanupLast()
                     },
-                    onRetryAudio = { lastRecorded?.let { runTranscription(it) } }
+                    onRetryAudio = { lastRecorded?.let { runTranscription(it) } },
+                    onDismissRetry = { cleanupLast() }
                 )
             )
         }
@@ -171,6 +175,7 @@ internal fun AiVoiceInput(
             onDispose {
                 pipeline.cancel()
                 cleanupLast()
+                stateCallback?.invoke(VoiceCaptureUiState())
             }
         }
 
@@ -275,7 +280,10 @@ internal fun AiVoiceInput(
                 modelFallback = true
             }
         }
-        onDispose { recognizer.close() }
+        onDispose {
+            recognizer.close()
+            stateCallback?.invoke(VoiceCaptureUiState())
+        }
     }
 
     fun begin() {
@@ -382,6 +390,9 @@ internal fun V6VoiceStatusBar(state: VoiceCaptureUiState) {
                     )
                     TextButton(onClick = state.onRetryAudio) {
                         Text(v6Text("Coba ulang transkripsi", "Retry transcription"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    IconButton(onClick = state.onDismissRetry, modifier = Modifier.size(32.dp)) {
+                        Icon(CoolIcons.Close, v6Text("Tutup", "Dismiss"), Modifier.size(15.dp))
                     }
                 }
             }

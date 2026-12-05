@@ -35,7 +35,7 @@ import java.time.format.DateTimeFormatter
     Box(Modifier.widthIn(max=650.dp).fillMaxSize()){
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=24.dp,end=24.dp,top=LocalV6ContentInsets.current.calculateTopPadding()+8.dp,bottom=bottom+80.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
             item{PageTitle(UiCopy.text("Transactions"),"")}
-            item{Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){MonthPicker(month,index.months){month=it};Spacer(Modifier.weight(1f));Surface(shape=CircleShape,color=MaterialTheme.colorScheme.surface){IconButton(add,Modifier.size(40.dp)){Icon(CoolIcons.Add,UiCopy.key(R.string.ui_add_transaction_86dd29fb),Modifier.size(22.dp))}};Spacer(Modifier.width(8.dp));V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}}
+            item{Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){MonthPicker(month,index.months){month=it};Spacer(Modifier.weight(1f));V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}}
             item{PillTabs(listOf("All","Expense","Income","Refund","Transfer","Savings","Loans"),filter){filter=it}}
             item{ContextInsight(vm,"Transactions",month,ask)}
             if(vm.lastDeleted!=null)item{TextButton({vm.undo()}){Text(UiCopy.key(R.string.ui_undo_last_deletion_9fe4c486))}}

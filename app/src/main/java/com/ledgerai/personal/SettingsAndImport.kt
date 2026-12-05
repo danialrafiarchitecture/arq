@@ -44,6 +44,27 @@ import java.time.LocalDate
     var erase by remember {mutableStateOf(false)};var budgetDraft by remember {mutableStateOf<Boolean?>(null)}
     var busy by remember {mutableStateOf(false)};var status by remember {mutableStateOf("")}
     var reminders by remember {mutableStateOf(vm.prefs.getBoolean("reminders",false))}
+    var calSync by remember {mutableStateOf(AndroidCalendarSync.isEnabled(context))}
+    var calDetails by remember {mutableStateOf(AndroidCalendarSync.showDetails(context))}
+    var calPerm by remember {mutableStateOf(AndroidCalendarSync.hasPermission(context))}
+    val bills by vm.bills.collectAsState()
+    val accountsList by vm.accounts.collectAsState()
+    val calendarPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){grants->
+        val ok=grants[Manifest.permission.READ_CALENDAR]==true && grants[Manifest.permission.WRITE_CALENDAR]==true
+        calPerm=ok
+        if(ok){
+            calSync=true
+            vm.prefs.edit().putBoolean(AndroidCalendarSync.PREF_ENABLED,true).apply()
+            scope.launch {
+                val res=AndroidCalendarSync.syncNow(context,bills,calDetails,UiCopy.language)
+                status=if(res.ok)v6Text("${res.syncedCount} jadwal disinkronkan ke kalender \"arq.\"","${res.syncedCount} events synced to \"arq.\" calendar")else res.message
+            }
+        } else {
+            calSync=false
+            vm.prefs.edit().putBoolean(AndroidCalendarSync.PREF_ENABLED,false).apply()
+            status=v6Text("Izinkan akses kalender di pengaturan Android.","Allow calendar access in Android settings.")
+        }
+    }
     fun write(uri:android.net.Uri?){if(uri!=null)scope.launch {
         try {withContext(Dispatchers.IO){context.contentResolver.openOutputStream(uri)?.use {it.write(payload?:error("No export data"))}?:error("Cannot write this file")};status=v6Text("Ekspor tersimpan","Export saved")}
         catch(e:Exception){status=v6Text("Ekspor belum tersimpan. Pilih lokasi lain.","Export could not be saved. Choose another location.")}finally{payload=null}
@@ -62,9 +83,33 @@ import java.time.LocalDate
     when(section){
         "Profile"->{
             val name by vm.profileName.collectAsState();var draft by remember(name){mutableStateOf(name)}
-            V6PreferenceGroup {Field(R.string.ui_your_name_82075c47,draft,{draft=it});V6PreferenceAction(v6Text("Simpan nama","Save name")){vm.profileName(draft)}}
+            val initials=draft.trim().split(Regex("\\s+")).filter {it.isNotBlank()}.take(2).joinToString(""){it.first().uppercase()}.ifBlank {"A"}
+            val hour=java.time.LocalTime.now().hour
+            val greeting=v6Text(if(hour<12)"Selamat pagi"else if(hour<18)"Selamat siang"else"Selamat malam",if(hour<12)"Good morning"else if(hour<18)"Good afternoon"else"Good evening")
+            V6PreferenceGroup(v6Text("Pratinjau identitas","Identity preview")){
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+                    Box(Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Lavender.copy(alpha=.18f)),contentAlignment=Alignment.Center){
+                        Text(initials,fontSize=18.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+                    }
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                        Text(if(draft.isBlank())"$greeting." else "$greeting, ${draft.trim()}.",fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+                        Text(v6Text("Profil lokal · terenkripsi di perangkat","Local profile · encrypted on device"),fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            V6PreferenceGroup(v6Text("Nama panggilan","Display name"),v6Text("Digunakan di sapaan Wallet dan ringkasan personal.","Used in Wallet greetings and personal summaries.")){
+                Field(R.string.ui_your_name_82075c47,draft,{draft=it})
+                V6PreferenceAction(v6Text("Simpan nama","Save name")){vm.profileName(draft);status=v6Text("Nama profil diperbarui.","Profile name updated.")}
+            }
+            V6PreferenceGroup(v6Text("Ringkasan akun","Account summary")){
+                V6PreferenceInfo(v6Text("Mata uang utama","Primary currency"),"IDR (Rupiah)")
+                HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+                V6PreferenceInfo(v6Text("Rekening tercatat","Tracked accounts"),accountsList.size.toString())
+                HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+                V6Link(v6Text("Bahasa & tampilan","Language & appearance"),CoolIcons.Sun,if(UiCopy.language=="en")"English" else "Bahasa Indonesia"){vm.requestedPage.value="Appearance"}
+            }
         }
-        "Budget method"->V6PreferenceGroup(description=v6Text("Riwayat transaksi tetap tersimpan saat metode diganti.","Changing the method keeps your transaction history.")){
+        "Budget method"->V6PreferenceGroup(v6Text("Metode alokasi","Allocation method"),v6Text("Riwayat transaksi tetap tersimpan saat metode diganti.","Changing the method keeps your transaction history.")){
             Choice(v6Text("Metode aktif","Current method"),if(envelope)v6Text("Anggaran amplop","Envelope budgeting")else v6Text("Batas kategori","Category limits"),listOf(v6Text("Batas kategori","Category limits"),v6Text("Anggaran amplop","Envelope budgeting"))){budgetDraft=it==v6Text("Anggaran amplop","Envelope budgeting")}
             Caption(if(envelope)v6Text("Alokasikan hanya uang yang sudah tersedia.","Allocate only money you already have.")else v6Text("Tetapkan batas pengeluaran tiap kategori.","Set a spending limit for each category."))
         }
@@ -82,15 +127,49 @@ import java.time.LocalDate
             }
         }
         "Reminders"->{
-            V6PreferenceGroup {
+            V6PreferenceGroup(v6Text("Notifikasi pengingat","Reminder notifications")){
                 Toggle(v6Text("Pengingat tagihan","Bill reminders"),v6Text("Sehari sebelum dan saat jatuh tempo","The day before and on the due date"),reminders){enabled->
                     if(enabled&&Build.VERSION.SDK_INT>=33&&androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     else {reminders=enabled;vm.prefs.edit().putBoolean("reminders",enabled).putLong("remindersEnabledAt",System.currentTimeMillis()).apply();ReminderScheduler.sync(context);if(enabled)ReminderScheduler.checkNow(context)}
                 }
             }
-            V6PreferenceGroup(v6Text("Jadwal & privasi","Schedule & privacy")){
-                Caption(v6Text("Pemeriksaan setiap 6 jam, pukul 06.00–22.00. Nama dan nominal tagihan terlihat setelah perangkat dibuka.","Check-ins run every 6 hours between 06:00 and 22:00. Bill names and amounts appear after unlocking."))
-                V6Link(v6Text("Ekspor kalender","Export calendar"),CoolIcons.Calendar){vm.requestedPage.value="Export"}
+            V6PreferenceGroup(v6Text("Kalender bawaan HP","Built-in phone calendar"),v6Text("Sinkronisasi satu arah ke kalender khusus \"arq.\". Secara default judul tidak menampilkan nominal.","One-way sync to a dedicated \"arq.\" calendar. Titles omit amounts by default for privacy.")){
+                Toggle(v6Text("Sinkronkan ke kalender HP","Sync to phone calendar"),v6Text("Otomatis perbarui jadwal tagihan aktif","Automatically keep active bills in sync"),calSync&&calPerm){enabled->
+                    if(enabled){
+                        if(AndroidCalendarSync.hasPermission(context)){
+                            calPerm=true;calSync=true
+                            vm.prefs.edit().putBoolean(AndroidCalendarSync.PREF_ENABLED,true).apply()
+                            scope.launch {
+                                val res=AndroidCalendarSync.syncNow(context,bills,calDetails,UiCopy.language)
+                                status=if(res.ok)v6Text("${res.syncedCount} jadwal disinkronkan","${res.syncedCount} events synced")else res.message
+                            }
+                        } else {
+                            calendarPermission.launch(arrayOf(Manifest.permission.READ_CALENDAR,Manifest.permission.WRITE_CALENDAR))
+                        }
+                    } else {
+                        calSync=false
+                        vm.prefs.edit().putBoolean(AndroidCalendarSync.PREF_ENABLED,false).apply()
+                        scope.launch { AndroidCalendarSync.clearSyncedEvents(context); status=v6Text("Sinkronisasi kalender dimatikan.","Calendar sync turned off.") }
+                    }
+                }
+                HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+                Toggle(v6Text("Tampilkan nama & nominal","Show name & amount"),v6Text("Nonaktif = judul generik aman privasi","Off = privacy-safe generic title"),calDetails){show->
+                    calDetails=show
+                    vm.prefs.edit().putBoolean(AndroidCalendarSync.PREF_SHOW_DETAILS,show).apply()
+                    if(calSync&&calPerm)scope.launch { AndroidCalendarSync.syncNow(context,bills,show,UiCopy.language) }
+                }
+                if(calSync&&calPerm){
+                    HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+                    V6PreferenceAction(v6Text("Sinkronkan sekarang","Sync now")){scope.launch {
+                        val res=AndroidCalendarSync.syncNow(context,bills,calDetails,UiCopy.language)
+                        status=if(res.ok)v6Text("${res.syncedCount} jadwal tersinkron","${res.syncedCount} events synced")else res.message
+                    }}
+                }
+            }
+            V6PreferenceGroup(v6Text("Jadwal & ekspor manual","Schedule & manual export")){
+                Caption(v6Text("Pemeriksaan notifikasi berjalan setiap 6 jam, pukul 06.00–22.00.","Notification check-ins run every 6 hours between 06:00 and 22:00."))
+                HorizontalDivider(color=MaterialTheme.colorScheme.outline)
+                V6Link(v6Text("Ekspor file kalender · ICS","Export calendar file · ICS"),CoolIcons.Calendar){vm.requestedPage.value="Export"}
             }
         }
         "Backup create"->V6PreferenceGroup(description=v6Text("Simpan password dengan aman. Password diperlukan untuk restore.","Keep the password safe. You need it to restore this backup.")){
@@ -109,10 +188,10 @@ import java.time.LocalDate
             HorizontalDivider(color=MaterialTheme.colorScheme.outline)
             V6Link(v6Text("Pengingat kalender · ICS","Calendar reminders · ICS"),CoolIcons.Calendar,subtitle=v6Text("Judul generik, tanpa nominal","Generic titles, no amounts")){payload=CalendarExport.ics(vm.bills.value).toByteArray(Charsets.UTF_8);calendarFile.launch("arq-payment-reminders.ics")}
         }
-        "About"->V6PreferenceGroup {
+        "About"->V6PreferenceGroup(v6Text("Tentang aplikasi","About application")){
             V6PreferenceInfo(v6Text("Versi","Version"),"arq. v.${BuildConfig.VERSION_NAME}")
             HorizontalDivider(color=MaterialTheme.colorScheme.outline)
-            Caption(v6Text("Asisten keuangan offline · IDR. Sinkronisasi cloud dan kalender otomatis belum tersedia.","Offline financial assistant · IDR. Cloud and automatic calendar synchronization are unavailable."))
+            Caption(v6Text("Asisten keuangan offline · IDR. Semua catatan dan model AI lokal berjalan privat di perangkat tanpa cloud.","Offline financial assistant · IDR. All ledger records and local AI run privately on your device without cloud sync."))
         }
     }
     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())

@@ -60,10 +60,9 @@ class V0311UiTest {
     @Test fun walletHeaderCalendarAndPlanUseTheRequestedHierarchy(){
         ready();val before=runBlocking {vm.db.ledger().currentEntries()};show("Home")
         val hide=compose.onNodeWithContentDescription("Hide amounts").fetchSemanticsNode().boundsInRoot
-        val decimals=compose.onNodeWithContentDescription("Show decimals").fetchSemanticsNode().boundsInRoot
         val settings=compose.onNodeWithContentDescription("Settings").fetchSemanticsNode().boundsInRoot
-        assertTrue(hide.left<decimals.left&&decimals.left<settings.left)
-        assertTrue(kotlin.math.abs(hide.center.y-settings.center.y)<2f);assertTrue(kotlin.math.abs(decimals.center.y-settings.center.y)<2f)
+        assertTrue(hide.left<settings.left)
+        assertTrue(kotlin.math.abs(hide.center.y-settings.center.y)<2f)
         shot("wallet-header")
         show("Calendar");compose.onAllNodesWithText("Bills this month",substring=false).assertCountEquals(0);compose.onAllNodesWithText("M",substring=false).assertCountEquals(1);compose.onAllNodesWithText("T",substring=false).assertCountEquals(2);shot("calendar")
         show("Plan");compose.onNodeWithTag("plan-all-tools").performScrollTo()
@@ -111,7 +110,7 @@ class V0311UiTest {
             compose.onNodeWithTag("v6-page-Plan").assertExists();compose.onAllNodesWithTag("v6-dock").assertCountEquals(1)
             compose.onNodeWithContentDescription("Ask arq.",useUnmergedTree=true).performClick();compose.mainClock.advanceTimeBy(360)
             compose.onNodeWithTag("ask-arq-fullscreen").assertExists();compose.onAllNodesWithTag("v6-dock").assertCountEquals(1)
-            compose.onNodeWithContentDescription("Wallet",useUnmergedTree=true).performClick();compose.mainClock.advanceTimeBy(360)
+            compose.onNodeWithContentDescription("Wallet",useUnmergedTree=true).performClick();compose.mainClock.advanceTimeBy(450)
             compose.onNodeWithTag("v6-page-Home").assertExists();compose.onAllNodesWithTag("ask-arq-fullscreen").assertCountEquals(0)
         }finally {compose.mainClock.autoAdvance=true}
         assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})

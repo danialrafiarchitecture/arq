@@ -260,7 +260,7 @@ internal object V6ChartScale {
         "Spending"->listOf(Triple(UiCopy.text("Expense"),expense,Lavender))
         else->listOf(Triple(UiCopy.text("Income"),income,positiveInk),Triple(UiCopy.text("Expense"),expense,Lavender),Triple(v6Text("Selisih","Difference"),income.zip(expense){a,b->a-b},null))
     }
-    fun compact(value:Long)=if(hidden)"••••" else NumberFormat.getNumberInstance(UiCopy.locale).apply {minimumFractionDigits=if(DisplayMoney.decimals)2 else 1;maximumFractionDigits=minimumFractionDigits}.format(BigDecimal.valueOf(value,8))
+    fun compact(value:Long)=if(hidden)"••••" else NumberFormat.getNumberInstance(UiCopy.locale).apply {minimumFractionDigits=1;maximumFractionDigits=1}.format(BigDecimal.valueOf(value,8))
     val badgeBg=if(dark)Color.Black.copy(alpha=.45f) else MaterialTheme.colorScheme.background.copy(alpha=.8f)
     val badgeStroke=if(dark)Color.White.copy(alpha=.07f) else MaterialTheme.colorScheme.outline.copy(alpha=.6f)
     Panel {

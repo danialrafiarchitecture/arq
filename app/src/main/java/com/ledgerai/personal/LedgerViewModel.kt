@@ -207,7 +207,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     init {
         UiCopy.initialize(app)
         viewModelScope.launch {db.agentState().commitKeys().collect {keys->aiAppliedDrafts.value=keys.toSet()}}
-        DisplayMoney.decimals=prefs.getBoolean("moneyDecimals",true)
+
         viewModelScope.launch {
             aiFeedbackMutex.withLock {runCatching {aiFeedback.value=withContext(Dispatchers.IO){AiFeedbackLog.summary(getApplication())}}}
             aiChat.collect {rows->aiFeedbackMutex.withLock {
@@ -377,7 +377,8 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     private suspend fun putBill(bill:Bill) { require(bill.name.isNotBlank() && bill.amount in 1..Money.MAX && dao.currentAccounts().any { it.id==bill.account }) { "Enter a name, amount and account" }; LocalDate.parse(bill.due)
         require(bill.recurrence in listOf("Once","Monthly","Yearly","Weekly")&&bill.anchor in 1..31){"Check the recurrence and due day"}
         if(bill.installmentId.isNotEmpty()){val before=dao.bill(bill.id)?:error("Installment not found");require(bill.copy(account=before.account)==before) {"Only the payment account can change on a scheduled installment"}}
-        if(bill.installmentId.isNotEmpty())dao.put(bill) else BillOccurrences.save(db,bill) }
+        if(bill.installmentId.isNotEmpty())dao.put(bill) else BillOccurrences.save(db,bill)
+        AndroidCalendarSync.syncIfEnabled(getApplication(),dao.currentBills()) }
     fun save(goal:Goal,onDone:()->Unit={})=run {putGoal(goal);onDone()}
     fun save(bill:Bill,onDone:()->Unit={})=run {putBill(bill);onDone()}
     fun saveReviewed(goal:Goal,requestId:String,onDone:()->Unit={})=run {
@@ -392,7 +393,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
     fun deleteBill(bill:Bill,done:()->Unit)=run {
         if(bill.installmentId.isNotEmpty()) {
             done();openLoanPlan(bill.installmentId);message.value="Delete this bill from its installment plan."
-        } else {db.withTransaction {BillOccurrences.delete(db,bill);db.capture().completeResolvedBills(System.currentTimeMillis())};done()}
+        } else {db.withTransaction {BillOccurrences.delete(db,bill);db.capture().completeResolvedBills(System.currentTimeMillis())};AndroidCalendarSync.syncIfEnabled(getApplication(),dao.currentBills());done()}
     }
     val requestedTransactionType=MutableStateFlow<String?>(null)
     val requestedPage=MutableStateFlow<String?>(null)
@@ -463,6 +464,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 db.agentState().insertCommit(FinancialCommit(request,"bill_settlement",hash,current.id,System.currentTimeMillis()))
             }
         }
+        AndroidCalendarSync.syncIfEnabled(getApplication(),dao.currentBills())
         message.value="Payment recorded in your ledger";onDone()
     }
     fun skip(bill:Bill)=run {
@@ -474,7 +476,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 dao.put(current.copy(id=uid(),status="Skipped",recurrence="Once"))
                 dao.put(current.copy(due=Finance.nextDate(LocalDate.parse(current.due),current.recurrence,current.anchor).toString()))
             }
-            db.capture().completeBillNotice(current.id,System.currentTimeMillis())
+            db.capture().completeBillNotice(current.id,System.currentTimeMillis());AndroidCalendarSync.syncIfEnabled(getApplication(),dao.currentBills())
         }
     }
     internal suspend fun syncCreditBills(affected:Set<String>) {

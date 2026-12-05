@@ -55,7 +55,7 @@ class BillReminderWorker(context:Context,params:WorkerParameters):CoroutineWorke
                 val key="bill-notice-${bill.id}-$due-$today";val id="${bill.id}-$due".hashCode();validIds.add(id)
                 if(now.hour in 6..21 && !prefs.getBoolean(key,false)) {
                     val plan=Regex("^(?:Payment|Installment) ([0-9]+)/([0-9]+)$").matchEntire(bill.plan)?.let {applicationContext.arqText(R.string.aiux_payment_label,it.groupValues[1],it.groupValues[2])}?:bill.plan
-                    notify(id,"bills-v2",applicationContext.arqText(if(due==today)R.string.aiux_due_today else R.string.aiux_due_tomorrow,bill.name),"${plan.takeIf {it.isNotBlank()}?.plus(" · ").orEmpty()}${DisplayMoney.format(bill.amount,prefs.getBoolean("moneyDecimals",true))} · $due","Bills",bill.id)
+                    notify(id,"bills-v2",applicationContext.arqText(if(due==today)R.string.aiux_due_today else R.string.aiux_due_tomorrow,bill.name),"${plan.takeIf {it.isNotBlank()}?.plus(" · ").orEmpty()}${DisplayMoney.format(bill.amount)} · $due","Bills",bill.id)
                     prefs.edit().putBoolean(key,true).apply()
                 }
             }

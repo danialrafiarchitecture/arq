@@ -140,7 +140,7 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
     }
     val saveAction:@Composable ()->Unit={SaveButton(v6Text("Review transaksi","Review transaction")) {
         runCatching {
-            val e=SavingsTransfers.normalize(baseEntry.copy(type=type,amount=Money.parse(amount),account=account,destination=if(type in listOf("Transfer","Savings","Savings withdrawal","Loan payment"))destination else "",goalId=if(type in SavingsTransfers.movementTypes)goalId else "",merchant=merchant.trim(),category=Taxonomy.forEntry(category,type),transferFee=if(type in SavingsTransfers.movementTypes)Money.parse(transferFee)else 0,date=LocalDate.parse(date).toString(),note=note,splits=if(type=="Expense")splits else ""),accounts,goals)
+            val e=SavingsTransfers.normalize(baseEntry.copy(type=type,amount=Money.parseRoundedRupiah(amount),account=account,destination=if(type in listOf("Transfer","Savings","Savings withdrawal","Loan payment"))destination else "",goalId=if(type in SavingsTransfers.movementTypes)goalId else "",merchant=merchant.trim(),category=Taxonomy.forEntry(category,type),transferFee=if(type in SavingsTransfers.movementTypes)Money.parseRoundedRupiah(transferFee)else 0,date=LocalDate.parse(date).toString(),note=note,splits=if(type=="Expense")splits else ""),accounts,goals)
             if(captureId!=null){require(currency.uppercase()=="IDR"){"Convert the amount to IDR first"};require(completion){"Confirm that the payment completed"};java.time.LocalTime.parse(capturedTime)}
             Finance.validate(e,accounts)
             reviewInstallments=if(canInstallment&&installmentOn)InstallmentDraft(term.toInt(),Money.parse(installmentInterest),LocalDate.parse(firstDue),payFrom,interestMethod,monthlyRate)else null
@@ -235,9 +235,39 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
     var icon by remember {mutableStateOf(original?.icon.orEmpty())}
     val saveAction:@Composable ()->Unit={SaveButton(if(original==null)"Create account" else "Save account") {runCatching {
             require(name.isNotBlank()){ "Enter a name" };val statementDay=if(statement.isBlank())0 else statement.toInt();val dueDay=if(due.isBlank())0 else due.toInt();require(statementDay in 0..31 && dueDay in 0..31){"Use days between 1 and 31"}
-            vm.saveReviewed(baseAccount.copy(name=name.trim(),type=type,icon=icon,opening=original?.opening?:(Money.parse(opening)*(if(type=="Credit")-1 else 1)),provider=provider,creditLimit=Money.parse(limit),loanKind=kind,statementDay=statementDay,dueDay=dueDay,monthlyEnabled=monthly && type in listOf("Bank","E-wallet","Savings"),included=included,annualRate=CreditEngine.rate(interest).toPlainString(),interestStart=LocalDate.parse(interestStart).toString(),interestMode=interestMode,monthlyInterest=original?.monthlyInterest?:0,interestTaxBps=tax.replace(',','.').toBigDecimal().multiply(100.toBigDecimal()).intValueExact(),adminFee=Money.parse(admin),cardFee=Money.parse(card),nextPosting=posting,postingDay=if(original?.nextPosting==posting)original.postingDay else LocalDate.parse(posting).dayOfMonth),reviewId,dismiss)
+            vm.saveReviewed(baseAccount.copy(name=name.trim(),type=type,icon=icon,opening=original?.opening?:(Money.parseRoundedRupiah(opening)*(if(type=="Credit")-1 else 1)),provider=provider,creditLimit=Money.parseRoundedRupiah(limit),loanKind=kind,statementDay=statementDay,dueDay=dueDay,monthlyEnabled=monthly && type in listOf("Bank","E-wallet","Savings"),included=included,annualRate=CreditEngine.rate(interest).toPlainString(),interestStart=LocalDate.parse(interestStart).toString(),interestMode=interestMode,monthlyInterest=original?.monthlyInterest?:0,interestTaxBps=tax.replace(',','.').toBigDecimal().multiply(100.toBigDecimal()).intValueExact(),adminFee=Money.parseRoundedRupiah(admin),cardFee=Money.parseRoundedRupiah(card),nextPosting=posting,postingDay=if(original?.nextPosting==posting)original.postingDay else LocalDate.parse(posting).dayOfMonth),reviewId,dismiss)
         }.onFailure {error=it.message}}}
     Form(if(original==null)"New account" else "Edit account",dismiss,fullScreen=true,footer=saveAction) {
+        val previewBalance=original?.let {Finance.balance(it,vm.entries.value)}?:runCatching {Money.parseRoundedRupiah(opening)*(if(type=="Credit")-1 else 1)}.getOrDefault(0L)
+        ArqPhysicalBankCard(baseAccount.copy(name=name.ifBlank {v6Text("Nama rekening","Account name")},type=type,provider=provider,icon=icon,creditLimit=runCatching {Money.parseRoundedRupiah(limit)}.getOrDefault(0L)),previewBalance,hidden=false,compact=true)
+        Caption(v6Text("Pilih bank / e-wallet (opsional)","Choose bank / e-wallet (optional)"))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            BankCardCatalog.bankPresets.forEach {(bankName,bankType)->
+                val active=provider.equals(bankName,true) || (provider.isBlank() && name.contains(bankName,true))
+                FilterChip(selected=active,onClick={
+                    provider=bankName
+                    if(original==null){
+                        type=bankType
+                        if(name.isBlank())name=bankName
+                    }
+                },label={Text(bankName,fontSize=11.sp)})
+            }
+        }
+        Caption(v6Text("Tema kartu ATM","Card finish"))
+        val selectedStyleId=BankCardCatalog.decodeCustomStyle(icon)?:"auto"
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+            FilterChip(selected=selectedStyleId=="auto",onClick={icon=""},label={Text(v6Text("Otomatis","Auto"),fontSize=11.sp)})
+            BankCardCatalog.customStyles.forEach {style->
+                val chosen=selectedStyleId==style.id
+                Surface(
+                    onClick={icon=BankCardCatalog.encodeCustomStyle(style.id)},
+                    shape=androidx.compose.foundation.shape.CircleShape,
+                    color=style.startColor,
+                    border=BorderStroke(if(chosen)2.dp else 0.75.dp,if(chosen)Lavender else MaterialTheme.colorScheme.outline),
+                    modifier=Modifier.size(32.dp)
+                ){}
+            }
+        }
         Field(R.string.ui_account_name_26dceabe,name,{name=it});Choice(R.string.ui_type_0150b119,type,listOf("Bank","Cash","E-wallet","Savings","Credit","Investment","Other")){type=it}
         if(original==null)Field(if(type=="Credit") "Outstanding debt · IDR" else "Opening balance · IDR",opening,{opening=it})else {
             Caption(R.string.ui_use_reconcile_balance_to_correct_an_existing_balance_b67f6830)
@@ -248,7 +278,7 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
             Caption(R.string.ui_credit_is_a_liability_never_an_asset_purchases_count_as_spendi_b221dd19)
         } else Caption(R.string.ui_start_with_today_s_cleared_balance_record_future_income_when_r_7a0ab23b)
         TextButton({more=!more}){Text(UiCopy.text(if(more)"Fewer details" else "More Details"),fontSize=12.sp)}
-        if(more){Caption(R.string.ui_account_icon_53a3accd);CategoryIconPicker(icon){icon=it}}
+
         if(more)Toggle(R.string.ui_include_in_net_worth_f1259220,"Controls dashboard totals",included){included=it}
         if(more && type=="Credit") {Field(R.string.ui_statement_day_1_31_804dd4ca,statement,{statement=it});Field(R.string.ui_payment_due_day_1_31_685d4cd8,due,{due=it});Caption(R.string.ui_purchases_follow_this_statement_cycle_due_dates_are_the_first__05e2b493)}
         if(more && type in listOf("Bank","E-wallet","Savings")) {
@@ -273,7 +303,7 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
     var amount by remember {mutableStateOf(original?.amount?.let(Money::edit).orEmpty())}
     var month by remember {mutableStateOf(java.time.YearMonth.parse(original?.month?:initialMonth.toString()))}
     var rollover by remember {mutableStateOf(original?.rollover?:false)};var error by remember {mutableStateOf<String?>(null)}
-    val saveAction:@Composable ()->Unit={SaveButton {runCatching {vm.saveReviewed(baseBudget.copy(category=category,amount=Money.parse(amount),rollover=rollover,month=month.toString()),reviewId,dismiss)}.onFailure {error=it.message}}}
+    val saveAction:@Composable ()->Unit={SaveButton {runCatching {vm.saveReviewed(baseBudget.copy(category=category,amount=Money.parseRoundedRupiah(amount),rollover=rollover,month=month.toString()),reviewId,dismiss)}.onFailure {error=it.message}}}
     Form(if(original==null) "Create a budget" else "Adjust budget",dismiss,fullScreen=true,footer=saveAction) {
         Caption(R.string.ui_allocation_month_450f9c80)
         MonthPicker(month,(-6L..0L).map {java.time.YearMonth.now().plusMonths(it)}){month=it}
@@ -293,7 +323,7 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
     val accounts by vm.accounts.collectAsState();val savings=accounts.filter {it.type=="Savings"}
     var account by remember {mutableStateOf(original?.account.orEmpty())}
     var name by remember {mutableStateOf(original?.name.orEmpty())};var target by remember {mutableStateOf(original?.target?.let(Money::edit).orEmpty())};var saved by remember {mutableStateOf(original?.saved?.let(Money::edit)?:"0")};var due by remember {mutableStateOf(original?.due?:LocalDate.now().plusYears(1).toString())};var error by remember {mutableStateOf<String?>(null)}
-    val saveAction:@Composable ()->Unit={SaveButton {runCatching {require(account.isNotEmpty()){ "Choose a savings account" };vm.saveReviewed(baseGoal.copy(name=name,account=account,target=Money.parse(target),saved=Money.parse(saved),due=LocalDate.parse(due).toString()),reviewId,dismiss)}.onFailure {error=it.message}}}
+    val saveAction:@Composable ()->Unit={SaveButton {runCatching {require(account.isNotEmpty()){ "Choose a savings account" };vm.saveReviewed(baseGoal.copy(name=name,account=account,target=Money.parseRoundedRupiah(target),saved=Money.parseRoundedRupiah(saved),due=LocalDate.parse(due).toString()),reviewId,dismiss)}.onFailure {error=it.message}}}
     Form(if(original==null)"A new goal" else "Update goal",dismiss,fullScreen=true,footer=saveAction) {
         Field(R.string.ui_what_are_you_saving_for_7ad39613,name,{name=it});Choice(R.string.ui_savings_account_cfd2a733,accounts.find {it.id==account}?.name?:"Choose",savings.map {it.name}){n->account=savings.first {it.name==n}.id}
         Caption(if(savings.isEmpty())"Create a Savings account in Accounts first." else "Choosing this goal in a Savings transaction automatically selects this destination account. Changing it affects future contributions only.")
@@ -311,7 +341,7 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
     if(original?.status=="Paid"){Form(R.string.ui_paid_bill_868fe5cc,dismiss){Text(original.name);Text(visibleMoney(hidden,original.amount));Caption("Paid amount for ${original.due} is preserved. Edit an upcoming bill to change future prices.")};return}
     val accounts by vm.accounts.collectAsState();val cats by vm.categories.collectAsState();val context=androidx.compose.ui.platform.LocalContext.current
     var name by remember {mutableStateOf(original?.name.orEmpty())};var plan by remember {mutableStateOf(original?.plan.orEmpty())};var amount by remember {mutableStateOf(original?.amount?.let(Money::edit).orEmpty())};var account by remember {mutableStateOf(original?.account?:accounts.firstOrNull()?.id.orEmpty())};var category by remember {mutableStateOf(original?.category?:"Utilities & Bills")};var due by remember {mutableStateOf(original?.due?:LocalDate.now().plusDays(1).toString())};var recurrence by remember {mutableStateOf(if(original?.templateId?.isNotEmpty()==true)BillOccurrences.recurrence(vm.templates.value.firstOrNull {it.id==original.templateId},original.due) else original?.recurrence?:"Monthly")};var error by remember {mutableStateOf<String?>(null)};var actions by remember {mutableStateOf(false)};var confirmPay by remember {mutableStateOf(false)};var confirmErase by remember {mutableStateOf(false)}
-    val saveAction:@Composable ()->Unit={SaveButton(R.string.ui_save_bill_11135eb2){runCatching {val date=LocalDate.parse(due);vm.saveReviewed(baseBill.copy(name=name,plan=plan,amount=Money.parse(amount),account=account,category=category,due=date.toString(),recurrence=recurrence,anchor=if(original!=null&&original.due==due)original.anchor else date.dayOfMonth),reviewId,dismiss)}.onFailure {error=it.message}}}
+    val saveAction:@Composable ()->Unit={SaveButton(R.string.ui_save_bill_11135eb2){runCatching {val date=LocalDate.parse(due);vm.saveReviewed(baseBill.copy(name=name,plan=plan,amount=Money.parseRoundedRupiah(amount),account=account,category=category,due=date.toString(),recurrence=recurrence,anchor=if(original!=null&&original.due==due)original.anchor else date.dayOfMonth),reviewId,dismiss)}.onFailure {error=it.message}}}
     Form(if(original==null)"Plan a payment" else "Edit bill",dismiss,fullScreen=true,footer=saveAction) {
         Field(R.string.ui_service_provider_62181892,name,{name=it});Field(R.string.ui_subscription_plan_df3551bc,plan,{plan=it});Field(R.string.ui_amount_idr_a68fbf3c,amount,{amount=it});DateField(R.string.ui_due_date_316bb368,due){due=it}
         Choice(R.string.ui_repeats_f221e3f5,recurrence,listOf("Once","Weekly","Monthly","Yearly")){recurrence=it};Choice(R.string.ui_pay_from_8da1cae8,accounts.find {it.id==account}?.name?:"Choose",accounts.filter {original?.loanAccount.isNullOrEmpty() || it.type!="Credit"}.map {it.name}){n->account=accounts.first {it.name==n}.id};Choice(R.string.ui_category_ef14a663,category,cats.map {it.name}){category=it}

@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter
     var allActivity by remember {mutableStateOf(false)}
     LaunchedEffect(requestEdit){if(requestEdit){editing=true;onEditConsumed()}}
     V6Heading(LocalV6PageSection.current,account.name)
-    GradientSummaryCard(v6Text("Saldo tercatat","Recorded balance"),hidden,{vm.setting("hidden",!hidden)},tone=when(account.type){"Savings"->V6SummaryTone.Straw;"Credit"->V6SummaryTone.Charcoal;else->V6SummaryTone.Neutral}){V6MoneyText(visibleMoney(hidden,Finance.balance(account,entries)),fontSize=32.sp,fontWeight=FontWeight.Bold,color=HeroForeground,maxLines=1,overflow=TextOverflow.Ellipsis)}
+    ArqPhysicalBankCard(account,Finance.balance(account,entries),hidden,onClick={vm.setting("hidden",!hidden)})
     V6Section(v6Text("Aktivitas rekening","Account activity"),v6Text(if(allActivity)"Terbaru"else"Semua",if(allActivity)"Recent"else"All")){allActivity=!allActivity}
     val activity=remember(entries,account.id){entries.filter {it.account==account.id||it.destination==account.id}}
     if(activity.isEmpty())Caption(v6Text("Belum ada aktivitas.","No activity yet."))

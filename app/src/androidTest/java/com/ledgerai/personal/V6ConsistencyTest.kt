@@ -71,8 +71,8 @@ class V6ConsistencyTest {
         assertEquals(before,runBlocking {vm.db.ledger().currentEntries()})
     }
     @Test fun settingsUsesOneTitleCompactSearchAndSharedSwitches(){
-        ready();val decimals=DisplayMoney.decimals
-        try {for(dark in listOf(true,false)){
+        ready()
+        for(dark in listOf(true,false)){
             show("Settings",dark);compose.onAllNodesWithText("Settings",substring=false).assertCountEquals(1)
             compose.onAllNodesWithText("Room for your preferences.").assertCountEquals(0)
             shot("${if(dark)"dark"else"light"}-settings")
@@ -83,18 +83,18 @@ class V6ConsistencyTest {
             show("Appearance",dark)
             compose.onNodeWithText("Dark",substring=false).assertExists()
             compose.onAllNodes(hasText("OLED",substring=true)).assertCountEquals(0)
-            compose.onAllNodes(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.Switch)).assertCountEquals(2)
+            compose.onAllNodes(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.Switch)).assertCountEquals(1)
             shot("${if(dark)"dark"else"light"}-appearance")
             show("Profile",dark);compose.onNodeWithText("Save name").assertExists();shot("${if(dark)"dark"else"light"}-profile")
             show("Local AI",dark);shot("${if(dark)"dark"else"light"}-ai-settings")
-        }}finally {DisplayMoney.decimals=decimals}
+        }
     }
     @Test fun transactionSearchOpensFromCompactActionAndHasOneBack(){
         ready();val before=runBlocking {vm.db.ledger().currentEntries()}
         show("Transactions")
-        val add=compose.onNodeWithContentDescription(UiCopy.key(R.string.ui_add_transaction_86dd29fb)).fetchSemanticsNode().boundsInRoot
-        val decimals=compose.onNodeWithContentDescription("Show decimals").fetchSemanticsNode().boundsInRoot
-        assertTrue(kotlin.math.abs(add.center.y-decimals.center.y)<add.height/2)
+        val add=compose.onNodeWithContentDescription(v6Text("Tambah","Add")).fetchSemanticsNode().boundsInRoot
+        val hide=compose.onNodeWithContentDescription("Hide amounts").fetchSemanticsNode().boundsInRoot
+        assertTrue(add.top<hide.top)
         shot("dark-transactions")
         compose.onNodeWithContentDescription("Search transactions").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithTag("v6-page-Search").fetchSemanticsNodes().isNotEmpty()}

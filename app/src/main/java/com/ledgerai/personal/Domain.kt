@@ -11,10 +11,11 @@ import java.util.Locale
 object Money {
     const val MAX = 900_000_000_000_000L
     fun format(value:Long):String="Rp."+NumberFormat.getNumberInstance(Locale("id","ID")).apply {minimumFractionDigits=2;maximumFractionDigits=2}.format(BigDecimal.valueOf(value,2))
-    fun edit(value:Long):String=BigDecimal.valueOf(value,2).toPlainString().replace('.',',')
-    fun parse(input: String): Long = evaluate(input,false)
-    fun calculate(input:String):Long = evaluate(input,true)
-    private fun evaluate(input:String,allowNegative:Boolean):Long {
+    fun edit(value:Long):String=if(value%100L==0L)(value/100L).toString()else BigDecimal.valueOf(value,2).toPlainString().replace('.',',')
+    fun parse(input: String): Long = evaluate(input,false,false)
+    fun parseRoundedRupiah(input: String): Long = evaluate(input,false,true)
+    fun calculate(input:String):Long = evaluate(input,true,false)
+    private fun evaluate(input:String,allowNegative:Boolean,roundToWholeRupiah:Boolean):Long {
         val clean = input.lowercase().replace(Regex("rp\\.?"), "").replace(" ", "").replace("×", "*").replace("÷", "/")
         val tokens = Regex("(?:\\d[\\d.,]*)(?:million|thousand|juta|ribu|jt|rb|k|m)?|[+*/()-]").findAll(clean).map { it.value }.toList()
         require(tokens.joinToString("") == clean && tokens.isNotEmpty()) { "Enter an amount, e.g. 150.000 or 125000 + 45000" }
@@ -44,7 +45,9 @@ object Money {
             return n
         }
         expression = { var n=term(); while(index < tokens.size && tokens[index] in listOf("+", "-")) { val op=tokens[index++]; val b=term(); n=if(op=="+") n+b else n-b }; n }
-        val result=expression().multiply(BigDecimal(100)).setScale(0, RoundingMode.UNNECESSARY).longValueExact()
+        val scaled=expression()
+        val result=if(roundToWholeRupiah) scaled.setScale(0, RoundingMode.HALF_UP).multiply(BigDecimal(100)).longValueExact()
+        else scaled.multiply(BigDecimal(100)).setScale(0, RoundingMode.UNNECESSARY).longValueExact()
         require(index == tokens.size && result in (if(allowNegative)-MAX else 0L)..MAX) { "Use an amount with at most two decimal places" }
         return result
     }

@@ -20,7 +20,7 @@ class V024MoneyTest {
             (0..raw.length).forEach {i->assertEquals(i,result.offsetMapping.transformedToOriginal(result.offsetMapping.originalToTransformed(i)))}
             (0..result.text.length).forEach {assertTrue(result.offsetMapping.transformedToOriginal(it) in 0..raw.length)}
         }
-        assertEquals("1.000.000,50",RupiahVisualTransformation.filter(AnnotatedString("1000000,5")).text.text)
+        assertEquals("1.000.000,5",RupiahVisualTransformation.filter(AnnotatedString("1000000,5")).text.text)
     }
     @Test fun oldBackupConversionIsOnceOnlyAndPreservesRatesAndSplitText() {
         val old="""{"version":1,"accounts":[{"opening":1000000,"monthlyInterest":1000,"interestTaxBps":2000}],"entries":[{"amount":1500,"splits":"Food & Dining|1500"}],"histories":[{"payload":"{\"amount\":1500}"}]}"""

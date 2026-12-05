@@ -40,7 +40,7 @@ class V0307UiSmokeTest {
             assertEquals("Home",UiCopy.text("Home"))
             assertEquals("Calendar",UiCopy.text("Kalender"))
             shot("qa-ui-ask-en.png")
-            scenario.onActivity {DisplayMoney.decimals=false;vm.requestedPage.value="Settings"}
+            scenario.onActivity {vm.requestedPage.value="Settings"}
             // Close the chat with Android Back before inspecting Settings.
             ins.uiAutomation.executeShellCommand("input keyevent 4").close()
             shot("qa-ui-settings-en.png")
