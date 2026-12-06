@@ -71,6 +71,26 @@ internal object ContextualFinance {
                     AiProposal(reply=say("Pilih bulan ini atau bulan depan untuk rencana anggaran.","Choose this month or next month for the budget plan."))
                 } else BudgetAgentSkill.prepare(snapshot,categories,preferences,text,language=if(english) "en" else "id",personalized=personalized)
             }
+            arbitration.intent == ArbitratedIntent.FINANCIAL_ADVISORY -> {
+                val explicitMonthInText = Regex("(?i)20\\d{2}-(?:0[1-9]|1[0-2])|\\b(?:bulan (?:ini|depan|lalu)|this month|next month|last month)\\b").containsMatchIn(text)
+                val targetMonth = if (!explicitMonthInText && memory.activeTopic == "financial_advisory" && !memory.activePeriod.isNullOrBlank()) {
+                    runCatching { YearMonth.parse(memory.activePeriod) }.getOrNull()
+                        ?: FinancialAdvisorEngine.resolveTargetMonth(text, scope.month, snapshot.today)
+                } else {
+                    FinancialAdvisorEngine.resolveTargetMonth(text, scope.month, snapshot.today)
+                }
+                memory.rememberTopic("financial_advisory", targetMonth.toString(), arbitration.matchedDomains)
+                memory.rememberRead(mapOf("domain" to "overview", "month" to targetMonth.toString(), "query" to text.take(160)))
+                if (modelAvailable) {
+                    null
+                } else {
+                    val dossier = FinancialAdvisorEngine.buildDossier(snapshot, targetMonth, categories, preferences, text)
+                    AiProposal(
+                        reply = FinancialAdvisorEngine.renderOfflineAdvisory(dossier, text, english),
+                        viewPageForTools = if (quick) "" else "Insight"
+                    )
+                }
+            }
             arbitration.intent == ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS -> {
                 memory.rememberTopic("financial_overview", period.toString(), arbitration.matchedDomains)
                 memory.rememberRead(mapOf("domain" to "overview", "period" to period.toString(), "query" to ""))
@@ -92,8 +112,23 @@ internal object ContextualFinance {
                     null
                 } else {
                     val overview = FinancialOverviewProjection.project(snapshot, targetPeriod, preferences)
+                    val lastOverview = FinancialOverviewProjection.project(snapshot, targetPeriod.minusMonths(1), preferences)
                     val reply = if (overview.topSpendingCategories.isEmpty()) {
-                        say("Belum ada pengeluaran tercatat pada $targetPeriod.", "No spending is recorded for $targetPeriod.")
+                        if (lastOverview.topSpendingCategories.isNotEmpty()) {
+                            val lastCats = lastOverview.topSpendingCategories.take(3).joinToString(", ") {
+                                "${it.category} ${Money.format(it.amount)} (${it.sharePercent}%)"
+                            }
+                            val lastMerchants = lastOverview.topExpenseMerchants.take(3).joinToString(", ") { (m, a) ->
+                                "$m ${Money.format(a)}"
+                            }
+                            val merchantNote = if (lastMerchants.isNotBlank()) say(" Merchant terbesar: $lastMerchants.", " Top merchants: $lastMerchants.") else ""
+                            say(
+                                "Pada $targetPeriod belum ada pengeluaran tercatat. Pada bulan lalu (${targetPeriod.minusMonths(1)}), pengeluaran terbesar adalah: $lastCats.$merchantNote",
+                                "No spending is recorded for $targetPeriod yet. Last month (${targetPeriod.minusMonths(1)}), the biggest spending categories were: $lastCats.$merchantNote"
+                            )
+                        } else {
+                            say("Belum ada pengeluaran tercatat pada $targetPeriod.", "No spending is recorded for $targetPeriod.")
+                        }
                     } else {
                         val cats = overview.topSpendingCategories.take(3).joinToString(", ") {
                             "${it.category} ${Money.format(it.amount)} (${it.sharePercent}%)"

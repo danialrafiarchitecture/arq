@@ -40,9 +40,14 @@ object CaptureParser {
     private val failureWords = Regex(
         "(?i)\\b(gagal|tidak berhasil|belum berhasil|unsuccessful|not successful|declined|ditolak|failed|cancelled|canceled|dibatalkan)\\b"
     )
-    private val promoWords = Regex(
-        "(?i)\\b(promo|cashback hingga|diskon|voucher gratis|promo voucher|klaim voucher|penawaran|nikmati promo|dapatkan promo|bonus poin)\\b"
+    private val promoAndNoiseWords = Regex(
+        "(?i)(" +
+            "\\b(?:promo|diskon|cashback\\s+(?:hingga|sampai|s\\.?d\\.?|up\\s+to|menantimu|spesial|menarik|berhasil\\s+(?:terbuka|dibuka|diklaim))|(?:dapatkan|nikmati|raih|klaim|promo|bonus|kejar|ekstra|extra)\\s+cashback|voucher\\s+(?:gratis|diskon|cashback|belanja|hemat|spesial|promo)|(?:klaim|dapatkan|tukar|kode|bonus|hadiah|promo)\\s+voucher|voucher\\b.*\\b(?:diterima|dibuka|terbuka|diklaim)|kupon|klaim|tukar\\s+poin|bonus\\s+poin|poin|hadiah|undian|gratis\\s+ongkir|penawaran|spesial\\s+buat\\s+kamu|khusus\\s+(?:untukmu|buat\\s+kamu)|buruan|jangan\\s+lewatkan|cek\\s+sekarang|aktifkan\\s+sekarang|ajukan\\s+sekarang|limit\\s+(?:kredit|pinjaman|paylater|anda)?\\s*(?:hingga|sampai|naik|disetujui|tersedia)|bunga\\s+mulai|s\\s*&\\s*k\\s+berlaku|syarat\\s*(?:&|dan)\\s*ketentuan|flash\\s+sale|payday|tips\\s+keuangan|e-?statement\\s+(?:sudah\\s+|telah\\s+|anda\\s+)?tersedia|tagihan\\s+akan\\s+jatuh\\s+tempo|akan\\s+jatuh\\s+tempo|segera\\s+bayar|belum\\s+lunas|pengingat\\s+tagihan|login|perangkat\\s+baru|sesi\\s+berakhir|maintenance|pemeliharaan\\s+sistem|update\\s+aplikasi|berhasil\\s+disetujui|berhasil\\s+(?:terbuka|dibuka)|berhasil\\s+diklaim)\\b" +
+            "|\\bcicilan\\s+0%" +
+            ")"
     )
+    private val anyVoucherWord = Regex("(?i)\\bvoucher\\b")
+    private val paymentForVoucherWord = Regex("(?i)\\b(?:pembayaran|pembelian|beli|bayar)\\s+voucher\\b")
     private val balanceClauseRegex = Regex(
         "(?i)(?:,|\\.|;)?\\s*(?:sisa\\s+saldo|saldo\\s+(?:anda|tersedia|akhir|rekening|efektif)?|remaining\\s+balance|available\\s+balance)\\s*[:=-]?\\s*(?:IDR\\s+)?(?:Rp\\.?|IDR|USD|EUR)?\\s*[0-9][0-9.,]*"
     )
@@ -51,6 +56,12 @@ object CaptureParser {
     )
     private val suffixMoneyRegex = Regex(
         "(?i)\\b([0-9][0-9.,]*(?:\\s*(?:rb|ribu|jt|juta|k)\\b)?)\\s+(IDR|USD|EUR)\\b"
+    )
+    private val merchantStopRegex = Regex(
+        "(?i)\\b(?:di|ke|at|to|dari|from|merchant|penerima|tujuan|pada merchant|pada(?!\\s+(?:\\d|tanggal|tgl\\b|pukul|jam)))\\s+([^;\\n]+?)(?=\\s+(?:sebesar|senilai|sejumlah|berhasil|sukses|successful|completed|pending|processing|diproses|menunggu|melalui|via|menggunakan|pakai|dengan|ke\\s+rekening|di\\s+rekening|untuk|no\\.?\\s*ref|ref(?:erence|erensi)?|rrn|id\\s+transaksi|kode\\s+ref|pada\\s+\\d|on\\s+\\d|tanggal|tgl\\b|pukul\\b|jam\\b|sisa\\s+saldo|saldo\\b|(?:IDR\\s+)?(?:Rp\\.?|IDR|USD|EUR)\\s*[0-9]|\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?\\b|\\d{1,2}\\s+(?:jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\\b)|[;,.]\\s*(?:sebesar|senilai|sejumlah|no\\.?\\s*ref|ref|rrn|id\\s+transaksi|sisa|saldo|kantong|tgl|tanggal|pada|jam|pukul)|\\.\\s+$|$)"
+    )
+    private val topUpTargetRegex = Regex(
+        "(?i)\\b(?:top.?up|isi\\s+saldo)\\s+(?!saldo\\b|uang\\b|dana\\b|ke\\b|dari\\b|rp\\.?\\s*[0-9]|rp\\b|idr\\b|usd\\b|eur\\b)([A-Za-z][A-Za-z0-9 ._-]{1,40}?)(?=\\s+(?:sebesar|senilai|sejumlah|berhasil|sukses|dari|ke|via|melalui|pakai|dengan|pada|tgl|tanggal|(?:IDR\\s+)?(?:Rp\\.?|IDR|USD|EUR)\\s*[0-9])|[;,.]|$)"
     )
 
     fun parse(event: CapturedEvent): ParsedCapture? = diagnose(event).first
@@ -63,15 +74,19 @@ object CaptureParser {
         val lower = raw.lowercase()
         if (failureWords.containsMatchIn(lower)) return null to "Failure notification"
 
-        val textCompletedSuccess = Regex(
-            "(?i)\\b(berhasil|sukses|successful|completed|diterima|received|terdebet|terkirim|mutasi debit|mutasi debet|debet|mutasi kredit|pemindahbukuan)\\b"
-        ).containsMatchIn(event.text.lowercase())
-        if (promoWords.containsMatchIn(lower) && !textCompletedSuccess) {
-            return null to "Promotional notification"
+        // Strong marketing, promo, reminder, or login/system signals ALWAYS reject even when
+        // combined with "berhasil", "diterima", or an Rp amount.
+        val isBareNonPaymentVoucher = anyVoucherWord.containsMatchIn(lower) && !paymentForVoucherWord.containsMatchIn(lower)
+        if (promoAndNoiseWords.containsMatchIn(lower) || isBareNonPaymentVoucher) {
+            return null to "Promotional or non-transaction notification"
         }
 
         // Strip remaining-balance clauses so "Sisa saldo Rp5.000.000" does not make the transaction amount ambiguous.
         val transactionText = balanceClauseRegex.replace(raw, " ").trim()
+        val bodyOnlyText = balanceClauseRegex.replace(
+            event.text.take(3584).replace(Regex("\\s+"), " ").trim(),
+            " "
+        ).trim()
 
         val prefixMatches = prefixMoneyRegex.findAll(transactionText).map {
             Triple(it.groupValues[1], it.groupValues[2], it.range.first)
@@ -97,7 +112,7 @@ object CaptureParser {
         val amount = amounts.singleOrNull()?.takeUnless { mixedCurrencies }?.takeIf { it in 1..Money.MAX } ?: 0L
 
         val incomingPattern = Regex(
-            "(?i)\\b(uang masuk|dana masuk|kredit masuk|mutasi kredit|kredit rekening|masuk rekening|transfer masuk|transfer diterima|masuk ke rekening|dana diterima|pembayaran diterima|setoran|received from|diterima dari)\\b"
+            "(?i)\\b(uang masuk|dana masuk|kredit masuk|mutasi kredit|kredit rekening|masuk rekening|transfer masuk|transfer diterima|masuk ke rekening|dana diterima|pembayaran diterima|pembayaran masuk|pemasukan|saldo\\s+(?:[a-z]+\\s+)?masuk|telah\\s+masuk|menerima\\s+(?:transfer|dana|uang)|setoran|received from|diterima dari)\\b"
         )
         val kind = when {
             Regex("(?i)\\b(refund|pengembalian|dikembalikan|reversal)\\b").containsMatchIn(lower) -> "Refund"
@@ -106,7 +121,7 @@ object CaptureParser {
                     !Regex("(?i)\\b(bayar|pembayaran|payment|debit|debet|qris)\\b").containsMatchIn(lower)) -> "Income"
             Regex("(?i)\\b(pembayaran qris|transaksi qris|qris payment)\\b").containsMatchIn(lower) -> "Expense"
             Regex("(?i)\\b(top.?up|isi saldo|transfer|pemindahbukuan|bi-?fast|withdraw|tarik tunai|penarikan|kirim dana|kirim uang)\\b").containsMatchIn(lower) -> "Transfer"
-            Regex("(?i)\\b(bayar|pembayaran|pembelian|payment|debit|debet|mutasi debit|mutasi debet|autodebit|dana keluar|mutasi keluar|dibayar|terbayar|purchase|belanja|qris|paid|deducted|terpotong|terdebet|tagihan|virtual account|va|flazz)\\b").containsMatchIn(lower) -> "Expense"
+            Regex("(?i)\\b(bayar|pembayaran|pembelian|payment|debit|debet|mutasi debit|mutasi debet|transaksi debit|transaksi debet|autodebit|dana keluar|mutasi keluar|dibayar|terbayar|purchase|belanja|qris|paid|deducted|terpotong|terdebet|tagihan|virtual account|briva|va|flazz)\\b").containsMatchIn(lower) -> "Expense"
             Regex("(?i)\\btransaksi\\b.{0,80}\\b(?:di|ke|at|pada)\\b").containsMatchIn(lower) -> "Expense"
             else -> "Unknown"
         }
@@ -121,9 +136,17 @@ object CaptureParser {
             "(?i)\\b(?:no\\.?\\s*ref(?:erensi)?|ref(?:erence|erensi)?|rrn|transaction id|id transaksi|kode ref(?:erensi)?)\\s*(?:[:#]|\\s)\\s*([a-z0-9][a-z0-9_-]{3,63})"
         ).find(raw)?.groupValues?.get(1).orEmpty()
 
-        val rawMerchant = Regex(
-            "(?i)\\b(?:di|ke|at|to|dari|from|merchant|penerima|tujuan|pada merchant|pada(?!\\s+(?:\\d|tanggal|pukul|jam)))\\s+([^;\\n]+?)(?=\\s+(?:sebesar|senilai|sejumlah|berhasil|sukses|successful|completed|pending|processing|diproses|menunggu|melalui|via|menggunakan|no\\.?\\s*ref|ref(?:erence|erensi)?|rrn|pada\\s+\\d|on\\s+\\d|tanggal|sisa\\s+saldo|saldo\\b)|[;,.]\\s*(?:sebesar|sejumlah|no\\.?\\s*ref|ref|sisa|saldo)|$)"
-        ).find(transactionText)?.groupValues?.get(1)?.trim().orEmpty()
+        val rawMerchant = if (kind == "Transfer" && Regex("(?i)\\b(?:top.?up|isi\\s+saldo)\\b").containsMatchIn(lower)) {
+            topUpTargetRegex.find(bodyOnlyText)?.groupValues?.get(1)?.trim()
+                ?: merchantStopRegex.find(bodyOnlyText)?.groupValues?.get(1)?.trim()
+                ?: topUpTargetRegex.find(transactionText)?.groupValues?.get(1)?.trim()
+                ?: merchantStopRegex.find(transactionText)?.groupValues?.get(1)?.trim()
+                ?: ""
+        } else {
+            merchantStopRegex.find(bodyOnlyText)?.groupValues?.get(1)?.trim()
+                ?: merchantStopRegex.find(transactionText)?.groupValues?.get(1)?.trim()
+                ?: ""
+        }
 
         val merchant = sanitizeMerchant(rawMerchant)
 
@@ -147,11 +170,13 @@ object CaptureParser {
         if (raw.isBlank()) return ""
         val withoutAccountTail = raw
             .replace(Regex("(?i)\\s+(?:rekening|rek\\.?|no\\.?\\s*rek\\.?|acc(?:ount)?)\\s*[•*xX0-9-]+$"), "")
+            .replace(Regex("(?i)\\s+(?:wib|wita|wit)$"), "")
             .replace(Regex("\\s*[•*]{2,}[0-9]{2,6}$"), "")
             .trim()
-            .trimEnd('.', ',', ';')
+            .trimEnd('.', ',', ';', '-', '!')
             .take(100)
         if (withoutAccountTail.isBlank()) return ""
+        if (Regex("(?i)^(?:rekening|rek|akun|account|anda|kamu|saldo)$").matches(withoutAccountTail)) return ""
         // If only digits remain (like pure account numbers or phone numbers), keep unconfirmed.
         if (Regex("^[0-9\\s\\-.*•]+$").matches(withoutAccountTail)) return ""
         if (Regex("\\b[0-9]{8,}\\b").containsMatchIn(withoutAccountTail)) return ""

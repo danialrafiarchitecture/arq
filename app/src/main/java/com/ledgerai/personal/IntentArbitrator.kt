@@ -1,6 +1,7 @@
 package com.ledgerai.personal
 
 enum class ArbitratedIntent {
+    FINANCIAL_ADVISORY,
     COMPOUND_MULTI_DOMAIN_ANALYSIS,
     CONTEXTUAL_FOLLOW_UP,
     PAYLATER_OBLIGATIONS,
@@ -32,6 +33,10 @@ internal object IntentArbitrator {
     private val goalsDomain = Regex("(?i)\\b(goals?|tujuan|dana darurat|emergency fund|target tabungan)\\b")
 
     private val healthOrOverview = Regex("(?i)\\b(kondisi keuangan|keuangan (?:gw|gue|aku|saya|keseluruhan)|sehat (?:gak|ga|nggak|tidak)|financial health|safe to spend|dana (?:yang )?(?:benar-benar )?aman|aman (?:buat|untuk) (?:gw )?pakai|analisis (?:seluruh|semua|keuangan)|ringkasan keuangan|overall)\\b")
+    private val advisoryDirect = Regex("(?i)\\b(rekomendasi|saran|nasihat|strategi|advice|advisory|recommend(?:ation)?|strateg(?:y|ic)|suggest(?:ion)?)\\b")
+    private val advisoryPerformance = Regex("(?i)\\b(berdasarkan performa|performa bulan lalu|sesuai gaji|berdasarkan gaji|dari gaji|nabung minimal|beberapa juta|several million|based on last month|last month(?:'s)? performance|based on (?:my )?salary)\\b")
+    private val advisoryHowTo = Regex("(?i)(?:\\b(?:gimana|bagaimana)\\s+cara\\b.{0,40}\\b(?:atur|mengatur|hemat|nabung|menabung|lunasi|bayar|manage|save|budget|alokasi)|\\bsebaiknya\\b.{0,45}\\b(?:alokasi|budget|anggaran|nabung|tabung|utang|cicilan|keuangan|hemat)|\\b(?:should i|how should i|how can i)\\b.{0,40}\\b(?:budget|save|allocate|pay off|manage))")
+    private val advisoryFollowUp = Regex("(?i)\\b(kalau|gimana|bagaimana|what if|how about|target|nabung|tabung|save|savings|skenario|opsi|pilihan|gaji|salary|juta|jt)\\b")
     private val followUpDriver = Regex("(?i)\\b(yang paling|paling bikin boros|paling boros|paling besar|paling gede|terbesar|terbanyak|apa penyebab|kenapa bisa|pos mana|kategori mana|rinciannya|detailnya|biggest|largest|top (?:expense|spending|driver|contributor)|what caused|what drove)\\b")
     private val createBudgetVerb = Regex("(?i)\\b(buat(?:kan)?|bikin(?:in)?|susun(?:kan)?|rancang|rencanakan|sesuaikan|make|create|plan|rebalance|prepare|build)\\b")
     private val budgetNegation = Regex("(?i)\\b(jangan|don't|do not|tanpa membuat|bukan buat)\\b")
@@ -66,6 +71,18 @@ internal object IntentArbitrator {
             )
         }
 
+        val isExplicitAdvisory = advisoryDirect.containsMatchIn(text) ||
+            advisoryPerformance.containsMatchIn(text) ||
+            advisoryHowTo.containsMatchIn(text)
+        if (isExplicitAdvisory && (!payLaterExplicit.containsMatchIn(text) || !Regex("(?i)\\b(berapa|how much|total|cek|check|kapan|when)\\b").containsMatchIn(text))) {
+            return IntentArbitration(
+                intent = ArbitratedIntent.FINANCIAL_ADVISORY,
+                confidence = 0.96,
+                matchedDomains = (matched + setOf("overview", "budgets", "income", "spending", "goals")),
+                complexityScore = (matched.size + 2).coerceAtLeast(3)
+            )
+        }
+
         val wantsBudgetPlan = !budgetNegation.containsMatchIn(text) && (
             Regex("(?i)\\b(buat(?:kan|in)?|bikin(?:in)?|susun(?:kan)?|rancang|rencanakan|sesuaikan|make|create|plan|rebalance|prepare|build)\\b.{0,50}\\b(budget(?:ing|s)?|anggaran|alokasi|allocation)\\b").containsMatchIn(text) ||
                 Regex("(?i)\\b(budget(?:ing|s)?|anggaran|alokasi|allocation)\\b.{0,30}\\b(dong|ya|yuk|please)\\b").containsMatchIn(text)
@@ -90,6 +107,18 @@ internal object IntentArbitrator {
                 confidence = 0.92,
                 matchedDomains = (matched + conversation.lastDomains).ifEmpty { setOf("spending") },
                 complexityScore = (matched.size + 1).coerceAtLeast(2)
+            )
+        }
+
+        if (conversation.activeTopic == "financial_advisory" &&
+            advisoryFollowUp.containsMatchIn(text) &&
+            !payLaterExplicit.containsMatchIn(text)
+        ) {
+            return IntentArbitration(
+                intent = ArbitratedIntent.FINANCIAL_ADVISORY,
+                confidence = 0.91,
+                matchedDomains = (matched + conversation.lastDomains + "budgets").distinct().toSet(),
+                complexityScore = (matched.size + 2).coerceAtLeast(3)
             )
         }
 

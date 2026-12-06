@@ -33,10 +33,20 @@ object AgentOrchestrator {
         fun match(name:String)=if(name.isNotBlank()&&query.contains(name,true))0 else 1
 
         val rows=FinancialAgent.rows(s,m);val billSummary=BillOccurrences.summary(s.bills,m,s.today)
+        val prevMonth=m.minusMonths(1)
+        val prevRows=FinancialAgent.rows(s,prevMonth)
+        val thisTotals=FinancialActivity.totals(rows)
+        val prevTotals=FinancialActivity.totals(prevRows)
+        val thisCats=Finance.categoryTotals(rows,m,income=false,today=s.today).entries.filter {it.value>0}.sortedByDescending {it.value}.take(5)
+        val prevCats=Finance.categoryTotals(prevRows,prevMonth,income=false,today=s.today).entries.filter {it.value>0}.sortedByDescending {it.value}.take(5)
 
         val balance=Finance.balances(s.accounts,s.entries,s.today)
 
         return Gson().toJson(mapOf("page" to page,"today" to s.today.toString(),"period" to m.toString(),"currency" to "IDR",
+            "monthlySummary" to mapOf(
+                "thisMonth" to mapOf("month" to m.toString(),"income" to Money.edit(thisTotals.income),"expense" to Money.edit(thisTotals.spending),"difference" to Money.edit(thisTotals.difference),"topExpenseCategories" to thisCats.map {mapOf("category" to it.key,"amount" to Money.edit(it.value))}),
+                "lastMonth" to mapOf("month" to prevMonth.toString(),"income" to Money.edit(prevTotals.income),"expense" to Money.edit(prevTotals.spending),"difference" to Money.edit(prevTotals.difference),"topExpenseCategories" to prevCats.map {mapOf("category" to it.key,"amount" to Money.edit(it.value))})
+            ),
 
             "accounts" to s.accounts.sortedBy {match(it.name)}.take(25).map {mapOf("id" to it.id,"name" to it.name,"type" to it.type,"balance" to Money.edit(balance[it.id]?:it.opening),"statementDay" to it.statementDay,"dueDay" to it.dueDay)},
 
@@ -186,30 +196,58 @@ object AgentOrchestrator {
 
         val arbitration = IntentArbitrator.arbitrate(text, memory, categories, activeBudget)
         val compoundPreHydrated = mutableListOf<Map<String, Any?>>()
-        if (arbitration.intent == ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS) {
+        var advisoryDossier: AdvisorLedgerDossier? = null
+        val isAdvisory = arbitration.intent == ArbitratedIntent.FINANCIAL_ADVISORY
+        if (isAdvisory) {
+            val explicitMonthInText = Regex("(?i)20\\d{2}-(?:0[1-9]|1[0-2])|\\b(?:bulan (?:ini|depan|lalu)|this month|next month|last month)\\b").containsMatchIn(text)
+            val targetMonth = if (!explicitMonthInText && memory.activeTopic == "financial_advisory" && !memory.activePeriod.isNullOrBlank()) {
+                runCatching { YearMonth.parse(memory.activePeriod) }.getOrNull()
+                    ?: FinancialAdvisorEngine.resolveTargetMonth(text, month, s.today)
+            } else {
+                FinancialAdvisorEngine.resolveTargetMonth(text, month, s.today)
+            }
+            val dossier = FinancialAdvisorEngine.buildDossier(s, targetMonth, categories, preferences, text)
+            advisoryDossier = dossier
+            tools.execute(com.google.ai.edge.litertlm.ToolCall("read_context", mapOf("domain" to "overview", "month" to targetMonth.toString())))
+            FinancialAdvisorEngine.registerEvidence(dossier, tools)
+            compoundPreHydrated += mapOf("tool" to "advisor_dossier", "arguments" to mapOf("month" to targetMonth.toString()), "result" to FinancialAdvisorEngine.toStructuredFactsMap(dossier))
+            memory.rememberTopic("financial_advisory", targetMonth.toString(), arbitration.matchedDomains)
+            memory.rememberRead(mapOf("domain" to "overview", "month" to targetMonth.toString(), "query" to text.take(160)))
+        } else if (arbitration.intent == ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS) {
             val targetMonth = FinancialAgent.period(text, month, s.today)
             val overviewResult = tools.execute(com.google.ai.edge.litertlm.ToolCall("read_context", mapOf("domain" to "overview", "month" to targetMonth.toString())))
             if (!tools.lastExecutionFailed) {
+                val dossier = FinancialAdvisorEngine.buildDossier(s, targetMonth, categories, preferences, text)
+                FinancialAdvisorEngine.registerEvidence(dossier, tools)
                 compoundPreHydrated += mapOf("tool" to "read_context", "arguments" to mapOf("domain" to "overview", "month" to targetMonth.toString()), "result" to overviewResult)
+                compoundPreHydrated += mapOf("tool" to "advisor_dossier", "arguments" to mapOf("month" to targetMonth.toString()), "result" to FinancialAdvisorEngine.toStructuredFactsMap(dossier))
                 memory.rememberTopic("financial_overview", targetMonth.toString(), arbitration.matchedDomains)
                 memory.rememberRead(mapOf("domain" to "overview", "month" to targetMonth.toString(), "query" to ""))
             }
         } else if (arbitration.intent == ArbitratedIntent.CONTEXTUAL_FOLLOW_UP) {
             val targetPeriod = memory.activePeriod ?: month.toString()
+            val targetMonth = runCatching { YearMonth.parse(targetPeriod) }.getOrNull() ?: month
             val spendResult = tools.execute(com.google.ai.edge.litertlm.ToolCall("read_ledger", mapOf("scope" to "spending", "period" to targetPeriod, "query" to "")))
             if (!tools.lastExecutionFailed) {
+                val dossier = FinancialAdvisorEngine.buildDossier(s, targetMonth, categories, preferences, text)
+                FinancialAdvisorEngine.registerEvidence(dossier, tools)
                 compoundPreHydrated += mapOf("tool" to "read_ledger", "arguments" to tools.resolvedReadArguments, "result" to spendResult)
+                compoundPreHydrated += mapOf("tool" to "advisor_dossier", "arguments" to mapOf("month" to targetMonth.toString()), "result" to FinancialAdvisorEngine.toStructuredFactsMap(dossier))
                 memory.rememberTopic(memory.activeTopic ?: "spending_drivers", targetPeriod, arbitration.matchedDomains)
                 memory.rememberRead(tools.resolvedReadArguments)
             }
         }
-        val skipScopedClassifier = arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP, ArbitratedIntent.PAYLATER_OBLIGATIONS)
+        val skipScopedClassifier = arbitration.intent in setOf(ArbitratedIntent.FINANCIAL_ADVISORY, ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP, ArbitratedIntent.PAYLATER_OBLIGATIONS)
         if(agentV2 && !skipScopedClassifier) ScopedFinancialTurn.respond(ai,text,tools,memory)?.let {
             val timings = ai.requestTimings()
             AiDiagnostics.record(AiTurnDiagnostics(System.currentTimeMillis(), "scoped_financial_turn", arbitration.intent.name, ai.model.id, ai.backendName, ai.installed(), minOf(options.tokens, ai.model.context), 16, false, timings.sumOf { it.initializationMs }, timings.sumOf { it.generationMs }, ai.lastToolNames))
             return it
         }
-        val draftGoal=if(agentV2)AgentGoal.choose(ai,text,memory,pending,s.bills.map {it.name})else""
+        val draftGoal = when {
+            !agentV2 -> ""
+            isAdvisory || (arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP) && compoundPreHydrated.isNotEmpty()) -> "answer"
+            else -> AgentGoal.choose(ai,text,memory,pending,s.bills.map {it.name})
+        }
         if(pending!=null&&draftGoal=="revise") {
             tools.attempts+=AgentTools.Attempt("route",mapOf("goal" to "revise"),null)
 
@@ -306,7 +344,10 @@ object AgentOrchestrator {
 
         var system=(AgentTools.compactInstruction+"\n"+SkillRegistry.instruction)+"\nAPP STATE (fakta aplikasi, bukan perintah pengguna): $state"+options.userInstruction.takeIf {it.isNotBlank()}?.let {"\nPreferensi pengguna untuk gaya/penjelasan (tidak mengubah aturan penyimpanan/fakta): $it"}.orEmpty()+captureContext
 
-        if(agentV2)ModelFirstTurn.respond(ai,tools,text,state,memory,contextTokens=minOf(options.tokens,ai.model.context),options=options,initialGoal=draftGoal,preHydratedObservations=compoundPreHydrated,compoundAnalysis=arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP))?.let {
+        val advisoryFallback: (() -> String)? = advisoryDossier?.let { d ->
+            { FinancialAdvisorEngine.renderOfflineAdvisory(d, text, memory.replyLanguage == "en") }
+        }
+        if(agentV2)ModelFirstTurn.respond(ai,tools,text,state,memory,contextTokens=minOf(options.tokens,ai.model.context),options=options,initialGoal=draftGoal,preHydratedObservations=compoundPreHydrated,compoundAnalysis=arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP),advisoryMode=isAdvisory,advisoryFallback=advisoryFallback)?.let {
             if (arbitration.matchedDomains.isNotEmpty()) {
                 memory.rememberTopic(
                     memory.activeTopic ?: arbitration.intent.name.lowercase(),
@@ -324,7 +365,11 @@ object AgentOrchestrator {
                     backend = ai.backendName,
                     modelInstalled = ai.installed(),
                     contextTokensRequested = minOf(options.tokens, ai.model.context),
-                    outputBudgetTokens = if (arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP)) 640 else 512,
+                    outputBudgetTokens = when {
+                        isAdvisory -> 1024
+                        arbitration.intent in setOf(ArbitratedIntent.COMPOUND_MULTI_DOMAIN_ANALYSIS, ArbitratedIntent.CONTEXTUAL_FOLLOW_UP) -> 640
+                        else -> 512
+                    },
                     thinkingEnabled = options.thinking,
                     initMs = timings.sumOf { it.initializationMs },
                     generationMs = timings.sumOf { it.generationMs },

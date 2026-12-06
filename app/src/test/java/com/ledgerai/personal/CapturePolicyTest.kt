@@ -22,4 +22,12 @@ class CapturePolicyTest {
     @Test fun equalNumbersWithDifferentCurrenciesRemainAmbiguous(){val p=parse("Payment IDR45.00 USD45.00 at Cafe successful")!!;assertEquals(0L,p.amount);assertTrue(p.reason.isNotBlank())}
     @Test fun maskedAccountDoesNotDiscardAnOtherwiseValidPayment(){assertEquals(4500000L,parse("Payment Rp45.000 at Cafe successful account •••1234 Ref: TX100")!!.amount)}
     @Test fun topUpIsAOneMovementCandidate(){assertEquals("Transfer",parse("Top up Rp100.000 ke GoPay berhasil")!!.kind)}
+    @Test fun promoWithBerhasilOrDiterimaIsStillRejected(){
+        listOf(
+            "Voucher diskon Rp50.000 berhasil diterima",
+            "Cashback hingga Rp100.000 berhasil dibuka untukmu",
+            "Limit hingga Rp20.000.000 berhasil disetujui",
+            "Login berhasil dari perangkat baru, batas Rp5.000.000"
+        ).forEach { assertNull(it, parse(it)) }
+    }
 }

@@ -567,31 +567,134 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
 
 
 @Composable fun AiSettings(vm:LedgerViewModel,section:String="All") {
+    val context = LocalContext.current
+    val deviceRamGb = remember(context) { LocalAi.deviceRamGb(context) }
     val status by vm.ai.status.collectAsState();val progress by vm.ai.progress.collectAsState()
     val engineBusy by vm.ai.busy.collectAsState();val requestWorking by vm.aiWorking.collectAsState();val busy=engineBusy||requestWorking
     val scope=rememberCoroutineScope();var wifi by remember {mutableStateOf(true)};var error by remember {mutableStateOf<String?>(null)}
     var model by remember {mutableStateOf(vm.ai.model)};var remove by remember {mutableStateOf(false)}
-    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)scope.launch {runCatching {vm.ai.import(uri)}.onFailure {error=it.message}}}
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)scope.launch {error=null;runCatching {vm.ai.import(uri)}.onFailure {error=it.message}}}
     LaunchedEffect(Unit){while(true){vm.ai.refresh();delay(1500)}}
     LaunchedEffect(status,busy){if(!busy)model=vm.ai.model}
     PageTitle(if(V6Preferences.contains(section))V6Preferences.page(section).title else V6Preferences.page("Local AI").title,"")
     when(section){
         "All","AI install"->{
-            V6PreferenceGroup(v6Text("Model di perangkat","On-device model")){
-                Choice(v6Text("Model","Model"),model.label,AiModels.all.map {it.label}){label->if(!busy)scope.launch {runCatching {vm.ai.select(AiModels.all.first {it.label==label});model=vm.ai.model;vm.aiOverviewText.clear()}.onFailure {error=it.message}}}
-                Caption(when {busy->v6Text("Sedang digunakan","In use");progress>0&&!vm.ai.installed()->v6Text("Mengunduh","Downloading");vm.ai.installed()->v6Text("Siap digunakan","Ready");else->v6Text("Belum terpasang","Not installed")})
-                if(!model.multimodal)Caption(UiCopy.key(R.string.ui_experimental_model_check_benchmark_accuracy_before_making_it_y_ddd47f09))
+            val dark = MaterialTheme.colorScheme.background == Color.Black
+            val positiveInk = if (dark) Mint else MaterialTheme.colorScheme.secondary
+            val warningInk = if (dark) Coral else MaterialTheme.colorScheme.error
+            val activeInstalled = vm.ai.installed(model)
+            val downloadingId = vm.ai.downloadingModelId()
+            val isDownloading = downloadingId != null
+            val activeSizeGb = String.format(java.util.Locale.US, "%.2f GB", model.size / 1_000_000_000.0)
+            V6PreferenceGroup(v6Text("Model Gemma 4 di perangkat","On-device Gemma 4 models")){
+                if (deviceRamGb > 0) {
+                    Caption(v6Text("RAM perangkat: ~$deviceRamGb GB","Device RAM: ~$deviceRamGb GB"))
+                } else {
+                    Caption(v6Text("RAM perangkat: tidak terdeteksi","Device RAM: unavailable"))
+                }
+                AiModels.all.forEach { pack ->
+                    val selected = pack.id == model.id
+                    val packInstalled = vm.ai.installed(pack)
+                    val packDownloading = downloadingId == pack.id
+                    val lowRam = deviceRamGb > 0 && deviceRamGb < pack.minRamGb
+                    val sizeGb = String.format(java.util.Locale.US, "%.2f GB", pack.size / 1_000_000_000.0)
+                    val contextLabel = "${pack.context / 1024}K"
+                    val stateLabel = when {
+                        packDownloading -> v6Text("Mengunduh", "Downloading")
+                        packInstalled && selected -> v6Text("Aktif · Terpasang", "Active · Installed")
+                        packInstalled -> v6Text("Terpasang", "Installed")
+                        selected -> v6Text("Dipilih", "Selected")
+                        else -> v6Text("Belum terpasang", "Not installed")
+                    }
+                    Surface(
+                        onClick = {
+                            if (!busy) {
+                                scope.launch {
+                                    error = null
+                                    runCatching {
+                                        vm.ai.select(pack)
+                                        model = vm.ai.model
+                                        vm.aiOverviewText.clear()
+                                    }.onFailure { error = it.message }
+                                }
+                            }
+                        },
+                        enabled = !busy,
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(if (selected) 1.2.dp else .6.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = .7f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("${pack.name} (${pack.tier.substringBefore(" ·")})", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(pack.tier, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (packInstalled) Mint.copy(alpha = .18f) else if (selected) Lavender.copy(alpha = .18f) else MaterialTheme.colorScheme.surfaceVariant
+                                ) {
+                                    Text(
+                                        stateLabel,
+                                        Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (packInstalled) positiveInk else if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Text(
+                                v6Text("$sizeGb · Konteks $contextLabel · Multimodal (Teks · Foto · Audio)", "$sizeGb · $contextLabel context · Multimodal (Text · Photo · Audio)"),
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            val ramLine = v6Text("Min. RAM ${pack.minRamGb} GB · Rekomendasi ${pack.recommendedRamGb} GB", "Min. ${pack.minRamGb} GB RAM · Recommended ${pack.recommendedRamGb} GB")
+                            if (lowRam) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Coral.copy(alpha = .12f),
+                                    border = BorderStroke(.6.dp, Color(0xFFF5A623).copy(alpha = .65f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        v6Text(
+                                            "Peringatan RAM rendah (~$deviceRamGb GB < ${pack.minRamGb} GB): ${pack.name} berisiko OOM / force close di perangkat ini. Disarankan memakai Gemma 4 E2B.",
+                                            "Low RAM warning (~$deviceRamGb GB < ${pack.minRamGb} GB): ${pack.name} risks OOM crashes on this device. Gemma 4 E2B is recommended."
+                                        ),
+                                        Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        fontSize = 11.sp,
+                                        lineHeight = 16.sp,
+                                        color = warningInk
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    if (deviceRamGb > 0) v6Text("Kompatibel dengan perangkat (~$deviceRamGb GB) · $ramLine", "Compatible with device (~$deviceRamGb GB) · $ramLine") else ramLine,
+                                    fontSize = 11.sp,
+                                    color = if (deviceRamGb > 0) positiveInk else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+                Caption(when {
+                    busy -> v6Text("Sedang digunakan · ${model.name}", "In use · ${model.name}")
+                    isDownloading -> v6Text("Mengunduh ${AiModels.get(downloadingId).name}… ${(progress * 100).toInt()}%", "Downloading ${AiModels.get(downloadingId).name}… ${(progress * 100).toInt()}%")
+                    activeInstalled -> v6Text("${model.name} siap digunakan secara offline", "${model.name} ready for offline use")
+                    else -> v6Text("${model.name} belum terpasang", "${model.name} not installed")
+                })
             }
-            if(!vm.ai.installed())V6PreferenceGroup(v6Text("Pemasangan","Installation")){
-                Caption(v6Text("${model.size/1_000_000} MB · offline setelah terpasang","${model.size/1_000_000} MB · offline once installed"))
+            if(!activeInstalled)V6PreferenceGroup(v6Text("Pemasangan · ${model.name}","Installation · ${model.name}")){
+                Caption(v6Text("$activeSizeGb (${model.size/1_000_000} MB) · offline setelah terpasang","$activeSizeGb (${model.size/1_000_000} MB) · offline once installed"))
                 Toggle(v6Text("Unduh hanya lewat Wi-Fi","Download over Wi-Fi only"),"",wifi){wifi=it}
-                V6PreferenceAction(v6Text("Unduh model","Download model"),!busy){runCatching {vm.ai.startDownload(wifi)}.onFailure {error=it.message}}
+                V6PreferenceAction(v6Text("Unduh ${model.name}","Download ${model.name}"),!busy && !isDownloading){error=null;runCatching {vm.ai.startDownload(wifi)}.onFailure {error=it.message}}
             }
-            V6PreferenceGroup(v6Text("File model","Model file")){
-                V6PreferenceAction(v6Text("Impor model terverifikasi","Import verified model"),!busy){picker.launch(arrayOf("*/*"))}
-                TextButton({remove=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(v6Text("Hapus model / batalkan unduhan","Remove model / cancel download"),color=MaterialTheme.colorScheme.error)}
+            V6PreferenceGroup(v6Text("File model · ${model.name}","Model file · ${model.name}")){
+                V6PreferenceAction(v6Text("Impor ${model.name} terverifikasi","Import verified ${model.name}"),!busy && !isDownloading){error=null;picker.launch(arrayOf("*/*"))}
+                TextButton({remove=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(v6Text("Hapus ${model.name} / batalkan unduhan","Remove ${model.name} / cancel download"),color=MaterialTheme.colorScheme.error)}
             }
-            if(progress>0&&!vm.ai.installed())LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth())
+            if(isDownloading || (progress>0&&!activeInstalled))LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth())
         }
         "AI preferences"->{
             var backend by remember {mutableStateOf(vm.prefs.getString("aiBackend","GPU")?:"GPU")}
@@ -615,7 +718,7 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
                 val modeOptions=listOf(
                     AsrEngineMode.AUTO to v6Text("Otomatis (Offline ASR -> Gemma -> Perangkat)","Auto (Offline ASR -> Gemma -> On-device)"),
                     AsrEngineMode.SHERPA to v6Text("Model suara lokal (Qwen3 / Whisper)","Offline ASR pack (Qwen3 / Whisper)"),
-                    AsrEngineMode.GEMMA to v6Text("Audio lokal Gemma 4 E2B","Gemma 4 E2B audio"),
+                    AsrEngineMode.GEMMA to v6Text("Audio lokal ${model.name}","${model.name} audio"),
                     AsrEngineMode.ANDROID to v6Text("Suara on-device Android","Android on-device speech")
                 )
                 Choice(v6Text("Paket model suara","Voice model pack"),asrPack.label,AsrModels.all.map {it.label}){chosen->
@@ -662,9 +765,9 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
         "AI benchmark"->AiBenchmarkSettings(vm)
         "AI feedback"->AiFeedbackSettings(vm)
     }
-    if(remove)Form(v6Text("Hapus model lokal?","Remove local model?"),{remove=false}){
+    if(remove)Form(v6Text("Hapus ${model.name}?","Remove ${model.name}?"),{remove=false}){
         Caption(v6Text("Catatan keuangan tetap tersimpan. Pasang ulang model untuk memakai AI.","Financial records are kept. Reinstall the model to use AI."))
-        V6PreferenceAction(v6Text("Hapus model","Remove model"),enabled=!busy,destructive=true){remove=false;scope.launch {vm.ai.remove()}}
+        V6PreferenceAction(v6Text("Hapus ${model.name}","Remove ${model.name}"),enabled=!busy,destructive=true){remove=false;scope.launch {vm.ai.remove(model)}}
         TextButton({remove=false},Modifier.fillMaxWidth()){Text(UiCopy.text("Cancel"))}
     }
     ErrorText(error)
@@ -677,7 +780,8 @@ data class AiChatMessage(val role:String,val text:String,val proposal:AiProposal
     var tokens by remember {mutableStateOf(defaults.tokens.toString())};var topK by remember {mutableStateOf(defaults.topK.toString())};var topP by remember {mutableStateOf(defaults.topP.toFloat().toString())};var temperature by remember {mutableStateOf(defaults.temperature.toFloat().toString())};var instruction by remember {mutableStateOf(defaults.userInstruction)};var error by remember {mutableStateOf<String?>(null)}
 
     V6PreferenceGroup(v6Text("Parameter model","Model parameters")){
-        Choice(v6Text("Kapasitas konteks","Context capacity"),tokens,listOf("4096","8192","16384")){tokens=it}
+        val contextOptions = if (vm.ai.model.context >= 32768) listOf("4096","8192","16384","32768") else listOf("4096","8192","16384")
+        Choice(v6Text("Kapasitas konteks","Context capacity"),tokens,contextOptions){tokens=it}
         Caption(v6Text("Konteks lebih besar memakai lebih banyak RAM.","A larger context uses more RAM."))
         V6NumberField("Top K · 1–100",topK){topK=it}
         V6NumberField("Top P · 0.05–1",topP){topP=it}

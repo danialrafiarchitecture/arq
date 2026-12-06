@@ -32,7 +32,12 @@ object CaptureSources {
         "id.bmri.livin" to "Livin’ by Mandiri",
         "id.bni.wondr" to "wondr by BNI",
         "id.dana" to "DANA",
-        "com.shopeepay.id" to "ShopeePay"
+        "com.shopeepay.id" to "ShopeePay",
+        "id.co.bri.brimo" to "BRImo",
+        "ovo.id" to "OVO",
+        "id.co.bankbkemobile.digitalbank" to "SeaBank",
+        "com.bcadigital.blu" to "blu by BCA",
+        "com.btpn.dc" to "Jenius"
     )
 
     fun label(source: String) = known[source] ?: source
@@ -43,7 +48,7 @@ object CaptureSources {
         val apps = context.packageManager.queryIntentActivities(intent, 0)
         val observed = apps
             .map { it.activityInfo.packageName to it.loadLabel(context.packageManager).toString() }
-            .filter { it.first != context.packageName && (it.first in known || Regex("(?i)brimo|\\bovo\\b|mybca").containsMatchIn(it.second)) }
+            .filter { it.first != context.packageName && (it.first in known || Regex("(?i)brimo|\\bovo\\b|mybca|seabank|\\bblu\\b|jenius").containsMatchIn(it.second)) }
             .toMap()
         return observed.toSortedMap(compareBy { observed[it] })
     }
@@ -132,7 +137,7 @@ object CaptureNotifications {
         val repo = CaptureRepository(db)
         val c = repo.resolve(id) ?: return
         val notice = repo.dao.notice("capture:${c.id}") ?: return
-        if ((notice.completedAt > 0 && (c.state != "SAVED" || System.currentTimeMillis() - notice.completedAt >= NOTICE_RETENTION_MS)) || c.state == "REJECTED") {
+        if ((notice.completedAt > 0 && (c.state != "SAVED" || System.currentTimeMillis() - notice.completedAt >= NOTICE_RETENTION_MS)) || c.state in listOf("REJECTED", "AI_FILTERED_PROMO")) {
             cancel(context, c.id)
             return
         }
@@ -411,6 +416,7 @@ private object CaptureDispatch {
             prefs.edit().putString("captureOutcome", result.outcome).apply()
             CaptureSpool.ack(context, event)
             val candidate = result.candidate ?: return
+            CaptureAiMetaStore.recordRawText(context, candidate.id, event)
             if (result.outcome.startsWith("Duplicate")) {
                 CaptureNotifications.publish(context, candidate.id)
                 return
@@ -496,7 +502,10 @@ class CaptureRecoveryWorker(context: Context, params: WorkerParameters) : Corout
                 if (CaptureSources.selected(applicationContext, event.source)) {
                     val result = repo.ingestWithOutcome(event, allowUnmappedSelected = true)
                     CaptureSpool.ack(applicationContext, event)
-                    result.candidate?.let { CaptureNotifications.publish(applicationContext, it.id) }
+                    result.candidate?.let {
+                        CaptureAiMetaStore.recordRawText(applicationContext, it.id, event)
+                        CaptureNotifications.publish(applicationContext, it.id)
+                    }
                 } else {
                     CaptureSpool.ack(applicationContext, event)
                 }

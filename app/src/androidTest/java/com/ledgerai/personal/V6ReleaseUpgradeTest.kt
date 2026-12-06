@@ -88,7 +88,7 @@ class V6ReleaseUpgradeTest {
     }
     @Test fun verifyCandidateRetainsEntireSnapshotPreferencesAndModelDirectory(){
         val context=context();val info=context.packageManager.getPackageInfo(context.packageName,0)
-        assertEquals(33L,info.longVersionCode);assertEquals("0.4.0-rc6",info.versionName)
+        assertEquals(34L,info.longVersionCode);assertEquals("0.4.0-rc7",info.versionName)
         assertFalse(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val certificate=context.packageManager.getPackageInfo(context.packageName,android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo!!.apkContentsSigners.single().toByteArray()
         val digest=MessageDigest.getInstance("SHA-256").digest(certificate).joinToString(""){"%02x".format(it)}

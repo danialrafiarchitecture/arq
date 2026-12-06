@@ -159,5 +159,41 @@ internal object BudgetPlanLanguage {
         return value
     }
 
+    fun advisorySavingsTarget(text: String): Long? {
+        val savingsAnchor = Regex("(?i)\\b(?:nabung|menabung|tabung|tabungan|sisihkan|save|saving|savings)\\b")
+        val incomeAnchor = Regex("(?i)\\b(?:gaji|salary|income|pemasukan|penghasilan)\\b")
+        for (m in money.findAll(text)) {
+            val windowStart = (m.range.first - 40).coerceAtLeast(0)
+            val before = text.substring(windowStart, m.range.first)
+            val lastSavings = savingsAnchor.findAll(before).lastOrNull()?.range?.last ?: -1
+            val lastIncome = incomeAnchor.findAll(before).lastOrNull()?.range?.last ?: -1
+            if (lastSavings >= 0 && lastSavings > lastIncome) {
+                return parse(m.value)?.takeIf { it > 0L }
+            }
+        }
+        return null
+    }
+
+    fun isQualitativeMultiMillionSavings(text: String): Boolean =
+        Regex("(?i)\\b(?:beberapa\\s+(?:juta|jt)|several\\s+million|nabung\\s+jutaan)\\b").containsMatchIn(text)
+
+    fun isMaximizeSavingsRequest(text: String): Boolean =
+        Regex("(?i)\\b(?:(?:nabung|menabung|tabung)\\s+sebanyak\\s+mungkin|hemat\\s+maksimal|save\\s+as\\s+much\\s+as\\s+possible|maximize\\s+savings?)\\b").containsMatchIn(text)
+
+    fun advisoryStatedIncome(text: String): Long? {
+        val savingsAnchor = Regex("(?i)\\b(?:nabung|menabung|tabung|tabungan|sisihkan|save|saving|savings)\\b")
+        val incomeAnchor = Regex("(?i)\\b(?:gaji|salary|income|pemasukan|penghasilan)\\b")
+        for (m in money.findAll(text)) {
+            val windowStart = (m.range.first - 35).coerceAtLeast(0)
+            val before = text.substring(windowStart, m.range.first)
+            val lastIncome = incomeAnchor.findAll(before).lastOrNull()?.range?.last ?: -1
+            val lastSavings = savingsAnchor.findAll(before).lastOrNull()?.range?.last ?: -1
+            if (lastIncome >= 0 && lastIncome > lastSavings) {
+                return parse(m.value)?.takeIf { it > 0L }
+            }
+        }
+        return null
+    }
+
     private fun parse(raw: String): Long? = runCatching { Money.parse(raw.replace(Regex("(?i)^IDR\\s*"),"")) }.getOrNull()
 }

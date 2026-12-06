@@ -229,23 +229,29 @@ internal class AsrCoordinator(
         else -> if (UiCopy.language == "en") "en-US" else "id-ID"
     }
 
+    private fun installedGemmaModel(): AiModelPack? {
+        val active = localAi.model
+        if (active.multimodal && localAi.installed(active)) return active
+        return AiModels.all.firstOrNull { it.multimodal && localAi.installed(it) }
+    }
+
     fun hasRecordedAudioFallback(): Boolean {
         val mode = engineMode()
         if (mode == AsrEngineMode.ANDROID) return false
-        return modelManager.firstInstalledPack() != null || localAi.installed(AiModels.quality)
+        return modelManager.firstInstalledPack() != null || installedGemmaModel() != null
     }
 
     fun activeEngineSummary(): String {
         val sherpaPack = modelManager.firstInstalledPack()
-        val gemmaReady = localAi.installed(AiModels.quality)
+        val gemmaPack = installedGemmaModel()
         val platformReady = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
         return when (engineMode()) {
             AsrEngineMode.SHERPA -> sherpaPack?.name ?: "Offline ASR pack not installed"
-            AsrEngineMode.GEMMA -> if (gemmaReady) AiModels.quality.name else "Gemma 4 E2B not installed"
+            AsrEngineMode.GEMMA -> gemmaPack?.name ?: "${localAi.model.name} not installed"
             AsrEngineMode.ANDROID -> if (platformReady) "Android on-device speech" else "Unavailable"
             AsrEngineMode.AUTO -> when {
                 sherpaPack != null -> "${sherpaPack.name} (Offline ASR)"
-                gemmaReady -> "${AiModels.quality.name} (Offline Audio)"
+                gemmaPack != null -> "${gemmaPack.name} (Offline Audio)"
                 platformReady -> "Android on-device speech"
                 else -> "Offline voice model needed"
             }
@@ -286,17 +292,19 @@ internal class AsrCoordinator(
             }
         }
 
-        // 2. Existing Gemma 4 E2B multimodal fallback
-        if ((mode == AsrEngineMode.AUTO || mode == AsrEngineMode.GEMMA) && localAi.installed(AiModels.quality)) {
+        // 2. Existing Gemma 4 multimodal fallback (supports E2B and E4B)
+        val gemmaPack = installedGemmaModel()
+        if ((mode == AsrEngineMode.AUTO || mode == AsrEngineMode.GEMMA) && gemmaPack != null) {
+            val gemmaEngineId = if (gemmaPack.id == AiModels.pro.id) "gemma-4-e4b" else "gemma-4-e2b"
             val started = System.currentTimeMillis()
             return try {
-                val text = withTimeout(45_000L) { localAi.transcribe(wavBytes) }
+                val text = withTimeout(45_000L) { localAi.transcribe(wavBytes, gemmaPack) }
                 val durMs = (floats.size * 1000L) / AudioSignalAnalyzer.SAMPLE_RATE
                 val (clean, uncertain) = AsrPostProcessor.sanitize(text, durMs)
                 val isLow = uncertain || recorded.errorKind == SpeechErrorKind.LOW_CONFIDENCE
                 AsrTranscriptResult(
                     text = clean,
-                    engineId = "gemma-4-e2b",
+                    engineId = gemmaEngineId,
                     lowConfidence = isLow,
                     errorKind = if (clean.isBlank()) SpeechErrorKind.NO_SPEECH_DETECTED else if (isLow) SpeechErrorKind.LOW_CONFIDENCE else null,
                     latencyMs = System.currentTimeMillis() - started
@@ -305,7 +313,7 @@ internal class AsrCoordinator(
                 throw c
             } catch (_: Throwable) {
                 AsrTranscriptResult(
-                    engineId = "gemma-4-e2b",
+                    engineId = gemmaEngineId,
                     errorKind = SpeechErrorKind.RECOGNITION_FAILED,
                     latencyMs = System.currentTimeMillis() - started
                 )

@@ -1,13 +1,51 @@
 package com.ledgerai.personal
 
-data class AiModelPack(val id:String,val tier:String,val name:String,val filename:String,val size:Long,val hash:String,val url:String,val context:Int,val multimodal:Boolean) {
-    val label get()="$tier · $name"
+data class AiModelPack(
+    val id: String,
+    val tier: String,
+    val name: String,
+    val filename: String,
+    val size: Long,
+    val hash: String,
+    val url: String,
+    val context: Int,
+    val multimodal: Boolean,
+    val minRamGb: Int = 6,
+    val recommendedRamGb: Int = 8
+) {
+    val label get() = "$tier · $name"
 }
 
 object AiModels {
-    val quality=AiModelPack("quality","Quality","Gemma 4 E2B","gemma-4-E2B-it.litertlm",LocalAi.SIZE,LocalAi.HASH,LocalAi.URL,16384,true)
-    val medium=AiModelPack("medium","Medium","Qwen3 1.7B INT4","Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",977184032L,"2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b","https://huggingface.co/litert-community/Qwen3-1.7B/resolve/73fbc3fe8271c162a603ee66f6e7ed25b6211195/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",4096,false)
-    val light=AiModelPack("light","Light","Qwen3 0.6B INT4","Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",344671744L,"03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856","https://huggingface.co/litert-community/Qwen3-0.6B/resolve/a3c5d805ae362dff7f580bc25f2dfb9a5a7eaa76/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",4096,false)
-    val all=listOf(quality,medium,light)
-    fun get(id:String?)=all.firstOrNull {it.id==id}?:quality
+    val quality = AiModelPack(
+        id = "quality",
+        tier = "2B · Balanced",
+        name = "Gemma 4 E2B",
+        filename = "gemma-4-E2B-it.litertlm",
+        size = LocalAi.SIZE,
+        hash = LocalAi.HASH,
+        url = LocalAi.URL,
+        context = 16384,
+        multimodal = true,
+        minRamGb = 6,
+        recommendedRamGb = 8
+    )
+
+    val pro = AiModelPack(
+        id = "pro",
+        tier = "4B · High-RAM",
+        name = "Gemma 4 E4B",
+        filename = "gemma-4-E4B-it.litertlm",
+        size = 3659530240L,
+        hash = "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0",
+        url = "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/f254b5ba6e36f7d89cc7892e268e9877bc20f0a0/gemma-4-E4B-it.litertlm",
+        context = 32768,
+        multimodal = true,
+        minRamGb = 10,
+        recommendedRamGb = 12
+    )
+
+    val all = listOf(quality, pro)
+
+    fun get(id: String?) = all.firstOrNull { it.id == id } ?: quality
 }

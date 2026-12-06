@@ -2,29 +2,20 @@ package com.ledgerai.personal
 
 
 
+import android.app.ActivityManager
 import android.app.DownloadManager
-
 import android.content.Context
-
 import android.net.Uri
-
 import com.google.ai.edge.litertlm.*
-
 import kotlinx.coroutines.*
-
 import kotlinx.coroutines.flow.MutableStateFlow
-
 import kotlinx.coroutines.flow.callbackFlow
-
 import kotlinx.coroutines.channels.awaitClose
-
 import kotlinx.coroutines.sync.Mutex
-
 import kotlinx.coroutines.sync.withLock
-
 import java.io.File
-
 import java.security.MessageDigest
+import kotlin.math.roundToInt
 
 
 
@@ -39,6 +30,16 @@ class LocalAi(private val context:Context) {
         const val HASH="181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c"
 
         const val URL="https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/b3ca0d2f076785a8f4b2219ddbd2bdb99954eae1/gemma-4-E2B-it.litertlm"
+
+        /** Reads total device RAM in whole gigabytes from ActivityManager. */
+        fun deviceRamGb(context: Context): Int {
+            val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return 0
+            val info = ActivityManager.MemoryInfo()
+            manager.getMemoryInfo(info)
+            val totalBytes = info.totalMem
+            if (totalBytes <= 0L) return 0
+            return (totalBytes.toDouble() / (1024.0 * 1024.0 * 1024.0)).roundToInt().coerceAtLeast(1)
+        }
 
     }
 
@@ -97,7 +98,11 @@ class LocalAi(private val context:Context) {
 
     fun installed(pack:AiModelPack=model):Boolean {val f=modelFile(pack);return f.isFile&&f.length()==pack.size&&(prefs.getString("verified-${pack.id}","")==pack.hash||(pack.id=="quality"&&prefs.getString("verified","")==pack.hash))}
 
-    suspend fun select(pack:AiModelPack){require(!busy.value&&prefs.getLong("download",-1)<0){"Tunggu proses model selesai dulu"};release();context.getSharedPreferences("settings",0).edit().putString("aiModel",pack.id).apply();status.value=if(installed())"Siap · ${pack.name}"else "Model belum dipasang"}
+    fun isDownloading(): Boolean = prefs.getLong("download", -1L) >= 0L
+
+    fun downloadingModelId(): String? = if (isDownloading()) prefs.getString("downloadModel", model.id) else null
+
+    suspend fun select(pack:AiModelPack){require(!busy.value&&prefs.getLong("download",-1)<0){"Tunggu proses model selesai dulu"};release();context.getSharedPreferences("settings",0).edit().putString("aiModel",pack.id).apply();progress.value=0f;status.value=if(installed())"Siap · ${pack.name}"else "Model belum dipasang"}
 
     fun startDownload(wifiOnly:Boolean=true) {
 
@@ -137,7 +142,7 @@ class LocalAi(private val context:Context) {
 
         manager.query(DownloadManager.Query().setFilterById(id)).use {c->
 
-            if(!c.moveToFirst()){prefs.edit().remove("download").apply();status.value="Download missing · retry";return@use}
+            if(!c.moveToFirst()){prefs.edit().remove("download").remove("downloadModel").apply();progress.value=0f;status.value="Download missing · retry";return@use}
 
             val state=c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
 
@@ -147,9 +152,9 @@ class LocalAi(private val context:Context) {
 
             when(state) {
 
-                DownloadManager.STATUS_SUCCESSFUL->{status.value="Verifying model…";runCatching {verify(partial,pack);check(partial.renameTo(modelFile(pack))){"Could not install model"};prefs.edit().putString("verified-${pack.id}",pack.hash).remove("download").apply();status.value="Siap · ${model.name}"}.onFailure {partial.delete();prefs.edit().remove("download").apply();status.value="Model verification failed · retry"}}
+                DownloadManager.STATUS_SUCCESSFUL->{status.value="Verifying model…";runCatching {verify(partial,pack);check(partial.renameTo(modelFile(pack))){"Could not install model"};prefs.edit().putString("verified-${pack.id}",pack.hash).remove("download").remove("downloadModel").apply();progress.value=0f;status.value="Siap · ${model.name}"}.onFailure {partial.delete();prefs.edit().remove("download").remove("downloadModel").apply();progress.value=0f;status.value="Model verification failed · retry"}}
 
-                DownloadManager.STATUS_FAILED->{prefs.edit().remove("download").apply();partial.delete();status.value="Download failed · retry"}
+                DownloadManager.STATUS_FAILED->{prefs.edit().remove("download").remove("downloadModel").apply();partial.delete();progress.value=0f;status.value="Download failed · retry"}
 
                 DownloadManager.STATUS_PAUSED->status.value="Download paused · waiting for Wi-Fi"
 
@@ -189,18 +194,18 @@ class LocalAi(private val context:Context) {
 
     }}
 
-    suspend fun remove()=packMutex.withLock {cancel();mutex.withLock {engine?.close();engine=null;file.delete();partial.delete();val id=prefs.getLong("download",-1);if(id>=0)(context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(id);prefs.edit().remove("verified-${model.id}").remove("download").apply();if(model.id=="quality")prefs.edit().remove("verified").apply();status.value="Model not installed";progress.value=0f}}
+    suspend fun remove(pack:AiModelPack=model)=packMutex.withLock {cancel();mutex.withLock {engine?.close();engine=null;engineKey="";modelFile(pack).delete();File(folder,"${pack.id}.download").delete();val id=prefs.getLong("download",-1);val downloadingId=prefs.getString("downloadModel",model.id);if(id>=0&&(downloadingId==pack.id||pack.id==model.id)){(context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(id);prefs.edit().remove("download").remove("downloadModel").apply();progress.value=0f};prefs.edit().remove("verified-${pack.id}").apply();if(pack.id=="quality")prefs.edit().remove("verified").apply();status.value=if(installed())"Siap · ${model.name}"else"Model not installed"}}
 
     fun cancel(){cancelledGeneration++;runCatching {conversation?.cancelProcess()}}
 
-    suspend fun transcribe(audio:ByteArray):String {
+    suspend fun transcribe(audio:ByteArray,preferredPack:AiModelPack?=null):String {
 
         val hint=when(context.getSharedPreferences("settings",0).getString("voiceLanguage","auto")){
             "en-US"->"Primary language is English; preserve Indonesian merchant or bank names if spoken."
             "id-ID"->"Primary language is Indonesian (including casual speech and English code-switching)."
             else->"The speaker may use Indonesian, English, or natural Indonesian-English code-switching."
         }
-        val text=infer("Transcribe the supplied audio verbatim in its original language(s). $hint Common Indonesian financial terms include BCA, myBCA, GoPay, Jago, QRIS, ShopeePay, OVO, DANA, PLN, Indomaret, Alfamart. Preserve names, payment account names, and amounts exactly as spoken; do not substitute familiar names or infer a transaction. Output only the spoken words. Do not answer, format JSON, translate, add facts, or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false,structured=true).trim()
+        val text=infer("Transcribe the supplied audio verbatim in its original language(s). $hint Common Indonesian financial terms include BCA, myBCA, GoPay, Jago, QRIS, ShopeePay, OVO, DANA, PLN, Indomaret, Alfamart. Preserve names, payment account names, and amounts exactly as spoken; do not substitute familiar names or infer a transaction. Output only the spoken words. Do not answer, format JSON, translate, add facts, or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false,structured=true,preferredPack=preferredPack).trim()
 
         require(text.isNotBlank()&&text.length<=3000){"Couldn't transcribe clearly. Try a shorter recording."}
 
@@ -210,7 +215,7 @@ class LocalAi(private val context:Context) {
 
     suspend fun release(){cancel();mutex.withLock {engine?.close();engine=null;lastAnswer=""}}
 
-    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null,structured:Boolean=false,responseSchema:Map<String,Any>?=null,responsePattern:String?=null):String=mutex.withLock {
+    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null,structured:Boolean=false,responseSchema:Map<String,Any>?=null,responsePattern:String?=null,preferredPack:AiModelPack?=null):String=mutex.withLock {
 
         withContext(Dispatchers.IO) {
 
@@ -221,7 +226,8 @@ class LocalAi(private val context:Context) {
             val responseFormat=responseSchema?.let {ResponseFormat.json(it)}?:responsePattern?.let {ResponseFormat.regex(it)}
             require(responseFormat==null||tools.isEmpty()){ "Use explicit response constraints with manual structured planning only" }
 
-            val pack=if((image!=null||audio!=null)&&!model.multimodal)AiModels.quality else model
+            val basePack=preferredPack?:model
+            val pack=if((image!=null||audio!=null)&&!basePack.multimodal)AiModels.quality else basePack
 
             require(installed(pack)){ "Pasang ${pack.name} untuk fungsi ini di pengaturan AI" }
 

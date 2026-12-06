@@ -23,6 +23,7 @@ internal data class CaptureIngestResult(val candidate: CaptureCandidate? = null,
     @Query("SELECT * FROM capture_candidates WHERE id=:id") suspend fun candidate(id:String):CaptureCandidate?
     @Query("SELECT * FROM capture_candidates WHERE updatedAt>=:since ORDER BY updatedAt DESC LIMIT 300") suspend fun recent(since:Long):List<CaptureCandidate>
     @Query("SELECT * FROM capture_candidates") suspend fun allCandidates():List<CaptureCandidate>
+    @Query("SELECT * FROM capture_candidates WHERE state='AI_FILTERED_PROMO' ORDER BY updatedAt DESC LIMIT 50") fun aiFilteredPromos():Flow<List<CaptureCandidate>>
     @Query("SELECT * FROM capture_candidates WHERE id=:id") fun observeCandidate(id:String):Flow<CaptureCandidate?>
     @Upsert suspend fun put(value:CaptureCandidate)
     @Query("SELECT * FROM capture_evidence WHERE id=:id") suspend fun evidence(id:String):CaptureEvidence?
@@ -125,8 +126,8 @@ class CaptureRepository(val db:LedgerDatabase) {
             }
             val old=candidate!!
             val changedConflict=previous!=null&&(previous.amount!=probe.amount||previous.kind!=probe.kind||previous.currency!=probe.currency)
-            val terminal=old.entryId.isNotBlank()||old.state=="REJECTED"
-            val state=if(old.state!="REJECTED"&&(conflict||changedConflict||matches.size>1))"CONFLICT"else old.state
+            val terminal=old.entryId.isNotBlank()||old.state in listOf("REJECTED","AI_FILTERED_PROMO")
+            val state=if(old.state !in listOf("REJECTED","AI_FILTERED_PROMO")&&(conflict||changedConflict||matches.size>1))"CONFLICT"else old.state
             val updated=if(!old.edited&&!terminal) {
                 val row=entry(old);old.copy(payload=json.toJson(row.copy(amount=if(parsed.currency=="IDR")parsed.amount else 0,merchant=parsed.merchant.ifBlank {row.merchant},type=parsed.kind)),currency=parsed.currency,state=state,reason=if(state=="CONFLICT")"Conflicting transaction evidence"else reason,updatedAt=now,version=old.version+1)
             }else old.copy(state=state,reason=if(state=="CONFLICT")"New evidence conflicts; saved values were not changed"else old.reason,updatedAt=now,version=old.version+1)
@@ -154,7 +155,7 @@ class CaptureRepository(val db:LedgerDatabase) {
     suspend fun beginReview(id:String)=db.withTransaction {resolve(id)?.also {dao.put(it.copy(edited=true))}}
     suspend fun draft(id:String,row:Entry,currency:String,complete:Boolean)=db.withTransaction {
         val c=resolve(id)?:error("Detection unavailable")
-        if(c.entryId.isNotBlank()||c.state=="REJECTED")return@withTransaction
+        if(c.entryId.isNotBlank()||c.state in listOf("REJECTED","AI_FILTERED_PROMO"))return@withTransaction
         require(row.id==entry(c).id)
         dao.put(c.copy(payload=json.toJson(row),currency=currency,edited=true,reviewedComplete=complete,updatedAt=System.currentTimeMillis()))
     }
@@ -164,16 +165,43 @@ class CaptureRepository(val db:LedgerDatabase) {
         dao.put(c.copy(state="REJECTED",updatedAt=System.currentTimeMillis()))
         dao.complete("capture:${c.id}","REJECTED",System.currentTimeMillis())
     }
+    suspend fun applyAiPromoFilter(id:String,reason:String):Boolean=db.withTransaction {
+        val c=resolve(id)?:return@withTransaction false
+        if(c.entryId.isNotBlank()||c.edited||c.state !in listOf("NEEDS_REVIEW","CONFLICT"))return@withTransaction false
+        val now=System.currentTimeMillis()
+        dao.put(c.copy(state="AI_FILTERED_PROMO",reason=reason.ifBlank {"Disaring AI sebagai promo/non-transaksi"},updatedAt=now,version=c.version+1))
+        dao.complete("capture:${c.id}","AI_FILTERED_PROMO",now)
+        true
+    }
+    suspend fun applyAiEnrichment(id:String,row:Entry,reason:String=""):Boolean=db.withTransaction {
+        val c=resolve(id)?:return@withTransaction false
+        if(c.entryId.isNotBlank()||c.edited||c.state !in listOf("NEEDS_REVIEW","CONFLICT"))return@withTransaction false
+        require(row.id==entry(c).id)
+        val now=System.currentTimeMillis()
+        val nextReason=if(c.state=="CONFLICT")c.reason else reason.ifBlank {c.reason}
+        dao.put(c.copy(payload=json.toJson(row),reason=nextReason,updatedAt=now,version=c.version+1))
+        true
+    }
+    suspend fun restoreAiFilteredPromo(id:String,previousState:String="NEEDS_REVIEW"):Boolean=db.withTransaction {
+        val c=resolve(id)?:return@withTransaction false
+        if(c.entryId.isNotBlank()||c.state!="AI_FILTERED_PROMO")return@withTransaction false
+        val now=System.currentTimeMillis()
+        val restoredState=if(previousState=="CONFLICT")"CONFLICT"else "NEEDS_REVIEW"
+        dao.put(c.copy(state=restoredState,reason="",updatedAt=now,version=c.version+1))
+        val notice=dao.notice("capture:${c.id}")
+        if(notice!=null)dao.put(notice.copy(state=restoredState,isRead=false,completedAt=0L,updatedAt=now))
+        true
+    }
     suspend fun merge(from:String,to:String)=db.withTransaction {
         val a=resolve(from)?:error("Detection unavailable");val b=resolve(to)?:error("Detection unavailable")
-        require(a.id!=b.id&&a.entryId.isBlank()&&a.state!="REJECTED"&&b.state!="REJECTED")
+        require(a.id!=b.id&&a.entryId.isBlank()&&a.state !in listOf("REJECTED","AI_FILTERED_PROMO")&&b.state !in listOf("REJECTED","AI_FILTERED_PROMO"))
         require(entry(a).amount==entry(b).amount&&a.currency==b.currency){"Amounts or currencies differ"}
         dao.evidenceFor(a.id).forEach {dao.put(it.copy(candidateId=b.id))}
         dao.put(a.copy(state="SUPERSEDED",redirect=b.id,updatedAt=System.currentTimeMillis()))
         dao.complete("capture:${a.id}","SUPERSEDED",System.currentTimeMillis())
     }
     suspend fun linkExisting(id:String,entryId:String)=db.withTransaction {
-        val c=resolve(id)?:error("Detection unavailable");require(c.entryId.isBlank()&&c.state !in listOf("SAVED","REJECTED"))
+        val c=resolve(id)?:error("Detection unavailable");require(c.entryId.isBlank()&&c.state !in listOf("SAVED","REJECTED","AI_FILTERED_PROMO"))
         val current=db.ledger().entry(entryId)?.takeUnless {it.deleted}?:error("Transaction unavailable")
         val draft=entry(c);require(c.currency=="IDR"&&current.amount==draft.amount&&current.account==draft.account&&current.type==draft.type&&current.date==draft.date)
         dao.put(c.copy(state="SAVED",entryId=current.id,payload=json.toJson(current),updatedAt=System.currentTimeMillis()))
@@ -201,7 +229,7 @@ class CaptureRepository(val db:LedgerDatabase) {
     suspend fun beforeCommit(request:String,entry:Entry) {
         if(!request.startsWith("capture:"))return
         val c=resolve(request.removePrefix("capture:"))?:error("Detection unavailable")
-        require(c.entryId.isBlank()&&c.state !in listOf("REJECTED","SUPERSEDED","SAVED")){"Detection is already resolved"}
+        require(c.entryId.isBlank()&&c.state !in listOf("REJECTED","SUPERSEDED","SAVED","AI_FILTERED_PROMO")){"Detection is already resolved"}
         require(c.currency=="IDR"){"Convert this amount to IDR first"}
         val evidence=dao.evidenceFor(c.id)
         require(c.reviewedComplete||evidence.all {it.status=="SUCCESS"}){"Confirm that the payment completed"}

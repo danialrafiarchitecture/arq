@@ -65,7 +65,7 @@ class V0305MobileTest {
     }
     @Test fun benchmarkInstalledPacks()=runBlocking {
         isolated();AiModels.all.filter {File(context.getExternalFilesDir(null),"models/${it.filename}").isFile}.forEach(::verify)
-        val report=AiBenchmark.run(context,LocalAi(context),packs=listOf(AiModels.light,AiModels.medium),backends=listOf("GPU")){println("ARQ0305_BENCH_PROGRESS $it")}
+        val report=AiBenchmark.run(context,LocalAi(context),packs=AiModels.all,backends=listOf("GPU")){println("ARQ0305_BENCH_PROGRESS $it")}
         File(context.getExternalFilesDir(null),"benchmark-result.json").writeText(Gson().toJson(report));println("ARQ0305_BENCH ${Gson().toJson(report)}")
         assertTrue("No model/backend passed two correctness checks",report.recommendedModel.isNotBlank())
     }
