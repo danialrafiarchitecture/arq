@@ -15,8 +15,8 @@
     <string name="aiux_speech_stop">Finish speaking</string>
     <string name="aiux_speech_start">Offline voice input</string>
     <string name="aiux_speech_language_missing">Offline speech is unavailable for this language. Install the offline voice pack in AI Settings or use text.</string>
-    <string name="aiux_task_channel">Ask arq. processing</string>
-    <string name="aiux_task_title">Ask arq. is working</string>
+    <string name="aiux_task_channel">arq. AI status</string>
+    <string name="aiux_task_title">arq. AI is active</string>
     <string name="aiux_task_body">Stops automatically when finished</string>
     <string name="aiux_task_stop">Stop</string>
     <string name="aiux_bills_channel">Bill due dates</string>

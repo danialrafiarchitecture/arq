@@ -9,7 +9,9 @@ import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -209,13 +211,37 @@ internal object CaptureAiMetaStore {
     }
 }
 
+data class BatchTriageItem(
+    val index: Int,
+    val candidateId: String,
+    val sourceLabel: String,
+    val evidenceText: String,
+    val bindingAccountId: String
+)
+
+private data class PendingBatchItem(
+    val candidate: CaptureCandidate,
+    val item: BatchTriageItem
+)
+
 /**
  * Tier 2 foreground-only local Gemma classifier & extractor for notification capture candidates.
  * Runs exclusively in foreground when the user views Notifications or taps AI refine, then releases immediately.
  */
 object CaptureAiFilter {
-    private const val MAX_BATCH = 8
+    private const val MAX_AI_BATCH = 4
+    private const val MAX_FAST_BATCH = 24
+    private const val AI_BATCH_TIMEOUT_MS = 25_000L
     private val validKinds = listOf("Expense", "Income", "Transfer", "Refund")
+    private val genericMerchantPlaceholders = setOf(
+        "notification", "transaksi", "pembayaran", "transfer", "payment", "pending"
+    )
+    private val ambiguousReasonCues = listOf(
+        "unconfirmed", "ambiguous", "missing", "conflict", "review type"
+    )
+    private val borderlinePromoCueRegex = Regex(
+        "(?i)(?:\\b(?:promo|voucher|diskon|cashback|klaim|kupon|jatuh tempo|segera bayar|belum lunas|limit|disetujui|hadiah|bonus|poin|otp|login|e-?statement|syarat|undang|gratis|menang|undian)\\b|(?<![\\p{L}\\p{N}])s\\s*&\\s*k(?![\\p{L}\\p{N}])|\\bcicilan\\s+0%)"
+    )
 
     private val responseSchema: Map<String, Any> = mapOf(
         "type" to "object",
@@ -327,6 +353,144 @@ object CaptureAiFilter {
         )
     }
 
+    private fun selectFastPack(ai: LocalAi): AiModelPack =
+        if (ai.installed(AiModels.quality)) AiModels.quality else ai.model
+
+    fun hasBorderlinePromoCue(evidenceText: String): Boolean =
+        evidenceText.isNotBlank() && borderlinePromoCueRegex.containsMatchIn(evidenceText)
+
+    fun needsAiTriage(candidate: CaptureCandidate, entry: Entry?, evidenceText: String): Boolean {
+        if (candidate.state != "NEEDS_REVIEW") return true
+        if (entry == null) return true
+        if (entry.type !in validKinds) return true
+        if (entry.amount <= 0L) return true
+        val cleanMerchant = sanitizeMerchant(entry.merchant)
+        if (cleanMerchant.length < 2 || cleanMerchant.lowercase() in genericMerchantPlaceholders) return true
+        val reasonLower = candidate.reason.lowercase()
+        if (ambiguousReasonCues.any { reasonLower.contains(it) }) return true
+        return hasBorderlinePromoCue(evidenceText)
+    }
+
+    fun deterministicEnrich(
+        entry: Entry,
+        evidenceText: String,
+        accounts: List<Account>,
+        categories: List<Category>,
+        rules: List<Rule>,
+        bindingAccountId: String
+    ): Entry {
+        val nextCategory = if (entry.type == "Transfer") {
+            entry.category
+        } else {
+            val ruleCat = matchRuleCategory(entry.merchant, entry.type, rules, categories)
+            val fallbackCat = if (ruleCat.isBlank()) {
+                resolveCategory(Finance.category(entry.merchant, rules), entry.type, categories)
+            } else {
+                ""
+            }
+            ruleCat.ifBlank { fallbackCat }.ifBlank { entry.category }
+        }
+        val nextAccount = entry.account.ifBlank {
+            resolveUniqueEvidenceAccount(accounts, evidenceText, bindingAccountId)
+        }
+        return entry.copy(category = nextCategory, account = nextAccount)
+    }
+
+    fun buildBatchPrompt(
+        items: List<BatchTriageItem>,
+        categories: List<Category>
+    ): Pair<String, String> {
+        val system = """
+            Classify each numbered financial notification. Output ONLY one line per item, no extra text:
+            #N|PROMO|<short reason>
+            #N|TX|<Expense/Income/Transfer/Refund>|<category or empty>|<clean merchant>
+            #N|UNSURE|<short reason>
+            PROMO = ads, vouchers, cashback offers, loan/limit approvals, due-date reminders, OTP, login alerts.
+            TX = real completed/pending payment, transfer, top-up, incoming funds, or refund.
+        """.trimIndent()
+
+        val activeCategories = categories.filter { !it.archived }
+            .joinToString(", ") { it.name }
+            .ifBlank { "none" }
+        val itemLines = items.joinToString("\n") { item ->
+            val collapsed = item.evidenceText.replace(Regex("\\s+"), " ").trim().take(160)
+            val source = item.sourceLabel.ifBlank { "Unknown" }
+            "#${item.index} [$source] $collapsed"
+        }
+        val user = if (itemLines.isBlank()) {
+            "Categories: $activeCategories"
+        } else {
+            "Categories: $activeCategories\n$itemLines"
+        }
+        return system to user
+    }
+
+    fun parseBatchVerdicts(
+        rawOutput: String,
+        items: List<BatchTriageItem>,
+        accounts: List<Account>,
+        categories: List<Category>
+    ): Map<String, CaptureAiResult> {
+        val itemsByIndex = items.associateBy { it.index }
+        val results = mutableMapOf<String, CaptureAiResult>()
+        val cleaned = rawOutput
+            .replace(Regex("(?is)```[a-z]*"), "")
+            .replace("```", "")
+        val lineRegex = Regex("^\\s*(?:[-*•]\\s*)?#(\\d+)\\s*\\|\\s*(.+)$")
+
+        for (line in cleaned.lineSequence()) {
+            val match = lineRegex.matchEntire(line) ?: continue
+            val index = match.groupValues[1].toIntOrNull() ?: continue
+            val item = itemsByIndex[index] ?: continue
+            val parts = match.groupValues[2].split("|").map { it.trim() }
+            val tag = parts.getOrNull(0)?.uppercase().orEmpty()
+            val parsed = when (tag) {
+                "PROMO", "PROMO_OR_NOISE", "NOISE", "SPAM" -> {
+                    val reason = parts.drop(1).joinToString(" ")
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                        .take(200)
+                    CaptureAiResult(verdict = CaptureAiVerdict.PROMO_OR_NOISE, reason = reason)
+                }
+                "TX", "TRANSACTION" -> {
+                    val rawKind = parts.getOrNull(1).orEmpty()
+                    val kind = validKinds.firstOrNull { it.equals(rawKind, ignoreCase = true) }.orEmpty()
+                    val category = resolveCategory(parts.getOrNull(2).orEmpty(), kind, categories)
+                    val merchant = sanitizeMerchant(parts.drop(3).joinToString(" "))
+                    val suggestedAccountId = resolveUniqueEvidenceAccount(
+                        accounts = accounts,
+                        evidenceText = item.evidenceText,
+                        bindingAccountId = item.bindingAccountId
+                    )
+                    CaptureAiResult(
+                        verdict = CaptureAiVerdict.TRANSACTION,
+                        kind = kind,
+                        merchant = merchant,
+                        category = category,
+                        suggestedAccountId = suggestedAccountId
+                    )
+                }
+                "UNSURE", "UNCERTAIN" -> {
+                    val reason = parts.drop(1).joinToString(" ")
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                        .take(200)
+                    CaptureAiResult(verdict = CaptureAiVerdict.UNCERTAIN, reason = reason)
+                }
+                else -> continue
+            }
+            results[item.candidateId] = parsed
+        }
+
+        for (item in items) {
+            results.putIfAbsent(
+                item.candidateId,
+                CaptureAiResult(CaptureAiVerdict.UNCERTAIN, reason = "No valid AI triage line")
+            )
+        }
+        return results
+    }
+
     suspend fun pendingUnrefinedCount(context: Context, db: LedgerDatabase): Int = withContext(Dispatchers.IO) {
         val meta = CaptureAiMetaStore.all(context)
         val candidates = db.capture().allCandidates()
@@ -342,20 +506,16 @@ object CaptureAiFilter {
         rules: List<Rule>,
         onProgress: (Int, Int) -> Unit = { _, _ -> }
     ): CaptureAiBatchSummary {
-        if (!ai.installed()) {
-            return CaptureAiBatchSummary(skippedReason = "Model not installed")
-        }
         val repo = CaptureRepository(db)
         val allCandidates = withContext(Dispatchers.IO) { repo.dao.allCandidates() }
         withContext(Dispatchers.IO) { CaptureAiMetaStore.prune(context, allCandidates.map { it.id }.toSet()) }
 
         val metaMap = withContext(Dispatchers.IO) { CaptureAiMetaStore.all(context) }
-        val batch = allCandidates
+        val eligible = allCandidates
             .filter { isEligiblePending(it, metaMap[it.id]) }
             .sortedByDescending { it.updatedAt }
-            .take(MAX_BATCH)
 
-        if (batch.isEmpty()) {
+        if (eligible.isEmpty()) {
             return CaptureAiBatchSummary()
         }
 
@@ -363,76 +523,229 @@ object CaptureAiFilter {
         var refinedTransactions = 0
         var filteredPromos = 0
         var uncertain = 0
+        var fastCount = 0
+        val ambiguous = mutableListOf<PendingBatchItem>()
+
+        // Step A: deterministic fast pass (<5ms, zero AI) for clear Tier 1 transactions.
+        for (candidate in eligible) {
+            if (fastCount >= MAX_FAST_BATCH && ambiguous.size >= MAX_AI_BATCH) break
+
+            val evidence = withContext(Dispatchers.IO) { repo.dao.evidenceFor(candidate.id) }
+            val primarySource = evidence.firstOrNull()?.source.orEmpty()
+            val sourceLabel = CaptureSources.label(primarySource)
+            val binding = withContext(Dispatchers.IO) {
+                primarySource.takeIf { it.isNotBlank() }?.let { repo.dao.binding(it) }
+            }
+            val bindingAccountId = binding?.account.orEmpty()
+            val draftEntry = runCatching { repo.entry(candidate) }.getOrNull()
+            val evidenceText = metaMap[candidate.id]?.rawText?.takeIf { it.isNotBlank() }
+                ?: synthesizeFallbackText(candidate, draftEntry, evidence)
+
+            if (!needsAiTriage(candidate, draftEntry, evidenceText)) {
+                if (fastCount < MAX_FAST_BATCH && draftEntry != null) {
+                    val enriched = deterministicEnrich(
+                        entry = draftEntry,
+                        evidenceText = evidenceText,
+                        accounts = accounts,
+                        categories = categories,
+                        rules = rules,
+                        bindingAccountId = bindingAccountId
+                    )
+                    withContext(Dispatchers.IO) {
+                        val latest = repo.resolve(candidate.id)
+                        if (latest != null && !latest.edited && latest.entryId.isBlank() &&
+                            latest.state in listOf("NEEDS_REVIEW", "CONFLICT")
+                        ) {
+                            repo.applyAiEnrichment(latest.id, enriched)
+                        }
+                        CaptureAiMetaStore.markRefined(
+                            context = context,
+                            candidateId = candidate.id,
+                            verdict = CaptureAiVerdict.TRANSACTION,
+                            reason = "Terverifikasi cepat",
+                            suggestedAccountId = enriched.account,
+                            suggestedCategory = enriched.category,
+                            previousState = candidate.state
+                        )
+                    }
+                    fastCount++
+                    refinedTransactions++
+                    processed++
+                }
+            } else if (ambiguous.size < MAX_AI_BATCH) {
+                ambiguous += PendingBatchItem(
+                    candidate = candidate,
+                    item = BatchTriageItem(
+                        index = ambiguous.size + 1,
+                        candidateId = candidate.id,
+                        sourceLabel = sourceLabel,
+                        evidenceText = evidenceText,
+                        bindingAccountId = bindingAccountId
+                    )
+                )
+            }
+        }
+
+        // Step B: single-shot Gemma batch triage on ambiguous items only.
+        if (ambiguous.isEmpty()) {
+            return CaptureAiBatchSummary(
+                processed = processed,
+                refinedTransactions = refinedTransactions,
+                filteredPromos = filteredPromos,
+                uncertain = uncertain
+            )
+        }
+        if (!ai.installed()) {
+            return CaptureAiBatchSummary(
+                processed = processed,
+                refinedTransactions = refinedTransactions,
+                filteredPromos = filteredPromos,
+                uncertain = uncertain,
+                skippedReason = "Model not installed"
+            )
+        }
+        if (!AiThermalPolicy.allowsAutomaticTask(AiBenchmark.thermal(context))) {
+            return CaptureAiBatchSummary(
+                processed = processed,
+                refinedTransactions = refinedTransactions,
+                filteredPromos = filteredPromos,
+                uncertain = uncertain,
+                skippedReason = "Thermal limit"
+            )
+        }
+
+        val pack = selectFastPack(ai)
+        val activityLabel = v6Text("Menyaring notifikasi", "Sorting notifications")
+        val activityDetail = v6Text(
+            "${pack.name} · ${ambiguous.size} notifikasi",
+            "${pack.name} · ${ambiguous.size} notifications"
+        )
+        val (sys, usr) = buildBatchPrompt(ambiguous.map { it.item }, categories)
 
         try {
-            for ((index, candidate) in batch.withIndex()) {
-                withContext(Dispatchers.Main) { onProgress(index + 1, batch.size) }
+            withContext(Dispatchers.Main) { onProgress(0, ambiguous.size) }
+            ai.beginActivity(
+                label = activityLabel,
+                detail = activityDetail,
+                progress = 0 to ambiguous.size
+            )
 
-                val evidence = withContext(Dispatchers.IO) { repo.dao.evidenceFor(candidate.id) }
-                val primarySource = evidence.firstOrNull()?.source.orEmpty()
-                val sourceLabel = CaptureSources.label(primarySource)
-                val binding = withContext(Dispatchers.IO) {
-                    primarySource.takeIf { it.isNotBlank() }?.let { repo.dao.binding(it) }
-                }
-                val bindingAccountId = binding?.account.orEmpty()
-                val draftEntry = runCatching { repo.entry(candidate) }.getOrNull()
-                val evidenceText = metaMap[candidate.id]?.rawText?.takeIf { it.isNotBlank() }
-                    ?: synthesizeFallbackText(candidate, draftEntry, evidence)
-
-                val (system, user) = buildPrompt(
-                    candidateText = evidenceText,
-                    sourceLabel = sourceLabel,
-                    accounts = accounts,
-                    categories = categories,
-                    bindingAccountId = bindingAccountId
-                )
-
-                val rawOutput = try {
+            val rawOutput = try {
+                withTimeout(AI_BATCH_TIMEOUT_MS) {
                     ai.infer(
-                        system = system,
-                        input = user,
+                        system = sys,
+                        input = usr,
                         thinking = false,
-                        outputTokens = 256,
+                        outputTokens = (ambiguous.size * 36).coerceIn(64, 180),
                         localizeProse = false,
                         structured = true,
-                        responseSchema = responseSchema
+                        responseSchema = null,
+                        preferredPack = pack,
+                        activityLabel = activityLabel
                     )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    uncertain++
-                    processed++
-                    continue
                 }
+            } catch (_: TimeoutCancellationException) {
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
 
-                val parsed = parseVerdict(
-                    rawJson = rawOutput,
+            if (rawOutput == null) {
+                uncertain += ambiguous.size
+                processed += ambiguous.size
+            } else {
+                val verdicts = parseBatchVerdicts(
+                    rawOutput = rawOutput,
+                    items = ambiguous.map { it.item },
                     accounts = accounts,
-                    categories = categories,
-                    evidenceText = evidenceText,
-                    bindingAccountId = bindingAccountId
+                    categories = categories
                 )
-
-                when (parsed.verdict) {
-                    CaptureAiVerdict.PROMO_OR_NOISE -> {
-                        val applied = withContext(Dispatchers.IO) {
-                            repo.applyAiPromoFilter(candidate.id, parsed.reason)
+                for (pending in ambiguous) {
+                    val candidate = pending.candidate
+                    val parsed = verdicts[candidate.id]
+                        ?: CaptureAiResult(CaptureAiVerdict.UNCERTAIN, reason = "No valid AI triage line")
+                    when (parsed.verdict) {
+                        CaptureAiVerdict.PROMO_OR_NOISE -> {
+                            val applied = withContext(Dispatchers.IO) {
+                                repo.applyAiPromoFilter(candidate.id, parsed.reason)
+                            }
+                            if (applied) {
+                                withContext(Dispatchers.IO) {
+                                    CaptureAiMetaStore.markRefined(
+                                        context = context,
+                                        candidateId = candidate.id,
+                                        verdict = CaptureAiVerdict.PROMO_OR_NOISE,
+                                        reason = parsed.reason,
+                                        suggestedAccountId = "",
+                                        suggestedCategory = "",
+                                        previousState = candidate.state
+                                    )
+                                    CaptureNotifications.cancel(context, candidate.id)
+                                }
+                                filteredPromos++
+                            } else {
+                                withContext(Dispatchers.IO) {
+                                    CaptureAiMetaStore.markRefined(
+                                        context = context,
+                                        candidateId = candidate.id,
+                                        verdict = CaptureAiVerdict.UNCERTAIN,
+                                        reason = parsed.reason,
+                                        suggestedAccountId = "",
+                                        suggestedCategory = "",
+                                        previousState = candidate.state
+                                    )
+                                }
+                                uncertain++
+                            }
                         }
-                        if (applied) {
+
+                        CaptureAiVerdict.TRANSACTION -> {
                             withContext(Dispatchers.IO) {
+                                val latest = repo.resolve(candidate.id)
+                                if (latest != null && !latest.edited && latest.entryId.isBlank() &&
+                                    latest.state in listOf("NEEDS_REVIEW", "CONFLICT")
+                                ) {
+                                    val row = repo.entry(latest)
+                                    val nextType = when {
+                                        row.type in listOf("Unknown", "") && parsed.kind.isNotBlank() -> parsed.kind
+                                        parsed.kind.isNotBlank() && latest.reason == "Transaction type is unconfirmed" -> parsed.kind
+                                        else -> row.type
+                                    }
+                                    val nextAmount = if (row.amount <= 0L && parsed.amount > 0L) parsed.amount else row.amount
+                                    val nextMerchant = parsed.merchant.ifBlank { row.merchant }
+                                    val ruleCat = matchRuleCategory(nextMerchant, nextType, rules, categories)
+                                    val nextCategory = when {
+                                        nextType == "Transfer" -> row.category
+                                        ruleCat.isNotBlank() -> ruleCat
+                                        parsed.category.isNotBlank() -> parsed.category
+                                        else -> row.category
+                                    }
+                                    val nextAccount = row.account.ifBlank { parsed.suggestedAccountId }
+                                    val updatedRow = row.copy(
+                                        type = nextType,
+                                        amount = nextAmount,
+                                        merchant = nextMerchant,
+                                        category = nextCategory,
+                                        account = nextAccount
+                                    )
+                                    repo.applyAiEnrichment(latest.id, updatedRow)
+                                }
                                 CaptureAiMetaStore.markRefined(
                                     context = context,
                                     candidateId = candidate.id,
-                                    verdict = CaptureAiVerdict.PROMO_OR_NOISE,
+                                    verdict = CaptureAiVerdict.TRANSACTION,
                                     reason = parsed.reason,
-                                    suggestedAccountId = "",
-                                    suggestedCategory = "",
+                                    suggestedAccountId = parsed.suggestedAccountId,
+                                    suggestedCategory = parsed.category,
                                     previousState = candidate.state
                                 )
-                                CaptureNotifications.cancel(context, candidate.id)
                             }
-                            filteredPromos++
-                        } else {
+                            refinedTransactions++
+                        }
+
+                        CaptureAiVerdict.UNCERTAIN -> {
                             withContext(Dispatchers.IO) {
                                 CaptureAiMetaStore.markRefined(
                                     context = context,
@@ -447,72 +760,13 @@ object CaptureAiFilter {
                             uncertain++
                         }
                     }
-
-                    CaptureAiVerdict.TRANSACTION -> {
-                        withContext(Dispatchers.IO) {
-                            val latest = repo.resolve(candidate.id)
-                            if (latest != null && !latest.edited && latest.entryId.isBlank() &&
-                                latest.state in listOf("NEEDS_REVIEW", "CONFLICT")
-                            ) {
-                                val row = repo.entry(latest)
-                                val nextType = when {
-                                    row.type in listOf("Unknown", "") && parsed.kind.isNotBlank() -> parsed.kind
-                                    parsed.kind.isNotBlank() && latest.reason == "Transaction type is unconfirmed" -> parsed.kind
-                                    else -> row.type
-                                }
-                                val nextAmount = if (row.amount <= 0L && parsed.amount > 0L) parsed.amount else row.amount
-                                val nextMerchant = parsed.merchant.ifBlank { row.merchant }
-                                val ruleCat = rules.firstOrNull {
-                                    it.contains.isNotBlank() && nextMerchant.contains(it.contains, ignoreCase = true)
-                                }?.category?.let { resolveCategory(it, nextType, categories) }.orEmpty()
-                                val nextCategory = when {
-                                    nextType == "Transfer" -> row.category
-                                    ruleCat.isNotBlank() -> ruleCat
-                                    parsed.category.isNotBlank() -> parsed.category
-                                    else -> row.category
-                                }
-                                val nextAccount = row.account.ifBlank { parsed.suggestedAccountId }
-                                val updatedRow = row.copy(
-                                    type = nextType,
-                                    amount = nextAmount,
-                                    merchant = nextMerchant,
-                                    category = nextCategory,
-                                    account = nextAccount
-                                )
-                                repo.applyAiEnrichment(latest.id, updatedRow)
-                            }
-                            CaptureAiMetaStore.markRefined(
-                                context = context,
-                                candidateId = candidate.id,
-                                verdict = CaptureAiVerdict.TRANSACTION,
-                                reason = parsed.reason,
-                                suggestedAccountId = parsed.suggestedAccountId,
-                                suggestedCategory = parsed.category,
-                                previousState = candidate.state
-                            )
-                        }
-                        refinedTransactions++
-                    }
-
-                    CaptureAiVerdict.UNCERTAIN -> {
-                        withContext(Dispatchers.IO) {
-                            CaptureAiMetaStore.markRefined(
-                                context = context,
-                                candidateId = candidate.id,
-                                verdict = CaptureAiVerdict.UNCERTAIN,
-                                reason = parsed.reason,
-                                suggestedAccountId = "",
-                                suggestedCategory = "",
-                                previousState = candidate.state
-                            )
-                        }
-                        uncertain++
-                    }
+                    processed++
                 }
-                processed++
             }
+            withContext(Dispatchers.Main) { onProgress(ambiguous.size, ambiguous.size) }
         } finally {
             withContext(NonCancellable) {
+                runCatching { ai.endActivity() }
                 runCatching { ai.release() }
             }
         }
@@ -676,6 +930,27 @@ object CaptureAiFilter {
             return matched.id
         }
         return if (accountLiterallyInEvidence(matched, evidenceText)) matched.id else ""
+    }
+
+    private fun matchRuleCategory(
+        merchant: String,
+        kind: String,
+        rules: List<Rule>,
+        categories: List<Category>
+    ): String = rules.firstOrNull {
+        it.contains.isNotBlank() && merchant.contains(it.contains, ignoreCase = true)
+    }?.category?.let { resolveCategory(it, kind, categories) }.orEmpty()
+
+    private fun resolveUniqueEvidenceAccount(
+        accounts: List<Account>,
+        evidenceText: String,
+        bindingAccountId: String
+    ): String {
+        if (bindingAccountId.isNotBlank() && accounts.any { it.id == bindingAccountId }) {
+            return bindingAccountId
+        }
+        return accounts.filter { accountLiterallyInEvidence(it, evidenceText) }
+            .singleOrNull()?.id.orEmpty()
     }
 
     private fun accountLiterallyInEvidence(account: Account, evidenceText: String): Boolean {

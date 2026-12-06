@@ -15,8 +15,8 @@
     <string name="aiux_speech_stop">Selesai bicara</string>
     <string name="aiux_speech_start">Input suara offline</string>
     <string name="aiux_speech_language_missing">Suara offline belum tersedia untuk bahasa ini. Pasang model suara di Pengaturan AI atau gunakan teks.</string>
-    <string name="aiux_task_channel">Proses Ask arq.</string>
-    <string name="aiux_task_title">Ask arq. sedang memproses</string>
+    <string name="aiux_task_channel">Status AI arq.</string>
+    <string name="aiux_task_title">arq. AI sedang aktif</string>
     <string name="aiux_task_body">Berhenti otomatis saat selesai</string>
     <string name="aiux_task_stop">Hentikan</string>
     <string name="aiux_bills_channel">Jatuh tempo tagihan</string>

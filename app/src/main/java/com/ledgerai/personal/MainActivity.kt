@@ -31,6 +31,12 @@ import androidx.compose.ui.unit.*
 import java.time.*
 import java.time.format.DateTimeFormatter
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -231,6 +237,85 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
         }
     }
     if(showDock)Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal=16.dp).padding(bottom=bottomClearance),contentAlignment=Alignment.Center){V6Dock(screen){route->if(route=="Assistant"){ask=true;startCamera=false}else{if(ask)vm.closeChatSession();ask=false;startCamera=false;navigate(route)}}}
+    val activeAi by vm.ai.activeTask.collectAsState()
+    activeAi?.let { task ->
+        val reduceMotion = LocalV6ReduceMotion.current
+        val pulseAlpha = if (reduceMotion) 1f else {
+            val transition = rememberInfiniteTransition(label = "ai active pulse")
+            transition.animateFloat(
+                initialValue = 0.35f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 850, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "ai active dot"
+            ).value
+        }
+        val dark = MaterialTheme.colorScheme.background == Color.Black
+        val pillBg = if (dark) Color(0xFF161714).copy(alpha = 0.96f) else Color(0xFFF7F4EE).copy(alpha = 0.97f)
+        val pillBorder = Lavender.copy(alpha = if (dark) 0.42f else 0.55f)
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 10.dp, start = 20.dp, end = 20.dp)
+                .widthIn(max = 420.dp)
+                .testTag("v6-ai-active-pill"),
+            shape = CircleShape,
+            color = pillBg,
+            border = BorderStroke(1.dp, pillBorder),
+            shadowElevation = 6.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(Lavender.copy(alpha = pulseAlpha))
+                )
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(
+                        text = task.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (task.detail.isNotBlank()) {
+                        Text(
+                            text = task.detail,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                TextButton(
+                    onClick = {
+                        vm.cancelAiRequest()
+                        vm.ai.cancel()
+                        vm.ai.endActivity()
+                    },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                    modifier = Modifier.heightIn(min = 32.dp)
+                ) {
+                    Text(
+                        text = v6Text("Hentikan", "Stop"),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Coral
+                    )
+                }
+            }
+        }
+    }
     }
     when(modal){
         "Transaction"->TransactionDialog(vm,editing,{modal=""},{modal="";navigate("Scan")},{modal="";navigate("Assistant")},onSaved={recorded=it},initialType=transactionType,expectedOriginal=editing?.takeIf {e->entries.any {it.id==e.id}})

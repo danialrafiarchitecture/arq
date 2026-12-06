@@ -151,6 +151,8 @@ object OverviewNarrative {
     fun scope(page:String)=when(page){"Accounts"->"accounts";"Monthly Budgets"->"budgets";"Bills"->"bills";"Goals"->"goals";"Loans"->"loans";"Income"->"income";"Transactions"->"transactions";else->"spending"}
 
     suspend fun generate(vm:LedgerViewModel,s:FinancialSnapshot,page:String,month:java.time.YearMonth,compact:Boolean=false):String {
+        vm.ai.beginActivity(v6Text("Membuat ringkasan","Generating summary"))
+        try {
 
         val tools=AgentTools(s,month,vm.categories.value,vm.rules.value)
 
@@ -263,7 +265,9 @@ object OverviewNarrative {
         require(anchors.isEmpty()||anchors.any {rendered.contains(it,true)||rendered.contains(UiCopy.text(it),true)}||hasVerifiedAmount) {"Insight lacks a specific finding from the supplied records"}
         val clean=rendered.replace("**","")
         return if(clean.length<=600)clean else clean.take(600).substringBeforeLast(". ").trimEnd('.')+"."
-
+        } finally {
+            vm.ai.endActivity()
+        }
     }
 
     /** A named pattern is selected with native arithmetic; the LLM explains its practical meaning. */

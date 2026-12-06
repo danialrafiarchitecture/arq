@@ -110,10 +110,10 @@ class OnePatchUiTest {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
             UiCopy.set(context,"en")
-            assertEquals("Ask arq. is working",context.arqText(R.string.aiux_task_title))
+            assertEquals("arq. AI is active",context.arqText(R.string.aiux_task_title))
             assertEquals("Due today: Synthetic bill",context.arqText(R.string.aiux_due_today,"Synthetic bill"))
             UiCopy.set(context,"id")
-            assertEquals("Ask arq. sedang memproses",context.arqText(R.string.aiux_task_title))
+            assertEquals("arq. AI sedang aktif",context.arqText(R.string.aiux_task_title))
             assertEquals("Jatuh tempo hari ini: Synthetic bill",context.arqText(R.string.aiux_due_today,"Synthetic bill"))
             assertEquals("Tanggal cetak 5 · Jatuh tempo 20",UiCopy.text("Statement day 5 · Due day 20"))
             assertEquals("Cicilan 2/6",UiCopy.text("Payment 2/6"))

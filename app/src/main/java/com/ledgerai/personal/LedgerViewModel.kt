@@ -87,7 +87,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
                 onDone(true)}catch(e:Exception){message.value="Catatan feedback belum tersimpan. Coba lagi.";onDone(false)}}}}
     fun clearAiFeedback(){viewModelScope.launch {aiFeedbackMutex.withLock {try {withContext(Dispatchers.IO){AiFeedbackLog.clear(getApplication())};aiFeedback.value=AiFeedbackSummary();message.value="Log AI dihapus"}catch(e:Exception){message.value="Log belum bisa dihapus"}}}}
     private var aiRequestJob:Job?=null
-    fun cancelAiRequest(){ai.cancel();aiRequestJob?.cancel()}
+    fun cancelAiRequest(){ai.cancel();ai.endActivity();aiRequestJob?.cancel()}
     fun clearAiChat(){if(aiUxV2)deleteChatSession(aiSessionId)else {cancelAiRequest();aiChat.value=emptyList();aiConversation.clear();aiLastEntryId="";AiChatJournal.save(getApplication(),emptyList())}}
     private var startInferenceLease: (() -> Unit)? = null
     internal fun ensureInferenceLease() { startInferenceLease?.invoke() }
@@ -98,7 +98,7 @@ class LedgerViewModel(app:Application):AndroidViewModel(app) {
         val requestUserId=aiChat.value.lastOrNull {it.role=="You"}?.id
         aiRequestJob=viewModelScope.launch {
             var lease=0L
-            startInferenceLease={ if(lease==0L) lease=AiTaskService.begin(getApplication(),quickAskOnly){cancelAiRequest()} }
+            startInferenceLease={ if(lease==0L) lease=AiTaskService.begin(getApplication(),quickAskOnly,v6Text("Ask arq. berpikir","Ask arq. thinking")){cancelAiRequest()} }
             try {
                 if(startImmediately) ensureInferenceLease()
                 withTimeout(AiTaskService.LIMIT_MS){action()}

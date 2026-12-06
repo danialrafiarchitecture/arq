@@ -90,7 +90,7 @@ import java.time.format.DateTimeFormatter
                     return@launch
                 }
                 aiRefining = true
-                aiProgress = 0 to minOf(unrefined, 8)
+                aiProgress = 0 to minOf(unrefined, 4)
                 CaptureAiFilter.refinePendingBatch(
                     context = context,
                     db = vm.db,
@@ -135,8 +135,8 @@ import java.time.format.DateTimeFormatter
                         Icon(CoolIcons.Sparkles,null,Modifier.size(16.dp),tint=Lavender)
                         val (done,total)=aiProgress
                         val progressLabel=if(total>0)" ($done/$total)" else ""
-                        Text(v6Text("Gemma sedang menyaring notifikasi…$progressLabel","Gemma is filtering notifications…$progressLabel"),Modifier.weight(1f),fontSize=12.sp,fontWeight=FontWeight.Medium)
-                        TextButton({vm.ai.cancel();aiBatchJob?.cancel()},contentPadding=PaddingValues(horizontal=8.dp,vertical=0.dp)){
+                        Text(v6Text("Menyaring notifikasi ambigu…$progressLabel","Filtering ambiguous notifications…$progressLabel"),Modifier.weight(1f),fontSize=12.sp,fontWeight=FontWeight.Medium)
+                        TextButton({vm.ai.cancel();vm.ai.endActivity();aiBatchJob?.cancel()},contentPadding=PaddingValues(horizontal=8.dp,vertical=0.dp)){
                             Text(v6Text("Batal","Cancel"),fontSize=11.sp)
                         }
                     }

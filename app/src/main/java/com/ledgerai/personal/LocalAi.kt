@@ -19,6 +19,13 @@ import kotlin.math.roundToInt
 
 
 
+data class ActiveAiTask(
+    val title: String,
+    val detail: String = "",
+    val modelName: String = "",
+    val progress: Pair<Int, Int>? = null
+)
+
 /** Only the verified model pack is downloaded. Financial inference is entirely local. */
 
 class LocalAi(private val context:Context) {
@@ -70,6 +77,53 @@ class LocalAi(private val context:Context) {
     val status=MutableStateFlow(if(installed())"Siap · ${model.name}" else "Model not installed")
 
     val busy=MutableStateFlow(false)
+
+    val activeTask=MutableStateFlow<ActiveAiTask?>(null)
+
+    @Volatile private var externalSessionLabel:String?=null
+    @Volatile private var externalSessionDetail:String=""
+    @Volatile private var externalSessionProgress:Pair<Int,Int>?=null
+    @Volatile private var externalOnStop:(()->Unit)?=null
+
+    fun beginActivity(label:String,detail:String="",progress:Pair<Int,Int>?=null,onStop:(()->Unit)?=null) {
+        externalSessionLabel=label
+        externalSessionDetail=detail
+        externalSessionProgress=progress
+        externalOnStop=onStop
+        activeTask.value=ActiveAiTask(title=label,detail=detail,modelName=model.name,progress=progress)
+        AiActiveNotifier.show(context,label,detail,progress=progress){
+            externalOnStop?.invoke()
+            cancel()
+        }
+    }
+
+    fun updateActivity(detail:String,progress:Pair<Int,Int>?=null) {
+        externalSessionDetail=detail
+        if(progress!=null)externalSessionProgress=progress
+        val title=externalSessionLabel?:activeTask.value?.title?:v6Text("arq. AI sedang aktif","arq. AI is active")
+        val resolvedProgress=progress?:externalSessionProgress
+        activeTask.value=ActiveAiTask(
+            title=title,
+            detail=detail,
+            modelName=activeTask.value?.modelName?.ifBlank {model.name}?:model.name,
+            progress=resolvedProgress
+        )
+        AiActiveNotifier.show(context,title,detail,progress=resolvedProgress){
+            externalOnStop?.invoke()
+            cancel()
+        }
+    }
+
+    fun endActivity() {
+        externalSessionLabel=null
+        externalSessionDetail=""
+        externalSessionProgress=null
+        externalOnStop=null
+        if(!busy.value) {
+            activeTask.value=null
+            AiActiveNotifier.dismiss(context)
+        }
+    }
 
     val progress=MutableStateFlow(0f)
 
@@ -196,16 +250,24 @@ class LocalAi(private val context:Context) {
 
     suspend fun remove(pack:AiModelPack=model)=packMutex.withLock {cancel();mutex.withLock {engine?.close();engine=null;engineKey="";modelFile(pack).delete();File(folder,"${pack.id}.download").delete();val id=prefs.getLong("download",-1);val downloadingId=prefs.getString("downloadModel",model.id);if(id>=0&&(downloadingId==pack.id||pack.id==model.id)){(context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(id);prefs.edit().remove("download").remove("downloadModel").apply();progress.value=0f};prefs.edit().remove("verified-${pack.id}").apply();if(pack.id=="quality")prefs.edit().remove("verified").apply();status.value=if(installed())"Siap · ${model.name}"else"Model not installed"}}
 
-    fun cancel(){cancelledGeneration++;runCatching {conversation?.cancelProcess()}}
+    fun cancel(){
+        cancelledGeneration++
+        runCatching {conversation?.cancelProcess()}
+        if(!busy.value&&externalSessionLabel==null) {
+            activeTask.value=null
+            AiActiveNotifier.dismiss(context)
+        }
+    }
 
-    suspend fun transcribe(audio:ByteArray,preferredPack:AiModelPack?=null):String {
+    suspend fun transcribe(audio:ByteArray,preferredPack:AiModelPack?=null,activityLabel:String=""):String {
 
         val hint=when(context.getSharedPreferences("settings",0).getString("voiceLanguage","auto")){
             "en-US"->"Primary language is English; preserve Indonesian merchant or bank names if spoken."
             "id-ID"->"Primary language is Indonesian (including casual speech and English code-switching)."
             else->"The speaker may use Indonesian, English, or natural Indonesian-English code-switching."
         }
-        val text=infer("Transcribe the supplied audio verbatim in its original language(s). $hint Common Indonesian financial terms include BCA, myBCA, GoPay, Jago, QRIS, ShopeePay, OVO, DANA, PLN, Indomaret, Alfamart. Preserve names, payment account names, and amounts exactly as spoken; do not substitute familiar names or infer a transaction. Output only the spoken words. Do not answer, format JSON, translate, add facts, or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false,structured=true,preferredPack=preferredPack).trim()
+        val resolvedLabel=activityLabel.ifBlank {v6Text("Mentranskripsi suara","Transcribing voice")}
+        val text=infer("Transcribe the supplied audio verbatim in its original language(s). $hint Common Indonesian financial terms include BCA, myBCA, GoPay, Jago, QRIS, ShopeePay, OVO, DANA, PLN, Indomaret, Alfamart. Preserve names, payment account names, and amounts exactly as spoken; do not substitute familiar names or infer a transaction. Output only the spoken words. Do not answer, format JSON, translate, add facts, or complete unfinished speech.","Transcribe this recording.",audio=audio,thinking=false,outputTokens=512,localizeProse=false,structured=true,preferredPack=preferredPack,activityLabel=resolvedLabel).trim()
 
         require(text.isNotBlank()&&text.length<=3000){"Couldn't transcribe clearly. Try a shorter recording."}
 
@@ -213,9 +275,20 @@ class LocalAi(private val context:Context) {
 
     }
 
-    suspend fun release(){cancel();mutex.withLock {engine?.close();engine=null;lastAnswer=""}}
+    suspend fun release(){
+        cancel()
+        mutex.withLock {
+            engine?.close()
+            engine=null
+            lastAnswer=""
+            if(!busy.value&&externalSessionLabel==null) {
+                activeTask.value=null
+                AiActiveNotifier.dismiss(context)
+            }
+        }
+    }
 
-    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null,structured:Boolean=false,responseSchema:Map<String,Any>?=null,responsePattern:String?=null,preferredPack:AiModelPack?=null):String=mutex.withLock {
+    suspend fun infer(system:String,input:String,image:ByteArray?=null,audio:ByteArray?=null,onChunk:(String)->Unit={},tools:List<ToolProvider> = emptyList(),dispatch:((ToolCall)->Any)?=null,complete:()->Boolean={false},initialMessages:List<Message> = emptyList(),record:((List<Message>)->Unit)?=null,thinking:Boolean?=null,chatOptions:Boolean=false,reasoningBudget:Int?=null,outputTokens:Int?=null,localizeProse:Boolean=true,replyLocale:String?=null,structured:Boolean=false,responseSchema:Map<String,Any>?=null,responsePattern:String?=null,preferredPack:AiModelPack?=null,activityLabel:String=""):String=mutex.withLock {
 
         withContext(Dispatchers.IO) {
 
@@ -254,6 +327,14 @@ class LocalAi(private val context:Context) {
             }
 
             busy.value=true;lastThinkingChars=0;lastToolNames=emptyList();lastAnswer=""
+
+            val effectiveLabel=externalSessionLabel?:activityLabel.ifBlank {v6Text("arq. AI sedang aktif","arq. AI is active")}
+            val startDetail=if(externalSessionLabel!=null&&externalSessionDetail.isNotBlank())externalSessionDetail else v6Text("Memuat ${pack.name}…","Loading ${pack.name}…")
+            activeTask.value=ActiveAiTask(title=effectiveLabel,detail=startDetail,modelName=pack.name,progress=externalSessionProgress)
+            AiActiveNotifier.show(context,effectiveLabel,startDetail,progress=externalSessionProgress){
+                externalOnStop?.invoke()
+                cancel()
+            }
 
             var initializationMs=0L;var generationStarted=0L;var generationCalls=0
 
@@ -302,6 +383,13 @@ class LocalAi(private val context:Context) {
                 val outputBudget=outputTokens?.coerceIn(64,2048) ?: (budget+if(image!=null||audio!=null)2048 else 768)
 
                 status.value=if(useThinking)"Menimbang permintaanmu…"else"Memahami permintaanmu…"
+
+                val genDetail=if(externalSessionLabel!=null&&externalSessionDetail.isNotBlank())externalSessionDetail else "${pack.name} · "+if(useThinking)v6Text("Menimbang…","Thinking…")else v6Text("Menyusun jawaban…","Generating…")
+                activeTask.value=ActiveAiTask(title=effectiveLabel,detail=genDetail,modelName=pack.name,progress=externalSessionProgress)
+                AiActiveNotifier.show(context,effectiveLabel,genDetail,progress=externalSessionProgress){
+                    externalOnStop?.invoke()
+                    cancel()
+                }
 
                 ensureActive();if(generation!=cancelledGeneration)throw CancellationException("AI task cancelled")
 
@@ -417,6 +505,10 @@ class LocalAi(private val context:Context) {
                 if(generationStarted>0)synchronized(timingSamples){timingSamples+=Timing(initializationMs,android.os.SystemClock.elapsedRealtime()-generationStarted,generationCalls,lastThinkingChars,actualBackend);while(timingSamples.size>20)timingSamples.removeAt(0)}
 
                 conversation=null;busy.value=false;status.value=if(installed())"Siap · ${model.name}"else"Model belum dipasang"
+                if(externalSessionLabel==null) {
+                    activeTask.value=null
+                    AiActiveNotifier.dismiss(context)
+                }
 
             }
 

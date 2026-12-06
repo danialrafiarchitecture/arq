@@ -106,7 +106,7 @@ object LocalDocuments {
             try {
                 require(vm.prefs.getBoolean("aiImports",true)){"Enable imports in Local AI settings"}
                 val batch=if(image!=null&&vm.ai.installed())listOf(AgentOrchestrator.respond(vm,"Import",text,image).copy(requestId=java.util.UUID.nameUUIDFromBytes(image).toString()))
-                else if(vm.ai.installed())AiSkills.decodeBatch(vm.ai.infer(AiSkills.instruction+" For document import, return a JSON object with records (at most 8 objects using the schema) and reply. Extract separate transactions/bills/plans, never paid history without its linked payment. Ask if a record is ambiguous.","APP FACTS: ${AiSkills.importContext(vm)}\nDOCUMENT DATA: ${text.take(4000)}"))
+                else if(vm.ai.installed())AiSkills.decodeBatch(vm.ai.infer(AiSkills.instruction+" For document import, return a JSON object with records (at most 8 objects using the schema) and reply. Extract separate transactions/bills/plans, never paid history without its linked payment. Ask if a record is ambiguous.","APP FACTS: ${AiSkills.importContext(vm)}\nDOCUMENT DATA: ${text.take(4000)}",activityLabel=v6Text("Membaca dokumen","Reading document")))
                 else {val e=ReceiptParser.parse(text,"",vm.rules.value);listOf(AiProposal("transaction",amount=if(e.amount>0)Money.edit(e.amount)else "",merchant=e.merchant,date=e.date,category=e.category))}
                 proposals=batch;status="Review the extracted record"
             }catch(e:CancellationException){throw e}

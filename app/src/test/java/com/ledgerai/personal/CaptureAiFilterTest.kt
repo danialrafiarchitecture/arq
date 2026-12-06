@@ -500,4 +500,240 @@ class CaptureAiFilterTest {
         assertEquals("Jenius", CaptureSources.known["com.btpn.dc"])
         assertEquals("myBCA", CaptureSources.known["com.bca.mybca.omni.android"])
     }
+
+    @Test
+    fun t30_needsAiTriageSkipsClearTier1Transactions() {
+        val clearExpense = CaptureCandidate(
+            id = "c-clear-1",
+            state = "NEEDS_REVIEW",
+            payload = "{}",
+            reason = "",
+            createdAt = 1000L,
+            updatedAt = 1000L
+        )
+        val expenseEntry = Entry(
+            id = "e-1",
+            type = "Expense",
+            amount = 3_500_000L,
+            merchant = "Kopi Kenangan"
+        )
+        assertFalse(
+            CaptureAiFilter.needsAiTriage(
+                candidate = clearExpense,
+                entry = expenseEntry,
+                evidenceText = "Pembayaran QRIS Rp35.000 di Kopi Kenangan berhasil"
+            )
+        )
+
+        val transferEntry = Entry(
+            id = "e-2",
+            type = "Transfer",
+            amount = 120_000_000L,
+            merchant = "BANK JAGO - Rina"
+        )
+        assertFalse(
+            CaptureAiFilter.needsAiTriage(
+                candidate = clearExpense,
+                entry = transferEntry,
+                evidenceText = "Transfer Rp1.200.000 ke BANK JAGO - Rina berhasil"
+            )
+        )
+
+        val pointCoffeeEntry = Entry(
+            id = "e-3",
+            type = "Expense",
+            amount = 2_500_000L,
+            merchant = "Point Coffee"
+        )
+        assertFalse(
+            CaptureAiFilter.needsAiTriage(
+                candidate = clearExpense,
+                entry = pointCoffeeEntry,
+                evidenceText = "Pembayaran QRIS Rp25.000 di Point Coffee berhasil"
+            )
+        )
+    }
+
+    @Test
+    fun t31_needsAiTriageFlagsAmbiguousUnknownAndBorderlinePromo() {
+        val clearEntry = Entry(id = "e-ok", type = "Expense", amount = 5_000_000L, merchant = "Toko Maju")
+        val needsReview = CaptureCandidate(id = "c1", state = "NEEDS_REVIEW", payload = "{}", createdAt = 1000L, updatedAt = 1000L)
+
+        assertTrue(CaptureAiFilter.needsAiTriage(needsReview.copy(state = "CONFLICT"), clearEntry, "Transaksi Rp50.000"))
+        assertTrue(CaptureAiFilter.needsAiTriage(needsReview, null, "Transaksi Rp50.000"))
+        assertTrue(CaptureAiFilter.needsAiTriage(needsReview, clearEntry.copy(type = "Unknown"), "Transaksi Rp50.000"))
+        assertTrue(CaptureAiFilter.needsAiTriage(needsReview, clearEntry.copy(amount = 0L), "Pembayaran di Toko Maju"))
+        assertTrue(CaptureAiFilter.needsAiTriage(needsReview, clearEntry.copy(merchant = "A"), "Pembayaran Rp50.000"))
+        assertTrue(CaptureAiFilter.needsAiTriage(needsReview, clearEntry.copy(merchant = "Pembayaran"), "Pembayaran Rp50.000"))
+        assertTrue(
+            CaptureAiFilter.needsAiTriage(
+                needsReview.copy(reason = "Transaction type is unconfirmed"),
+                clearEntry,
+                "Mutasi Rp50.000"
+            )
+        )
+        assertTrue(
+            CaptureAiFilter.needsAiTriage(
+                needsReview,
+                clearEntry,
+                "Cashback hingga Rp25.000 untuk transaksi hari ini"
+            )
+        )
+        assertTrue(
+            CaptureAiFilter.needsAiTriage(
+                needsReview,
+                clearEntry,
+                "Tagihan akan jatuh tempo Rp850.000 segera bayar"
+            )
+        )
+        assertTrue(
+            CaptureAiFilter.needsAiTriage(
+                needsReview,
+                clearEntry,
+                "Cicilan 0% hingga Rp10.000.000 S&K berlaku"
+            )
+        )
+    }
+
+    @Test
+    fun t32_buildBatchPromptIsCompactAndNumbered() {
+        val longText = "Pembayaran QRIS di Merchant Sangat Panjang " + "x".repeat(200)
+        val items = listOf(
+            BatchTriageItem(1, "cand-1", "myBCA", longText, ""),
+            BatchTriageItem(2, "cand-2", "GoPay", "Voucher diskon Rp20.000\nberhasil diklaim!", "wallet")
+        )
+        val (system, user) = CaptureAiFilter.buildBatchPrompt(items, categories)
+
+        val wordCount = system.trim().split(Regex("\\s+")).size
+        assertTrue("Expected compact system prompt (~60 words), got $wordCount", wordCount <= 80)
+        assertTrue(system.contains("#N|PROMO|"))
+        assertTrue(system.contains("#N|TX|"))
+        assertTrue(system.contains("#N|UNSURE|"))
+
+        assertTrue(user.contains("Food & Dining"))
+        assertTrue(user.contains("#1 [myBCA] "))
+        assertTrue(user.contains("#2 [GoPay] Voucher diskon Rp20.000 berhasil diklaim!"))
+        val line1 = user.lines().first { it.startsWith("#1 ") }
+        assertTrue(line1.removePrefix("#1 [myBCA] ").length <= 160)
+    }
+
+    @Test
+    fun t33_parseBatchVerdictsHandlesMixedTxPromoUnsureAndMalformedLines() {
+        val items = listOf(
+            BatchTriageItem(1, "c1", "myBCA", "Pembayaran QRIS Rp35.000 di Kopi Kenangan.", ""),
+            BatchTriageItem(2, "c2", "GoPay", "Voucher diskon Rp25.000 berhasil dibuka", "wallet"),
+            BatchTriageItem(3, "c3", "SeaBank", "Mutasi Rp100.000", ""),
+            BatchTriageItem(4, "c4", "GoPay", "Pembayaran Rp32.000 di Chatime pakai GoPay", ""),
+            BatchTriageItem(5, "c5", "BCA", "Transfer Rp500.000 ke Budi", "acc-bca")
+        )
+        val rawOutput = """
+            ```
+            - #1 | TX | Expense | Food & Dining | Kopi Kenangan!
+            * #2 | PROMO | Penawaran voucher diskon
+            #3 | UNSURE | Keterangan kurang jelas
+            #4 | TX | Expense | Food & Dining | Chatime
+            #99 | TX | Expense | Shopping | Ghost
+            malformed garbage line
+            ```
+        """.trimIndent()
+
+        val verdicts = CaptureAiFilter.parseBatchVerdicts(rawOutput, items, accounts, categories)
+
+        val v1 = verdicts.getValue("c1")
+        assertEquals(CaptureAiVerdict.TRANSACTION, v1.verdict)
+        assertEquals("Expense", v1.kind)
+        assertEquals("Food & Dining", v1.category)
+        assertEquals("Kopi Kenangan", v1.merchant)
+        // Strict account invariant: myBCA sourceLabel without literal account in evidenceText -> ""
+        assertEquals("", v1.suggestedAccountId)
+
+        val v2 = verdicts.getValue("c2")
+        assertEquals(CaptureAiVerdict.PROMO_OR_NOISE, v2.verdict)
+        assertEquals("Penawaran voucher diskon", v2.reason)
+
+        val v3 = verdicts.getValue("c3")
+        assertEquals(CaptureAiVerdict.UNCERTAIN, v3.verdict)
+
+        val v4 = verdicts.getValue("c4")
+        assertEquals(CaptureAiVerdict.TRANSACTION, v4.verdict)
+        // Literal "GoPay" in evidenceText -> "wallet"
+        assertEquals("wallet", v4.suggestedAccountId)
+
+        // Missing line #5 defaults to UNCERTAIN
+        val v5 = verdicts.getValue("c5")
+        assertEquals(CaptureAiVerdict.UNCERTAIN, v5.verdict)
+
+        // Also test bindingAccountId accepted when TX line is present
+        val boundVerdict = CaptureAiFilter.parseBatchVerdicts(
+            "#5 | TX | Transfer | | Budi",
+            listOf(items.last()),
+            accounts,
+            categories
+        ).getValue("c5")
+        assertEquals("acc-bca", boundVerdict.suggestedAccountId)
+        assertEquals("", boundVerdict.category)
+    }
+
+    @Test
+    fun t34_deterministicEnrichMapsCategoryAndPreservesAccountInvariant() {
+        val rules = listOf(Rule(contains = "Susy", category = "Personal"))
+
+        // 1. Rule takes priority over Finance.category keyword fallback
+        val ruleMatched = CaptureAiFilter.deterministicEnrich(
+            entry = Entry(type = "Expense", amount = 4_000_000L, merchant = "Kopi Susy"),
+            evidenceText = "Pembayaran QRIS Rp40.000 di Kopi Susy",
+            accounts = accounts,
+            categories = categories,
+            rules = rules,
+            bindingAccountId = ""
+        )
+        assertEquals("Personal", ruleMatched.category)
+        assertEquals("", ruleMatched.account)
+
+        // 2. Finance.category fallback + literal account in evidenceText
+        val keywordAndLiteralAccount = CaptureAiFilter.deterministicEnrich(
+            entry = Entry(type = "Expense", amount = 3_500_000L, merchant = "Kopi Kenangan"),
+            evidenceText = "Pembayaran QRIS Rp35.000 di Kopi Kenangan pakai GoPay",
+            accounts = accounts,
+            categories = categories,
+            rules = rules,
+            bindingAccountId = ""
+        )
+        assertEquals("Food & Dining", keywordAndLiteralAccount.category)
+        assertEquals("wallet", keywordAndLiteralAccount.account)
+
+        // 3. Binding account accepted when entry.account is blank
+        val bound = CaptureAiFilter.deterministicEnrich(
+            entry = Entry(type = "Expense", amount = 5_500_000L, merchant = "Bakmi GM"),
+            evidenceText = "Transaksi QRIS Rp55.000 di Bakmi GM",
+            accounts = accounts,
+            categories = categories,
+            rules = emptyList(),
+            bindingAccountId = "acc-bca"
+        )
+        assertEquals("acc-bca", bound.account)
+
+        // 4. Existing account preserved + Transfer category stays blank/unchanged
+        val transfer = CaptureAiFilter.deterministicEnrich(
+            entry = Entry(type = "Transfer", amount = 10_000_000L, merchant = "GoPay", account = "acc-bca", category = ""),
+            evidenceText = "Top up Rp100.000 ke GoPay dari SeaBank",
+            accounts = accounts,
+            categories = categories,
+            rules = rules,
+            bindingAccountId = "wallet"
+        )
+        assertEquals("acc-bca", transfer.account)
+        assertEquals("", transfer.category)
+
+        // 5. Ambiguous multiple accounts in evidenceText -> ""
+        val multiAccount = CaptureAiFilter.deterministicEnrich(
+            entry = Entry(type = "Expense", amount = 2_000_000L, merchant = "Toko A"),
+            evidenceText = "Pembayaran di Toko A via BCA atau GoPay",
+            accounts = accounts,
+            categories = categories,
+            rules = emptyList(),
+            bindingAccountId = ""
+        )
+        assertEquals("", multiAccount.account)
+    }
 }
