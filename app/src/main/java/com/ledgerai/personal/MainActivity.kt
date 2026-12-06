@@ -25,6 +25,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import java.time.*
@@ -200,13 +201,22 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
             }
         }
             if(ready&&(accounts.isNotEmpty()||page in listOf("Settings","Backup","Appearance","Privacy","Backup create","Backup restore","Export","Local AI"))){
-                if(root)ArqAmbientBackdrop(page,Modifier.align(Alignment.TopCenter))
+                ArqAmbientBackdrop(page,Modifier.align(Alignment.TopCenter))
                 V6EdgeFade(true,Modifier.align(Alignment.TopCenter).fillMaxWidth().height(headerHeight+34.dp))
                 Box(Modifier.align(Alignment.TopCenter).widthIn(max=650.dp).fillMaxWidth().statusBarsPadding().padding(horizontal=if(root)24.dp else 12.dp).padding(top=26.dp)){
-                    if(root)V6Brand(actionIcon=when(page){"Insight"->CoolIcons.Search;else->CoolIcons.Settings},actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");else->UiCopy.text("Settings")},beforeAction=when(page){"Home"->{{V6WalletHeaderControls(vm)}};"Insight"->{{FlowReportExport(vm)}};else->null}){navigate(when(page){"Insight"->"Search";else->"Settings"})}
+                    if(root){
+                        val hidden by vm.hidden.collectAsState()
+                        V6Brand(
+                            actionIcon=when(page){"Insight"->CoolIcons.Search;"Plan"->if(hidden)CoolIcons.EyeOff else CoolIcons.Eye;else->CoolIcons.Settings},
+                            actionLabel=when(page){"Insight"->UiCopy.text("Search transactions");"Plan"->v6Text(if(hidden)"Tampilkan nominal"else"Sembunyikan nominal",if(hidden)"Show amounts"else"Hide amounts");else->UiCopy.text("Settings")},
+                            beforeAction=when(page){"Home"->{{V6WalletHeaderControls(vm)}};"Insight"->{{FlowReportExport(vm);V6MoneyVisibilityButton(vm)}};else->null},
+                            actionModifier=if(page=="Plan")Modifier.semantics {stateDescription=if(hidden)"Hidden"else"Visible"} else Modifier
+                        ){if(page=="Plan")vm.setting("hidden",!hidden) else navigate(when(page){"Insight"->"Search";else->"Settings"})}
+                    }
                     else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         IconButton(back,Modifier.clip(CircleShape)){Icon(CoolIcons.Back,UiCopy.key(R.string.ui_back_06301ea1),tint=MaterialTheme.colorScheme.onBackground)}
                         Spacer(Modifier.weight(1f))
+                        if(page in listOf("Transactions","Transaction","Accounts","Account","Monthly Budgets","Bills","Goals","Loans","Calendar","Search"))V6MoneyVisibilityButton(vm)
                         if(page=="Account")IconButton({accountEditRequested=true}){Icon(CoolIcons.Settings,UiCopy.text("Edit account"),tint=MaterialTheme.colorScheme.onBackground)}
                         if(page in listOf("Transactions","Accounts","Bills","Goals","Loans"))IconButton({when(page){"Transactions"->add();"Loans"->newPlanRequested=true;else->modal=when(page){"Accounts"->"Account";"Bills"->"Bill";else->"Goal"}}}){Icon(CoolIcons.Add,v6Text("Tambah","Add"),tint=MaterialTheme.colorScheme.onBackground)}
                     }
@@ -250,8 +260,9 @@ val ChartColors=listOf(Lavender,Mint,Color(0xFFEDB879),Color(0xFF82B7FA),Coral,C
 @Composable fun Section(title:String,action:String?=null,onClick:()->Unit={}) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(UiCopy.text(title),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis); if(action!=null) TextButton(onClick=onClick) {Text(UiCopy.text(action),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)} } }
 @Composable fun Panel(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
     val dark=MaterialTheme.colorScheme.background==Color.Black
-    val stroke=if(dark)Color.White.copy(alpha=.07f) else MaterialTheme.colorScheme.outline.copy(alpha=.75f)
-    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(24.dp)).border(.5.dp,stroke,RoundedCornerShape(24.dp)).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+    val shape=RoundedCornerShape(24.dp)
+    val borderBrush=if(dark)Brush.verticalGradient(0.0f to Color(0xFFFBD102).copy(alpha=.18f),0.28f to Color.White.copy(alpha=.10f),1.0f to Color.White.copy(alpha=.05f)) else Brush.verticalGradient(0.0f to Color.White.copy(alpha=.90f),0.28f to Color(0xFFE8CA4B).copy(alpha=.28f),1.0f to MaterialTheme.colorScheme.outline.copy(alpha=.75f))
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,shape).border(.5.dp,borderBrush,shape).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
 }
 @Composable fun Caption(text:String) { Text(UiCopy.text(text),fontSize=11.sp,lineHeight=17.sp,color=v6SummaryMuted(LocalV6SummaryTone.current)) }
 @Composable fun Empty(title:String,body:String) { Panel { Text(UiCopy.text(title),fontWeight=FontWeight.SemiBold); Caption(body) } }

@@ -19,13 +19,13 @@ import androidx.compose.runtime.*
                     val direction = if (
                         V6Navigation.roots.indexOf(targetState.first) > V6Navigation.roots.indexOf(initialState.first)
                     ) 1 else -1
-                    val enter = slideInHorizontally(tween(340, easing = V6Ease)) { fullWidth ->
+                    val enter = slideInHorizontally(tween(320, easing = V6Ease)) { fullWidth ->
                         direction * fullWidth
-                    } + fadeIn(tween(240, delayMillis = 20))
-                    val exit = slideOutHorizontally(tween(340, easing = V6Ease)) { fullWidth ->
+                    }
+                    val exit = slideOutHorizontally(tween(320, easing = V6Ease)) { fullWidth ->
                         -direction * fullWidth
-                    } + fadeOut(tween(180))
-                    (enter togetherWith exit).using(SizeTransform(clip = false))
+                    }
+                    (enter togetherWith exit).using(SizeTransform(clip = true))
                 } else {
                     val forward = targetState.second >= initialState.second
                     val enter = slideInHorizontally(tween(280, easing = V6Ease)) { w ->

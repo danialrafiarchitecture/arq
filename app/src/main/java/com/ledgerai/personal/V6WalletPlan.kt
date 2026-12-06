@@ -127,7 +127,7 @@ private fun Modifier.alignForWallet()=fillMaxWidth()
     val metrics by vm.homeMetrics.collectAsState();val hidden by vm.hidden.collectAsState();val bills by vm.bills.collectAsState();val goals by vm.goals.collectAsState();val entries by vm.entries.collectAsState()
     var selectedBill by remember {mutableStateOf<Bill?>(null)}
     V6Heading("Plan",v6Text("Ruang untuk rencanamu.","Room for your plans."))
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(v6Text("Anggaran ","Budget ")+YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM").withLocale(UiCopy.locale)),Modifier.weight(1f),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);V6MoneyControls(hidden){vm.setting("hidden",!hidden)}}
+    Text(v6Text("Anggaran ","Budget ")+YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM").withLocale(UiCopy.locale)),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     val assigned=metrics.budgets.sumOf {it.available};val used=metrics.budgets.sumOf {it.spent}
     val planRatio=if(assigned>0)(used.toFloat()/assigned.toFloat()).coerceIn(0f,1f) else 0f
     Surface(onClick={navigate("Monthly Budgets")},modifier=Modifier.fillMaxWidth().height(165.dp).v6BrightSurface(),shape=RoundedCornerShape(28.dp),color=Color.Transparent,contentColor=BrightCardInk) {

@@ -23,16 +23,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
-/** Signature top ambient radial glow that shifts smoothly across root destinations without cluttering content. */
+/** Signature top ambient radial glow that shifts smoothly across all app screens without cluttering content. */
 @Composable
 fun ArqAmbientBackdrop(screen: String, modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.background == Color.Black
     val reduce = LocalV6ReduceMotion.current
     val targetGlow = when (screen) {
-        "Insight" -> if (dark) Color(0xFF5EC9A1).copy(alpha = 0.11f) else Color(0xFF347454).copy(alpha = 0.06f)
-        "Plan" -> if (dark) Color(0xFFE8CA4B).copy(alpha = 0.10f) else Color(0xFFD6B438).copy(alpha = 0.07f)
-        "Assistant" -> if (dark) Color(0xFFFBD102).copy(alpha = 0.08f) else Color(0xFFE8CA4B).copy(alpha = 0.05f)
-        else -> if (dark) Color(0xFFFBD102).copy(alpha = 0.11f) else Color(0xFFE8CA4B).copy(alpha = 0.07f)
+        "Home", "Accounts", "Account" ->
+            if (dark) Color(0xFFFBD102).copy(alpha = 0.11f) else Color(0xFFE8CA4B).copy(alpha = 0.07f)
+        "Insight", "Transactions", "Transaction", "Search" ->
+            if (dark) Color(0xFF5EC9A1).copy(alpha = 0.11f) else Color(0xFF347454).copy(alpha = 0.06f)
+        "Plan", "Monthly Budgets", "Bills", "Goals", "Loans", "Calendar" ->
+            if (dark) Color(0xFFE8CA4B).copy(alpha = 0.10f) else Color(0xFFD6B438).copy(alpha = 0.07f)
+        "Assistant" ->
+            if (dark) Color(0xFFFBD102).copy(alpha = 0.08f) else Color(0xFFE8CA4B).copy(alpha = 0.05f)
+        else ->
+            if (dark) Color(0xFFFBD102).copy(alpha = 0.07f) else Color(0xFFFBD102).copy(alpha = 0.04f)
     }
     val glowColor by animateColorAsState(
         targetValue = targetGlow,

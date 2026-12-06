@@ -92,12 +92,12 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
     }
 }
 
-@Composable fun V6Brand(actionIcon:ImageVector=CoolIcons.Settings,actionLabel:String=UiCopy.key(R.string.ui_settings_6a43beef),beforeAction:(@Composable RowScope.()->Unit)?=null,action:()->Unit) {
+@Composable fun V6Brand(actionIcon:ImageVector=CoolIcons.Settings,actionLabel:String=UiCopy.key(R.string.ui_settings_6a43beef),beforeAction:(@Composable RowScope.()->Unit)?=null,actionModifier:Modifier=Modifier,action:()->Unit) {
     Row(Modifier.fillMaxWidth().height(52.dp),verticalAlignment=Alignment.CenterVertically){
         Image(painterResource(R.drawable.arq_mark),"arq.",Modifier.size(31.dp))
         Spacer(Modifier.width(7.dp));Text("arq.",Modifier.weight(1f),fontSize=28.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1).sp)
         beforeAction?.invoke(this)
-        IconButton(action,Modifier.clip(CircleShape)){Icon(actionIcon,actionLabel,Modifier.size(24.dp))}
+        IconButton(action,actionModifier.clip(CircleShape)){Icon(actionIcon,actionLabel,Modifier.size(24.dp))}
     }
 }
 
@@ -130,8 +130,12 @@ fun v6Text(id:String,en:String)=if(UiCopy.language=="en")en else id
     }
 }
 
-@Composable fun V6WalletHeaderControls(vm:LedgerViewModel){
+@Composable fun V6MoneyVisibilityButton(vm:LedgerViewModel){
     val hidden by vm.hidden.collectAsState()
+    IconButton({vm.setting("hidden",!hidden)},Modifier.size(40.dp).semantics {stateDescription=if(hidden)"Hidden"else"Visible"}){Icon(if(hidden)CoolIcons.EyeOff else CoolIcons.Eye,v6Text(if(hidden)"Tampilkan nominal"else"Sembunyikan nominal",if(hidden)"Show amounts"else"Hide amounts"),Modifier.size(24.dp),tint=MaterialTheme.colorScheme.onBackground)}
+}
+
+@Composable fun V6WalletHeaderControls(vm:LedgerViewModel){
     CaptureBell(vm)
-    IconButton({vm.setting("hidden",!hidden)},Modifier.size(40.dp).semantics {stateDescription=if(hidden)"Hidden"else"Visible"}){Icon(if(hidden)CoolIcons.EyeOff else CoolIcons.Eye,v6Text(if(hidden)"Tampilkan nominal"else"Sembunyikan nominal",if(hidden)"Show amounts"else"Hide amounts"),Modifier.size(24.dp))}
+    V6MoneyVisibilityButton(vm)
 }

@@ -94,7 +94,8 @@ class V6ConsistencyTest {
         show("Transactions")
         val add=compose.onNodeWithContentDescription(v6Text("Tambah","Add")).fetchSemanticsNode().boundsInRoot
         val hide=compose.onNodeWithContentDescription("Hide amounts").fetchSemanticsNode().boundsInRoot
-        assertTrue(add.top<hide.top)
+        assertTrue(hide.left<add.left)
+        assertTrue(kotlin.math.abs(hide.center.y-add.center.y)<2f)
         shot("dark-transactions")
         compose.onNodeWithContentDescription("Search transactions").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithTag("v6-page-Search").fetchSemanticsNodes().isNotEmpty()}

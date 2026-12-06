@@ -1,34 +1,52 @@
 package com.ledgerai.personal
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlin.math.PI
 import kotlin.math.sin
 
 enum class CardTextureStyle {
@@ -36,6 +54,13 @@ enum class CardTextureStyle {
     GUILLOCHE_WAVES,
     BRUSHED_SHEEN,
     OBSIDIAN_DIAMOND
+}
+
+enum class CardNetwork(val id: String, val labelId: String, val labelEn: String) {
+    NONE("none", "Tanpa logo", "No logo"),
+    VISA("visa", "Visa", "Visa"),
+    MASTERCARD("mastercard", "Mastercard", "Mastercard"),
+    GPN("gpn", "GPN", "GPN")
 }
 
 data class BankCardTheme(
@@ -55,6 +80,7 @@ data class BankCardTheme(
 
 object BankCardCatalog {
     const val CUSTOM_PREFIX = "card:"
+    const val NETWORK_PREFIX = "net:"
 
     val customStyles: List<BankCardTheme> = listOf(
         BankCardTheme("obsidian_gold", "Obsidian Gold", "ARQ", Color(0xFF1A1C16), Color(0xFF0D0E0B), Color(0xFFFBD102), CardTextureStyle.OBSIDIAN_DIAMOND, lightInk = true),
@@ -95,8 +121,26 @@ object BankCardCatalog {
     fun encodeCustomStyle(styleId: String): String =
         if (styleId.isBlank() || styleId == "auto") "" else "$CUSTOM_PREFIX$styleId"
 
+    fun encodeCardMeta(styleId: String, network: CardNetwork): String {
+        val stylePart = encodeCustomStyle(styleId)
+        val networkPart = if (network == CardNetwork.NONE) "" else "$NETWORK_PREFIX${network.id}"
+        return listOf(stylePart, networkPart).filter { it.isNotBlank() }.joinToString("|")
+    }
+
     fun decodeCustomStyle(icon: String): String? =
-        icon.takeIf { it.startsWith(CUSTOM_PREFIX) }?.removePrefix(CUSTOM_PREFIX)?.takeIf { it.isNotBlank() }
+        icon.split('|')
+            .firstOrNull { it.startsWith(CUSTOM_PREFIX) }
+            ?.removePrefix(CUSTOM_PREFIX)
+            ?.takeIf { it.isNotBlank() }
+
+    fun decodeNetwork(icon: String): CardNetwork {
+        val raw = icon.split('|')
+            .firstOrNull { it.startsWith(NETWORK_PREFIX) }
+            ?.removePrefix(NETWORK_PREFIX)
+            ?.lowercase()
+            ?: return CardNetwork.NONE
+        return CardNetwork.entries.firstOrNull { it.id == raw } ?: CardNetwork.NONE
+    }
 
     fun customThemeById(styleId: String): BankCardTheme? =
         customStyles.firstOrNull { it.id == styleId }
@@ -157,6 +201,96 @@ object BankCardCatalog {
     }
 }
 
+private data class CardSheenState(
+    val sweep: Float,
+    val drift: Float
+)
+
+@Composable
+private fun rememberCardSheenState(): CardSheenState {
+    val owner = LocalLifecycleOwner.current
+    var resumed by remember(owner) {
+        mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, _ ->
+            resumed = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    val reduceMotion = LocalV6ReduceMotion.current
+    if (!resumed || reduceMotion) {
+        return CardSheenState(sweep = -1f, drift = 0.5f)
+    }
+    val transition = rememberInfiniteTransition(label = "card live sheen")
+    val sweep by transition.animateFloat(
+        initialValue = -0.40f,
+        targetValue = 1.40f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 7000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "diagonal metallic sweep"
+    )
+    val drift by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 8600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "ambient radial drift"
+    )
+    return CardSheenState(sweep = sweep, drift = drift)
+}
+
+@Composable
+private fun CardLiveSheenLayer(
+    theme: BankCardTheme,
+    sheen: CardSheenState,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val specular = Color.White
+
+        // Gentle ambient radial highlight drift
+        val ambientAlpha = if (theme.lightInk) 0.08f else 0.10f
+        val driftX = w * (0.24f + 0.54f * sheen.drift)
+        val driftY = h * (0.16f + 0.18f * sin(sheen.drift * PI).toFloat())
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(specular.copy(alpha = ambientAlpha), Color.Transparent),
+                center = Offset(driftX, driftY),
+                radius = w * 0.72f
+            )
+        )
+
+        // Slow diagonal metallic light sweep ribbon across surface
+        if (sheen.sweep in -0.39f..1.39f) {
+            val ribbonAlpha = if (theme.lightInk) 0.085f else 0.105f
+            val bandHalf = w * 0.20f
+            val cx = w * sheen.sweep
+            val skew = h * 0.38f
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        specular.copy(alpha = ribbonAlpha * 0.42f),
+                        specular.copy(alpha = ribbonAlpha),
+                        specular.copy(alpha = ribbonAlpha * 0.42f),
+                        Color.Transparent
+                    ),
+                    start = Offset(cx - bandHalf, 0f),
+                    end = Offset(cx + bandHalf + skew, h)
+                )
+            )
+        }
+    }
+}
+
 @Composable
 fun ArqPhysicalBankCard(
     account: Account,
@@ -169,6 +303,10 @@ fun ArqPhysicalBankCard(
     val theme = remember(account.provider, account.name, account.type, account.icon) {
         BankCardCatalog.resolve(account)
     }
+    val network = remember(account.icon) {
+        BankCardCatalog.decodeNetwork(account.icon)
+    }
+    val sheen = rememberCardSheenState()
     val interactionSource = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(26.dp)
     val ink = theme.inkColor
@@ -204,6 +342,7 @@ fun ArqPhysicalBankCard(
                 .background(Brush.linearGradient(listOf(theme.startColor, theme.endColor)))
         ) {
             BankCardTextureCanvas(theme = theme, modifier = Modifier.matchParentSize())
+            CardLiveSheenLayer(theme = theme, sheen = sheen, modifier = Modifier.matchParentSize())
 
             Column(
                 Modifier
@@ -211,7 +350,7 @@ fun ArqPhysicalBankCard(
                     .padding(horizontal = 22.dp, vertical = 19.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Top Row: Card type label + Bank / E-Wallet monogram badge
+                // Top Row: Card type label + Vector Bank / E-Wallet brand mark
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -224,20 +363,7 @@ fun ArqPhysicalBankCard(
                         fontWeight = FontWeight.SemiBold,
                         color = mutedInk
                     )
-                    Surface(
-                        shape = CircleShape,
-                        color = ink.copy(alpha = if (theme.lightInk) 0.14f else 0.10f),
-                        border = BorderStroke(0.5.dp, ink.copy(alpha = 0.18f))
-                    ) {
-                        Text(
-                            text = theme.badgeText,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp,
-                            color = ink
-                        )
-                    }
+                    BankBrandMark(theme = theme)
                 }
 
                 // Middle Row: Realistic EMV Chip (or Wallet wave) + Balance
@@ -247,7 +373,11 @@ fun ArqPhysicalBankCard(
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     if (!isCash && !isEwallet) {
-                        EmvChipVector(gold = theme.chipGold, modifier = Modifier.size(width = 40.dp, height = 30.dp))
+                        EmvChipVector(
+                            gold = theme.chipGold,
+                            sweepPhase = sheen.sweep,
+                            modifier = Modifier.size(width = 40.dp, height = 30.dp)
+                        )
                     } else {
                         Box(
                             Modifier
@@ -283,7 +413,7 @@ fun ArqPhysicalBankCard(
                     }
                 }
 
-                // Bottom Row: Account holder / name + network circles emblem
+                // Bottom Row: Account holder / name + selectable card network emblem
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -307,21 +437,663 @@ fun ArqPhysicalBankCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    // Overlapping dual-circle network mark (subtle geometric card signature)
-                    Box(Modifier.size(width = 34.dp, height = 22.dp), contentAlignment = Alignment.CenterEnd) {
-                        Box(
-                            Modifier
-                                .offset(x = (-10).dp)
-                                .size(19.dp)
-                                .background(theme.accentColor.copy(alpha = 0.72f), CircleShape)
+                    CardNetworkMark(network = network, ink = ink)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BankBrandMark(theme: BankCardTheme, modifier: Modifier = Modifier) {
+    val ink = theme.inkColor
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        when (theme.id) {
+            "bca" -> {
+                Canvas(Modifier.size(width = 22.dp, height = 16.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val wing = Path().apply {
+                        moveTo(w * 0.08f, h * 0.78f)
+                        cubicTo(w * 0.30f, h * 0.28f, w * 0.62f, h * 0.14f, w * 0.92f, h * 0.24f)
+                        cubicTo(w * 0.66f, h * 0.32f, w * 0.46f, h * 0.54f, w * 0.34f, h * 0.84f)
+                        close()
+                    }
+                    drawPath(wing, Color.White)
+                    val innerArc = Path().apply {
+                        moveTo(w * 0.26f, h * 0.86f)
+                        cubicTo(w * 0.44f, h * 0.48f, w * 0.70f, h * 0.42f, w * 0.94f, h * 0.52f)
+                        cubicTo(w * 0.72f, h * 0.58f, w * 0.54f, h * 0.68f, w * 0.44f, h * 0.90f)
+                        close()
+                    }
+                    drawPath(innerArc, Color(0xFF93C5FD))
+                }
+                Text(
+                    text = "BCA",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontStyle = FontStyle.Italic,
+                    letterSpacing = 0.4.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "mandiri" -> {
+                Column(horizontalAlignment = Alignment.End) {
+                    Canvas(Modifier.size(width = 48.dp, height = 6.dp)) {
+                        val w = size.width
+                        val h = size.height
+                        val ribbon = Path().apply {
+                            moveTo(0f, h * 0.85f)
+                            cubicTo(w * 0.28f, h * 0.10f, w * 0.66f, h * 0.05f, w, h * 0.72f)
+                            cubicTo(w * 0.66f, h * 0.42f, w * 0.32f, h * 0.48f, 0f, h * 0.85f)
+                            close()
+                        }
+                        drawPath(ribbon, Color(0xFFF7B500))
+                    }
+                    Text(
+                        text = "mandiri",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.4).sp,
+                        color = ink,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+            "bni" -> {
+                Canvas(Modifier.size(width = 16.dp, height = 16.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val slash = Path().apply {
+                        moveTo(w * 0.10f, h * 0.88f)
+                        lineTo(w * 0.54f, h * 0.12f)
+                        lineTo(w * 0.90f, h * 0.12f)
+                        lineTo(w * 0.46f, h * 0.88f)
+                        close()
+                    }
+                    drawPath(slash, Color(0xFFF15A22))
+                    drawCircle(Color(0xFF5EEAD4), radius = w * 0.16f, center = Offset(w * 0.80f, h * 0.74f))
+                }
+                Text(
+                    text = "BNI",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.6.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "bri" -> {
+                Canvas(Modifier.size(width = 20.dp, height = 16.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawRoundRect(
+                        color = Color(0xFF93C5FD),
+                        topLeft = Offset(0f, h * 0.18f),
+                        size = Size(w * 0.56f, h * 0.70f),
+                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                        style = Stroke(width = 1.8.dp.toPx())
+                    )
+                    drawRoundRect(
+                        color = Color(0xFFF37021),
+                        topLeft = Offset(w * 0.40f, h * 0.08f),
+                        size = Size(w * 0.56f, h * 0.70f),
+                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                        style = Stroke(width = 1.8.dp.toPx())
+                    )
+                }
+                Text(
+                    text = "BRI",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.6.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "bsi" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val cx = w * 0.46f
+                    val cy = h * 0.54f
+                    drawArc(
+                        color = Color(0xFFFBD102),
+                        startAngle = 45f,
+                        sweepAngle = 250f,
+                        useCenter = false,
+                        topLeft = Offset(w * 0.10f, h * 0.16f),
+                        size = Size(w * 0.72f, h * 0.72f),
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                    val star = Path().apply {
+                        val sx = w * 0.74f
+                        val sy = h * 0.24f
+                        val r = w * 0.18f
+                        moveTo(sx, sy - r)
+                        lineTo(sx + r * 0.34f, sy - r * 0.34f)
+                        lineTo(sx + r, sy)
+                        lineTo(sx + r * 0.34f, sy + r * 0.34f)
+                        lineTo(sx, sy + r)
+                        lineTo(sx - r * 0.34f, sy + r * 0.34f)
+                        lineTo(sx - r, sy)
+                        lineTo(sx - r * 0.34f, sy - r * 0.34f)
+                        close()
+                    }
+                    drawPath(star, Color(0xFFFBD102))
+                    drawCircle(Color.White.copy(alpha = 0.85f), radius = w * 0.08f, center = Offset(cx, cy))
+                }
+                Text(
+                    text = "BSI",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.6.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "cimb" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val oct = Path().apply {
+                        moveTo(w * 0.30f, h * 0.06f)
+                        lineTo(w * 0.70f, h * 0.06f)
+                        lineTo(w * 0.94f, h * 0.30f)
+                        lineTo(w * 0.94f, h * 0.70f)
+                        lineTo(w * 0.70f, h * 0.94f)
+                        lineTo(w * 0.30f, h * 0.94f)
+                        lineTo(w * 0.06f, h * 0.70f)
+                        lineTo(w * 0.06f, h * 0.30f)
+                        close()
+                    }
+                    drawPath(oct, Color(0xFFDC2626))
+                    drawPath(oct, Color.White.copy(alpha = 0.7f), style = Stroke(width = 1.dp.toPx()))
+                    val chevron = Path().apply {
+                        moveTo(w * 0.36f, h * 0.32f)
+                        lineTo(w * 0.68f, h * 0.50f)
+                        lineTo(w * 0.36f, h * 0.68f)
+                        lineTo(w * 0.48f, h * 0.50f)
+                        close()
+                    }
+                    drawPath(chevron, Color.White)
+                }
+                Text(
+                    text = "CIMB",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.5.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "jago" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawCircle(Color(0xFF4C1D95), radius = w * 0.13f, center = Offset(w * 0.32f, h * 0.28f))
+                    drawCircle(Color(0xFF4C1D95), radius = w * 0.13f, center = Offset(w * 0.68f, h * 0.28f))
+                    drawArc(
+                        color = Color(0xFF4C1D95),
+                        startAngle = 15f,
+                        sweepAngle = 150f,
+                        useCenter = false,
+                        topLeft = Offset(w * 0.18f, h * 0.22f),
+                        size = Size(w * 0.64f, h * 0.58f),
+                        style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+                Text(
+                    text = "Jago",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.2).sp,
+                    color = Color(0xFF2E1065),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "seabank" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val wave = Path().apply {
+                        moveTo(w * 0.78f, h * 0.24f)
+                        cubicTo(w * 0.32f, h * 0.10f, w * 0.16f, h * 0.44f, w * 0.52f, h * 0.50f)
+                        cubicTo(w * 0.86f, h * 0.56f, w * 0.70f, h * 0.90f, w * 0.22f, h * 0.78f)
+                    }
+                    drawPath(wave, Color.White, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+                    drawCircle(Color(0xFFFDE68A), radius = w * 0.10f, center = Offset(w * 0.80f, h * 0.24f))
+                }
+                Text(
+                    text = "SeaBank",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "jenius" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.92f),
+                        radius = w * 0.34f,
+                        center = Offset(w * 0.50f, h * 0.52f),
+                        style = Stroke(width = 1.6.dp.toPx())
+                    )
+                    drawCircle(Color.White, radius = w * 0.14f, center = Offset(w * 0.50f, h * 0.52f))
+                    drawCircle(Color(0xFFE0F2FE), radius = w * 0.10f, center = Offset(w * 0.80f, h * 0.20f))
+                }
+                Text(
+                    text = "Jenius",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "blu" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawCircle(Color(0xFF0A2E36), radius = w * 0.42f, center = Offset(w * 0.50f, h * 0.52f))
+                    drawCircle(Color.White, radius = w * 0.17f, center = Offset(w * 0.50f, h * 0.55f))
+                    drawLine(
+                        color = Color.White,
+                        start = Offset(w * 0.34f, h * 0.22f),
+                        end = Offset(w * 0.34f, h * 0.55f),
+                        strokeWidth = 2.2.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+                Text(
+                    text = "blu",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.3).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "permata" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val gem = Path().apply {
+                        moveTo(w * 0.50f, h * 0.08f)
+                        lineTo(w * 0.90f, h * 0.44f)
+                        lineTo(w * 0.50f, h * 0.92f)
+                        lineTo(w * 0.10f, h * 0.44f)
+                        close()
+                    }
+                    drawPath(gem, Color(0xFF86EFAC))
+                    val inner = Path().apply {
+                        moveTo(w * 0.50f, h * 0.24f)
+                        lineTo(w * 0.72f, h * 0.44f)
+                        lineTo(w * 0.50f, h * 0.74f)
+                        lineTo(w * 0.28f, h * 0.44f)
+                        close()
+                    }
+                    drawPath(inner, Color.White)
+                }
+                Text(
+                    text = "Permata",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "ocbc" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawCircle(
+                        color = Color.White,
+                        radius = w * 0.38f,
+                        center = Offset(w * 0.50f, h * 0.50f),
+                        style = Stroke(width = 1.8.dp.toPx())
+                    )
+                    val hull = Path().apply {
+                        moveTo(w * 0.26f, h * 0.56f)
+                        lineTo(w * 0.74f, h * 0.56f)
+                        lineTo(w * 0.62f, h * 0.72f)
+                        lineTo(w * 0.38f, h * 0.72f)
+                        close()
+                    }
+                    drawPath(hull, Color(0xFFFECDD3))
+                    val sail = Path().apply {
+                        moveTo(w * 0.50f, h * 0.22f)
+                        lineTo(w * 0.66f, h * 0.50f)
+                        lineTo(w * 0.38f, h * 0.50f)
+                        close()
+                    }
+                    drawPath(sail, Color.White)
+                }
+                Text(
+                    text = "OCBC",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.5.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "gopay" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawCircle(Color.White, radius = w * 0.44f, center = Offset(w * 0.50f, h * 0.50f))
+                    drawRoundRect(
+                        color = Color(0xFF00AED6),
+                        topLeft = Offset(w * 0.25f, h * 0.32f),
+                        size = Size(w * 0.50f, h * 0.36f),
+                        cornerRadius = CornerRadius(2.5.dp.toPx(), 2.5.dp.toPx())
+                    )
+                    drawCircle(Color.White, radius = w * 0.08f, center = Offset(w * 0.60f, h * 0.50f))
+                }
+                Text(
+                    text = "gopay",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.3).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "ovo" -> {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Canvas(Modifier.size(14.dp)) {
+                        drawCircle(
+                            color = Color.White,
+                            radius = size.minDimension * 0.36f,
+                            style = Stroke(width = 2.2.dp.toPx())
                         )
-                        Box(
-                            Modifier
-                                .size(19.dp)
-                                .background(ink.copy(alpha = 0.48f), CircleShape)
+                    }
+                    Canvas(Modifier.size(width = 12.dp, height = 14.dp)) {
+                        val v = Path().apply {
+                            moveTo(size.width * 0.12f, size.height * 0.18f)
+                            lineTo(size.width * 0.50f, size.height * 0.84f)
+                            lineTo(size.width * 0.88f, size.height * 0.18f)
+                        }
+                        drawPath(v, Color(0xFFC4B5FD), style = Stroke(width = 2.3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    }
+                    Canvas(Modifier.size(14.dp)) {
+                        drawCircle(
+                            color = Color.White,
+                            radius = size.minDimension * 0.36f,
+                            style = Stroke(width = 2.2.dp.toPx())
                         )
                     }
                 }
+            }
+            "dana" -> {
+                Canvas(Modifier.size(width = 20.dp, height = 15.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val topRibbon = Path().apply {
+                        moveTo(w * 0.08f, h * 0.36f)
+                        cubicTo(w * 0.34f, h * 0.06f, w * 0.66f, h * 0.56f, w * 0.92f, h * 0.24f)
+                        lineTo(w * 0.92f, h * 0.52f)
+                        cubicTo(w * 0.66f, h * 0.84f, w * 0.34f, h * 0.34f, w * 0.08f, h * 0.64f)
+                        close()
+                    }
+                    drawPath(topRibbon, Color.White)
+                }
+                Text(
+                    text = "DANA",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.4.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "shopeepay" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawArc(
+                        color = Color.White,
+                        startAngle = 180f,
+                        sweepAngle = 180f,
+                        useCenter = false,
+                        topLeft = Offset(w * 0.30f, h * 0.08f),
+                        size = Size(w * 0.40f, h * 0.34f),
+                        style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                    drawRoundRect(
+                        color = Color.White,
+                        topLeft = Offset(w * 0.16f, h * 0.28f),
+                        size = Size(w * 0.68f, h * 0.62f),
+                        cornerRadius = CornerRadius(2.5.dp.toPx(), 2.5.dp.toPx())
+                    )
+                    val sPath = Path().apply {
+                        moveTo(w * 0.62f, h * 0.44f)
+                        cubicTo(w * 0.36f, h * 0.38f, w * 0.34f, h * 0.56f, w * 0.52f, h * 0.58f)
+                        cubicTo(w * 0.68f, h * 0.60f, w * 0.62f, h * 0.78f, w * 0.36f, h * 0.74f)
+                    }
+                    drawPath(sPath, Color(0xFFEE4D2D), style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round))
+                }
+                Text(
+                    text = "ShopeePay",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "linkaja" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawArc(
+                        color = Color.White,
+                        startAngle = 140f,
+                        sweepAngle = 240f,
+                        useCenter = false,
+                        topLeft = Offset(w * 0.12f, h * 0.18f),
+                        size = Size(w * 0.48f, h * 0.48f),
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                    drawArc(
+                        color = Color(0xFFFECACA),
+                        startAngle = 320f,
+                        sweepAngle = 240f,
+                        useCenter = false,
+                        topLeft = Offset(w * 0.40f, h * 0.34f),
+                        size = Size(w * 0.48f, h * 0.48f),
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+                Text(
+                    text = "LinkAja",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            "kredivo" -> {
+                Canvas(Modifier.size(18.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    drawLine(
+                        color = Color.White,
+                        start = Offset(w * 0.24f, h * 0.16f),
+                        end = Offset(w * 0.24f, h * 0.84f),
+                        strokeWidth = 2.4.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                    val chevron = Path().apply {
+                        moveTo(w * 0.78f, h * 0.18f)
+                        lineTo(w * 0.38f, h * 0.50f)
+                        lineTo(w * 0.78f, h * 0.82f)
+                    }
+                    drawPath(chevron, Color(0xFFF97316), style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+                Text(
+                    text = "Kredivo",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            else -> {
+                // Clean arq. architectural arch mark fallback for generic/custom cards
+                Canvas(Modifier.size(17.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val arch = Path().apply {
+                        moveTo(w * 0.18f, h * 0.86f)
+                        lineTo(w * 0.18f, h * 0.46f)
+                        cubicTo(w * 0.18f, h * 0.16f, w * 0.82f, h * 0.16f, w * 0.82f, h * 0.46f)
+                        lineTo(w * 0.82f, h * 0.86f)
+                    }
+                    drawPath(arch, ink, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+                    drawCircle(theme.accentColor, radius = w * 0.11f, center = Offset(w * 0.50f, h * 0.56f))
+                }
+                Text(
+                    text = if (theme.badgeText == "ARQ") "arq." else theme.badgeText,
+                    fontSize = if (theme.badgeText == "ARQ") 14.sp else 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = if (theme.badgeText == "ARQ") (-0.2).sp else 0.7.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CardNetworkMark(network: CardNetwork, ink: Color, modifier: Modifier = Modifier) {
+    when (network) {
+        CardNetwork.NONE -> return
+        CardNetwork.VISA -> {
+            Box(modifier, contentAlignment = Alignment.CenterEnd) {
+                Canvas(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = (-1).dp, y = 2.dp)
+                        .size(width = 10.dp, height = 6.dp)
+                ) {
+                    val flicker = Path().apply {
+                        moveTo(0f, 0f)
+                        lineTo(size.width * 0.78f, 0f)
+                        lineTo(size.width, size.height)
+                        lineTo(size.width * 0.42f, size.height)
+                        close()
+                    }
+                    drawPath(flicker, Color(0xFFF7B500))
+                }
+                Text(
+                    text = "VISA",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontStyle = FontStyle.Italic,
+                    letterSpacing = 0.8.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+        CardNetwork.MASTERCARD -> {
+            Canvas(modifier.size(width = 34.dp, height = 22.dp)) {
+                val r = size.height * 0.44f
+                val cy = size.height * 0.50f
+                val c1 = Offset(size.width * 0.34f, cy)
+                val c2 = Offset(size.width * 0.66f, cy)
+                drawCircle(Color(0xFFEB001B), radius = r, center = c1)
+                drawCircle(Color(0xFFF79E1B), radius = r, center = c2)
+                val leftClip = Path().apply {
+                    addOval(Rect(c1.x - r, c1.y - r, c1.x + r, c1.y + r))
+                }
+                clipPath(leftClip) {
+                    drawCircle(Color(0xFFFF5F00), radius = r, center = c2)
+                }
+            }
+        }
+        CardNetwork.GPN -> {
+            Row(
+                modifier = modifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Canvas(Modifier.size(width = 19.dp, height = 20.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val shield = Path().apply {
+                        moveTo(w * 0.50f, h * 0.04f)
+                        lineTo(w * 0.94f, h * 0.24f)
+                        lineTo(w * 0.84f, h * 0.72f)
+                        lineTo(w * 0.50f, h * 0.96f)
+                        lineTo(w * 0.16f, h * 0.72f)
+                        lineTo(w * 0.06f, h * 0.24f)
+                        close()
+                    }
+                    drawPath(shield, Color.White.copy(alpha = 0.92f))
+                    val redWing = Path().apply {
+                        moveTo(w * 0.22f, h * 0.30f)
+                        lineTo(w * 0.50f, h * 0.18f)
+                        lineTo(w * 0.78f, h * 0.30f)
+                        lineTo(w * 0.50f, h * 0.46f)
+                        close()
+                    }
+                    drawPath(redWing, Color(0xFFD9232E))
+                    val blueWing = Path().apply {
+                        moveTo(w * 0.24f, h * 0.52f)
+                        lineTo(w * 0.50f, h * 0.64f)
+                        lineTo(w * 0.76f, h * 0.52f)
+                        lineTo(w * 0.50f, h * 0.80f)
+                        close()
+                    }
+                    drawPath(blueWing, Color(0xFF005BAC))
+                }
+                Text(
+                    text = "GPN",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.7.sp,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
         }
     }
@@ -335,6 +1107,7 @@ fun ArqNetWorthHeroCard(
     modifier: Modifier = Modifier
 ) {
     val theme = BankCardCatalog.customStyles.first()
+    val sheen = rememberCardSheenState()
     val shape = RoundedCornerShape(28.dp)
     val ink = theme.inkColor
     val interactionSource = remember { MutableInteractionSource() }
@@ -360,6 +1133,7 @@ fun ArqNetWorthHeroCard(
                 .background(Brush.linearGradient(listOf(Color(0xFF1D1F18), Color(0xFF0E0F0C))))
         ) {
             BankCardTextureCanvas(theme = theme, modifier = Modifier.matchParentSize())
+            CardLiveSheenLayer(theme = theme, sheen = sheen, modifier = Modifier.matchParentSize())
             Column(
                 Modifier.fillMaxSize().padding(24.dp),
                 verticalArrangement = Arrangement.SpaceBetween
@@ -481,19 +1255,44 @@ private fun BankCardTextureCanvas(theme: BankCardTheme, modifier: Modifier = Mod
 }
 
 @Composable
-private fun EmvChipVector(gold: Boolean, modifier: Modifier = Modifier) {
+private fun EmvChipVector(
+    gold: Boolean,
+    sweepPhase: Float = -1f,
+    modifier: Modifier = Modifier
+) {
     val base = if (gold) Color(0xFFE7C766) else Color(0xFFD5DCE2)
     val dark = if (gold) Color(0xFFB5902E) else Color(0xFF94A3B8)
     Canvas(modifier) {
         val w = size.width
         val h = size.height
+        val radius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
         drawRoundRect(
             brush = Brush.linearGradient(listOf(base, dark)),
-            cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+            cornerRadius = radius
         )
+        val localSweep = (sweepPhase - 0.02f) / 0.36f
+        if (localSweep in -0.45f..1.45f) {
+            val chipClip = Path().apply {
+                addRoundRect(RoundRect(0f, 0f, w, h, radius))
+            }
+            clipPath(chipClip) {
+                val cx = w * localSweep
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            Color.White.copy(alpha = 0.34f),
+                            Color.Transparent
+                        ),
+                        start = Offset(cx - w * 0.35f, 0f),
+                        end = Offset(cx + w * 0.45f, h)
+                    )
+                )
+            }
+        }
         drawRoundRect(
             color = Color.Black.copy(alpha = 0.28f),
-            cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+            cornerRadius = radius,
             style = Stroke(width = 1f)
         )
         val lineColor = Color.Black.copy(alpha = 0.26f)

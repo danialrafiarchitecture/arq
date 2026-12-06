@@ -255,17 +255,28 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
         }
         Caption(v6Text("Tema kartu ATM","Card finish"))
         val selectedStyleId=BankCardCatalog.decodeCustomStyle(icon)?:"auto"
+        val selectedNetwork=BankCardCatalog.decodeNetwork(icon)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
-            FilterChip(selected=selectedStyleId=="auto",onClick={icon=""},label={Text(v6Text("Otomatis","Auto"),fontSize=11.sp)})
+            FilterChip(selected=selectedStyleId=="auto",onClick={icon=BankCardCatalog.encodeCardMeta("auto",selectedNetwork)},label={Text(v6Text("Otomatis","Auto"),fontSize=11.sp)})
             BankCardCatalog.customStyles.forEach {style->
                 val chosen=selectedStyleId==style.id
                 Surface(
-                    onClick={icon=BankCardCatalog.encodeCustomStyle(style.id)},
+                    onClick={icon=BankCardCatalog.encodeCardMeta(style.id,selectedNetwork)},
                     shape=androidx.compose.foundation.shape.CircleShape,
                     color=style.startColor,
                     border=BorderStroke(if(chosen)2.dp else 0.75.dp,if(chosen)Lavender else MaterialTheme.colorScheme.outline),
                     modifier=Modifier.size(32.dp)
                 ){}
+            }
+        }
+        Caption(v6Text("Logo jaringan kartu","Card network"))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+            CardNetwork.entries.forEach {network->
+                FilterChip(
+                    selected=selectedNetwork==network,
+                    onClick={icon=BankCardCatalog.encodeCardMeta(selectedStyleId,network)},
+                    label={Text(v6Text(network.labelId,network.labelEn),fontSize=11.sp)}
+                )
             }
         }
         Field(R.string.ui_account_name_26dceabe,name,{name=it});Choice(R.string.ui_type_0150b119,type,listOf("Bank","Cash","E-wallet","Savings","Credit","Investment","Other")){type=it}
