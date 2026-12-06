@@ -256,12 +256,13 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
         Caption(v6Text("Tema kartu ATM","Card finish"))
         val selectedStyleId=BankCardCatalog.decodeCustomStyle(icon)?:"auto"
         val selectedNetwork=BankCardCatalog.decodeNetwork(icon)
+        val selectedLogoTone=BankCardCatalog.decodeLogoTone(icon)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
-            FilterChip(selected=selectedStyleId=="auto",onClick={icon=BankCardCatalog.encodeCardMeta("auto",selectedNetwork)},label={Text(v6Text("Otomatis","Auto"),fontSize=11.sp)})
+            FilterChip(selected=selectedStyleId=="auto",onClick={icon=BankCardCatalog.encodeCardMeta("auto",selectedNetwork,selectedLogoTone)},label={Text(v6Text("Otomatis","Auto"),fontSize=11.sp)})
             BankCardCatalog.customStyles.forEach {style->
                 val chosen=selectedStyleId==style.id
                 Surface(
-                    onClick={icon=BankCardCatalog.encodeCardMeta(style.id,selectedNetwork)},
+                    onClick={icon=BankCardCatalog.encodeCardMeta(style.id,selectedNetwork,selectedLogoTone)},
                     shape=androidx.compose.foundation.shape.CircleShape,
                     color=style.startColor,
                     border=BorderStroke(if(chosen)2.dp else 0.75.dp,if(chosen)Lavender else MaterialTheme.colorScheme.outline),
@@ -274,8 +275,18 @@ val LocalTransactionSaving=staticCompositionLocalOf {false}
             CardNetwork.entries.forEach {network->
                 FilterChip(
                     selected=selectedNetwork==network,
-                    onClick={icon=BankCardCatalog.encodeCardMeta(selectedStyleId,network)},
+                    onClick={icon=BankCardCatalog.encodeCardMeta(selectedStyleId,network,selectedLogoTone)},
                     label={Text(v6Text(network.labelId,network.labelEn),fontSize=11.sp)}
+                )
+            }
+        }
+        Caption(v6Text("Gaya logo","Logo style"))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+            CardLogoTone.entries.forEach {tone->
+                FilterChip(
+                    selected=selectedLogoTone==tone,
+                    onClick={icon=BankCardCatalog.encodeCardMeta(selectedStyleId,selectedNetwork,tone)},
+                    label={Text(v6Text(tone.labelId,tone.labelEn),fontSize=11.sp)}
                 )
             }
         }

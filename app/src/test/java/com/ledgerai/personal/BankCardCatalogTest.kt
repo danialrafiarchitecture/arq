@@ -51,4 +51,40 @@ class BankCardCatalogTest {
             BankCardCatalog.resolve(Account(name = "Tabungan", provider = "BCA", icon = "net:visa")).id
         )
     }
+
+    @Test fun encodesAndDecodesCardLogoToneWithBackwardCompatibility() {
+        // AUTO is omitted for clean backward-compatible Account.icon strings
+        assertEquals("", BankCardCatalog.encodeCardMeta("auto", CardNetwork.NONE, CardLogoTone.AUTO))
+        assertEquals("card:tovio_teal", BankCardCatalog.encodeCardMeta("tovio_teal", CardNetwork.NONE, CardLogoTone.AUTO))
+        assertEquals("card:tovio_teal|net:gpn", BankCardCatalog.encodeCardMeta("tovio_teal", CardNetwork.GPN, CardLogoTone.AUTO))
+
+        // COLOR and WHITE persist cleanly alongside optional style & network
+        assertEquals("logo:color", BankCardCatalog.encodeCardMeta("auto", CardNetwork.NONE, CardLogoTone.COLOR))
+        assertEquals("logo:white", BankCardCatalog.encodeCardMeta("auto", CardNetwork.NONE, CardLogoTone.WHITE))
+        assertEquals("net:visa|logo:color", BankCardCatalog.encodeCardMeta("auto", CardNetwork.VISA, CardLogoTone.COLOR))
+        assertEquals(
+            "card:obsidian_gold|net:mastercard|logo:white",
+            BankCardCatalog.encodeCardMeta("obsidian_gold", CardNetwork.MASTERCARD, CardLogoTone.WHITE)
+        )
+
+        // Decoding backward-compatibility & unknown fallback
+        assertEquals(CardLogoTone.AUTO, BankCardCatalog.decodeLogoTone(""))
+        assertEquals(CardLogoTone.AUTO, BankCardCatalog.decodeLogoTone("card:tovio_teal"))
+        assertEquals(CardLogoTone.AUTO, BankCardCatalog.decodeLogoTone("card:tovio_teal|net:gpn"))
+        assertEquals(CardLogoTone.AUTO, BankCardCatalog.decodeLogoTone("logo:unknown"))
+        assertEquals(CardLogoTone.COLOR, BankCardCatalog.decodeLogoTone("logo:color"))
+        assertEquals(CardLogoTone.WHITE, BankCardCatalog.decodeLogoTone("logo:white"))
+        assertEquals(CardLogoTone.COLOR, BankCardCatalog.decodeLogoTone("net:visa|logo:color"))
+        assertEquals(CardLogoTone.WHITE, BankCardCatalog.decodeLogoTone("card:obsidian_gold|net:mastercard|logo:white"))
+
+        // Combined string still resolves custom style, network, and bank auto-detection properly
+        assertEquals("obsidian_gold", BankCardCatalog.decodeCustomStyle("card:obsidian_gold|net:mastercard|logo:white"))
+        assertEquals(CardNetwork.MASTERCARD, BankCardCatalog.decodeNetwork("card:obsidian_gold|net:mastercard|logo:white"))
+        assertEquals(CardNetwork.VISA, BankCardCatalog.decodeNetwork("net:visa|logo:color"))
+        assertNull(BankCardCatalog.decodeCustomStyle("logo:color"))
+        assertEquals(
+            "bca",
+            BankCardCatalog.resolve(Account(name = "Tabungan", provider = "BCA", icon = "net:visa|logo:color")).id
+        )
+    }
 }
